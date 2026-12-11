@@ -9,7 +9,8 @@
   "buckets": {
     "state": "control",
     "evidence": "control",
-    "lakehouse": "campaign"
+    "lakehouse": "campaign",
+    "genesis": "control"
   },
   "github": {
     "ref": "refs/heads/main",
@@ -99,6 +100,11 @@
       "project": "campaign",
       "kind": "runtime",
       "purpose": "Workflows run as this SA"
+    },
+    "pdr-recovery": {
+      "project": "control",
+      "kind": "recovery",
+      "purpose": "break-glass lease recovery (admin_recover, doc 26 §3.4): create a released lease document and missing genesis records; never delete; no GitHub trust; impersonated by the owner only for a recorded recovery"
     }
   },
   "custom_roles": {
@@ -509,10 +515,43 @@
     },
     "pdrLeaseGenesisCreator": {
       "project": "control",
-      "title": "PDR lease genesis markers: create once and read, never delete (doc 23 §9)",
+      "title": "PDR lease genesis records (dedicated bucket): create once and read, never overwrite or delete (doc 26)",
       "permissions": [
         "storage.objects.create",
         "storage.objects.get"
+      ]
+    },
+    "pdrLeaseHolder": {
+      "project": "control",
+      "title": "PDR lease holder on the Firestore lease database: create, update, get; never delete",
+      "permissions": [
+        "datastore.entities.create",
+        "datastore.entities.get",
+        "datastore.entities.update"
+      ]
+    },
+    "pdrLeaseReader": {
+      "project": "control",
+      "title": "PDR lease read-only (audit, run)",
+      "permissions": [
+        "datastore.entities.get",
+        "datastore.entities.list"
+      ]
+    },
+    "pdrLeaseRecovery": {
+      "project": "control",
+      "title": "PDR lease recovery: create and read only",
+      "permissions": [
+        "datastore.entities.create",
+        "datastore.entities.get"
+      ]
+    },
+    "pdrGenesisReader": {
+      "project": "control",
+      "title": "PDR genesis records read-only (audit)",
+      "permissions": [
+        "storage.objects.get",
+        "storage.objects.list"
       ]
     }
   },
@@ -588,8 +627,7 @@
       },
       "prefixes": [
         "campaigns/",
-        "registry/",
-        "leases/"
+        "registry/"
       ]
     },
     {
@@ -635,8 +673,7 @@
         "bucket": "state"
       },
       "prefixes": [
-        "registry/",
-        "leases/"
+        "registry/"
       ]
     },
     {
@@ -656,8 +693,7 @@
       },
       "prefixes": [
         "campaigns/",
-        "registry/",
-        "leases/"
+        "registry/"
       ]
     },
     {
@@ -705,7 +741,6 @@
       "prefixes": [
         "campaigns/",
         "registry/",
-        "leases/",
         "watchdog/"
       ]
     },
@@ -725,7 +760,6 @@
         "bucket": "state"
       },
       "prefixes": [
-        "leases/",
         "registry/"
       ]
     },
@@ -795,7 +829,6 @@
         "bucket": "state"
       },
       "prefixes": [
-        "leases/",
         "watchdog/"
       ]
     },
@@ -849,36 +882,97 @@
     },
     {
       "member": "pdr-deploy",
+      "role": "custom:pdrLeaseHolder",
+      "scope": {
+        "type": "firestore_database",
+        "project": "control",
+        "database": "leases"
+      }
+    },
+    {
+      "member": "pdr-deploy",
       "role": "custom:pdrLeaseGenesisCreator",
       "scope": {
         "type": "bucket",
-        "bucket": "state"
-      },
-      "prefixes": [
-        "lease-genesis/"
-      ]
+        "bucket": "genesis"
+      }
+    },
+    {
+      "member": "pdr-cleanup",
+      "role": "custom:pdrLeaseHolder",
+      "scope": {
+        "type": "firestore_database",
+        "project": "control",
+        "database": "leases"
+      }
     },
     {
       "member": "pdr-cleanup",
       "role": "custom:pdrLeaseGenesisCreator",
       "scope": {
         "type": "bucket",
-        "bucket": "state"
-      },
-      "prefixes": [
-        "lease-genesis/"
-      ]
+        "bucket": "genesis"
+      }
+    },
+    {
+      "member": "pdr-watchdog",
+      "role": "custom:pdrLeaseHolder",
+      "scope": {
+        "type": "firestore_database",
+        "project": "control",
+        "database": "leases"
+      }
     },
     {
       "member": "pdr-watchdog",
       "role": "custom:pdrLeaseGenesisCreator",
       "scope": {
         "type": "bucket",
-        "bucket": "state"
-      },
-      "prefixes": [
-        "lease-genesis/"
-      ]
+        "bucket": "genesis"
+      }
+    },
+    {
+      "member": "pdr-run",
+      "role": "custom:pdrLeaseReader",
+      "scope": {
+        "type": "firestore_database",
+        "project": "control",
+        "database": "leases"
+      }
+    },
+    {
+      "member": "pdr-audit",
+      "role": "custom:pdrLeaseReader",
+      "scope": {
+        "type": "firestore_database",
+        "project": "control",
+        "database": "leases"
+      }
+    },
+    {
+      "member": "pdr-audit",
+      "role": "custom:pdrGenesisReader",
+      "scope": {
+        "type": "bucket",
+        "bucket": "genesis"
+      }
+    },
+    {
+      "member": "pdr-recovery",
+      "role": "custom:pdrLeaseRecovery",
+      "scope": {
+        "type": "firestore_database",
+        "project": "control",
+        "database": "leases"
+      }
+    },
+    {
+      "member": "pdr-recovery",
+      "role": "custom:pdrLeaseGenesisCreator",
+      "scope": {
+        "type": "bucket",
+        "bucket": "genesis"
+      }
     }
   ],
   "expectations": {
@@ -1017,16 +1111,6 @@
           "type": "object",
           "bucket": "evidence",
           "name": "audit/forged.json"
-        }
-      ],
-      [
-        "pdr-run",
-        "storage.objects.create",
-        {
-          "project": "control",
-          "type": "object",
-          "bucket": "state",
-          "name": "leases/c1.json"
         }
       ],
       [
@@ -1237,12 +1321,52 @@
       ],
       [
         "pdr-deploy",
+        "datastore.entities.delete",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-deploy",
         "storage.objects.delete",
         {
           "project": "control",
           "type": "object",
-          "bucket": "state",
+          "bucket": "genesis",
           "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "storage.objects.update",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "genesis",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "datastore.entities.delete",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
         }
       ],
       [
@@ -1251,8 +1375,38 @@
         {
           "project": "control",
           "type": "object",
-          "bucket": "state",
+          "bucket": "genesis",
           "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "storage.objects.update",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "genesis",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "datastore.entities.delete",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
         }
       ],
       [
@@ -1261,17 +1415,272 @@
         {
           "project": "control",
           "type": "object",
-          "bucket": "state",
+          "bucket": "genesis",
           "name": "lease-genesis/c1.json"
         }
       ],
       [
-        "pdr-run",
-        "storage.objects.delete",
+        "pdr-watchdog",
+        "storage.objects.update",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "genesis",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "storage.objects.create",
         {
           "project": "control",
           "type": "object",
           "bucket": "state",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-run",
+        "datastore.entities.create",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-run",
+        "datastore.entities.update",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-run",
+        "datastore.entities.delete",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-audit",
+        "datastore.entities.create",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-audit",
+        "datastore.entities.update",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-audit",
+        "datastore.entities.delete",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-audit",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "genesis",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-recovery",
+        "datastore.entities.delete",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-recovery",
+        "datastore.entities.update",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-recovery",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "genesis",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "datastore.databases.update",
+        {
+          "project": "control",
+          "type": "firestore_database",
+          "database": "leases"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "datastore.databases.delete",
+        {
+          "project": "control",
+          "type": "firestore_database",
+          "database": "leases"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "storage.buckets.update",
+        {
+          "project": "control",
+          "type": "bucket",
+          "bucket": "genesis"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "datastore.databases.update",
+        {
+          "project": "control",
+          "type": "firestore_database",
+          "database": "leases"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "datastore.databases.delete",
+        {
+          "project": "control",
+          "type": "firestore_database",
+          "database": "leases"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "storage.buckets.update",
+        {
+          "project": "control",
+          "type": "bucket",
+          "bucket": "genesis"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "datastore.databases.update",
+        {
+          "project": "control",
+          "type": "firestore_database",
+          "database": "leases"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "datastore.databases.delete",
+        {
+          "project": "control",
+          "type": "firestore_database",
+          "database": "leases"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "storage.buckets.update",
+        {
+          "project": "control",
+          "type": "bucket",
+          "bucket": "genesis"
+        }
+      ],
+      [
+        "pdr-run",
+        "datastore.databases.update",
+        {
+          "project": "control",
+          "type": "firestore_database",
+          "database": "leases"
+        }
+      ],
+      [
+        "pdr-run",
+        "datastore.databases.delete",
+        {
+          "project": "control",
+          "type": "firestore_database",
+          "database": "leases"
+        }
+      ],
+      [
+        "pdr-run",
+        "storage.buckets.update",
+        {
+          "project": "control",
+          "type": "bucket",
+          "bucket": "genesis"
+        }
+      ],
+      [
+        "pdr-recovery",
+        "datastore.databases.update",
+        {
+          "project": "control",
+          "type": "firestore_database",
+          "database": "leases"
+        }
+      ],
+      [
+        "pdr-recovery",
+        "datastore.databases.delete",
+        {
+          "project": "control",
+          "type": "firestore_database",
+          "database": "leases"
+        }
+      ],
+      [
+        "pdr-recovery",
+        "storage.buckets.update",
+        {
+          "project": "control",
+          "type": "bucket",
+          "bucket": "genesis"
+        }
+      ],
+      [
+        "pdr-run",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "genesis",
           "name": "lease-genesis/c1.json"
         }
       ]
@@ -1302,16 +1711,6 @@
           "type": "object",
           "bucket": "state",
           "name": "campaigns/c1/default.tfstate"
-        }
-      ],
-      [
-        "pdr-deploy",
-        "storage.objects.create",
-        {
-          "project": "control",
-          "type": "object",
-          "bucket": "state",
-          "name": "leases/c1.json"
         }
       ],
       [
@@ -1347,16 +1746,6 @@
         {
           "project": "campaign",
           "type": "project"
-        }
-      ],
-      [
-        "pdr-cleanup",
-        "storage.objects.delete",
-        {
-          "project": "control",
-          "type": "object",
-          "bucket": "state",
-          "name": "leases/c1.json"
         }
       ],
       [
@@ -1403,16 +1792,6 @@
         }
       ],
       [
-        "pdr-watchdog",
-        "storage.objects.create",
-        {
-          "project": "control",
-          "type": "object",
-          "bucket": "state",
-          "name": "leases/c1.json"
-        }
-      ],
-      [
         "pdr-scheduler",
         "run.jobs.run",
         {
@@ -1441,12 +1820,82 @@
       ],
       [
         "pdr-deploy",
+        "datastore.entities.create",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "datastore.entities.update",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "datastore.entities.get",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-deploy",
         "storage.objects.create",
         {
           "project": "control",
           "type": "object",
-          "bucket": "state",
+          "bucket": "genesis",
           "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "storage.objects.get",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "genesis",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "datastore.entities.create",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "datastore.entities.update",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "datastore.entities.get",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
         }
       ],
       [
@@ -1455,8 +1904,48 @@
         {
           "project": "control",
           "type": "object",
-          "bucket": "state",
+          "bucket": "genesis",
           "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "storage.objects.get",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "genesis",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "datastore.entities.create",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "datastore.entities.update",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "datastore.entities.get",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
         }
       ],
       [
@@ -1465,10 +1954,75 @@
         {
           "project": "control",
           "type": "object",
-          "bucket": "state",
+          "bucket": "genesis",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "storage.objects.get",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "genesis",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-run",
+        "datastore.entities.get",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-audit",
+        "datastore.entities.get",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-audit",
+        "storage.objects.list",
+        {
+          "project": "control",
+          "type": "bucket",
+          "bucket": "genesis"
+        }
+      ],
+      [
+        "pdr-recovery",
+        "datastore.entities.create",
+        {
+          "project": "control",
+          "type": "document",
+          "database": "leases",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-recovery",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "genesis",
           "name": "lease-genesis/c1.json"
         }
       ]
     ]
+  },
+  "firestore_databases": {
+    "leases": {
+      "project": "control",
+      "purpose": "live deployment leases (ADR 0013, A-09); delete protection on; holders without delete"
+    }
   }
 }

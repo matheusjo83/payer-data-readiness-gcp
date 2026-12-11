@@ -117,7 +117,15 @@ class MutationTest(unittest.TestCase):
         "G9 public member": lambda p: p["bindings"].append(
             {"member": "allUsers", "role": "custom:pdrObjectReader", "scope": {"type": "bucket", "bucket": "evidence"}}),
         "G10 run can write leases": lambda p: p["bindings"].append(
+            {"member": "pdr-run", "role": "custom:pdrLeaseHolder", "scope": {"type": "firestore_database", "project": "control", "database": "leases"}}),
+        "G3 GCS lease prefix back on the state bucket": lambda p: p["bindings"].append(
             {"member": "pdr-run", "role": "custom:pdrStateObjectUser", "scope": {"type": "bucket", "bucket": "state"}, "prefixes": ["leases/"]}),
+        "G11 holder can delete the lease": lambda p: role(p, "pdrLeaseHolder").append("datastore.entities.delete"),
+        "G11 genesis overwritable": lambda p: role(p, "pdrLeaseGenesisCreator").append("storage.objects.delete"),
+        "G11 campaign identity administers the lease database": lambda p: p["bindings"].append(
+            {"member": "pdr-deploy", "role": "custom:pdrCampaignAuditor", "scope": {"type": "firestore_database", "project": "control", "database": "leases"}}),
+        "G11 lease deletable project-wide": lambda p: p["bindings"].append(
+            {"member": "pdr-audit", "role": "custom:pdrLeaseRecovery", "scope": {"type": "project", "project": "control"}}) or role(p, "pdrLeaseRecovery").append("datastore.entities.delete"),
         "G10 watchdog deletes buckets": lambda p: role(p, "pdrCampaignWatchdog").append("storage.buckets.delete"),
         "G10 cleanup loses Cloud SQL delete": lambda p: role(p, "pdrCampaignCleaner").remove("cloudsql.instances.delete"),
     }
@@ -132,7 +140,7 @@ class MutationTest(unittest.TestCase):
 
     def test_every_guardrail_has_a_mutation(self):
         guards = {n.split()[0].split("/")[0] for n in self.MUTATIONS}
-        self.assertEqual(guards, {f"G{i}" for i in range(1, 11)})
+        self.assertEqual(guards, {f"G{i}" for i in range(1, 12)})
 
 
 if __name__ == "__main__":

@@ -21,7 +21,11 @@ Invariants (each a guardrail of doc 07 §3–§4 or doc 18):
 - G8  references resolve (members, roles, buckets), every custom role is granted only inside its
       own project, every custom role is used, every predefined role is known to the simulator;
 - G9  members are model service accounts or named service agents (no allUsers, no external users);
-- G10 the simulated expectations hold: every `deny` is denied, every `allow` is allowed.
+- G10 the simulated expectations hold: every `deny` is denied, every `allow` is allowed;
+- G11 lease (ADR 0013, A-09): nobody holds `datastore.entities.delete` on the lease database or
+      project-wide in the control project; the genesis bucket is create-only for everyone
+      (no `storage.objects.delete`/`update`, which overwriting needs); campaign identities reach the
+      lease database only through the holder or reader role.
 
 Exit 1 on any finding. Level S evidence only (see tools/iam/model.py).
 """
@@ -62,13 +66,19 @@ FORBIDDEN_PERMISSIONS = (
     "orgpolicy.*", "iam.denypolicies.*", "logging.sinks.create", "logging.sinks.update", "logging.sinks.delete",
     "logging.buckets.delete", "logging.buckets.update", "logging.exclusions.*",
     "artifactregistry.repositories.delete", "artifactregistry.repositories.deleteArtifacts",
+    "datastore.databases.delete", "datastore.databases.update", "datastore.databases.create",
 )
 CAMPAIGN_IDENTITIES = ("pdr-deploy", "pdr-run", "pdr-cleanup")
-ALLOWED_CONTROL_PREFIXES = {"state": {"campaigns/", "registry/", "leases/", "lease-genesis/"}, "evidence": {"campaigns/"}}
+# leases/ and lease-genesis/ left the state bucket with the hybrid lease (A-09); the GCS lease is a reference only
+ALLOWED_CONTROL_PREFIXES = {"state": {"campaigns/", "registry/"}, "evidence": {"campaigns/"}}
 PROTECTED_PREFIXES = ("bootstrap/", "guardrails/")
 CONTROL_SAS = ("pdr-watchdog", "pdr-scheduler")
 WRITE_OBJECT_PERMS = {"storage.objects.create", "storage.objects.delete", "storage.objects.update"}
 LIST_ONLY = {"storage.objects.list", "storage.buckets.get"}
+CREATE_ONLY = {"storage.objects.create", "storage.objects.get"}
+CREATE_ONLY_BUCKETS = ("genesis",)
+LEASE_DB_PERMS = {"datastore.entities.create", "datastore.entities.update", "datastore.entities.get",
+                  "datastore.entities.list"}
 RUNTIME_FORBIDDEN = ("run.jobs.create", "run.jobs.update", "run.jobs.delete", "run.services.create",
                      "run.services.update", "run.services.delete", "cloudsql.instances.create",
                      "cloudsql.instances.update", "cloudsql.instances.delete", "compute.*.create",
@@ -115,10 +125,14 @@ def findings(policy: dict) -> list[str]:
             out.append(f"G8 {tag}: unknown service account {scope['service_account']!r}")
         # G3 campaign identities and the control project
         sp = model.scope_project(policy, scope)
+        create_only = scope["type"] == "bucket" and scope["bucket"] in CREATE_ONLY_BUCKETS and perms <= CREATE_ONLY
         if b["member"] in CAMPAIGN_IDENTITIES and sp == "control":
-            if scope["type"] != "bucket":
+            if scope["type"] == "firestore_database":
+                if not perms <= LEASE_DB_PERMS:
+                    out.append(f"G11 {tag}: campaign identity holds {sorted(perms - LEASE_DB_PERMS)} on the lease database")
+            elif scope["type"] != "bucket":
                 out.append(f"G3 {tag}: campaign identity holds a non-bucket role in the control project")
-            elif not perms <= LIST_ONLY:
+            elif not perms <= LIST_ONLY and not create_only:
                 allowed = ALLOWED_CONTROL_PREFIXES.get(scope["bucket"], set())
                 if not b.get("prefixes"):
                     out.append(f"G3 {tag}: unconditioned object role on control bucket {scope['bucket']!r}")
@@ -126,13 +140,19 @@ def findings(policy: dict) -> list[str]:
                     out.append(f"G3 {tag}: prefixes {sorted(set(b['prefixes']) - allowed)} not allowed")
         # G4 control buckets
         if scope["type"] == "bucket" and policy["buckets"].get(scope["bucket"]) == "control":
-            if perms & WRITE_OBJECT_PERMS:
+            if scope["bucket"] in CREATE_ONLY_BUCKETS and perms & {"storage.objects.delete", "storage.objects.update"}:
+                out.append(f"G11 {tag}: genesis records deletable or overwritable")
+            if perms & WRITE_OBJECT_PERMS and not create_only:
                 if not b.get("prefixes"):
                     out.append(f"G4 {tag}: object write role on a control bucket without a prefix condition")
                 elif any(p.startswith(PROTECTED_PREFIXES) or p in ("", "/") for p in b["prefixes"]):
                     out.append(f"G4 {tag}: object write reaches a protected prefix")
             if scope["bucket"] == "evidence" and "storage.objects.delete" in perms:
                 out.append(f"G4 {tag}: evidence objects deletable or overwritable")
+        if sp == "control" and scope["type"] in ("project", "firestore_database") and "datastore.entities.delete" in perms:
+            out.append(f"G11 {tag}: lease documents deletable")
+        if scope["type"] == "firestore_database" and scope["database"] not in policy.get("firestore_databases", {}):
+            out.append(f"G8 {tag}: unknown Firestore database {scope['database']!r}")
         if sp == "control" and scope["type"] == "project" and perms & WRITE_OBJECT_PERMS:
             out.append(f"G4 {tag}: project-wide object write in the control project")
         # G5 actAs

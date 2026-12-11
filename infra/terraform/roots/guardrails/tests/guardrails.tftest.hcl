@@ -21,6 +21,7 @@ variables {
   campaign_project_id  = "pdr-campaign-test"
   state_bucket         = "pdr-state-test"
   evidence_bucket      = "pdr-evidence-test"
+  genesis_bucket       = "pdr-genesis-test"
   github_owner_id      = "1000001"
   github_repository_id = "2000002"
   github_repository    = "example-owner/payer-data-readiness-gcp"
@@ -60,8 +61,12 @@ run "identities_and_roles_follow_the_policy_model" {
     error_message = "No basic role is ever granted."
   }
   assert {
-    condition     = module.iam.posture.unconditioned_bucket == 6
-    error_message = "Only the six list-only bucket bindings are unconditioned."
+    condition     = module.iam.posture.unconditioned_bucket == 11
+    error_message = "Only the six list-only bindings and the five create-only/read-only genesis-bucket bindings are unconditioned."
+  }
+  assert {
+    condition     = module.iam.posture.firestore_bindings == 6 && alltrue([for c in module.iam.posture.firestore_conditions : c == "resource.name.startsWith(\"projects/pdr-control-test/databases/pdr-leases\")"])
+    error_message = "Lease database roles are conditioned on the named database (ADR 0013, A-09)."
   }
   assert {
     condition     = alltrue([for c in module.iam.posture.bucket_conditions : startswith(c, "resource.name.startsWith(\"projects/_/buckets/pdr-")])

@@ -1,6 +1,21 @@
-# ADR 0013: Lease store — GCS kept, Firestore evaluated
+# ADR 0013: Lease store — hybrid: Firestore lease, GCS genesis records
 
-Status: proposed, 2026-12-11 (owner's second approval brief §2); kept proposed by A-06, A-07 and A-08 (fifth brief §3). **G-08 spike run 2026-12-11 (doc 24 §10): recommendation below, for the owner's decision; no migration done.**
+Status: **accepted as architectural direction** by the owner, 2026-12-11 (A-09, sixth brief §2),
+conditional on the controls below being implemented and validated. History: proposed 2026-12-11;
+kept proposed by A-06, A-07, A-08; G-08 spike run 2026-12-11 (doc 24 §10). **Implementation:
+offline, simulation level (doc 26); authenticated validation of the hybrid design pending and not
+authorized.** Approval of the direction is not validation of the implementation.
+
+## Decision (owner, A-09)
+
+- Firestore (named database, control project) holds the live lease; fencing by the pair
+  (lease generation, `updateTime`); every write conditional; holder identities without delete.
+- Cloud Storage holds the protected genesis records: create-only, readable, never overwritten or
+  deleted by holders (dedicated bucket, doc 26 §1).
+- Fail closed on every inconsistency; independent, auditable administrative recovery.
+- No Firestore transactions in this implementation; no permission added for `beginTransaction`.
+- The GCS-only lease is kept as experimental reference and comparison evidence, not as a second
+  productive implementation (its IAM grants were removed from the productive model).
 
 ## Context
 
@@ -9,7 +24,7 @@ hold `storage.objects.delete` (overwrite requires it), so the lease cannot be ma
 on AWS (threat T-18). Doc 23 analyses nine deletion scenarios, the preconditions offered by GCP
 delete APIs, and three stores.
 
-## Decision (proposed)
+## Original proposal (superseded by the owner decision above)
 
 1. Keep the GCS lease, revised to fail closed: an absent object is judged from its newest
    noncurrent version; numbering continues; pending intents are handed over; unreadable history
@@ -79,7 +94,7 @@ Class **A** (real API, temporary spike project, synthetic data). 35 case results
 | Conditional-write latency (holder, from this workstation) | p50 512 ms, p95 1 300 ms (94 writes) | p50 1 277 ms, p95 1 383 ms (95 writes) |
 | Cost | operations in the cents [E]; billed amount pending (BRL account) | same; named database, no free quota assumed |
 
-## Recommendation (for the owner's decision; not applied)
+## Recommendation presented to the owner (A-08 report; accepted as direction in A-09)
 
 **Firestore, with additional controls**, over GCS:
 

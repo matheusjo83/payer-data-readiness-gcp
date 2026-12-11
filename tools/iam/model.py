@@ -13,7 +13,9 @@ stated assumption [H]:
   binding covers only that resource;
 - object-name prefix conditions (`resource.name.startsWith(".../objects/<prefix>")`) hold only
   for objects whose name starts with a prefix; bucket-level checks (list) never satisfy them [H];
-- a project-level custom role can only be granted inside its own project [D].
+- a project-level custom role can only be granted inside its own project [D];
+- a `firestore_database` binding is a project binding conditioned on the database name; it covers
+  that database and its documents only (G-08: list and writes outside it denied / not found).
 """
 
 from __future__ import annotations
@@ -58,6 +60,9 @@ def scope_project(policy: dict, scope: dict) -> str | None:
         return scope["project"]
     if t == "bucket":
         return policy["buckets"].get(scope["bucket"])
+    if t == "firestore_database":
+        db = policy.get("firestore_databases", {}).get(scope["database"])
+        return None if db is None or db["project"] != scope["project"] else scope["project"]
     if t == "service_account":
         sa = policy["service_accounts"].get(scope["service_account"])
         return None if sa is None else sa["project"]
@@ -84,6 +89,11 @@ def _covers(policy: dict, binding: dict, resource: dict) -> bool:
         if prefixes is None:
             return True
         return resource["type"] == "object" and any(resource.get("name", "").startswith(p) for p in prefixes)
+    if t == "firestore_database":
+        # condition resource.name.startsWith("projects/<p>/databases/<db>") on a project binding:
+        # covers the database and its documents, nothing else in the project [G-08 measured]
+        return resource.get("project") == s["project"] and resource.get("database") == s["database"] \
+            and resource.get("type") in ("firestore_database", "document")
     if t == "service_account":
         return resource.get("type") == "service_account" and resource.get("name") == s["service_account"]
     if t == "run_job":
@@ -112,7 +122,7 @@ def effective_permissions(policy: dict, member: str) -> dict[str, set[str]]:
         if b["member"] != member:
             continue
         s = b["scope"]
-        where = f"{s['type']}:{s.get('project') or s.get('bucket') or s.get('service_account') or s.get('job') or s.get('repository')}"
+        where = f"{s['type']}:{s.get('database') or s.get('project') or s.get('bucket') or s.get('service_account') or s.get('job') or s.get('repository')}"
         if b.get("prefixes"):
             where += f"[{','.join(b['prefixes'])}]"
         for p in role_permissions(policy, b["role"]) or ():

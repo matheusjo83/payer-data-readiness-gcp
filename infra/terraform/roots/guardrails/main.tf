@@ -46,6 +46,21 @@ variable "evidence_bucket" {
   type = string
 }
 
+variable "genesis_bucket" {
+  description = "Dedicated create-only bucket of the lease genesis records (ADR 0013, A-09)."
+  type        = string
+}
+
+variable "lease_database" {
+  description = "Named Firestore database of the live leases (never (default))."
+  type        = string
+  default     = "pdr-leases"
+  validation {
+    condition     = var.lease_database != "(default)"
+    error_message = "The lease database is a named database, never (default)."
+  }
+}
+
 variable "github_owner_id" {
   description = "Numeric GitHub owner ID (never the name: names can be re-registered)."
   type        = string
@@ -113,7 +128,10 @@ module "iam" {
   source      = "../../modules/iam"
   policy_file = local.policy_file
   projects    = { control = var.control_project_id, campaign = var.campaign_project_id }
-  buckets     = { state = var.state_bucket, evidence = var.evidence_bucket }
+  buckets     = { state = var.state_bucket, evidence = var.evidence_bucket, genesis = var.genesis_bucket }
+  firestore_databases = {
+    leases = { project = var.control_project_id, name = var.lease_database }
+  }
   artifact_repositories = {
     images = { project = var.control_project_id, location = var.region, name = "pdr-images" }
   }
@@ -167,6 +185,8 @@ module "watchdog" {
   labels                    = local.labels
   env = {
     PDR_STATE_BUCKET     = var.state_bucket
+    PDR_GENESIS_BUCKET   = var.genesis_bucket
+    PDR_LEASE_DATABASE   = var.lease_database
     PDR_CAMPAIGN_PROJECT = var.campaign_project_id
     PDR_REGION           = var.region
   }

@@ -7,6 +7,7 @@ variables {
   campaign_project_id = "pdr-campaign-test"
   state_bucket        = "pdr-state-test"
   evidence_bucket     = "pdr-evidence-test"
+  genesis_bucket      = "pdr-genesis-test"
 }
 
 run "control_buckets_keep_history_and_are_never_force_destroyed" {
@@ -74,4 +75,39 @@ run "rejects_another_region" {
     region = "europe-west1"
   }
   expect_failures = [var.region]
+}
+
+run "lease_database_and_genesis_bucket" {
+  assert {
+    condition     = google_firestore_database.leases.name == "pdr-leases" && google_firestore_database.leases.location_id == "us-central1"
+    error_message = "Named lease database in us-central1 (ADR 0013, A-09)."
+  }
+  assert {
+    condition     = google_firestore_database.leases.delete_protection_state == "DELETE_PROTECTION_ENABLED"
+    error_message = "The lease database keeps delete protection."
+  }
+  assert {
+    condition     = module.genesis_bucket.posture.versioning && !module.genesis_bucket.posture.force_destroy && module.genesis_bucket.posture.retention_seconds == "7776000" && !module.genesis_bucket.posture.retention_locked
+    error_message = "Genesis bucket: versioned, never force-destroyed, unlocked retention."
+  }
+}
+
+run "lease_database_is_never_default" {
+  command = plan
+  variables {
+    lease_database = "(default)"
+  }
+  expect_failures = [var.lease_database]
+}
+
+run "budgets_in_the_billing_account_currency" {
+  variables {
+    billing_account_id = format("%s-%s-%s", "AAAAAA", "AAAAAA", "AAAAAA")
+    budget_currency    = "BRL"
+    budget_rate        = 5.0
+  }
+  assert {
+    condition     = google_billing_budget.this["c1"].amount[0].specified_amount[0].currency_code == "BRL" && google_billing_budget.this["c1"].amount[0].specified_amount[0].units == "25"
+    error_message = "G-08: a BRL billing account needs BRL budgets, converted with a low rate."
+  }
 }

@@ -16,6 +16,12 @@ variable "buckets" {
   type        = map(string)
 }
 
+variable "firestore_databases" {
+  description = "Symbolic database key -> { project, name } (the lease database, ADR 0013)."
+  type        = map(object({ project = string, name = string }))
+  default     = {}
+}
+
 variable "artifact_repositories" {
   description = "Symbolic repository key -> { project, location, name }."
   type        = map(object({ project = string, location = string, name = string }))
@@ -42,7 +48,7 @@ locals {
     startswith(b.role, "custom:") ? google_project_iam_custom_role.this[trimprefix(b.role, "custom:")].id : b.role
   ) }
 
-  by_type = { for t in ["project", "bucket", "service_account", "artifact_repository", "run_job"] :
+  by_type = { for t in ["project", "bucket", "service_account", "artifact_repository", "run_job", "firestore_database"] :
     t => { for k, b in local.bindings : k => b if b.scope.type == t }
   }
 }
@@ -73,6 +79,19 @@ resource "google_project_iam_member" "this" {
   project  = var.projects[each.value.scope.project]
   role     = local.role[each.key]
   member   = local.member[each.key]
+}
+
+# A project binding conditioned on the database name: the role reaches that database only
+# (G-08: the same condition shape, measured).
+resource "google_project_iam_member" "firestore" {
+  for_each = local.by_type["firestore_database"]
+  project  = var.projects[each.value.scope.project]
+  role     = local.role[each.key]
+  member   = local.member[each.key]
+  condition {
+    title      = "lease-database-${each.value.scope.database}"
+    expression = "resource.name.startsWith(\"projects/${var.projects[each.value.scope.project]}/databases/${var.firestore_databases[each.value.scope.database].name}\")"
+  }
 }
 
 resource "google_storage_bucket_iam_member" "this" {
@@ -137,6 +156,8 @@ output "posture" {
     bucket_conditions        = [for b in google_storage_bucket_iam_member.this : one(b.condition[*].expression) if length(b.condition) > 0]
     service_account_bindings = [for b in google_service_account_iam_member.this : b.role]
     custom_roles             = length(google_project_iam_custom_role.this)
+    firestore_bindings       = length(google_project_iam_member.firestore)
+    firestore_conditions     = [for b in google_project_iam_member.firestore : one(b.condition[*].expression)]
     members                  = distinct(concat([for b in google_project_iam_member.this : b.member], [for b in google_storage_bucket_iam_member.this : b.member]))
   }
 }
