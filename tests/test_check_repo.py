@@ -58,7 +58,8 @@ class SensitiveTest(unittest.TestCase):
         text = ("projects/<N>/locations/global; projects/" + "0" * 12 + "; account " + "1" * 12 + "; "
                 "price 0.000232877 per GiB-hour; commit 659ffa0de138ac3d9293a1387317a6646c96acaa; "
                 "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a; "
-                "x@example.com; noreply@anthropic.com; pdr-deploy SA; 13 digits 1234567890123")
+                "x@example.com; noreply@anthropic.com; sa@pdr-test.example.invalid; a@b.test; "
+                "pdr-deploy SA; 13 digits 1234567890123")
         self.assertEqual(check_repo.sensitive_findings("f.md", text), [])
 
 

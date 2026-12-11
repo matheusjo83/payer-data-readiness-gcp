@@ -16,6 +16,7 @@ Copyright (c) 2026 Matheus Julio de Oliveira (notice kept in each file header).
 |---|---|---|---|---|---|---|
 | 2026-12-11 | `tools/security/patterns.py` | `tools/security/patterns.py` @ `11c345adf06981a7af3a1e9c9f207067efbde64c` | `main`, merged | AWS shapes replaced by GCP shapes; e-mail rule added; DETECT/REPLACE pairing kept | the same disclosure policy, proven structure | patterns are heuristic; new GCP identifier shapes need new rules |
 | 2026-12-11 | `tools/checks/check_repo.py` | `tools/checks/check_repo.py` @ `11c345adf06981a7af3a1e9c9f207067efbde64c` | `main`, merged | untracked files included; ASL and AWS environment rules removed; GCP workflow guards and status-line rule added | same checks, already tested in AWS | guards are textual, not a workflow parser (see `check_workflows.py`) |
+| 2026-12-11 | `tools/terraform/install.sh` | `tools/terraform/install.sh` @ `11c345adf06981a7af3a1e9c9f207067efbde64c` | `main`, merged | comments only; pinned SHA-256 values re-verified against the official checksum files | same toolchain and versions as AWS, for comparability | checksum files' own signatures not verified (kept limitation) |
 
 ## 2. Ideas and methods reused (no code copied)
 

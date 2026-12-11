@@ -1,0 +1,52 @@
+# Ordered pipeline steps for one campaign (ADR 0005). Each step runs one Cloud Run Job through the
+# Cloud Run connector and waits for it; a failed step stops the sequence and the result is
+# returned for the controller, which proceeds to export and destroy (doc 10 §2).
+# Job names come from user environment variables set by Terraform (STEPS, PROJECT, REGION).
+# The dbt mutual exclusion is the GCS lease held by the controller, not this definition.
+main:
+  params: [args]
+  steps:
+    - init:
+        assign:
+          - project: ${sys.get_env("PDR_PROJECT")}
+          - region: ${sys.get_env("PDR_REGION")}
+          - steps: ${text.split(sys.get_env("PDR_STEPS"), ",")}
+          - results: []
+    - run_steps:
+        for:
+          value: job
+          in: ${steps}
+          steps:
+            - run_job:
+                try:
+                  call: googleapis.run.v2.projects.locations.jobs.run
+                  args:
+                    name: ${"projects/" + project + "/locations/" + region + "/jobs/" + job}
+                    connector_params:
+                      timeout: 14400
+                  result: execution
+                retry:
+                  predicate: ${http.default_retry_predicate}
+                  max_retries: 1
+                  backoff:
+                    initial_delay: 10
+                    max_delay: 60
+                    multiplier: 2
+                except:
+                  as: e
+                  steps:
+                    - record_failure:
+                        assign:
+                          - results: ${list.concat(results, {"job": job, "status": "failed"})}
+                    - stop:
+                        return:
+                          status: failed
+                          failed_step: ${job}
+                          results: ${results}
+            - record_success:
+                assign:
+                  - results: ${list.concat(results, {"job": job, "status": "succeeded"})}
+    - done:
+        return:
+          status: succeeded
+          results: ${results}

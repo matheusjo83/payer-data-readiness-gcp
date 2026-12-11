@@ -13,7 +13,8 @@ REPLACE rule (asserted by tests/test_sanitize.py), so what the repository refuse
 sanitizer removes; REPLACE also covers shapes that only appear at run time.
 
 Placeholders that never match: numbers made of one repeated digit (`000000000000`), `<project>`,
-`PROJECT_ID`, `${...}` interpolations, `example.com` / `example.org` addresses.
+`PROJECT_ID`, `${...}` interpolations, `example.com` / `example.org` addresses and the RFC 2606
+reserved top-level domains `.invalid`, `.test`, `.example`.
 """
 
 import re
@@ -43,6 +44,7 @@ DETECT = {
     "PEM private key": re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"),
     "e-mail address": re.compile(
         r"\b[A-Za-z0-9._%+-]+@(?!(?:example\.(?:com|org|net)|users\.noreply\.github\.com|anthropic\.com)\b)"
+        r"(?![A-Za-z0-9.-]*\.(?:invalid|test|example)(?![A-Za-z0-9.-]))"
         r"(?![a-z0-9-]*\.?(?:iam\.)?gserviceaccount\.com)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
 }
 

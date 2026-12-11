@@ -1,0 +1,1363 @@
+{
+  "schema_version": 1,
+  "status": "Model for review (v0.2.0, offline). Nothing applied. Every permission name is [P] until confirmed with `gcloud iam list-testable-permissions` at G-08; predefined-role permission lists are [P] until confirmed with `gcloud iam roles describe`.",
+  "description": "Single source of truth for identities, custom roles and bindings (ADR 0003, 0007, 0010). Read by infra/terraform/modules/iam and wif, and by tools/iam/check_policy.py.",
+  "projects": {
+    "control": "permanent control project (state, registry, leases, evidence, registry of images, WIF, automation SAs, watchdog)",
+    "campaign": "temporary campaign project (ephemeral resources, runtime SAs)"
+  },
+  "buckets": {
+    "state": "control",
+    "evidence": "control",
+    "lakehouse": "campaign"
+  },
+  "github": {
+    "ref": "refs/heads/main",
+    "environments": {
+      "gcp-campaign": {
+        "service_account": "pdr-deploy",
+        "workflows": [
+          "campaign.yml"
+        ]
+      },
+      "gcp-campaign-run": {
+        "service_account": "pdr-run",
+        "workflows": [
+          "campaign.yml"
+        ]
+      },
+      "gcp-campaign-cleanup": {
+        "service_account": "pdr-cleanup",
+        "workflows": [
+          "campaign.yml",
+          "cleanup.yml"
+        ]
+      },
+      "gcp-audit": {
+        "service_account": "pdr-audit",
+        "workflows": [
+          "campaign.yml",
+          "cleanup.yml",
+          "audit.yml"
+        ]
+      },
+      "gcp-publish": {
+        "service_account": "pdr-publish",
+        "workflows": [
+          "publish.yml"
+        ]
+      }
+    }
+  },
+  "service_accounts": {
+    "pdr-deploy": {
+      "project": "control",
+      "kind": "automation",
+      "purpose": "create and update campaign resources (campaign Terraform root)"
+    },
+    "pdr-run": {
+      "project": "control",
+      "kind": "automation",
+      "purpose": "run pipeline jobs and workflows; write evidence"
+    },
+    "pdr-cleanup": {
+      "project": "control",
+      "kind": "automation",
+      "purpose": "destroy campaign resources (campaign destroy, cleanup execute)"
+    },
+    "pdr-audit": {
+      "project": "control",
+      "kind": "automation",
+      "purpose": "read-only inventory of both projects; cleanup plan and verify; residual audit"
+    },
+    "pdr-publish": {
+      "project": "control",
+      "kind": "automation",
+      "purpose": "push images to Artifact Registry"
+    },
+    "pdr-watchdog": {
+      "project": "control",
+      "kind": "control",
+      "purpose": "watchdog job runtime (no GitHub trust)"
+    },
+    "pdr-scheduler": {
+      "project": "control",
+      "kind": "control",
+      "purpose": "Cloud Scheduler caller of the watchdog job (no GitHub trust)"
+    },
+    "pdr-job-runtime": {
+      "project": "campaign",
+      "kind": "runtime",
+      "purpose": "pipeline Cloud Run Jobs run as this SA"
+    },
+    "pdr-api-runtime": {
+      "project": "campaign",
+      "kind": "runtime",
+      "purpose": "API Cloud Run service runs as this SA"
+    },
+    "pdr-workflow-runtime": {
+      "project": "campaign",
+      "kind": "runtime",
+      "purpose": "Workflows run as this SA"
+    }
+  },
+  "custom_roles": {
+    "pdrCampaignDeployer": {
+      "project": "campaign",
+      "title": "PDR campaign deployer",
+      "permissions": [
+        "cloudsql.backupRuns.get",
+        "cloudsql.backupRuns.list",
+        "cloudsql.databases.create",
+        "cloudsql.databases.get",
+        "cloudsql.databases.list",
+        "cloudsql.databases.update",
+        "cloudsql.instances.create",
+        "cloudsql.instances.get",
+        "cloudsql.instances.list",
+        "cloudsql.instances.update",
+        "cloudsql.users.create",
+        "cloudsql.users.list",
+        "cloudsql.users.update",
+        "compute.addresses.get",
+        "compute.addresses.list",
+        "compute.disks.create",
+        "compute.disks.get",
+        "compute.disks.list",
+        "compute.firewalls.create",
+        "compute.firewalls.get",
+        "compute.firewalls.list",
+        "compute.globalAddresses.create",
+        "compute.globalAddresses.createInternal",
+        "compute.globalAddresses.get",
+        "compute.globalAddresses.list",
+        "compute.globalAddresses.use",
+        "compute.globalOperations.get",
+        "compute.instances.create",
+        "compute.instances.get",
+        "compute.instances.list",
+        "compute.instances.setLabels",
+        "compute.instances.setMetadata",
+        "compute.instances.setServiceAccount",
+        "compute.networks.create",
+        "compute.networks.get",
+        "compute.networks.list",
+        "compute.networks.updatePolicy",
+        "compute.regionOperations.get",
+        "compute.subnetworks.create",
+        "compute.subnetworks.get",
+        "compute.subnetworks.list",
+        "compute.subnetworks.use",
+        "compute.subnetworks.useExternalIp",
+        "compute.zoneOperations.get",
+        "resourcemanager.projects.get",
+        "run.executions.get",
+        "run.executions.list",
+        "run.jobs.create",
+        "run.jobs.get",
+        "run.jobs.list",
+        "run.jobs.update",
+        "run.operations.get",
+        "run.operations.list",
+        "run.revisions.get",
+        "run.revisions.list",
+        "run.services.create",
+        "run.services.get",
+        "run.services.list",
+        "run.services.update",
+        "run.tasks.get",
+        "run.tasks.list",
+        "secretmanager.secrets.create",
+        "secretmanager.secrets.get",
+        "secretmanager.secrets.list",
+        "secretmanager.secrets.update",
+        "secretmanager.versions.add",
+        "secretmanager.versions.enable",
+        "secretmanager.versions.list",
+        "servicenetworking.services.addPeering",
+        "servicenetworking.services.get",
+        "storage.buckets.create",
+        "storage.buckets.get",
+        "storage.buckets.list",
+        "storage.buckets.update",
+        "storage.objects.get",
+        "storage.objects.list",
+        "workflows.executions.get",
+        "workflows.executions.list",
+        "workflows.operations.get",
+        "workflows.workflows.create",
+        "workflows.workflows.get",
+        "workflows.workflows.list",
+        "workflows.workflows.update"
+      ]
+    },
+    "pdrCampaignRunner": {
+      "project": "campaign",
+      "title": "PDR campaign runner",
+      "permissions": [
+        "cloudsql.instances.get",
+        "logging.logEntries.list",
+        "monitoring.timeSeries.list",
+        "resourcemanager.projects.get",
+        "run.executions.cancel",
+        "run.executions.get",
+        "run.executions.list",
+        "run.jobs.get",
+        "run.jobs.list",
+        "run.jobs.run",
+        "run.jobs.runWithOverrides",
+        "run.operations.get",
+        "run.operations.list",
+        "run.revisions.get",
+        "run.revisions.list",
+        "run.services.get",
+        "run.services.list",
+        "run.tasks.get",
+        "run.tasks.list",
+        "workflows.executions.cancel",
+        "workflows.executions.create",
+        "workflows.executions.get",
+        "workflows.executions.list",
+        "workflows.operations.get",
+        "workflows.workflows.get",
+        "workflows.workflows.list"
+      ]
+    },
+    "pdrCampaignCleaner": {
+      "project": "campaign",
+      "title": "PDR campaign cleaner",
+      "permissions": [
+        "cloudsql.backupRuns.delete",
+        "cloudsql.backupRuns.get",
+        "cloudsql.backupRuns.list",
+        "cloudsql.databases.delete",
+        "cloudsql.databases.get",
+        "cloudsql.databases.list",
+        "cloudsql.instances.delete",
+        "cloudsql.instances.get",
+        "cloudsql.instances.list",
+        "cloudsql.users.delete",
+        "cloudsql.users.list",
+        "compute.addresses.get",
+        "compute.addresses.list",
+        "compute.disks.delete",
+        "compute.disks.get",
+        "compute.disks.list",
+        "compute.firewalls.delete",
+        "compute.firewalls.get",
+        "compute.firewalls.list",
+        "compute.globalAddresses.delete",
+        "compute.globalAddresses.deleteInternal",
+        "compute.globalAddresses.get",
+        "compute.globalAddresses.list",
+        "compute.globalOperations.get",
+        "compute.instances.delete",
+        "compute.instances.get",
+        "compute.instances.list",
+        "compute.instances.stop",
+        "compute.networks.delete",
+        "compute.networks.get",
+        "compute.networks.list",
+        "compute.regionOperations.get",
+        "compute.subnetworks.delete",
+        "compute.subnetworks.get",
+        "compute.subnetworks.list",
+        "compute.zoneOperations.get",
+        "resourcemanager.projects.get",
+        "run.executions.cancel",
+        "run.executions.delete",
+        "run.executions.get",
+        "run.executions.list",
+        "run.jobs.delete",
+        "run.jobs.get",
+        "run.jobs.list",
+        "run.operations.get",
+        "run.operations.list",
+        "run.revisions.get",
+        "run.revisions.list",
+        "run.services.delete",
+        "run.services.get",
+        "run.services.list",
+        "run.tasks.get",
+        "run.tasks.list",
+        "secretmanager.secrets.delete",
+        "secretmanager.secrets.get",
+        "secretmanager.secrets.list",
+        "secretmanager.versions.list",
+        "servicenetworking.services.deleteConnection",
+        "servicenetworking.services.get",
+        "storage.buckets.delete",
+        "storage.buckets.get",
+        "storage.buckets.list",
+        "storage.objects.delete",
+        "storage.objects.get",
+        "storage.objects.list",
+        "workflows.executions.cancel",
+        "workflows.executions.get",
+        "workflows.executions.list",
+        "workflows.operations.get",
+        "workflows.workflows.delete",
+        "workflows.workflows.get",
+        "workflows.workflows.list"
+      ]
+    },
+    "pdrCampaignAuditor": {
+      "project": "campaign",
+      "title": "PDR campaign auditor (read-only)",
+      "permissions": [
+        "cloudsql.backupRuns.get",
+        "cloudsql.backupRuns.list",
+        "cloudsql.databases.get",
+        "cloudsql.databases.list",
+        "cloudsql.instances.get",
+        "cloudsql.instances.list",
+        "cloudsql.users.list",
+        "compute.addresses.get",
+        "compute.addresses.list",
+        "compute.disks.get",
+        "compute.disks.list",
+        "compute.firewalls.get",
+        "compute.firewalls.list",
+        "compute.globalAddresses.get",
+        "compute.globalAddresses.list",
+        "compute.globalOperations.get",
+        "compute.instances.get",
+        "compute.instances.list",
+        "compute.networks.get",
+        "compute.networks.list",
+        "compute.regionOperations.get",
+        "compute.subnetworks.get",
+        "compute.subnetworks.list",
+        "compute.zoneOperations.get",
+        "iam.roles.get",
+        "iam.roles.list",
+        "iam.serviceAccountKeys.list",
+        "iam.serviceAccounts.get",
+        "iam.serviceAccounts.list",
+        "logging.logEntries.list",
+        "logging.sinks.list",
+        "monitoring.alertPolicies.list",
+        "resourcemanager.projects.get",
+        "resourcemanager.projects.getIamPolicy",
+        "run.executions.get",
+        "run.executions.list",
+        "run.jobs.get",
+        "run.jobs.list",
+        "run.operations.get",
+        "run.operations.list",
+        "run.revisions.get",
+        "run.revisions.list",
+        "run.services.get",
+        "run.services.list",
+        "run.tasks.get",
+        "run.tasks.list",
+        "secretmanager.secrets.get",
+        "secretmanager.secrets.list",
+        "secretmanager.versions.list",
+        "servicenetworking.services.get",
+        "serviceusage.services.list",
+        "storage.buckets.get",
+        "storage.buckets.getIamPolicy",
+        "storage.buckets.list",
+        "storage.objects.get",
+        "storage.objects.list",
+        "workflows.executions.get",
+        "workflows.executions.list",
+        "workflows.operations.get",
+        "workflows.workflows.get",
+        "workflows.workflows.list"
+      ]
+    },
+    "pdrCampaignWatchdog": {
+      "project": "campaign",
+      "title": "PDR campaign watchdog",
+      "permissions": [
+        "cloudsql.instances.delete",
+        "cloudsql.instances.get",
+        "cloudsql.instances.list",
+        "compute.disks.get",
+        "compute.disks.list",
+        "compute.instances.delete",
+        "compute.instances.get",
+        "compute.instances.list",
+        "compute.instances.stop",
+        "compute.zoneOperations.get",
+        "logging.logEntries.list",
+        "resourcemanager.projects.get",
+        "run.executions.cancel",
+        "run.executions.get",
+        "run.executions.list",
+        "run.jobs.get",
+        "run.jobs.list",
+        "run.operations.get",
+        "run.operations.list",
+        "run.revisions.get",
+        "run.revisions.list",
+        "run.services.delete",
+        "run.services.get",
+        "run.services.list",
+        "run.tasks.get",
+        "run.tasks.list"
+      ]
+    },
+    "pdrCampaignJobRuntime": {
+      "project": "campaign",
+      "title": "PDR pipeline job runtime",
+      "permissions": [
+        "cloudsql.instances.connect",
+        "cloudsql.instances.get",
+        "run.executions.get",
+        "run.jobs.get",
+        "secretmanager.versions.access",
+        "storage.buckets.get",
+        "storage.objects.create",
+        "storage.objects.delete",
+        "storage.objects.get",
+        "storage.objects.list"
+      ]
+    },
+    "pdrCampaignApiRuntime": {
+      "project": "campaign",
+      "title": "PDR API service runtime",
+      "permissions": [
+        "cloudsql.instances.connect",
+        "cloudsql.instances.get",
+        "secretmanager.versions.access"
+      ]
+    },
+    "pdrCampaignWorkflowRuntime": {
+      "project": "campaign",
+      "title": "PDR Workflows runtime",
+      "permissions": [
+        "logging.logEntries.create",
+        "run.executions.get",
+        "run.executions.list",
+        "run.jobs.get",
+        "run.jobs.run",
+        "run.jobs.runWithOverrides",
+        "run.operations.get"
+      ]
+    },
+    "pdrControlAuditor": {
+      "project": "control",
+      "title": "PDR control auditor (read-only)",
+      "permissions": [
+        "artifactregistry.repositories.get",
+        "artifactregistry.repositories.list",
+        "cloudscheduler.jobs.get",
+        "cloudscheduler.jobs.list",
+        "iam.roles.get",
+        "iam.roles.list",
+        "iam.serviceAccountKeys.list",
+        "iam.serviceAccounts.get",
+        "iam.serviceAccounts.list",
+        "iam.workloadIdentityPoolProviders.get",
+        "iam.workloadIdentityPoolProviders.list",
+        "iam.workloadIdentityPools.get",
+        "iam.workloadIdentityPools.list",
+        "logging.logEntries.list",
+        "resourcemanager.projects.get",
+        "resourcemanager.projects.getIamPolicy",
+        "run.executions.list",
+        "run.jobs.get",
+        "run.jobs.list",
+        "serviceusage.services.list",
+        "storage.buckets.get",
+        "storage.buckets.getIamPolicy",
+        "storage.buckets.list"
+      ]
+    },
+    "pdrStateObjectUser": {
+      "project": "control",
+      "title": "PDR state objects under the granted prefixes",
+      "permissions": [
+        "storage.objects.create",
+        "storage.objects.delete",
+        "storage.objects.get"
+      ]
+    },
+    "pdrObjectReader": {
+      "project": "control",
+      "title": "PDR read objects",
+      "permissions": [
+        "storage.objects.get"
+      ]
+    },
+    "pdrBucketLister": {
+      "project": "control",
+      "title": "PDR list objects of a bucket",
+      "permissions": [
+        "storage.buckets.get",
+        "storage.objects.list"
+      ]
+    },
+    "pdrEvidenceCreator": {
+      "project": "control",
+      "title": "PDR create evidence objects (never overwrite or delete)",
+      "permissions": [
+        "storage.objects.create",
+        "storage.objects.get"
+      ]
+    },
+    "pdrWatchdogTrigger": {
+      "project": "control",
+      "title": "PDR trigger the watchdog job",
+      "permissions": [
+        "run.jobs.get",
+        "run.jobs.run"
+      ]
+    }
+  },
+  "predefined_roles": {
+    "_status": "[P] permission lists from the role reference, to confirm with `gcloud iam roles describe` at G-08; only the permissions relevant to the simulation are listed",
+    "roles/iam.serviceAccountUser": [
+      "iam.serviceAccounts.actAs",
+      "iam.serviceAccounts.get",
+      "iam.serviceAccounts.list",
+      "resourcemanager.projects.get"
+    ],
+    "roles/iam.workloadIdentityUser": [
+      "iam.serviceAccounts.getAccessToken",
+      "iam.serviceAccounts.getOpenIdToken",
+      "iam.serviceAccounts.get",
+      "iam.serviceAccounts.list"
+    ],
+    "roles/artifactregistry.writer": [
+      "artifactregistry.repositories.downloadArtifacts",
+      "artifactregistry.repositories.uploadArtifacts",
+      "artifactregistry.repositories.get",
+      "artifactregistry.tags.create",
+      "artifactregistry.tags.update",
+      "artifactregistry.dockerimages.get",
+      "artifactregistry.dockerimages.list"
+    ],
+    "roles/artifactregistry.reader": [
+      "artifactregistry.repositories.downloadArtifacts",
+      "artifactregistry.repositories.get",
+      "artifactregistry.dockerimages.get",
+      "artifactregistry.dockerimages.list"
+    ]
+  },
+  "bindings": [
+    {
+      "member": "pdr-deploy",
+      "role": "custom:pdrCampaignDeployer",
+      "scope": {
+        "type": "project",
+        "project": "campaign"
+      }
+    },
+    {
+      "member": "pdr-deploy",
+      "role": "roles/iam.serviceAccountUser",
+      "scope": {
+        "type": "service_account",
+        "service_account": "pdr-job-runtime"
+      }
+    },
+    {
+      "member": "pdr-deploy",
+      "role": "roles/iam.serviceAccountUser",
+      "scope": {
+        "type": "service_account",
+        "service_account": "pdr-api-runtime"
+      }
+    },
+    {
+      "member": "pdr-deploy",
+      "role": "roles/iam.serviceAccountUser",
+      "scope": {
+        "type": "service_account",
+        "service_account": "pdr-workflow-runtime"
+      }
+    },
+    {
+      "member": "pdr-deploy",
+      "role": "custom:pdrStateObjectUser",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      },
+      "prefixes": [
+        "campaigns/",
+        "registry/",
+        "leases/"
+      ]
+    },
+    {
+      "member": "pdr-deploy",
+      "role": "custom:pdrBucketLister",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      }
+    },
+    {
+      "member": "pdr-run",
+      "role": "custom:pdrCampaignRunner",
+      "scope": {
+        "type": "project",
+        "project": "campaign"
+      }
+    },
+    {
+      "member": "pdr-run",
+      "role": "custom:pdrEvidenceCreator",
+      "scope": {
+        "type": "bucket",
+        "bucket": "evidence"
+      },
+      "prefixes": [
+        "campaigns/"
+      ]
+    },
+    {
+      "member": "pdr-run",
+      "role": "custom:pdrBucketLister",
+      "scope": {
+        "type": "bucket",
+        "bucket": "evidence"
+      }
+    },
+    {
+      "member": "pdr-run",
+      "role": "custom:pdrObjectReader",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      },
+      "prefixes": [
+        "registry/",
+        "leases/"
+      ]
+    },
+    {
+      "member": "pdr-cleanup",
+      "role": "custom:pdrCampaignCleaner",
+      "scope": {
+        "type": "project",
+        "project": "campaign"
+      }
+    },
+    {
+      "member": "pdr-cleanup",
+      "role": "custom:pdrStateObjectUser",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      },
+      "prefixes": [
+        "campaigns/",
+        "registry/",
+        "leases/"
+      ]
+    },
+    {
+      "member": "pdr-cleanup",
+      "role": "custom:pdrBucketLister",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      }
+    },
+    {
+      "member": "pdr-cleanup",
+      "role": "custom:pdrObjectReader",
+      "scope": {
+        "type": "bucket",
+        "bucket": "evidence"
+      },
+      "prefixes": [
+        "campaigns/"
+      ]
+    },
+    {
+      "member": "pdr-audit",
+      "role": "custom:pdrCampaignAuditor",
+      "scope": {
+        "type": "project",
+        "project": "campaign"
+      }
+    },
+    {
+      "member": "pdr-audit",
+      "role": "custom:pdrControlAuditor",
+      "scope": {
+        "type": "project",
+        "project": "control"
+      }
+    },
+    {
+      "member": "pdr-audit",
+      "role": "custom:pdrObjectReader",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      },
+      "prefixes": [
+        "campaigns/",
+        "registry/",
+        "leases/",
+        "watchdog/"
+      ]
+    },
+    {
+      "member": "pdr-audit",
+      "role": "custom:pdrBucketLister",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      }
+    },
+    {
+      "member": "pdr-audit",
+      "role": "custom:pdrStateObjectUser",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      },
+      "prefixes": [
+        "leases/",
+        "registry/"
+      ]
+    },
+    {
+      "member": "pdr-audit",
+      "role": "custom:pdrObjectReader",
+      "scope": {
+        "type": "bucket",
+        "bucket": "evidence"
+      },
+      "prefixes": [
+        "campaigns/",
+        "audit/"
+      ]
+    },
+    {
+      "member": "pdr-audit",
+      "role": "custom:pdrEvidenceCreator",
+      "scope": {
+        "type": "bucket",
+        "bucket": "evidence"
+      },
+      "prefixes": [
+        "audit/"
+      ]
+    },
+    {
+      "member": "pdr-audit",
+      "role": "custom:pdrBucketLister",
+      "scope": {
+        "type": "bucket",
+        "bucket": "evidence"
+      }
+    },
+    {
+      "member": "pdr-publish",
+      "role": "roles/artifactregistry.writer",
+      "scope": {
+        "type": "artifact_repository",
+        "repository": "images"
+      }
+    },
+    {
+      "member": "pdr-watchdog",
+      "role": "custom:pdrCampaignWatchdog",
+      "scope": {
+        "type": "project",
+        "project": "campaign"
+      }
+    },
+    {
+      "member": "pdr-watchdog",
+      "role": "custom:pdrObjectReader",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      },
+      "prefixes": [
+        "registry/"
+      ]
+    },
+    {
+      "member": "pdr-watchdog",
+      "role": "custom:pdrStateObjectUser",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      },
+      "prefixes": [
+        "leases/",
+        "watchdog/"
+      ]
+    },
+    {
+      "member": "pdr-watchdog",
+      "role": "custom:pdrBucketLister",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      }
+    },
+    {
+      "member": "pdr-scheduler",
+      "role": "custom:pdrWatchdogTrigger",
+      "scope": {
+        "type": "run_job",
+        "job": "watchdog"
+      }
+    },
+    {
+      "member": "pdr-job-runtime",
+      "role": "custom:pdrCampaignJobRuntime",
+      "scope": {
+        "type": "project",
+        "project": "campaign"
+      }
+    },
+    {
+      "member": "pdr-api-runtime",
+      "role": "custom:pdrCampaignApiRuntime",
+      "scope": {
+        "type": "project",
+        "project": "campaign"
+      }
+    },
+    {
+      "member": "pdr-workflow-runtime",
+      "role": "custom:pdrCampaignWorkflowRuntime",
+      "scope": {
+        "type": "project",
+        "project": "campaign"
+      }
+    },
+    {
+      "member": "service-agent:campaign-run",
+      "role": "roles/artifactregistry.reader",
+      "scope": {
+        "type": "artifact_repository",
+        "repository": "images"
+      }
+    }
+  ],
+  "expectations": {
+    "_status": "Simulated (level S) by tools/iam/simulate.py. A pass proves only that the model is consistent; real 403s are level A (G-08).",
+    "deny": [
+      [
+        "pdr-deploy",
+        "resourcemanager.projects.setIamPolicy",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "resourcemanager.projects.setIamPolicy",
+        {
+          "project": "control",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "serviceusage.services.disable",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "cloudscheduler.jobs.pause",
+        {
+          "project": "control",
+          "type": "scheduler_job",
+          "name": "watchdog"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "run.jobs.update",
+        {
+          "project": "control",
+          "type": "run_job",
+          "name": "watchdog"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "iam.serviceAccounts.actAs",
+        {
+          "project": "control",
+          "type": "service_account",
+          "name": "pdr-watchdog"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "iam.serviceAccounts.actAs",
+        {
+          "project": "control",
+          "type": "service_account",
+          "name": "pdr-cleanup"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "iam.serviceAccountKeys.create",
+        {
+          "project": "control",
+          "type": "service_account",
+          "name": "pdr-deploy"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "guardrails/default.tfstate"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "bootstrap/default.tfstate"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "evidence",
+          "name": "campaigns/c1/report.json"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "cloudsql.instances.delete",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-run",
+        "run.jobs.create",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-run",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "evidence",
+          "name": "campaigns/c1/report.json"
+        }
+      ],
+      [
+        "pdr-run",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "evidence",
+          "name": "audit/forged.json"
+        }
+      ],
+      [
+        "pdr-run",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "storage.buckets.delete",
+        {
+          "project": "control",
+          "type": "bucket",
+          "bucket": "state"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "storage.buckets.delete",
+        {
+          "project": "control",
+          "type": "bucket",
+          "bucket": "evidence"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "evidence",
+          "name": "campaigns/c1/report.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "guardrails/default.tfstate"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "cloudscheduler.jobs.delete",
+        {
+          "project": "control",
+          "type": "scheduler_job",
+          "name": "watchdog"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "run.jobs.delete",
+        {
+          "project": "control",
+          "type": "run_job",
+          "name": "watchdog"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "iam.serviceAccounts.delete",
+        {
+          "project": "campaign",
+          "type": "service_account",
+          "name": "pdr-job-runtime"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "run.jobs.create",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "resourcemanager.projects.delete",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-audit",
+        "cloudsql.instances.delete",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-audit",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "evidence",
+          "name": "campaigns/c1/report.json"
+        }
+      ],
+      [
+        "pdr-publish",
+        "run.services.create",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-publish",
+        "artifactregistry.repositories.delete",
+        {
+          "project": "control",
+          "type": "artifact_repository",
+          "name": "images"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "cloudscheduler.jobs.update",
+        {
+          "project": "control",
+          "type": "scheduler_job",
+          "name": "watchdog"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "run.jobs.update",
+        {
+          "project": "control",
+          "type": "run_job",
+          "name": "watchdog"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "resourcemanager.projects.setIamPolicy",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "registry/c1.json"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "storage.buckets.delete",
+        {
+          "project": "campaign",
+          "type": "bucket",
+          "bucket": "lakehouse"
+        }
+      ],
+      [
+        "pdr-job-runtime",
+        "cloudsql.instances.delete",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-job-runtime",
+        "storage.objects.get",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "campaigns/c1/default.tfstate"
+        }
+      ],
+      [
+        "pdr-api-runtime",
+        "storage.objects.get",
+        {
+          "project": "campaign",
+          "type": "object",
+          "bucket": "lakehouse",
+          "name": "x.parquet"
+        }
+      ],
+      [
+        "pdr-workflow-runtime",
+        "run.jobs.create",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-scheduler",
+        "run.jobs.update",
+        {
+          "project": "control",
+          "type": "run_job",
+          "name": "watchdog"
+        }
+      ]
+    ],
+    "allow": [
+      [
+        "pdr-deploy",
+        "cloudsql.instances.create",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "iam.serviceAccounts.actAs",
+        {
+          "project": "campaign",
+          "type": "service_account",
+          "name": "pdr-job-runtime"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "campaigns/c1/default.tfstate"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "storage.objects.list",
+        {
+          "project": "control",
+          "type": "bucket",
+          "bucket": "state"
+        }
+      ],
+      [
+        "pdr-run",
+        "run.jobs.run",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-run",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "evidence",
+          "name": "campaigns/c1/report.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "cloudsql.instances.delete",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-audit",
+        "iam.serviceAccountKeys.list",
+        {
+          "project": "control",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-audit",
+        "cloudsql.instances.list",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-publish",
+        "artifactregistry.repositories.uploadArtifacts",
+        {
+          "project": "control",
+          "type": "artifact_repository",
+          "name": "images"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "cloudsql.instances.delete",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "storage.objects.get",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "registry/c1.json"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "leases/c1.json"
+        }
+      ],
+      [
+        "pdr-scheduler",
+        "run.jobs.run",
+        {
+          "project": "control",
+          "type": "run_job",
+          "name": "watchdog"
+        }
+      ],
+      [
+        "pdr-job-runtime",
+        "storage.objects.create",
+        {
+          "project": "campaign",
+          "type": "object",
+          "bucket": "lakehouse",
+          "name": "x.parquet"
+        }
+      ],
+      [
+        "pdr-workflow-runtime",
+        "run.jobs.run",
+        {
+          "project": "campaign",
+          "type": "project"
+        }
+      ]
+    ]
+  }
+}
