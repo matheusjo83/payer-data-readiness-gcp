@@ -7,6 +7,9 @@ revoked), offline studies (doc 29). Next: push, CI, the 14-point checklist, PR #
 tag v0.3.0; G-08 and S-01 cost reconciliation (read-only, from 2026-12-12T20:40Z and T22:42Z).
 **No GCP provisioning until a specific new authorization.**
 
+After v0.3.0 (main `8f7a94e`, tag `v0.3.0`, release published): local branch `v0.4.0-offline`
+(not pushed) with 0.4-03 evidence export and the bootstrap authorization package (doc 30).
+
 ## Where things are
 
 - Remote `origin` = github.com/matheusjo83/payer-data-readiness-gcp (public, MIT). `main` at

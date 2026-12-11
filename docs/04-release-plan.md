@@ -87,7 +87,7 @@ v0.2.0 security and operations review (owner's second brief §2–§4, done offl
 |---|---|---|
 | 0.4-01 | Campaign controller (`campaign.py`) with registry, cost meter and TTL, using 0.2-08..10 | all failure rows of doc 10 §2 simulated |
 | 0.4-02 | Inventory adapters per GCP service (API clients mocked) | request shapes tested; deletes send the assessed `etag` where the API accepts one (Cloud Run v2, Secret Manager) or `ifMetagenerationMatch` (GCS buckets) (doc 23 §4) |
-| 0.4-03 | Evidence export, outer package with upstream packages nested | sanitizer applied, SHA256SUMS |
+| 0.4-03 | Evidence export, outer package with upstream packages nested | sanitizer applied, SHA256SUMS | **done offline (A-09 §13)**: `tools/evidence/export.py` (sanitized text and `.gz` content, upstream nested unchanged, SHA256SUMS, deterministic archive; 3 tests). v0.3.0 export: 52 files; the 8 "project-number" replacements are Grype's 300 000 000 000 ns timeout (false positive), no identifier |
 | 0.4-04 | Emergency procedure scripted and rehearsed in dry-run | doc 11 §4 |
 
 ## v0.5.0 — Functional equivalence (local)
