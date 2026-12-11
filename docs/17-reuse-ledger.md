@@ -1,0 +1,37 @@
+# 17. Reuse ledger and licence review
+
+Status: living register (ADR 0011), 2026-12-11.
+
+Every artifact taken or adapted from another repository is listed here with its source, so effort
+and originality can be reported honestly (doc 13) and licences respected (ADR 0011, Q-05).
+`tools/checks/check_provenance.py` verifies that each copied file carries a provenance header
+naming the same source repository and commit.
+
+## 1. Copied or adapted code
+
+Source repository for every row: `matheusjo83/payer-data-readiness-aws`, licence **MIT**,
+Copyright (c) 2026 Matheus Julio de Oliveira (notice kept in each file header).
+
+| Date | Local file | Source path @ commit | Source state | Changes | Justification | GCP limitations |
+|---|---|---|---|---|---|---|
+| 2026-12-11 | `tools/security/patterns.py` | `tools/security/patterns.py` @ `11c345adf06981a7af3a1e9c9f207067efbde64c` | `main`, merged | AWS shapes replaced by GCP shapes; e-mail rule added; DETECT/REPLACE pairing kept | the same disclosure policy, proven structure | patterns are heuristic; new GCP identifier shapes need new rules |
+| 2026-12-11 | `tools/checks/check_repo.py` | `tools/checks/check_repo.py` @ `11c345adf06981a7af3a1e9c9f207067efbde64c` | `main`, merged | untracked files included; ASL and AWS environment rules removed; GCP workflow guards and status-line rule added | same checks, already tested in AWS | guards are textual, not a workflow parser (see `check_workflows.py`) |
+
+## 2. Ideas and methods reused (no code copied)
+
+| Date | Source | Path @ commit | What | How |
+|---|---|---|---|---|
+| 2026-12-11 | payer-data-readiness-aws | `docs/06-workload-contract.md` @ `1b8d7c1` | workload contract concept (`pdr-step`, interfaces table with a GCP column) | idea only |
+| 2026-12-11 | payer-data-readiness-aws | `cost/estimate.py` @ `1b8d7c1` | cost-model-with-snapshot idea and `--set` overrides | idea only; `tools/cost/estimate.py` written new |
+| 2026-12-11 | payer-data-readiness-aws | `docs/19`, `docs/20` @ `1b8d7c1` | lease requirements, validation levels S/P/M/A/C | method adapted to GCP |
+| 2026-12-11 | payer-data-readiness-aws | `AGENTS.md`, `docs/collaboration/*` @ `1b8d7c1` | collaboration protocol shape | adapted |
+
+## 3. Licence review (2026-12-11)
+
+| Component | Licence | Use here | Note |
+|---|---|---|---|
+| This repository | intended MIT (Q-11) | — | no `LICENSE` file until Q-11 is approved; the repository stays local and private meanwhile |
+| Upstream `payer-data-readiness` | MIT | read-only reference, pinned | nothing copied |
+| `payer-data-readiness-aws` | MIT | copies listed in §1 | notice kept per file |
+| Python standard library | PSF | all tools and tests | — |
+| Google price pages (snapshots) | Google site terms | text snapshots kept as evidence of the prices used | factual data with source URL and date; not redistributed as a product |

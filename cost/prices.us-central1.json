@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "region": "us-central1",
+  "currency": "USD",
+  "basis": "Gross public on-demand list price, before free tier, credits, committed use discounts and taxes.",
+  "retrieved_on": "2026-12-11",
+  "retrieved_how": "Unauthenticated HTTPS GET of the public pricing pages; HTML converted to text; text snapshots and SHA-256 sums in docs/evidence/v0.1.0/price-snapshots/. The pages render the us-central1 table by default; other regions are loaded by a selector and were NOT extracted.",
+  "prices": {
+    "cloudsql_ent_vcpu_hour": {
+      "value": 0.0413, "unit": "vCPU-hour",
+      "source": "https://cloud.google.com/sql/pricing",
+      "snapshot": "sql_pricing.txt", "status": "confirmed-official-page",
+      "note": "Cloud SQL Enterprise edition, general purpose, zonal (non-HA)"
+    },
+    "cloudsql_ent_mem_gib_hour": {
+      "value": 0.007, "unit": "GiB-hour",
+      "source": "https://cloud.google.com/sql/pricing",
+      "snapshot": "sql_pricing.txt", "status": "confirmed-official-page"
+    },
+    "cloudsql_ssd_gib_hour": {
+      "value": 0.000232877, "unit": "GiB-hour",
+      "source": "https://cloud.google.com/sql/pricing",
+      "snapshot": "sql_pricing.txt", "status": "confirmed-official-page",
+      "note": "SSD storage capacity, zonal; billed for provisioned capacity while the instance exists"
+    },
+    "cloudsql_backup_gib_hour": {
+      "value": 0.000109589, "unit": "GiB-hour",
+      "source": "https://cloud.google.com/sql/pricing",
+      "snapshot": "sql_pricing.txt", "status": "confirmed-official-page"
+    },
+    "cloudsql_db_g1_small_hour": {
+      "value": 0.035, "unit": "instance-hour",
+      "source": "https://cloud.google.com/sql/pricing",
+      "snapshot": "sql_pricing.txt", "status": "confirmed-official-page",
+      "note": "Shared core, 1.7 GiB, not covered by the SLA; listed for comparison only"
+    },
+    "run_vcpu_second": {
+      "value": 0.000018, "unit": "vCPU-second",
+      "source": "https://cloud.google.com/run/pricing",
+      "snapshot": "run_pricing.txt", "status": "confirmed-official-page",
+      "note": "Jobs and services with instance-based billing, us-central1"
+    },
+    "run_mem_gib_second": {
+      "value": 0.000002, "unit": "GiB-second",
+      "source": "https://cloud.google.com/run/pricing",
+      "snapshot": "run_pricing.txt", "status": "confirmed-official-page"
+    },
+    "gcs_standard_gib_hour": {
+      "value": 0.000027397, "unit": "GiB-hour",
+      "source": "https://cloud.google.com/storage/pricing",
+      "snapshot": "gcs.txt", "status": "confirmed-official-page",
+      "note": "Standard, regional. Soft-deleted and noncurrent objects are billed at the same rate."
+    },
+    "gcs_class_a_per_1000": {
+      "value": 0.005, "unit": "1,000 operations",
+      "source": "https://cloud.google.com/storage/pricing",
+      "snapshot": "gcs.txt", "status": "confirmed-official-page"
+    },
+    "gcs_class_b_per_1000": {
+      "value": 0.0004, "unit": "1,000 operations",
+      "source": "https://cloud.google.com/storage/pricing",
+      "snapshot": "gcs.txt", "status": "confirmed-official-page"
+    },
+    "ar_storage_gib_hour": {
+      "value": 0.000136986, "unit": "GiB-hour",
+      "source": "https://cloud.google.com/artifact-registry/pricing",
+      "snapshot": "artifact-registry_pricing.txt", "status": "confirmed-official-page",
+      "note": "Above the 0.5 GiB-month free allowance per billing account, which is NOT assumed here"
+    },
+    "logging_ingest_gib": {
+      "value": 0.50, "unit": "GiB",
+      "source": "https://cloud.google.com/stackdriver/pricing",
+      "snapshot": "stackdriver_pricing.txt", "status": "confirmed-official-page",
+      "note": "First 50 GiB per project per month free; NOT assumed here"
+    },
+    "secret_version_hour": {
+      "value": 0.000082192, "unit": "active version-hour",
+      "source": "https://cloud.google.com/secret-manager/pricing",
+      "snapshot": "secret-manager_pricing.txt", "status": "confirmed-official-page",
+      "note": "Above 6 free versions per billing account, NOT assumed"
+    },
+    "secret_access_per_10000": {
+      "value": 0.03, "unit": "10,000 access operations",
+      "source": "https://cloud.google.com/secret-manager/pricing",
+      "snapshot": "secret-manager_pricing.txt", "status": "confirmed-official-page"
+    },
+    "scheduler_job_day": {
+      "value": 0.003225806, "unit": "job-day",
+      "source": "https://cloud.google.com/scheduler/pricing",
+      "snapshot": "scheduler_pricing.txt", "status": "confirmed-official-page",
+      "note": "USD 0.10 per job per 31 days; a paused job is billed; 3 free jobs per billing account NOT assumed"
+    },
+    "workflows_internal_per_1000": {
+      "value": 0.01, "unit": "1,000 internal steps",
+      "source": "https://cloud.google.com/workflows/pricing",
+      "snapshot": "workflows_pricing.txt", "status": "confirmed-official-page"
+    },
+    "workflows_external_per_1000": {
+      "value": 0.025, "unit": "1,000 external steps",
+      "source": "https://cloud.google.com/workflows/pricing",
+      "snapshot": "workflows_pricing.txt", "status": "confirmed-official-page"
+    },
+    "internet_egress_gib": {
+      "value": 0.12, "unit": "GiB",
+      "source": "https://cloud.google.com/vpc/network-pricing",
+      "snapshot": "vpc_network-pricing.txt", "status": "confirmed-official-page",
+      "note": "Premium Tier to North America, first paid tier; any free allowance NOT assumed"
+    },
+    "external_ipv4_vm_hour": {
+      "value": 0.005, "unit": "address-hour",
+      "source": "https://cloud.google.com/vpc/network-pricing",
+      "snapshot": "vpc_network-pricing.txt", "status": "confirmed-official-page",
+      "note": "Only used by the Compute Engine alternative"
+    },
+    "nat_gateway_vm_hour": {
+      "value": 0.0014, "unit": "VM-hour (up to 32 VMs)",
+      "source": "https://cloud.google.com/nat/pricing",
+      "snapshot": "nat.txt", "status": "confirmed-official-page",
+      "note": "Not used by the proposed design; listed to price the rejected alternative"
+    },
+    "nat_processed_gib": {
+      "value": 0.045, "unit": "GiB",
+      "source": "https://cloud.google.com/nat/pricing",
+      "snapshot": "nat.txt", "status": "confirmed-official-page"
+    }
+  },
+  "not_extracted": [
+    "us-east1 prices for every service (region selector is client-side)",
+    "Compute Engine E2 machine prices (table not present in the static HTML)",
+    "Cloud SQL charge for a public IPv4 address (the design uses private IP only)",
+    "Artifact Analysis vulnerability scanning price",
+    "Cloud Healthcare API prices (not part of the proposed design)"
+  ]
+}

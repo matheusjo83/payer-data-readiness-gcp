@@ -1,0 +1,92 @@
+# 10. Campaign lifecycle, lease and Terraform state
+
+Status: accepted design (ADR 0008, brief §5), revised 2026-12-11. Offline implementation from
+v0.2.0 in `lifecycle/pdr_lifecycle/`. Labels as in document 03.
+
+## 1. Flow
+
+| # | Stage | Identity | Blocks on |
+|---|---|---|---|
+| 1 | Preflight: release gate, region, project IDs, inventory of the campaign project empty of foreign resources, inputs staged with SHA-256 | audit | any mismatch |
+| 2 | Authorization check: the approval record for this campaign ID exists in `docs/05-approvals.md` at the commit being run; GitHub environment approval | — | missing approval |
+| 3 | Cost estimate: `tools/cost/estimate.py` for this campaign's parameters ≤ the authorized amount | — | non-zero exit |
+| 4 | Lease acquisition (section 3) | deploy | lease held |
+| 5 | Registry entry `registry/<deployment_id>.json` (`active`, `expires_at`, commit, run ID) | deploy | write precondition fails |
+| 6 | `terraform plan` (campaign root, state `campaigns/<deployment_id>/`) saved as artifact, digest recorded | deploy | destroy or replace of anything outside the campaign |
+| 7 | Deploy (`apply` of the saved plan) | deploy | — |
+| 8 | Smoke test | run | failure → go to 12 |
+| 9 | Functional tests (upstream checks through the adapters) | run | failure recorded, continue to 12 |
+| 10 | Benchmark (C1: none or minimal) | run | — |
+| 11 | Failure tests (C1: one) | run | — |
+| 12 | Evidence export: copy to the evidence bucket, download to the runner, verify SHA-256 **outside GCP** | run | export failure → keep resources, alert, cleanup waits for the TTL rule |
+| 13 | Destroy: `terraform destroy` then label- and registry-scoped sweep of service-created leftovers | cleanup | — |
+| 14 | Residual audit, per service (section 4) | audit | any unknown → not `audited-clean` |
+| 15 | Cost reconciliation after billing data settles (24–48 h, never sooner) | audit | — |
+| 16 | Lease release | cleanup | — |
+| 17 | Final report | — | — |
+
+Every resource carries labels `pdr_project=payer-data-readiness`, `pdr_deployment_id`,
+`pdr_expires_at` (epoch seconds), `pdr_campaign`. Labels are for inventory and cost; ownership
+needs registry + state + labels to agree (document 07).
+
+## 2. Failure handling
+
+| Event | Behaviour |
+|---|---|
+| Preflight or authorization fails | Stop before the lease; nothing to clean |
+| Partial deploy | Continue at 12 with whatever exists; destroy uses state plus sweep |
+| Smoke, benchmark or failure test fails | Record, continue at 12 |
+| Manual cancel, runner loss, timeout, auth loss | GitHub `always()` steps are attempted but **not relied on**: the independent `cleanup.yml` (manual or scheduled) and the watchdog (GCP-side, no GitHub dependency) recover |
+| Operational target reached (C1: USD 3.00, meter from elapsed time × priced rate) | Stop new work, go to 12; export, destroy and cleanup continue inside the emergency margin (C1: USD 2.00, Q-08) |
+| Emergency margin exhausted | Cleanup still continues (a needed cleanup is never stopped for cost); the overrun is recorded as an incident (ADR 0012) |
+| Export fails | Resources holding evidence are not destroyed; watchdog acts only on billable compute and databases after the TTL **and** a 2-hour grace, and only after it copies what it can [H] |
+| Partial destroy | Registry stays `destroying`; next cleanup run resumes idempotently |
+| Audit fails | Status `audit-incomplete`; never `audited-clean` |
+
+## 3. Lease (mutual exclusion of campaign, cleanup and watchdog)
+
+Object `leases/<deployment_id>.json` in the control project's state bucket.
+
+- **Acquire:** write with `ifGenerationMatch=0` (only if absent) [D: 412 if a live version exists].
+- **Renew / take over / release:** read the object and its generation, write with
+  `ifGenerationMatch=<generation>` [D: strongly consistent read-after-write]. Release is an
+  overwrite to `released`, never a delete (no SA gets `objects.delete` on `leases/`).
+- **Content:** holder kind (campaign / cleanup / watchdog), deployment ID, GitHub run ID or
+  execution ID, holder nonce, generation observed, `acquired_at`, `heartbeat_at`, `expires_at`.
+- **Heartbeat:** every 60 s by conditional write; a lost precondition means the lease was taken:
+  the holder **stops issuing new destructive calls immediately**.
+- **Fencing:** GCS generation numbers are monotonic per object, so the generation acts as a fencing
+  token **for writes to the lease and registry objects**. GCP resource APIs (Cloud SQL, Cloud Run)
+  do not accept a fencing token [H], so a stale holder could still complete a delete it had already
+  issued. Mitigation: every destructive call is preceded by a lease check, calls are short, and
+  long-running operations already started are recorded in the registry (`operations[]`) so the next
+  holder waits for them instead of re-issuing them.
+- **Expiry is not authorization:** takeover requires the lease expired **and** the holder inactive
+  (GitHub run finished or cancelled, or the watchdog execution ended) **and** the registry state
+  allows it.
+- **Tests (offline, fake GCS implementing the documented precondition semantics):** concurrent
+  acquire, stale renew, takeover of a dead holder, refused takeover of a live one, lost connectivity
+  during heartbeat, resumed old process, abrupt kill. A real conditional-write test is level A
+  (authorization G-08).
+
+## 4. Residual audit inventory (per service, filtered by project and label)
+
+Cloud Run jobs, executions, services, revisions; Cloud SQL instances, **backups retained after
+deletion**, operations in progress; Workflows and executions; Cloud Scheduler jobs; GCS buckets,
+objects, soft-deleted objects; Artifact Registry (control project, not deleted); Secret Manager
+secrets and versions; VPC networks, subnets, PSA ranges and peering, firewall rules, addresses;
+Compute Engine VMs and disks (G-A control); Logging sinks and log buckets; Monitoring alert policies.
+A service that cannot be listed makes the audit **incomplete**, never clean.
+
+## 5. Terraform and state
+
+| Root | State location | Applied by | Destroyable by campaign workflows |
+|---|---|---|---|
+| `bootstrap` | local first, then migrated to `gs://<state>/bootstrap/` (gate G-06) | owner, locally | **no** |
+| `guardrails` (SAs, WIF, custom roles, watchdog, buckets' IAM) | `gs://<state>/guardrails/` | owner or a reviewed workflow | **no** |
+| `campaign` | `gs://<state>/campaigns/<deployment_id>/` | deploy / cleanup SAs | yes, its own prefix only |
+
+The `gcs` backend supports state locking [D]; the bucket has object versioning (recommended by the
+backend documentation [D]) and soft delete. Terraform, providers, TFLint, Checkov and actions are
+pinned; never versioned: state, binary plans, credentials, billing identifiers. Any backend change,
+import or migration needs its own authorization.

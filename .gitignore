@@ -1,0 +1,34 @@
+# Terraform state, plans and caches: never versioned
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan*
+.terraform/
+.terraform.lock.hcl.bak
+crash.log
+.terraform.tfstate.lock.info
+*.tfplan.json
+# Local variable and backend files may hold project IDs or bucket names (supplied at run time)
+terraform.tfvars
+*.auto.tfvars
+*.tfvars.json
+*.backend.hcl
+backend.hcl
+# Credentials and local config
+*.json.key
+*-key.json
+credentials*.json
+gha-creds-*.json
+.env
+.env.*
+# Tooling and build
+.tools/
+.build/
+.upstream/
+__pycache__/
+*.pyc
+.venv/
+data/
+# Local run outputs (sanitized evidence is copied into docs/evidence/ explicitly)
+results/
+out/

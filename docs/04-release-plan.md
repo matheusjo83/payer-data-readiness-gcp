@@ -1,0 +1,115 @@
+# 04. Release plan and backlog
+
+Status: revised 2026-12-11 after the owner's approval brief. The version structure v0.1.0 →
+v1.0.0 is kept. "Auth" names the gate in document 05 each item needs beyond the current
+authorizations (A-02 G-00 local, A-03 v0.2.0 offline). Size: S (≤ ½ day), M (1–2 days), L (> 2
+days) [E].
+
+**Structural change (justified).** The brief requires offline evidence that shutdown and recovery
+mechanisms are implemented and tested before the first authenticated campaign (§5), and authorizes
+"security and control components that can be tested locally" in v0.2.0 (§14). The lease, the
+cleanup core (plan/execute/verify) and the watchdog decision logic therefore move from v0.4.0 to
+v0.2.0 (items 0.2-08..0.2-10); v0.4.0 keeps the campaign controller, evidence export and their
+integration. The GCP parts of the spikes (brief §4) are added to v0.7.0 with their own gate, and
+the minimal real cleanup validation (brief §5) precedes any experimental load.
+
+## v0.1.0 — Discovery and foundation
+
+| ID | Item | Acceptance | Auth | Status |
+|---|---|---|---|---|
+| 0.1-01 | Upstream analysis and baseline | doc 00, 02, `upstream.lock` | Q-01 | done (approved) |
+| 0.1-02 | AWS analysis (read-only), reuse ledger | doc 00 §2–3, doc 17 | — | done |
+| 0.1-03 | Architecture alternatives and proposal | doc 03 | Q-04 | done (conditionally approved) |
+| 0.1-04 | ADRs 0001–0009 (+ 0010–0012 after decisions) | `docs/adr/` | Q-04 | done |
+| 0.1-05 | Cost model, estimator, tests | `tools/cost` | Q-07 | done |
+| 0.1-06 | Security, WIF, lifecycle, cleanup designs; no-organization revision; threat model | docs 07, 10, 11, 12, 18 | Q-03 | done |
+| 0.1-07 | Equivalence method, test strategy, article method | docs 08, 09, 13 | — | done |
+| 0.1-08 | Collaboration files, status, approvals register | AGENTS, CLAUDE, HANDOFF, WORK_LOG | — | done |
+| 0.1-09 | Repository checks: JSON, links, identifiers/secrets, licence and provenance | `tools/checks/`, tests | — | done (G-00) |
+| 0.1-10 | First local commit | checks green, ignored files reviewed | A-02 | done |
+| 0.1-11 | Remote repository creation, push, branch protection, licence file | repo exists, `main` protected | **G-00 remainder**, Q-11 | blocked |
+
+## v0.2.0 — Infrastructure as Code and control components (offline)
+
+| ID | Item | Acceptance | Auth |
+|---|---|---|---|
+| 0.2-01 | Pinned toolchain installer (Terraform, TFLint) with SHA-256 checksums into `.tools/` | `tools/terraform/install.sh`; mismatch aborts | — |
+| 0.2-02 | Modules network, cloudsql, run-job, run-service, gcs-bucket, registry, secrets, workflows, watchdog, wif, iam, compute-vm; roots bootstrap, guardrails, campaign | `terraform fmt -check`, `validate` without backend, `terraform test` with mock providers | — |
+| 0.2-03 | Profiles `c1-smoke`, `c2-benchmark`, `control-g-a` mapped to cost-model parameters | profile ↔ cost parameter test | — |
+| 0.2-04 | IAM policy model `infra/iam/policy.json` + static checker + mutation tests + simulated negative permission tests | ≥ 1 mutation per guardrail detected; every negative case denied | — |
+| 0.2-05 | Terraform security policy check (no keys, no public IP, no public members, explicit runtime SA, labels, region) | `tools/checks/check_terraform.py` + tests | — |
+| 0.2-06 | WIF attribute condition and bindings generated from the policy model; offline claim-evaluation tests | positive and negative claim sets | — |
+| 0.2-07 | FinOps revision: cumulative ledger, budget lines summing to 50, hour/day/30-day/duty-cycle/idle/forgotten/failure scenarios, credits reporting, cost categories | estimator tests | — |
+| 0.2-08 | Lease on GCS generation preconditions (copied from AWS with provenance, `GCSStore`) | concurrency, renewal, expiry, release, abandoned recovery, races, stale holder | — |
+| 0.2-09 | Cleanup plan/execute/verify on a fake inventory | idempotence, partial provisioning, interrupted campaign, ownership divergence, protected resources | — |
+| 0.2-10 | Watchdog decision logic, dry-run default, hard age cap | false-positive and forged-registry tests | — |
+| 0.2-11 | Sanitizer with GCP patterns (adapted from AWS) | every detected kind replaced | — |
+| 0.2-12 | CI workflow (offline checks only) and infrastructure workflow **templates** outside `.github/workflows/` | workflow checker: no OIDC in CI, templates `workflow_dispatch` only, environments, actions by SHA | — |
+| 0.2-13 | Licence, secrets and provenance checks in CI | `tools/checks/` | — |
+
+## v0.3.0 — Application and data adapters, offline parts of the spikes
+
+| ID | Item | Acceptance | Auth |
+|---|---|---|---|
+| 0.3-01 | Fetch pinned upstream read-only; resolve image digests | lock completed | — |
+| 0.3-02 | **S-01 offline:** DuckLake data path (bearer token vs gcsfuse) against fake-gcs-server | decision record; HMAC only with Q-06 | — |
+| 0.3-03 | `pdr-step` and docker shim with a GCP backend (Cloud Run Admin API mocked) | upstream steps run unchanged locally | — |
+| 0.3-04 | **S-02 offline:** Cloud SQL adaptations, non-superuser slot drill on PostgreSQL 16 + wal2json | drill passes with a non-superuser role | — |
+| 0.3-05 | **S-03 offline:** API stack as a multi-container definition; failure-check adapter | local run of API checks | — |
+| 0.3-06 | Images (pipeline, api, legacy-db stand-in) with SBOM and scan | images CI green, offline | — |
+| 0.3-07 | Workflows definition + local harness | steps, retries, exclusion simulated | — |
+
+## v0.4.0 — Lifecycle integration and evidence (offline)
+
+| ID | Item | Acceptance |
+|---|---|---|
+| 0.4-01 | Campaign controller (`campaign.py`) with registry, cost meter and TTL, using 0.2-08..10 | all failure rows of doc 10 §2 simulated |
+| 0.4-02 | Inventory adapters per GCP service (API clients mocked) | request shapes tested |
+| 0.4-03 | Evidence export, outer package with upstream packages nested | sanitizer applied, SHA256SUMS |
+| 0.4-04 | Emergency procedure scripted and rehearsed in dry-run | doc 11 §4 |
+
+## v0.5.0 — Functional equivalence (local)
+
+| ID | Item | Acceptance |
+|---|---|---|
+| 0.5-01 | Equivalence harness (upstream reference + repeat control vs adapted) in free CI | report per case |
+| 0.5-02 | Matrix of doc 08 filled for the local level | every row classified, negatives kept |
+| 0.5-03 | Local 1x benchmark for timing priors of C1 | durations feed the cost model |
+
+## v0.6.0 — Security and operational readiness (GitHub configuration)
+
+| ID | Item | Auth |
+|---|---|---|
+| 0.6-01 | Workflows promoted from templates only at their gates | per gate |
+| 0.6-02 | Environments and rulesets applied | G-00 remainder |
+| 0.6-03 | Negative and mutation tests for workflows extended to every template | — |
+
+## v0.7.0 — Cloud validation preparation (each step separately authorized)
+
+| ID | Item | Auth |
+|---|---|---|
+| 0.7-01 | Projects created (no organization), billing linked, budgets, default network removed | G-04 |
+| 0.7-02 | Bootstrap apply (state bucket, then migration) | G-05, G-06 |
+| 0.7-03 | WIF pool/provider + isolated OIDC check with negative cases; retirement of the test identity | G-07 |
+| 0.7-04 | Guardrails apply (SAs, custom roles); level-A negative tests (403s), cross-project isolation tests | G-08, G-09, G-10 |
+| 0.7-05 | Image publication by digest | G-12 |
+| 0.7-06 | Watchdog in dry-run on GCP, then act on a disposable resource; emergency procedure rehearsed | G-11 |
+| 0.7-07 | **Minimal real cleanup validation** (one disposable resource, plan/execute/verify) | G-11 |
+| 0.7-08 | **Spikes S-01..S-03 on GCP** (each its own authorization, "spikes" line USD 7.00) | G-14 |
+| 0.7-09 | Updated C1 estimate from local timings | G-13 |
+
+## v0.8.0 — Controlled cloud campaigns
+
+| ID | Item | Auth |
+|---|---|---|
+| 0.8-01 | C1 (doc 14): plan, apply, smoke, minimal functional checks, export, destroy, audit | G-10, G-13 |
+| 0.8-02 | Cost reconciliation (after billing settles) | — |
+| 0.8-03 | G-A control run at 1x | G-14, Q-14 |
+| 0.8-04 | Performance and scalability campaigns (progressive, line USD 15.00) | G-14 each |
+| 0.8-05 | Failure, recovery and cleanup campaigns (line USD 10.00) | G-14 each |
+
+## v1.0.0 — Reproducible GCP implementation
+
+Consolidated documentation, reproduction instructions, limitations, results and article material;
+release under G-15. No definitive comparative conclusion before equivalent campaigns ran on each
+cloud.

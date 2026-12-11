@@ -1,0 +1,4152 @@
+Network pricing | Google Cloud
+Page Contents
+All networking pricing
+This page describes pricing for networking products.
+Virtual Private Cloud
+The following prices are applied both during and after the Google Cloud Free Trial period. During the Free Trial period, these prices are charged against the Free Trial credit amount.
+General network pricing information
+Data transfer
+Data transfer can be traffic coming into a Google Cloud resource (e.g. VM), leaving Google Cloud region out into the internet, or in between two resources within Google Cloud.
+A region is a set of buildings operated by Google in a geographic location, such as a data center campus. Traffic can travel as follows:
+Within the set of buildings at the location, which always used Google's network (intra-zone and intra-region pricing)
+To another building operated by Google in another location, which always used Google's network (inter-region pricing)
+To a location not operated by Google over a Cloud Interconnect connection (Cloud Interconnect pricing)
+To a location not operated by Google not over a Cloud Interconnect connection (internet data transfer out pricing)
+Premium Tier
+The Network Service Tiers Premium Tier leverages Google's premium backbone to carry traffic to and from your external users. The public internet is usually only used between the user and the closest Google network ingress point.
+Standard Tier
+The Network Service Tiers Standard Tier leverages the public internet to carry traffic between your services and your users. While using the public internet provides a lower quality of service, it is more economical than Premium Tier.
+Inbound data transfer pricing
+ | 
+Traffic type | 
+Price
+ | 
+Inbound data transfer | 
+No charge for inbound data transfer. However there may be a charge for resource that processes data. Services that process inbound data are as follows:
+Load balancers
+Cloud NAT
+Protocol forwarding
+Responses to requests count as data transfer out and are charged.
+VM-VM data transfer pricing within Google Cloud
+This section covers traffic that leaves a Google Cloud VM and travels to another Google Cloud VM. The cost is attributed to the project of the VM that is sending the traffic. This pricing affects Compute Engine VMs, Google Kubernetes Engine (GKE) nodes, and VMs running App Engine flexible environment.
+The following prices are applied both during and after the Google Cloud Free Trial period. During the Free Trial period, these prices are charged against the Free Trial credit amount.
+Intra-zone/Inter-zone data transfer
+VM-to-VM data transfer when the source and destination VM are in different zones of the same Google Cloud region.
+ | 
+Traffic type | 
+Price
+ | 
+Data transfer to the same Google Cloud zone when using the internal IPv4 addresses or any IPv6 addresses within the same VPC network1 | 
+No charge
+ | 
+Data transfer to a different Google Cloud zone in the same Google Cloud region when using the internal or external IP addresses within the same VPC network1 (per GiB)
+Note: All traffic to and from external IPv4 addresses leaves the zone - regardless of the destination. | 
+$0.01
+ | 
+Data transfer to the same or different Google Cloud zone when using external IPv4 addresses or external IPv6 addresses between different VPC networks. | 
+Internet data transfer rates (see below)
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+1The prices are used regardless of network or subnet. The price for traffic within a zone using internal IP addresses is the same even if the traffic is to a different subnet or network. The price on traffic between zones in the same region is the same if the two instances are in the same subnet, different subnets, or different networks. Pricing is the same whether the instances are in a VPC network or a legacy network.
+Inter-region data transfer
+VM-to-VM data transfer when the source and destination VMs are in different Google Cloud regions. All prices are per GiB in USD.
+ | 
+Location of VM or Google Cloud service | 
+North America | 
+Europe | 
+Asia3 | 
+Indonesia | 
+Oceania2 | 
+Middle East | 
+South America | 
+Africa
+ | 
+North America | $0.02 | $0.05 | $0.08 | $0.10 | $0.10 | $0.11 | $0.14 | $0.11
+ | 
+Europe | $0.05 | $0.02 | $0.08 | $0.10 | $0.10 | $0.11 | $0.14 | $0.11
+ | 
+Asia3 | $0.08 | $0.08 | $0.08 | $0.10 | $0.10 | $0.11 | $0.14 | $0.11
+ | 
+Indonesia | $0.10 | $0.10 | $0.10 | 
+N/A | $0.08 | $0.11 | $0.14 | $0.14
+ | 
+Bangkok | $0.08 | $0.08 | $0.08 | $0.10 | $0.10 | $0.18 | $0.14 | $0.18
+ | 
+Oceania2 | $0.10 | $0.10 | $0.10 | $0.08 | $0.08 | $0.11 | $0.14 | $0.14
+ | 
+Middle East | $0.11 | $0.11 | $0.11 | $0.11 | $0.11 | $0.08 | $0.14 | $0.11
+ | 
+South America | $0.14 | $0.14 | $0.14 | $0.14 | $0.14 | $0.14 | $0.14 | $0.14
+ | 
+Africa | $0.11 | $0.11 | $0.11 | $0.14 | $0.14 | $0.11 | $0.14 | $0.08
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+2Oceania includes Australia, New Zealand, and surrounding Pacific Ocean islands such as Papua New Guinea and Fiji. This region excludes Hawaii.
+3Includes all regions in Asia except Indonesia and Bangkok
+VM-to-Google service
+This section covers traffic that leaves a Google Cloud VM and travels to a Google service. The cost is attributed to the project of the VM that is sending the traffic. This pricing affects Compute Engine VMs, Google Kubernetes Engine nodes, and VMs running App Engine flexible environment.
+The following prices are applied both during and after the Google Cloud Free Trial period. During the Free Trial period, these prices are charged against the Free Trial credit amount.
+ | 
+Traffic type | 
+Price
+ | 
+Data transfer to specific Google products such as Gmail, YouTube, Google Maps, DoubleClick, and Google Drive, whether from a VM in Google Cloud with an external IP address or an internal IP address. | 
+No charge
+ | 
+Data transfer to a different Google Cloud service within the same region using an external IP address or an internal IP address, except for Memorystore for Redis, Filestore, GKE, and Cloud SQL. | 
+No charge
+ | 
+Data transfer from Compute Engine and GKE to Cloud CDN and Media CDN. | 
+No charge (cache fill might apply for Cloud CDN).
+ | 
+Data transfer to Memorystore for Redis, Filestore, Cloud SQL, and Google Kubernetes Engine within the same region is priced the same as VM-to-VM traffic. | 
+VM-VM data transfer pricing within Google Cloud
+ | 
+Data transfer to a Google Cloud service in a different region. | 
+VM-VM data transfer pricing within Google Cloud
+ | 
+For Spanner network pricing, see Spanner pricing. | 
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Internet data transfer rates
+Premium Tier pricing
+Premium Tier is the default tier for all Google Cloud data transfer. To use Standard Tier, you must specify it explicitly.
+The following prices are applied both during and after the Google Cloud Free Trial period. During the Free Trial period, these prices are charged against the Free Trial credit amount.
+Important: Starting February 1, 2024, we'll increase the price for some SKUs for Premium Tier internet data transfer out. For more information, see Announcement of pricing change for data transfer.
+Iowa (us-central1)
+Johannesburg (africa-south1)
+Taiwan (asia-east1)
+Hong Kong (asia-east2)
+Tokyo (asia-northeast1)
+Osaka (asia-northeast2)
+Seoul (asia-northeast3)
+Mumbai (asia-south1)
+Delhi (asia-south2)
+Singapore (asia-southeast1)
+Jakarta (asia-southeast2)
+Bangkok (asia-southeast3)
+Sydney (australia-southeast1)
+Melbourne (australia-southeast2)
+Warsaw (europe-central2)
+Finland (europe-north1)
+Stockholm (europe-north2)
+Madrid (europe-southwest1)
+Belgium (europe-west1)
+Berlin (europe-west10)
+Turin (europe-west12)
+London (europe-west2)
+Frankfurt (europe-west3)
+Netherlands (europe-west4)
+Zurich (europe-west6)
+Milan (europe-west8)
+Paris (europe-west9)
+Doha (me-central1)
+Dammam (me-central2)
+Tel Aviv (me-west1)
+Montreal (northamerica-northeast1)
+Toronto (northamerica-northeast2)
+Mexico (northamerica-south1)
+Sao Paulo (southamerica-east1)
+Santiago (southamerica-west1)
+Iowa (us-central1)
+South Carolina (us-east1)
+Northern Virginia (us-east4)
+Columbus (us-east5)
+Dallas (us-south1)
+Oregon (us-west1)
+Los Angeles (us-west2)
+Salt Lake City (us-west3)
+Las Vegas (us-west4)
+Phoenix (us-west8)
+ | 
+Item | 
+Price (USD)
+ | 
+Network (data transfer out) TO North America (per GiB in USD) | 
+0 gibibyte to 1 gibibyte
+$0.00 (Free) / 1 gibibyte, per 1 month / account
+1 gibibyte to 1,024 gibibyte
+$0.12 / 1 gibibyte, per 1 month / account
+1,024 gibibyte to 10,240 gibibyte
+$0.11 / 1 gibibyte, per 1 month / account
+10,240 gibibyte and above
+$0.08 / 1 gibibyte, per 1 month / account
+ | 
+Network (data transfer out) TO Europe (per GiB in USD) | 
+0 gibibyte to 1 gibibyte
+$0.00 (Free) / 1 gibibyte, per 1 month / account
+1 gibibyte to 1,024 gibibyte
+$0.12 / 1 gibibyte, per 1 month / account
+1,024 gibibyte to 10,240 gibibyte
+$0.11 / 1 gibibyte, per 1 month / account
+10,240 gibibyte and above
+$0.085 / 1 gibibyte, per 1 month / account
+ | 
+Network (data transfer out) TO Asia Excl Korea, Indonesia (per GiB in USD) | 
+0 gibibyte to 1 gibibyte
+$0.00 (Free) / 1 gibibyte, per 1 month / account
+1 gibibyte to 1,024 gibibyte
+$0.12 / 1 gibibyte, per 1 month / account
+1,024 gibibyte to 10,240 gibibyte
+$0.11 / 1 gibibyte, per 1 month / account
+10,240 gibibyte and above
+$0.085 / 1 gibibyte, per 1 month / account
+ | 
+Network (data transfer out) TO Australia, Indonesia, Korea, South America, Saudi Arabia (per GiB in USD) | 
+0 gibibyte to 1,024 gibibyte
+$0.19 / 1 gibibyte, per 1 month / account
+1,024 gibibyte to 10,240 gibibyte
+$0.18 / 1 gibibyte, per 1 month / account
+10,240 gibibyte and above
+$0.15 / 1 gibibyte, per 1 month / account
+ | 
+Network (data transfer out) TO Middle East excl Saudi Arabia, Africa (per GiB in USD) | 
+0 gibibyte to 1 gibibyte
+$0.00 (Free) / 1 gibibyte, per 1 month / account
+1 gibibyte to 1,024 gibibyte
+$0.15 / 1 gibibyte, per 1 month / account
+1,024 gibibyte to 10,240 gibibyte
+$0.13 / 1 gibibyte, per 1 month / account
+10,240 gibibyte and above
+$0.11 / 1 gibibyte, per 1 month / account
+ | 
+Network (data transfer out) TO China destinations (excluding Hong Kong) (per GiB in USD) | 
+0 gibibyte to 1,024 gibibyte
+$0.23 / 1 gibibyte, per 1 month / account
+1,024 gibibyte to 10,240 gibibyte
+$0.22 / 1 gibibyte, per 1 month / account
+10,240 gibibyte and above
+$0.20 / 1 gibibyte, per 1 month / account
+ | 
+Network (data transfer in) | 
+Free
+Note: The monthly usage is counted by each SKU, while the "Wordwide Destinations" may contain multiple SKUs. For more information, see Google Cloud SKUs.
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+*These rates do not apply for Cloud CDN, CDN Interconnect, Carrier Peering, Direct Peering, and Cloud Interconnect traffic. Instead, see pricing for Cloud CDN, CDN Interconnect, Carrier Peering, Direct Peering, or Cloud Interconnect.
+Standard Tier pricing
+Data transfer out pricing is per GiB delivered. Pricing is based on source geolocation of traffic. Ingress pricing is still free. Always Free usage limits do not apply to Standard Tier.
+Iowa (us-central1)
+Johannesburg (africa-south1)
+Taiwan (asia-east1)
+Hong Kong (asia-east2)
+Tokyo (asia-northeast1)
+Osaka (asia-northeast2)
+Seoul (asia-northeast3)
+Mumbai (asia-south1)
+Delhi (asia-south2)
+Singapore (asia-southeast1)
+Jakarta (asia-southeast2)
+Bangkok (asia-southeast3)
+Kuala Lumpur (asia-southeast4)
+Sydney (australia-southeast1)
+Melbourne (australia-southeast2)
+Warsaw (europe-central2)
+Finland (europe-north1)
+Stockholm (europe-north2)
+Madrid (europe-southwest1)
+Belgium (europe-west1)
+Berlin (europe-west10)
+Turin (europe-west12)
+London (europe-west2)
+Frankfurt (europe-west3)
+Netherlands (europe-west4)
+Zurich (europe-west6)
+Milan (europe-west8)
+Paris (europe-west9)
+Doha (me-central1)
+Dammam (me-central2)
+Tel Aviv (me-west1)
+Montreal (northamerica-northeast1)
+Toronto (northamerica-northeast2)
+Mexico (northamerica-south1)
+Sao Paulo (southamerica-east1)
+Santiago (southamerica-west1)
+Iowa (us-central1)
+South Carolina (us-east1)
+Northern Virginia (us-east4)
+Columbus (us-east5)
+Dallas (us-south1)
+Oregon (us-west1)
+Los Angeles (us-west2)
+Salt Lake City (us-west3)
+Las Vegas (us-west4)
+Phoenix (us-west8)
+ | 
+Item | 
+Price (USD)
+ | 
+Standard Tier Price | 
+200 gibibyte to 10,240 gibibyte
+$0.085 / 1 gibibyte, per 1 month / account
+10,240 gibibyte to 153,600 gibibyte
+$0.065 / 1 gibibyte, per 1 month / account
+153,600 gibibyte and above
+$0.045 / 1 gibibyte, per 1 month / account
+Free Tier
+First 200 GiB per month free (per account, across all regions)
+Free Tier is available in all regions, and usage is calculated across all of them. Learn more
+Contact sales for pricing beyond 500 TiB (512000 GiB).
+Internal IP address pricing
+There is no charge for static or ephemeral internal IP addresses.
+External IP address pricing
+You are charged for static and ephemeral external IP addresses according to the following table.
+If you reserve a static external IP address and do not assign it to a resource such as a VM instance or a forwarding rule, you are charged at a higher rate than for static and ephemeral external IP addresses that are in use.
+You are not charged for static external IP addresses that are assigned to forwarding rules.
+You are not charged for external IPv6 address ranges that are assigned to subnets or for external IPv6 addresses that are assigned to VM instances. You are not charged for static regional IPv6 addresses (Preview).
+Iowa (us-central1)
+Johannesburg (africa-south1)
+Taiwan (asia-east1)
+Hong Kong (asia-east2)
+Tokyo (asia-northeast1)
+Osaka (asia-northeast2)
+Seoul (asia-northeast3)
+Mumbai (asia-south1)
+Delhi (asia-south2)
+Singapore (asia-southeast1)
+Jakarta (asia-southeast2)
+Bangkok (asia-southeast3)
+Kuala Lumpur (asia-southeast4)
+Sydney (australia-southeast1)
+Melbourne (australia-southeast2)
+Warsaw (europe-central2)
+Finland (europe-north1)
+Madrid (europe-southwest1)
+Belgium (europe-west1)
+Berlin (europe-west10)
+Turin (europe-west12)
+London (europe-west2)
+Frankfurt (europe-west3)
+Netherlands (europe-west4)
+Zurich (europe-west6)
+Milan (europe-west8)
+Paris (europe-west9)
+Doha (me-central1)
+Dammam (me-central2)
+Tel Aviv (me-west1)
+Montreal (northamerica-northeast1)
+Toronto (northamerica-northeast2)
+Mexico (northamerica-south1)
+Sao Paulo (southamerica-east1)
+Santiago (southamerica-west1)
+Iowa (us-central1)
+South Carolina (us-east1)
+Northern Virginia (us-east4)
+Columbus (us-east5)
+Dallas (us-south1)
+Oregon (us-west1)
+Los Angeles (us-west2)
+Salt Lake City (us-west3)
+Las Vegas (us-west4)
+Phoenix (us-west8)
+HourlyHourly
+MonthlyMonthly
+ | 
+Type | 
+Price (USD)
+ | 
+Static IP address (assigned but unused) | $0.01 / 1 hour, per 1 month / account
+Free Tier
+For 0 hour to 1 hour, per 1 month per account
+Free Tier is available for all regions except northamerica-northeast1 and northamerica-northeast2 regions. Usage calculations are combined across those regions. Learn more
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+HourlyHourly
+MonthlyMonthly
+ | 
+Item | 
+Price(USD)
+ | 
+Static and ephemeral IP addresses in use on standard VM instances | $0.005 / 1 hour, per 1 month / account
+ | 
+Static and ephemeral IP addresses in use on preemptible and Spot VM instances | $0.0025 / 1 hour
+ | 
+Static and ephemeral IP addresses used by Cloud NAT. | $0.005 / 1 hour
+ | 
+Static and ephemeral IP addresses attached to forwarding rules, or used as a public IP for a Cloud VPN tunnel. | 
+No Charge
+Free Tier
+Both static and ephemeral IP addresses assigned to standard VM instances are offered with a free tier. This free usage is limited to one hour per month per account.
+In use or not
+Google Cloud considers a static external IP address as in use if it is associated with a VM instance whether the instance is running or stopped. If the instance is deleted or if the IP address is dissociated from the instance, Google Cloud considers the static IP address as not in use.
+For an ephemeral IP address, Google Cloud considers the address as in use only when the associated VM instance is running. When the instance is stopped or deleted, Google Cloud releases the ephemeral IP address and no longer considers it as in use.
+You can check whether a static external IP address is in use by making a gcloud compute addresses list request. This command returns a list of static external IP addresses and their statuses:
+bash
+bash
+Loading...
+$ gcloud compute addresses list
+NAME REGION ADDRESS STATUS
+address-1 130.211.8.68 IN_USE
+address-2 35.186.217.84 RESERVED
+content_copy
+In this example, IPv4 address-1 is in use while IPv4 address-2 is reserved but not being used. Both addresses are charged according to the External IP address pricing table in this document.
+Note: If the same IP address is assigned to more than one forwarding rule, Google Cloud counts and adds each usage of the address towards the IN_USE_ADDRESSES quota rather than a unique count of IP address objects that are used.
+Composite Health
+There is no additional charge for using Composite Health. However, you are charged for resources and network traffic in your VPC network. Additionally, Google Cloud Observability pricing applies to logging created by Composite Health.
+Firewall rules
+For Cloud Next Generation Firewall pricing, see the Cloud NGFW pricing page.
+Private Service Connect
+The costs associated with Private Service Connect vary depending on the configuration.
+Consumer charges
+Using a Private Service Connect endpoint (forwarding rule) to access Google APIs
+HourlyHourly
+MonthlyMonthly
+ | 
+Item | 
+Price per hour (USD)
+ | 
+Price per GiB processed, inbound and outbound data transfer
+ | 
+Private Service Connect endpoint (forwarding rule) used to access Google APIs | $0.01 / 1 hour | 
+No data charge
+ | 
+Private Service Connect endpoint (forwarding rule) to access the regional endpoints of Google APIs | $0.01 / 1 hour | 
+Consumer data processing
+Private Service Connect does not charge for inter-zone data transfer for traffic to or from Private Service Connect endpoints.
+Consumer-to-producer traffic is billed to the project of the consumer resource originating the traffic.
+Producer-to-consumer traffic is billed to the project containing the Private Service Connect endpoint (forwarding rule).
+For endpoints with global access, when the endpoint is accessed by resources in other regions, inter-regional data transfer charges also apply to that traffic.
+Using a Private Service Connect backend (load balancer) to access Google APIs
+Private Service Connect backends use a load balancer to access Google APIs. All load balancer pricing applies. Traffic to Private Service Connect NEGs that is directed to Google APIs incurs load balancing charges for data processed by load balancer. However, there is no Private Service Connect charge for data transfer traffic between the Private Service Connect NEG and Google APIs.
+For pricing information for your load balancer, see pricing for global external Application Load Balancers or internal Application Load Balancers.
+Note: Private Service Connect backends were previously referred to as Private Service Connect endpoints with consumer HTTP(S) service controls.
+Using a Private Service Connect endpoint (forwarding rule) to access a published service
+HourlyHourly
+MonthlyMonthly
+ | 
+Item | 
+Price per hour (USD) | 
+Price per GiB processed, inbound and outbound data transfer
+ | 
+Private Service Connect endpoint (forwarding rule) | $0.01 / 1 hour | 
+Consumer data processing
+Private Service Connect does not charge for inter-zone data transfer for traffic to or from Private Service Connect endpoints.
+For endpoints with global access, when the endpoint is accessed by resources in other regions, inter-regional data transfer charges also apply to that traffic.
+Note: For endpoints with global access, the service producer project is not charged inter-regional data transfer even if service consumer resources are accessing the endpoint from other regions.
+Private Service Connect automatically creates a Service Directory namespace to register endpoints in. A single default namespace is used for endpoints in the same region of a project unless you explicitly create additional namespaces. For more information about Service Directory pricing, see Service Directory pricing.
+Using a Private Service Connect backend (load balancer) to access a published service
+Private Service Connect backends use a load balancer to access published services. All load balancer pricing applies. Traffic between Private Service Connect NEGs and Private Service Connect published services incurs both load balancing charges for data processed by load balancer and Private Service Connect charges data transfer traffic between the NEG and the published service.
+The following table summarizes the applicable charges for this configuration.
+ | 
+Item | 
+Price (USD)
+ | 
+Private Service Connect endpoint (load balancer) used to access services in another VPC network | 
+All global external Application Load Balancer or internal Application Load Balancer pricing applies.
+ | 
+Traffic between a Private Service Connect NEG and the published service | 
+Consumer data processing
+Private Service Connect does not charge for inter-zone data transfer for traffic to or from Private Service Connect backends.
+Using a Private Service Connect interface for access to a producer or consumer VPC network
+ | 
+Item | 
+Price per hour (USD) | 
+Price per GB processed, data transfer in and out (USD)
+ | 
+Private Service Connect interface used for access to a producer or consumer VPC network | 
+No hourly charge | 
+For both consumer-to-producer and producer-to-consumer traffic, consumer data processing charges apply and are charged to the consumer.
+For consumer-to-producer inter-region traffic, inter-region data transfer charges also apply and are charged to the consumer.
+Service Directory
+Private Service Connect automatically creates a Service Directory namespace to register endpoints when accessing Google APIs or when accessing published services. A single default Service Directory namespace is created for Private Service Connect endpoints in the same region of a project. For more information about Service Directory pricing, see Service Directory pricing.
+Consumer data processing
+Private Service Connect consumers are charged consumer data processing according to the following table. Consumer data processing is charged inbound and outbound.
+ | 
+Monthly usage | 
+Price (USD)
+ | 
+Price (USD) | 
+0 gibibyte to 1 pebibyte
+$0.01 / 1 gibibyte, per 1 month / account
+1 pebibyte to 5 pebibyte
+$0.006 / 1 gibibyte, per 1 month / account
+5 pebibyte and above
+$0.004 / 1 gibibyte, per 1 month / account
+Producer charges
+Charges to publish a managed service by using a Private Service Connect service attachment
+There are no Private Service Connect hourly or data transfer charges for publishing services through service attachments. Producers are charged for any load balancing charges incurred on the load balancer that is published to consumers.
+Note: If resources use an endpoint with global access to access a published service from a different region than the service, the service producer project is not charged inter-regional data transfer. For information about service consumer project charges, see Using a Private Service Connect endpoint (forwarding rule) to access a published managed service.
+Deploying a service by using service connection maps
+When you deploy a service by using service connection maps, there are no producer charges for the deployment of service connection maps themselves. However, the consumer is charged for the following:
+Resources that are deployed into the consumer project through service connectivity automation
+Using a Private Service Connect endpoint to access a published service
+Private services access
+When you create a private services access connection, there are no hourly or data charges for the connection itself. However, you are charged for the following:
+Resources that you provision in the service producer's network
+Data transfer traffic from your VMs to the service producer's network
+Serverless VPC Access
+Serverless VPC Access is priced as follows.
+ | 
+Resource | 
+Price
+ | 
+Serverless VPC Access connector | 
+Charged by the number of instances in your connector. Connector instances bill as Compute Engine VMs, but you cannot view or manage them as VMs in the Google Cloud console. See the pricing for your instance type:
+f1-micro: N1 shared-core machine types
+e2-micro: E2 shared-core machine types
+e2-standard-4: E2 standard machine types
+ | 
+Data transfer out | 
+Charged at Compute Engine networking rates. Serverless VPC Access connector instances are distributed across zones for increased reliability. The rate is based on which connector instance handles the request and whether the destination resource is in the same zone. Data transfer out to a connector from a serverless resource such as a function, app, or service is not charged.
+You can view your Serverless VPC Access costs in the Google Cloud console by filtering your billing reports by the label key serverless-vpc-access.
+Network telemetry
+Network Vended Logs generate charges. You are charged for the following products:
+Before enabling VPC Flow Logs, you can use the VPC Flow Logs cost estimator in the Gemini CLI to estimate your monthly costs and log volume. It provides a simplified estimate for all subnets in a Google Cloud project based on the listed pricing tiers and assumes no prior usage. You can also prompt the estimator to calculate costs for specific subnets, VPC networks, or custom sampling rates.
+ | 
+Products | 
+Price (USD)
+ | 
+VPC Flow Logs
+Firewall Rules Logging
+Cloud NAT logging
+ | 
+0 gibibyte to 10,240 gibibyte
+$0.25
+10,240 gibibyte to 30,720 gibibyte
+$0.15
+30,720 gibibyte to 51,200 gibibyte
+$0.075
+51,200 gibibyte and above
+$0.05
+Logs are sent to Cloud Logging. Logs can be further exported to Pub/Sub, Cloud Storage, or BigQuery. Pub/Sub, Cloud Storage, or BigQuery charges apply in addition to log generation charges. Network Telemetry logs are charged as Vended Logs in Cloud Logging Storage. For more information on exporting logs, see Overview of logs export.
+The Networking Telemetry charges apply to all Network Telemetry logs irrespective of the destination, including the default option of storing these logs in Cloud Logging.
+If you store your logs in Cloud Logging, Network Telemetry logs are billed separately from other logs, under the Cloud Logging Vended Logs Storage. For more information, see Cloud Logging pricing.
+If you send and then exclude your logs from Cloud Logging, the Network Telemetry charges apply.
+Packet Mirroring
+You are charged for the amount of data processed by Packet Mirroring. You are not charged for Packet Mirroring forwarding rules. Currently, there is no additional per-VM charge for using Packet Mirroring.
+The costs for the data processed by Packet Mirroring are described in the following table.
+Iowa (us-central1)
+Johannesburg (africa-south1)
+Taiwan (asia-east1)
+Hong Kong (asia-east2)
+Tokyo (asia-northeast1)
+Osaka (asia-northeast2)
+Seoul (asia-northeast3)
+Mumbai (asia-south1)
+Delhi (asia-south2)
+Singapore (asia-southeast1)
+Jakarta (asia-southeast2)
+Bangkok (asia-southeast3)
+Kuala Lumpur (asia-southeast4)
+Sydney (australia-southeast1)
+Melbourne (australia-southeast2)
+Warsaw (europe-central2)
+Finland (europe-north1)
+Stockholm (europe-north2)
+Madrid (europe-southwest1)
+Belgium (europe-west1)
+Berlin (europe-west10)
+Turin (europe-west12)
+London (europe-west2)
+Frankfurt (europe-west3)
+Netherlands (europe-west4)
+Zurich (europe-west6)
+Milan (europe-west8)
+Paris (europe-west9)
+Doha (me-central1)
+Dammam (me-central2)
+Tel Aviv (me-west1)
+Montreal (northamerica-northeast1)
+Toronto (northamerica-northeast2)
+Mexico (northamerica-south1)
+Sao Paulo (southamerica-east1)
+Santiago (southamerica-west1)
+Iowa (us-central1)
+South Carolina (us-east1)
+Northern Virginia (us-east4)
+Columbus (us-east5)
+Dallas (us-south1)
+Oregon (us-west1)
+Los Angeles (us-west2)
+Salt Lake City (us-west3)
+Las Vegas (us-west4)
+Phoenix (us-west8)
+ | 
+Item | 
+Price per unit (USD)
+ | 
+Inbound data processed by load balancer for Packet Mirroring | $0.008 / 1 gibibyte
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.﻿
+Normal data transfer rates are charged for traffic outbound from a load balancer. There is no additional load balancer data transfer cost beyond normal data transfer out rates.
+Cloud Load Balancing
+Load balancing and forwarding rules
+The pricing tables in this section apply to the following load balancers:
+Internal and external passthrough Network Load Balancers
+Internal and external proxy Network Load Balancers
+Global, classic, and regional external Application Load Balancers
+For regional and cross-region internal Application Load Balancers, see the Internal Application Load Balancer section.
+For Private Service Connect forwarding rules, see the Private Service Connect section.
+The following table shows the pricing for global forwarding rules. There are no global data processing charges. Data processing is charged by the region, depending on where the traffic is processed.
+HourlyHourly
+MonthlyMonthly
+ | 
+Item | 
+Price (USD)
+ | 
+First 5 forwarding rules | $0.025 / 1 hour
+ | 
+Per additional forwarding rule | $0.01 / 1 hour
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+The following table shows regional forwarding rule charges and inbound and outbound data processing charges by region.
+Iowa (us-central1)
+Johannesburg (africa-south1)
+Taiwan (asia-east1)
+Hong Kong (asia-east2)
+Tokyo (asia-northeast1)
+Osaka (asia-northeast2)
+Seoul (asia-northeast3)
+Mumbai (asia-south1)
+Delhi (asia-south2)
+Singapore (asia-southeast1)
+Jakarta (asia-southeast2)
+Bangkok (asia-southeast3)
+Kuala Lumpur (asia-southeast4)
+Sydney (australia-southeast1)
+Melbourne (australia-southeast2)
+Warsaw (europe-central2)
+Finland (europe-north1)
+Stockholm (europe-north2)
+Madrid (europe-southwest1)
+Belgium (europe-west1)
+Berlin (europe-west10)
+Turin (europe-west12)
+London (europe-west2)
+Frankfurt (europe-west3)
+Netherlands (europe-west4)
+Galaxy Frankfurt (europe-west5)
+Zurich (europe-west6)
+Milan (europe-west8)
+Paris (europe-west9)
+Doha (me-central1)
+Dammam (me-central2)
+Tel Aviv (me-west1)
+Montreal (northamerica-northeast1)
+Toronto (northamerica-northeast2)
+Mexico (northamerica-south1)
+Sao Paulo (southamerica-east1)
+Santiago (southamerica-west1)
+Iowa (us-central1)
+South Carolina (us-east1)
+Northern Virginia (us-east4)
+Columbus (us-east5)
+Alabama (us-east7)
+Dallas (us-south1)
+Oregon (us-west1)
+Los Angeles (us-west2)
+Salt Lake City (us-west3)
+Las Vegas (us-west4)
+Phoenix (us-west8)
+HourlyHourly
+MonthlyMonthly
+ | 
+Item | 
+Price (USD)
+ | 
+First 5 forwarding rules | $0.025 / 1 hour
+ | 
+Per additional forwarding rule | $0.01 / 1 hour
+ | 
+Inbound data processed by load balancer | $0.008 / 1 gibibyte
+ | 
+Outbound data processed by load balancer | $0.008 / 1 gibibyte
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Ways to lower external Application Load Balancer costs
+Global external Application Load Balancer users can use Google Cloud Armor, Cloud CDN, or both, to minimize the impact of Outbound data processing charges.
+Cloud CDN: Static objects that are served to the client from the cache do not transit through the load balancer. An effective caching strategy would reduce the amount of outbound data being processed by the load balancer and lower your costs. To implement caching, it is necessary to understand which portion of your traffic is static and cacheable. For additional information, refer the Cloud CDN documentation.
+Google Cloud Armor: If your application receives a significant amount of undesirable traffic, you can deploy Google Cloud Armor to block such traffic. Requests that are blocked by Google Cloud Armor do not transit through the load balancer, effectively reducing the amount of outbound data processed by the load balancer. The impact on your costs depends on the percentage of undesirable traffic blocked by the Google Cloud Armor security policies you've implemented.
+If your application can operate in a single region or is required to operate in a single region, you can use the Regional external Application Load Balancer. The regional external Application Load Balancer uses only the Standard Network Tier which has lower outbound data transfer charges making it a cost effective option.
+External Application Load Balancer pricing with Serverless NEGs
+If you are using serverless NEG backends with an external Application Load Balancer (global, regional, or classic), existing load balancer charges will apply in addition to the serverless compute charges for Cloud Run, Cloud Run functions, or App Engine backends as applicable. If Google Cloud Armor or Cloud CDN are used, their respective charges also apply.
+However, you will not be charged for serverless outbound data transfer. Only internet outbound data transfer rates apply. Cloud Run functions outbound data transfer charges, App Engine outgoing network traffic charges and Cloud Run data transfer charges do not apply to requests passed from an external Application Load Balancer (using serverless NEGs) to a Cloud Run functions, App Engine, or Cloud Run service.
+Opt-In Network Regions
+When Opt-in Network Regions are enabled with a BYOIP, Cloud CDN and Global External Application Load Balancer traffic will start to utilize the opt-in regions when clients are near one of the regions. When this occurs there is an additional cost for CDN traffic using an opt-in region or when Global External Application Load Balancer traffic uses the opt-in region while accessing a backend that is not in the same opt-in region.
+ | 
+ | 
+Extended Region* (for both inbound and outbound data transfer in GiB)
+ | 
+Jakarta (CGK) | 
+$0.018
+ | 
+Doha (DIA) | 
+$0.029
+ | 
+Dammam (DMM) | 
+$0.029
+Cross-project service referencing with Shared VPC
+Review the following points to understand how projects and billing accounts are charged for networking SKUs when you use cross-project service referencing.
+Load balancer's frontend and backend in different service projects
+Cloud Load Balancing related charges are always attributed to the project where the forwarding rule is configured (service project A in figure 1). This includes charges for forwarding rules, inbound data processed, and outbound data processed by the global external Application Load Balancer. Review Cloud Load Balancing pricing basics.
+Network internet data transfer out for Premium Tier and Standard Tier are always attributed to the project where the forwarding rule is configured (service project A in figure 1). Review Network data transfer pricing.
+If you configure Cloud CDN on a backend service that is referenced by a URL map using cross-project service referencing, then all Cloud CDN charges for cacheable content (cache data transfer out, cache lookup, cache fill) are always attributed to the project that contains the Cloud CDN-enabled backend service (service project B in figure 1), and not the project that configured the forwarding rules. Review Cloud CDN pricing.
+If you configure Google Cloud Armor on a backend service that is referenced by a URL map using cross-project service referencing, then all Google Cloud Armor related charges are attributed to the project that contains the Google Cloud Armor-enabled backend service (service project B in figure 1), and not the project that configured the forwarding rules. Review Google Cloud Armor pricing. Specifically, all Google Cloud Armor Standard Tier and Cloud Armor Enterprise Tier charges are attributed to service project B.
+The following additional considerations also apply when you're using Google Cloud Armor with cross-project service referencing:
+Subscription changes related to Cloud Armor Enterprise are attributed to the billing account that you specified during enrollment. If you want to use the same Cloud Armor Enterprise subscription across multiple projects to include all the backend services referenced using cross-project service referencing, make sure that you include all the relevant service projects as part of the same Cloud Armor Enterprise billing account.
+When you're using cross-project service referencing, some features offered in Cloud Armor Enterprise, such as DDoS telemetry and DDoS response, require Cloud Armor Enterprise tier enrollment for both the frontend forwarding rule project and the backend service projects.
+Forwarding rules pricing examples
+Google Cloud charges for forwarding rules whether they are created for load balancing or other uses, such as Packet Mirroring.
+The following examples use US pricing:
+You can create up to 5 forwarding rules for the price of $0.025/hour. For example, if you create one forwarding rule, you are charged $0.025/hour. If you have 3 forwarding rules, you are still charged $0.025/hour. However, if you have 10 forwarding rules, you are charged as follows:
+5 forwarding rules = $0.025/hour
+Each additional forwarding rule = $0.01/hour
+$0.025/hour for 5 rules + (5 additional rules * $0.01/hour) = $0.075/hour
+For most load balancing use cases, you need only one forwarding rule per load balancer.
+Google Cloud charges for global forwarding rules and regional forwarding rules separately, and also per project. For example, if you use one global forwarding and one regional forwarding rule in two separate projects (four rules total), you are charged $0.10/hour (4 x $0.025/hour).
+Estimating load balancing charges
+To estimate load balancing charges:
+Go to the Pricing Calculator.
+On the Cloud Load Balancing tab.
+From the dropdown menu, select a region.
+Enter your estimated number of forwarding rules.
+Enter your monthly estimated amount of network traffic processed.
+For example:
+Iowa
+Number of forwarding rules: 10
+Inbound data processed by load balancer: 2,048 GiB
+Total Estimated Cost: USD 71.13 per 1 month
+This example doesn't include the internet data transfer out cost of sending replies from the backends.
+Internal Application Load Balancer
+The following charges apply to both regional internal Application Load Balancers and cross-region internal Application Load Balancers. Some additional cross-region data transfer charges also apply to the cross-region internal Application Load Balancer.
+Iowa (us-central1)
+Johannesburg (africa-south1)
+Taiwan (asia-east1)
+Hong Kong (asia-east2)
+Tokyo (asia-northeast1)
+Osaka (asia-northeast2)
+Seoul (asia-northeast3)
+Mumbai (asia-south1)
+Delhi (asia-south2)
+Singapore (asia-southeast1)
+Jakarta (asia-southeast2)
+Bangkok (asia-southeast3)
+Kuala Lumpur (asia-southeast4)
+Sydney (australia-southeast1)
+Melbourne (australia-southeast2)
+Warsaw (europe-central2)
+Finland (europe-north1)
+Stockholm (europe-north2)
+Madrid (europe-southwest1)
+Belgium (europe-west1)
+Berlin (europe-west10)
+Turin (europe-west12)
+London (europe-west2)
+Frankfurt (europe-west3)
+Netherlands (europe-west4)
+Galaxy Frankfurt (europe-west5)
+Zurich (europe-west6)
+Milan (europe-west8)
+Paris (europe-west9)
+Doha (me-central1)
+Dammam (me-central2)
+Tel Aviv (me-west1)
+Montreal (northamerica-northeast1)
+Toronto (northamerica-northeast2)
+Mexico (northamerica-south1)
+Sao Paulo (southamerica-east1)
+Santiago (southamerica-west1)
+Iowa (us-central1)
+South Carolina (us-east1)
+Northern Virginia (us-east4)
+Columbus (us-east5)
+Alabama (us-east7)
+Dallas (us-south1)
+Oregon (us-west1)
+Los Angeles (us-west2)
+Salt Lake City (us-west3)
+Las Vegas (us-west4)
+Phoenix (us-west8)
+HourlyHourly
+MonthlyMonthly
+ | 
+Item | 
+Price (USD)
+ | 
+Per proxy instance* | $0.025 / 1 hour
+ | 
+Data processed by load balancer | $0.008 / 1 gibibyte
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+*Internal Application Load Balancers use a fleet of managed proxy instances that are dynamically allocated to your network to handle traffic volume. The per proxy instance charge is determined based on the number of proxy instances required to handle your traffic over a specific time period.
+Proxy instance charge
+Envoy-based load balancers automatically scale the number of proxies available to handle your traffic based on your traffic needs. The proxy instance charge is based on the number of proxy instances needed to satisfy your traffic needs. Each additional proxy incurs an additional hourly charge according to the prices indicated in the pricing table.
+The number of proxies allocated to your load balancer is calculated based on the measured capacity needed to handle your traffic over a 10-minute time period. During this time period, we look at the greater of:
+The number of proxies needed to serve your traffic's bandwidth needs. Each proxy instance can handle up to 18 MB per second. We monitor the total bandwidth required and divide that total by the bandwidth that a proxy instance can support.
+The number of proxies needed to handle connections and requests. We count the total of each of the following resources and divide each value by what a proxy instance can handle:
+600 (HTTP) or 150 (HTTPS) new connections per second
+3,000 active connections
+1,400 requests per second*
+* A proxy instance can handle 1,400 requests per sec if Cloud Logging is disabled. If you enable Logging, your proxy instance can handle fewer requests per second. For example: logging 100% of requests decreases the proxy's request handling capacity to 700 requests per second. You can set Logging to sample a smaller percentage of traffic. This enables you to meet your observability needs while controlling your cost.
+Example calculation
+In a 10-minute period, 180 MB per second of data pass through the load balancer. 180 MB per second / 18 MB per second per proxy instance = 10 proxy instances
+During this same period, 300 new HTTPS connections are established per second, 3,000 connections are active and 2,800 requests are sent per second:
+300 new HTTPS connections per second / 150 new HTTPS connections per second per proxy instance = 2 proxy instances 3,000 active connections / 3,000 active connections per proxy instance = 1 proxy instance 2,800 requests per second / 1,400 requests per second per proxy instance = 2 proxy instances.
+This sums up to 5 proxy instances. This amount is lower than the 10 proxy instances required to serve bandwidth. Thus, the proxy instance charge for this 10-minute time period would be calculated as follows:
+10 proxy instances * $0.025 per proxy instance per hour * (10 minutes / (60 minutes per hour)) = $0.0417Billing is calculated based on the measured capacity needed to satisfy your traffic needs, not the number of proxy instances that are establishing connections to your backends. As such, you might be billed for a different number of proxy instances than you see in your infrastructure.
+Minimum proxy instance charge
+To ensure optimal performance and reliability, each load balancer is allocated at least three proxy instances in the Google Cloud region where the load balancer is deployed. These proxy instances are allocated even if the load balancer handles no traffic. After a forwarding rule (with load balancing scheme INTERNAL_MANAGED) is deployed to your project, you start to accrue proxy instance charges. Additional forwarding rules incur additional proxy instance charges as described previously (in other words, three additional proxy instances per forwarding rule).
+The three proxy instances that are allocated to your load balancer result in a minimum hourly proxy instance charge. For example, for the us-central1 Google Cloud region, the minimum charge is calculated as follows:
+3 proxy instances * $0.025 per proxy per hour = $0.075 per hour
+As described previously, these proxy instances can each handle a certain amount of traffic. Once your traffic needs surpass the capacity of these three proxy instances, you will incur costs for the proxy instances required to handle any additional traffic.
+Data processing charge
+The data processing charge is calculated by measuring the total volume of data for requests and responses processed by your load balancer during the billing cycle. This charge scales according to your usage and there is no minimum charge for data processing.
+Cross-region data transfer charges
+Cross-region data transfer charges apply if you're using a cross-region internal Application Load Balancer. For example, if you have a cross-region internal Application Load Balancer deployment where the client, the Envoy proxy, and the backend are in separate regions, you'll see cross-region data transfer charges for each hop separately (client <-> Envoy proxy, and Envoy proxy <-> backend). To reduce these cross-region data transfer charges, you can deploy Envoy proxies in multiple regions.
+Cross-project service referencing with Shared VPC
+For data processing, hourly proxy instance usage, and inter-zone VM data transfer, the forwarding rule project is charged.
+Internal Application Load Balancer pricing with serverless NEGs
+If you are using serverless NEG backends for an internal Application Load Balancer, existing internal Application Load Balancer charges will apply in addition to the serverless compute charges for Cloud Run.
+Regional internet NEG charges
+Regional internet NEGs require the use of a Cloud NAT gateway which incurs additional charges. You'll be charged for both internet data transfer out and Cloud NAT usage for any traffic sent to and from the Envoy proxy-only subnet, and for health check traffic. However, the load balancer's charges apply only to user request traffic.
+Cloud NAT gateways allocated for Cloud Load Balancing incur hourly charges equivalent to a network with more than 32 VM instances. For details, see Cloud NAT pricing
+Authorization policy charges
+ | 
+ | 
+External Application Load Balancer | 
+Internal Application Load Balancer
+ | 
+Data processing fee | 
+$0.75 per million Requests | 
+$0.60 per million Requests
+ | 
+Authz Rules fee | 
+$1 per rule per month | 
+$1 per rule per month
+ | 
+Authz policies fee | 
+$5 per policy per month | 
+$5 per policy per month
+The following additional considerations for Authz pricing apply when you're also using Google Cloud Armor:
+Data Processing Fee will be included for free as part of Cloud Armor Enterprise for any backend that is counted as a Cloud Armor protected resource.
+Data Processing Fee will be included for free as part of Cloud Armor Standard for any Cloud Armor requests.
+Policy and Rule Fees will not be included for free as part of Cloud Armor, and will be charged whether or not you are using Cloud Armor policies.
+Custom request headers and Google Cloud Armor charges
+If a backend service has a Google Cloud Armor policy associated with it, you can use the custom request headers feature with that backend service without any additional charge for the custom request headers feature.
+If a backend service that uses the custom request headers feature does not have a Google Cloud Armor policy associated with it, the charges are $0.75 per 1,000,000 HTTP(S) requests per month per account. You are only charged for the first 666,666,667 requests per month per account. The charge for custom headers applies whether they are configured on a backend service or a URL map.
+Global access for internal load balancers
+Global access allows client instances from any region to access your internal load balancer. If a forwarding rule has global access enabled, additional cross-region data transfer charges are incurred when traffic is sent to or from a client in a different region than the load balancer.
+Global access is generally available for internal passthrough Network Load Balancers, regional internal Application Load Balancers, and regional internal proxy Network Load Balancers.
+Protocol forwarding
+Protocol forwarding is charged at the same rate as load balancing. There is a charge for the forwarding rule and a charge for the inbound data processed by the target instance.
+SSL certificates
+If you use Compute Engine self-managed TLS certificates, then the following pricing applies for self-managed TLS certificates deployed across all your load balancers.
+ | 
+Price | 
+Description
+ | $0.45 / 1,000,000 count | 
+The number of load balancer connections established using self-managed certificates with the following key types:
+RSA-3072
+RSA-4096
+There are no per-connection charges for Google-managed or self-managed certificates that use RSA-2048, ECDSA P-256, or ECDSA P-384 key types.
+Google Cloud Armor
+This document explains Google Cloud Armor and Google Cloud Armor Enterprise pricing details. This pricing is active.
+ | 
+ | 
+Google Cloud Armor
+Standard | 
+Cloud Armor Enterprise
+Paygo | 
+Cloud Armor Enterprise
+Annual
+ | 
+Billing model | 
+Pay as you go | 
+Pay as you go | 
+Subscription
+ | 
+Subscription price | 
+N/A | 
+Prorated $200/month
+Includes up to 2 protected resources.
+Billed to the project.
+ | 
+$3,000/month
+Includes up to 100 protected resources across all projects.
+Billed to the billing account with the active subscription.
+ | 
+Protected resources | 
+N/A | 
+Prorated $200/protected resource per month after initial 2, aggregated within your project. | 
+$30/protected resource per month after initial 100, aggregated among all projects in the subscribed billing account.
+ | 
+Requests (globally scoped security policies) | 
+$0.75 per million requests | 
+All included | 
+All included
+ | 
+Requests (regionally scoped security policies) | 
+$0.60 per million requests | 
+All included | 
+All included
+ | 
+Security policies | 
+$5 per policy per month | 
+All included | 
+All included
+ | 
+Rules | 
+$1 per rule per month | 
+All included | 
+All included
+ | 
+Data processing fee | 
+None | 
+Yes; see the following section | 
+Yes; see the following section
+ | 
+Time commitment | 
+None | 
+None | 
+One year
+ | 
+Google Cloud Armor bot management | 
+Billed in accordance with the reCAPTCHA pricing model | 
+Billed in accordance with the reCAPTCHA pricing model | 
+Billed in accordance with the reCAPTCHA pricing model
+Protected resources include the following backend types in each enrolled project; the backends are counted as protected resources for all covered endpoint and load balancer types in the enrolled project.
+ | 
+Endpoint type | 
+Protected resource (backend ty
+ | 
+External Application Load Balancer | 
+- Backend service
+- Backend bucket
+ | 
+External proxy Network Load Balancer | 
+Backend service
+ | 
+External passthrough Network Load Balancer | 
+- Backend service (regional)
+- Target pool
+ | 
+Protocol forwarding | 
+Target instance
+ | 
+Public IP address (VM) | 
+Instance
+Note: When you enable advanced network DDoS protection for a particular region, all public virtual machine instances in the region are counted against your Cloud Armor Enterprise protected resources total.
+Data processing fee
+The Cloud Armor Enterprise data processing fee meters the data transferred to the internet from all protected resources for every project that is enrolled in Cloud Armor Enterprise. When you use Cloud Armor Enterprise Annual, the data processing fee is billed at the project level, but usage is aggregated across all protected resources in all projects enrolled in Cloud Armor Enterprise Annual. When you use Cloud Armor Enterprise Paygo, the data processing fee is billed and usage is aggregated at the project level. The Cloud Armor Enterprise data processing fee is separate from the Cloud Load Balancing data processing fee.
+Prices are per GiB transferred to the internet directly or through Carrier Peering, and are in addition to other data transfer fees. For example, for workloads behind a supported Google Cloud load balancer, the data processing fee meters the bits data transferred to the internet through the enrolled load balancer endpoints but does not meter the associated inter-region or inter-zone traffic by the underlying workload. The charge is $0.05 per GiB data transferred for the first 100 TiB and $0.04 per GiB for the next 400 TiB. If the content being served is using Cloud CDN and is considered cacheable, then the data processing fee for Cloud CDN is applied for that content. The following table contains complete pricing.
+ | 
+ | 
+GiB transferred | 
+Price (USD)
+ | 
+Cloud Armor Enterprise Paygo
+ | 
+Cloud Load Balancing/Instance | 
+0 gibibyte to 102,400 gibibyte
+$0.075 / 1 gibibyte, per 1 month / project
+102,400 gibibyte to 512,000 gibibyte
+$0.06 / 1 gibibyte, per 1 month / project
+512,000 gibibyte and above
+$0.05 / 1 gibibyte, per 1 month / project
+ | 
+Cloud CDN & Media CDN | 
+0 gibibyte to 102,400 gibibyte
+$0.0375 / 1 gibibyte, per 1 month / project
+102,400 gibibyte to 512,000 gibibyte
+$0.03 / 1 gibibyte, per 1 month / project
+512,000 gibibyte to 1,024,000 gibibyte
+$0.025 / 1 gibibyte, per 1 month / project
+1,024,000 gibibyte and above
+$0.02 / 1 gibibyte, per 1 month / project
+ | 
+Cloud DNS | 
+Included
+ | 
+Cloud Armor Enterprise Annual | 
+Cloud Load Balancing/Instance | 
+0 gibibyte to 102,400 gibibyte
+$0.05 / 1 gibibyte, per 1 month / account
+102,400 gibibyte to 512,000 gibibyte
+$0.04 / 1 gibibyte, per 1 month / account
+512,000 gibibyte and above
+$0.03 / 1 gibibyte, per 1 month / account
+ | 
+Cloud CDN & Media CDN | 
+0 gibibyte to 102,400 gibibyte
+$0.025 / 1 gibibyte, per 1 month / account
+102,400 gibibyte to 512,000 gibibyte
+$0.02 / 1 gibibyte, per 1 month / account
+512,000 gibibyte to 1,024,000 gibibyte
+$0.015 / 1 gibibyte, per 1 month / account
+1,024,000 gibibyte and above
+$0.01 / 1 gibibyte, per 1 month / account
+ | 
+Cloud DNS | 
+Included
+Note: Rules utilizing reCAPTCHA in the match condition or in the action are not treated any differently by Google Cloud Armor; usage billed still depends on your whether you are enrolled with the Standard or Cloud Armor Enterprise pricing model. However, reCAPTCHA usage is subject to reCAPTCHA billing.
+If a backend service has a Google Cloud Armor security policy associated with it, you can use the custom headers feature with that backend service without any additional charge for the custom headers feature.
+If you pay in a currency other than USD, the prices listed in your currency on Google Cloud Platform SKUs apply.
+Cloud Intrusion Detection System
+This document explains Cloud IDS pricing details. This pricing is active. Prices on this page are listed in US dollars (USD).
+HourlyHourly
+MonthlyMonthly
+ | 
+Type of usage | 
+Price (USD)
+ | 
+Per hour per endpoint | $1.50 / 1 hour
+ | 
+Per GiB processed | $0.07 / 1 gigabyte
+Cloud CDN
+If you plan to serve a large volume of content from Cloud CDN (more than 500 TiB per month), you can contact us to discuss volume-based discounts.
+This document discusses pricing for Cloud CDN.
+Prices on this page are listed in US dollars (USD). If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Pricing structure
+ | 
+Case | 
+What you pay for | 
+Notes
+ | 
+Cacheable content, cache hit | 
+cache lookup + cache data transfer out | 
+- When Cloud CDN serves your content, you're charged for bandwidth and HTTP/HTTPS requests.
+- The GET and HEAD HTTP methods cause cache lookups. Other methods such as POST and PUT do not.
+- This also applies to Cloud CDN cache hits for cacheable content from custom origins.
+ | 
+Cacheable content, cache miss | 
+cache lookup + cache data transfer out + cache fill + applicable Cloud Load Balancing data processing or Cloud Storage operation charges | 
+- Cache fill and cache data transfer out charges apply to cacheable content.
+- On cache misses, any applicable Cloud Load Balancing data processing or Cloud Storage operation charges apply.
+- These charges replace the data transfer charges that apply when serving directly from Compute Engine or Cloud Storage.
+- For Cloud CDN cache fills from external backends, requests to the external backend are charged at internet data transfer out rates. Cache fills continue to benefit from Google's global backbone network between Google's Cloud CDN edge and origin.
+ | 
+Non-cacheable content | 
+cache lookup + applicable Cloud Load Balancing data processing + standard Compute Engine or Cloud Storage data transfer rates | 
+- For non-cacheable content, standard Compute Engine and Cloud Storage internet data transfer out rates apply for response bytes.
+- For external backends, you're also charged for request bytes sent to external backends from the load balancer at the standard Compute Engine internet data transfer out rates.
+Overview
+Cache data transfer out and cache fill are calculated in gibibytes (GiB).
+ | 
+Item | 
+Price (USD)
+ | 
+Cache data transfer out | 
+$0.02-$0.20 per GiB
+ | 
+Cache fill | 
+$0.01-$0.04 per GiB
+ | 
+HTTP/HTTPS cache lookup requests | $0.0075 / 10,000 count
+ | 
+Requests sent from Cloud CDN to external backends | 
+Compute Engine internet data transfer out rates
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Cache data transfer out
+Pricing calculator
+You can use the Google Cloud Pricing Calculator to estimate the cost of using Cloud CDN.
+Go to the pricing calculator
+Cache data transfer out
+Cache data transfer out charges represent cached responses served from Cloud CDN's caches, and vary based on the destination and your monthly usage. Monthly usage is calculated per project per destination. Destination is a geographic area that's determined by where traffic leaves the Google network.
+ | 
+Monthly usage | 
+Price (USD)
+ | 
+Asia Pacific(including Hong Kong)
+ | 
+0 byte to 10 tebibyte
+$0.09 / 1 gibibyte, per 1 month / account
+10 tebibyte to 150 tebibyte
+$0.06 / 1 gibibyte, per 1 month / account
+150 tebibyte to 1,000 tebibyte
+$0.05 / 1 gibibyte, per 1 month / account
+1,000 tebibyte and above
+$0.04 / 1 gibibyte, per 1 month / account
+ | 
+China1 | 
+0 byte to 10 tebibyte
+$0.20 / 1 gibibyte, per 1 month / account
+10 tebibyte to 150 tebibyte
+$0.17 / 1 gibibyte, per 1 month / account
+150 tebibyte to 1,000 tebibyte
+$0.16 / 1 gibibyte, per 1 month / account
+1,000 tebibyte and above
+$0.145 / 1 gibibyte, per 1 month / account
+ | 
+Europe | 
+0 byte to 10 tebibyte
+$0.08 / 1 gibibyte, per 1 month / account
+10 tebibyte to 150 tebibyte
+$0.055 / 1 gibibyte, per 1 month / account
+150 tebibyte to 1,000 tebibyte
+$0.03 / 1 gibibyte, per 1 month / account
+1,000 tebibyte and above
+$0.02 / 1 gibibyte, per 1 month / account
+ | 
+North America
+(including Hawaii)
+ | 
+0 byte to 10 tebibyte
+$0.08 / 1 gibibyte, per 1 month / account
+10 tebibyte to 150 tebibyte
+$0.055 / 1 gibibyte, per 1 month / account
+150 tebibyte to 1,000 tebibyte
+$0.03 / 1 gibibyte, per 1 month / account
+1,000 tebibyte and above
+$0.02 / 1 gibibyte, per 1 month / account
+ | 
+Oceania2 | 
+0 byte to 10 tebibyte
+$0.11 / 1 gibibyte, per 1 month / account
+10 tebibyte to 150 tebibyte
+$0.09 / 1 gibibyte, per 1 month / account
+150 tebibyte to 1,000 tebibyte
+$0.08 / 1 gibibyte, per 1 month / account
+1,000 tebibyte and above
+$0.065 / 1 gibibyte, per 1 month / account
+ | 
+South America | 
+0 byte to 10 tebibyte
+$0.09 / 1 gibibyte, per 1 month / account
+10 tebibyte to 150 tebibyte
+$0.06 / 1 gibibyte, per 1 month / account
+150 tebibyte to 1,000 tebibyte
+$0.05 / 1 gibibyte, per 1 month / account
+1,000 tebibyte and above
+$0.04 / 1 gibibyte, per 1 month / account
+ | 
+All other destinations
+(including Mexico, Central America, and Middle East)
+ | 
+0 byte to 10 tebibyte
+$0.09 / 1 gibibyte, per 1 month / account
+10 tebibyte to 150 tebibyte
+$0.06 / 1 gibibyte, per 1 month / account
+150 tebibyte to 1,000 tebibyte
+$0.05 / 1 gibibyte, per 1 month / account
+1,000 tebibyte and above
+$0.04 / 1 gibibyte, per 1 month / account
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply. 1Traffic destined for mainland China is served from Google locations outside of mainland China. Performance and reliability may be lower than for traffic served from in-country locations.
+2Oceania includes Australia, New Zealand, and surrounding Pacific Ocean islands such as Papua New Guinea and Fiji. This region excludes Hawaii.
+Cache fill
+Monthly cache fill charges represent the data required to populate Cloud CDN's caches. For typical workloads where you are serving popular content, cache fill is often less than 10% of your total data transfer GiB. Charges vary based on the source and destination, where the source is the region of your backend service, or for external backends, the geographic area based on your origin's IP address.
+ | 
+Cache fill | 
+Price (per GiB)
+ | 
+Within North America or Europe
+(including Hawaii) | $0.01 / 1 gibibyte
+ | 
+Within each of Asia Pacific, South America, Middle East, Africa, and Oceania
+(including Hong Kong) | $0.02 / 1 gibibyte
+ | 
+Inter-region cache fill
+(for example: between Asia Pacific and North America)
+ | $0.04 / 1 gibibyte
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Pricing notes
+Network usage is calculated in gibibytes (GiB).
+Charges accrue daily, but Cloud CDN bills you only at the end of the billing period. You can view unbilled usage on your project's billing page in the Google Cloud console.
+The metered bytes for cache data transfer out or cache fill include HTTP response headers (after compression, if applicable) and the response body, as well as any trailers.
+Pricing example
+The following example shows a simple scenario that might apply if you are just getting started with Cloud CDN.
+Suppose you have the following Cloud CDN usage pattern in a given month.
+ | 
+Pricing category | 
+Type of usage | 
+Amount
+ | 
+Cache data transfer out | 
+Cache data transfer out in North America | 
+500 GiB
+ | 
+Cache fill | 
+Data transfer to Cloud CDN caches | 
+25 GiB
+ | 
+Cache lookup requests | 
+GET and HEAD HTTP methods | 
+5,000,000 operations
+Your bill for the month is calculated as follows.
+ | 
+Pricing category | 
+Calculation | 
+Cost
+ | 
+Cache data transfer out | 
+500 GiB cache data transfer out * $0.08 per GiB | 
+$40.00
+ | 
+Cache fill | 
+25 GiB fill * $0.01 per GiB | 
+$0.25
+ | 
+Cache lookup requests | 
+5,000,000 operations (500 GiB of 100 KiB responses, on average)
+$0.0075 per 10,000 operations
+$0.0075 * 500 | 
+$3.75
+ | 
+Total | | 
+~44.00
+Global Front End Enterprise
+This document explains Global Front End pricing details. Global Front End Enterprise offers a unified pricing for Cloud Load Balancing, Cloud CDN, Cloud Armor and Service extension required to scale and secure your internet facing applications.
+Overview
+Global Front End pricing is based on the following components:
+Data Processing volume
+Request count
+Instance charges based on number of forwarding rules
+Pricing details
+Global Front End Enterprise enables scalable and secure delivery of your web assets by providing a unified offering consisting of Global External Application Load Balancer, Cloud CDN, Cloud Armor and Service extension. The unified pricing for Global Front End Enterprise simplifies the pricing by reducing the count of SKUs (as compared to individual product pricing) as well as metering.
+Data processing charge - cacheable:
+ | 
+Resource usage | 
+Price (USD)
+ | 
+North America (including Hawaii) | 
+0 gibibyte to 10,240 gibibyte
+$0.0966726 / 1 gibibyte, per 1 month / account
+10,240 gibibyte to 51,200 gibibyte
+$0.0809226 / 1 gibibyte, per 1 month / account
+51,200 gibibyte to 153,600 gibibyte
+$0.0765351 / 1 gibibyte, per 1 month / account
+153,600 gibibyte to 512,000 gibibyte
+$0.0563976 / 1 gibibyte, per 1 month / account
+512,000 gibibyte and above
+$0.0410976 / 1 gibibyte, per 1 month / account
+ | 
+Europe | 
+0 gibibyte to 10,240 gibibyte
+$0.0972 / 1 gibibyte, per 1 month / account
+10,240 gibibyte to 51,200 gibibyte
+$0.0815 / 1 gibibyte, per 1 month / account
+51,200 gibibyte to 153,600 gibibyte
+$0.0771 / 1 gibibyte, per 1 month / account
+153,600 gibibyte to 512,000 gibibyte
+$0.057 / 1 gibibyte, per 1 month / account
+512,000 gibibyte and above
+$0.0417 / 1 gibibyte, per 1 month / account
+ | 
+Asia Pacific (including Hong Kong) | 
+0 gibibyte to 10,240 gibibyte
+$0.1033 / 1 gibibyte, per 1 month / account
+10,240 gibibyte to 51,200 gibibyte
+$0.0844 / 1 gibibyte, per 1 month / account
+51,200 gibibyte to 153,600 gibibyte
+$0.0801 / 1 gibibyte, per 1 month / account
+153,600 gibibyte to 512,000 gibibyte
+$0.0694 / 1 gibibyte, per 1 month / account
+512,000 gibibyte and above
+$0.0541 / 1 gibibyte, per 1 month / account
+ | 
+Oceania | 
+0 gibibyte to 10,240 gibibyte
+$0.1158 / 1 gibibyte, per 1 month / account
+10,240 gibibyte to 51,200 gibibyte
+$0.1032 / 1 gibibyte, per 1 month / account
+51,200 gibibyte to 153,600 gibibyte
+$0.0988 / 1 gibibyte, per 1 month / account
+153,600 gibibyte to 512,000 gibibyte
+$0.0881 / 1 gibibyte, per 1 month / account
+512,000 gibibyte and above
+$0.0697 / 1 gibibyte, per 1 month / account
+ | 
+South America | 
+0 gibibyte to 10,240 gibibyte
+$0.1037 / 1 gibibyte, per 1 month / account
+10,240 gibibyte to 51,200 gibibyte
+$0.0848 / 1 gibibyte, per 1 month / account
+51,200 gibibyte to 153,600 gibibyte
+$0.0804 / 1 gibibyte, per 1 month / account
+153,600 gibibyte to 512,000 gibibyte
+$0.0697 / 1 gibibyte, per 1 month / account
+512,000 gibibyte and above
+$0.0544 / 1 gibibyte, per 1 month / account
+ | 
+China | 
+0 gibibyte to 10,240 gibibyte
+$0.172 / 1 gibibyte, per 1 month / account
+10,240 gibibyte to 51,200 gibibyte
+$0.1531 / 1 gibibyte, per 1 month / account
+51,200 gibibyte to 153,600 gibibyte
+$0.1487 / 1 gibibyte, per 1 month / account
+153,600 gibibyte to 512,000 gibibyte
+$0.1381 / 1 gibibyte, per 1 month / account
+512,000 gibibyte and above
+$0.1196 / 1 gibibyte, per 1 month / account
+ | 
+All other destinations (including Mexico, Central America, and Middle East) | 
+0 gibibyte to 10,240 gibibyte
+$0.1033 / 1 gibibyte, per 1 month / account
+10,240 gibibyte to 51,200 gibibyte
+$0.0844 / 1 gibibyte, per 1 month / account
+51,200 gibibyte to 153,600 gibibyte
+$0.08 / 1 gibibyte, per 1 month / account
+153,600 gibibyte to 512,000 gibibyte
+$0.0693 / 1 gibibyte, per 1 month / account
+512,000 gibibyte and above
+$0.054 / 1 gibibyte, per 1 month / account
+ | 
+Opt In - Jakarta | 
+0 gibibyte to 10,240 gibibyte
+$0.1243 / 1 gibibyte, per 1 month / account
+10,240 gibibyte to 51,200 gibibyte
+$0.1086 / 1 gibibyte, per 1 month / account
+51,200 gibibyte to 153,600 gibibyte
+$0.1042 / 1 gibibyte, per 1 month / account
+153,600 gibibyte to 512,000 gibibyte
+$0.0904 / 1 gibibyte, per 1 month / account
+512,000 gibibyte and above
+$0.0814 / 1 gibibyte, per 1 month / account
+ | 
+Opt In - Doha | 
+0 gibibyte to 10,240 gibibyte
+$0.121 / 1 gibibyte, per 1 month / account
+10,240 gibibyte to 51,200 gibibyte
+$0.1084 / 1 gibibyte, per 1 month / account
+51,200 gibibyte to 153,600 gibibyte
+$0.104 / 1 gibibyte, per 1 month / account
+153,600 gibibyte to 512,000 gibibyte
+$0.0807 / 1 gibibyte, per 1 month / account
+512,000 gibibyte and above
+$0.0717 / 1 gibibyte, per 1 month / account
+ | 
+Opt In - Dammam | 
+0 gibibyte to 10,240 gibibyte
+$0.121 / 1 gibibyte, per 1 month / account
+10,240 gibibyte to 51,200 gibibyte
+$0.1084 / 1 gibibyte, per 1 month / account
+51,200 gibibyte to 153,600 gibibyte
+$0.104 / 1 gibibyte, per 1 month / account
+153,600 gibibyte to 512,000 gibibyte
+$0.0807 / 1 gibibyte, per 1 month / account
+512,000 gibibyte and above
+$0.0717 / 1 gibibyte, per 1 month / account
+HourlyHourly
+MonthlyMonthly
+ | 
+Resource usage | 
+Price (USD)
+ | 
+Request count | $0.0075 / 10,000 count
+ | 
+Instance charge | $0.20 / 1 hour
+Pricing example
+Assume the below consumption of a setup
+ | 
+Geography | 
+Consumption | 
+Unit
+ | 
+Asia Pacific (including Hong Kong) | 
+100 | 
+TiB
+ | 
+Cacheable traffic | 
+70% | 
+ | 
+Requests per Month | 
+500 | 
+Million
+ | 
+Number of forwarding rules | 
+4 | 
+#
+Data processing will be charged:
+Cacheable: 70% * 100 TiB = 70 TiB. Charged as per tiered pricing:
+10240*0.1033 + 40960*0.0844 + 20480*0.0801 = 6,155
+UnCacheable: 30% * 100 TiB = 30 TiB. Charged as per tiered pricing:
+10240*0.1033 + 20480*0.0844 = 2,786
+Requests: 500 Million → 50000 * 10K → 50000* 0.0075 = 375
+Instance charges: 4 * 0.2 * 720 = 576
+Total Charges: 9,892
+Cloud Interconnect
+This document explains Cloud Interconnect pricing details.
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Dedicated Interconnect
+Google charges you on an hourly basis for both Cloud Interconnect connections and VLAN attachments. The hourly charge for each resource, either Cloud Interconnect connection or VLAN attachment, is charged to the project that owns the resource.
+Data transfer from your Virtual Private Cloud (VPC) networks through your Cloud Interconnect connections is discounted compared to general network pricing for Google Cloud. Data transfer out pricing depends on the number of gibibytes (GiB) transferred and the location of your Cloud Interconnect connection.
+This discounted pricing applies only to traffic that originates in the region where the VLAN attachment is located. You can use VLAN attachments to access services located in a different region than the VLAN attachment. In this case, you are charged standard cross-region rates for traffic between the region where the VLAN attachment is located and the region where the service is located.
+Cloud Interconnect data transfer out charges accrue to the project that owns the VLAN attachment. The project that owns the Cloud Interconnect connection is not billed for the data transfer. Specifically, costs for data transfer from a VLAN attachment in a Shared VPC service project, which travels through a Cloud Interconnect connection in a different host project, are attributed to the service project.
+For HA VPN over Cloud Interconnect deployments, you are charged for your Dedicated Interconnect connections, VLAN attachments, HA VPN tunnels, and regional external IP addresses, if an IP address is assigned to a VPN gateway but not used by a tunnel.
+In terms of HA VPN over Cloud Interconnect data transfer, you are charged only for Cloud Interconnect data transfer out. You are not charged for Cloud VPN data transfer.
+For more information, see Cloud VPN pricing.
+Pricing tablesDedicated Interconnect pricing
+HourlyHourly
+MonthlyMonthly
+ | 
+Resource | 
+Price
+ | 
+Cloud Interconnect connection-10Gbps Dedicated circuit | $2.328 / 1 hour
+ | 
+Cloud Interconnect connection-100Gbps Dedicated circuit | $23.28 / 1 hour
+ | 
+A 50-, 100-, 200-, 300-, 400-, or 500-Mbps VLAN attachment | $0.10 / 1 hour
+ | 
+1-, 2-, 5-, or 10-Gbps VLAN attachment | $0.10 / 1 hour
+ | 
+20-Gbps VLAN attachment | $0.20 / 1 hour
+ | 
+50-Gbps VLAN attachment | $0.50 / 1 hour
+ | 
+100-Gbps VLAN attachment | $1.00 / 1 hour
+Application awareness on Dedicated Interconnect pricing
+HourlyHourly
+MonthlyMonthly
+ | 
+Cloud Interconnect connection | 
+Application awareness price
+ | 
+10-Gbps (per 10-Gbps connection) | $0.3492 / 1 hour
+ | 
+100-Gbps (per 100-Gbps connection) | $3.492 / 1 hour
+Data transfer from a VPC network through a Cloud Interconnect connection
+North America
+The following table shows the prices for the North America geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+United States, Canada | 
+United States, Canada | $0.02 / 1 gibibyte
+ | 
+Mexico | 
+United States, Canada | $0.1107 / 1 gibibyte
+Europe, Middle East, and Africa (EMEAR). 
+The following table shows the prices for the Europe, Middle East, and Africa (EMEAR) geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+Europe | 
+Europe | $0.02 / 1 gibibyte
+ | 
+Middle East | 
+Europe | $0.10 / 1 gibibyte
+ | 
+Africa | 
+Europe | $0.11 / 1 gibibyte
+ | 
+Middle East | 
+Middle East | $0.09 / 1 gibibyte
+ | 
+Europe | 
+Middle East | $0.10 / 1 gibibyte
+ | 
+Africa | 
+Africa | $0.11 / 1 gibibyte
+Asia
+The following table shows the prices for the Asia geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+Asia* | 
+Asia* | $0.042 / 1 gibibyte
+ | 
+Indonesia | 
+Asia* | $0.0594 / 1 gibibyte
+ | 
+Indonesia | 
+Indonesia | $0.0484 / 1 gibibyte
+ | 
+Asia* | 
+Indonesia | $0.0594 / 1 gibibyte
+ | 
+Manila | 
+Indonesia | $0.1306 / 1 gibibyte
+ | 
+India | 
+India | $0.045 / 1 gibibyte
+* Includes all of Asia except China, India, Indonesia, and the Philippines.
+Australia
+The following table shows the prices for the Australia geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+Australia | 
+Australia | $0.042 / 1 gibibyte
+South America
+The following table shows the prices for the South America geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+South America | 
+South America | $0.11 / 1 gibibyte
+ | 
+South America | 
+United States | $0.1107 / 1 gibibyte
+Inbound data transfer through a Cloud Interconnect connection
+ | 
+Traffic type | 
+Price
+ | 
+Data transfer in | 
+Google does not charge for inbound data transfer. However, there might be a charge for resources that process the transferred data. For a list of these resources, see the VPC section of All networking pricing.
+Responses to requests count as outbound data transfer traffic and are charged.
+Pricing example
+The following table shows an example usage pattern of Dedicated Interconnect connections for a single month.
+ | 
+Resources | 
+Usage | 
+Estimated cost
+ | 
+Cloud Interconnect connection | 
+capacity 30 Gbps (3 x 10-Gbps circuit) | 
+3 x 10-Gbps circuit x 24 hrs @ $2.328 per hour x 30 days = $5,028.48
+ | 
+Redundant Cloud Interconnect connection | 
+capacity 30 Gbps (3 x 10-Gbps circuit) | 
+3 x 10-Gbps circuit x 24 hrs @ $2.328 per hour x 30 days = $5,028.48
+ | 
+VLAN attachment | 
+6 (one per Cloud Interconnect connection circuit) | 
+6 x 10-Gbps attachment x 24 hrs @ $0.10 per hour x 30 days = $432.00
+ | 
+Data transfer
+(leaving from a Google Cloud region in the United States over a Cloud Interconnect connection in the United States) | 
+20 TiB | 
+20,480 GiB x $0.02 = $409.60
+ | 
+Total cost | | 
+﻿$10,898.56
+Partner Interconnect
+Google charges you on an hourly basis for VLAN attachments, depending on their capacity. The hourly charges are billed to the project that owns the VLAN attachment. Your service provider might also charge you for services such as using their network, which isn't included in your Google Cloud bills. For information about their pricing, contact your service provider.
+Data transfer from your VPC networks though your attachments is discounted compared to general network pricing for Google Cloud. Outbound data transfer pricing depends on the number of gibibytes (GiB) transferred and the location of your Cloud Interconnect connection.
+This discounted pricing applies only to traffic that originates in the region where the VLAN attachment is located. You can use VLAN attachments to access services located in a different region than the VLAN attachment. In this case, you are charged standard cross-region rates for traffic between the region where the VLAN attachment is located and the region where the service is located.
+Cloud Interconnect data transfer out charges accrue to the project that owns the VLAN attachment. The project that owns the Cloud Interconnect connection is not billed for data transfer. Specifically, costs for data transfer traffic from a VLAN attachment in a Shared VPC service project, which travels through a Cloud Interconnect connection in a different host project, are attributed to the service project.
+For HA VPN over Cloud Interconnect deployments, you are charged for your VLAN attachments, HA VPN tunnels, and regional external IP addresses, if an address is assigned to a VPN gateway but not used by a tunnel.
+In terms of HA VPN over Cloud Interconnect data transfer, you are charged only for Cloud Interconnect outbound data transfer. You are not charged for Cloud VPN data transfer.
+For more information, see Cloud VPN pricing.
+Pricing tablesPartner Interconnect pricing
+HourlyHourly
+MonthlyMonthly
+ | 
+Partner VLAN attachment capacity | 
+Price
+ | 
+50 Mbps | $0.05417 / 1 hour
+ | 
+100 Mbps | $0.0625 / 1 hour
+ | 
+200 Mbps | $0.08333 / 1 hour
+ | 
+300 Mbps | $0.1111 / 1 hour
+ | 
+400 Mbps | $0.1389 / 1 hour
+ | 
+500 Mbps | $0.1736 / 1 hour
+ | 
+1 Gbps | $0.2778 / 1 hour
+ | 
+2 Gbps | $0.5694 / 1 hour
+ | 
+5 Gbps | $1.25 / 1 hour
+ | 
+10 Gbps | $2.36 / 1 hour
+ | 
+20 Gbps | $3.61 / 1 hour
+ | 
+50 Gbps | $9.02 / 1 hour
+Data transfer from a VPC network through a Cloud Interconnect connection
+North America
+The following table shows the prices for the North America geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+United States, Canada | 
+United States, Canada | $0.02 / 1 gibibyte
+ | 
+Mexico | 
+United States, Canada | $0.1107 / 1 gibibyte
+Europe, Middle East, and Africa (EMEAR)
+The following table shows the prices for the Europe, Middle East, and Africa (EMEAR) geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+Europe | 
+Europe | $0.02 / 1 gibibyte
+ | 
+Middle East | 
+Europe | $0.10 / 1 gibibyte
+ | 
+Africa | 
+Europe | $0.11 / 1 gibibyte
+ | 
+Middle East | 
+Middle East | $0.09 / 1 gibibyte
+ | 
+Europe | 
+Middle East | $0.10 / 1 gibibyte
+ | 
+Africa | 
+Africa | $0.11 / 1 gibibyte
+Asia
+The following table shows the prices for the Asia geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+Asia* | 
+Asia* | $0.042 / 1 gibibyte
+ | 
+Indonesia | 
+Asia* | $0.0594 / 1 gibibyte
+ | 
+Indonesia | 
+Indonesia | $0.0484 / 1 gibibyte
+ | 
+Asia* | 
+Indonesia | $0.0594 / 1 gibibyte
+ | 
+Manila | 
+Indonesia | $0.1306 / 1 gibibyte
+ | 
+India | 
+India | $0.045 / 1 gibibyte
+* Includes all of Asia except China, India, Indonesia, and the Philippines.
+Australia
+The following table shows the prices for the Australia geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+Australia | 
+Australia | $0.042 / 1 gibibyte
+South America
+The following table shows the prices for the South America geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+South America | 
+South America | $0.11 / 1 gibibyte
+ | 
+South America | 
+United States | $0.1107 / 1 gibibyte
+Inbound data transfer through a Cloud Interconnect connection
+ | 
+Traffic type | 
+Price
+ | 
+Data transfer in | 
+Google does not charge for inbound data transfer. However, there might be a charge for resources that process the transferred data. For a list of these resources, see the VPC section of All networking pricing.
+Responses to requests count as outbound data transfer traffic and are charged.
+Pricing example
+The following table shows an example usage pattern of Partner Interconnect connections for a single month.
+ | 
+Resources | 
+Usage | 
+Estimated cost
+ | 
+VLAN attachment | 
+6 100-Mbps attachments | 
+6 x $0.0625 x 720 hours = $270.0
+ | 
+Data transfer out
+(leaving from a Google Cloud region in the United States over a Cloud Interconnect connection in the United States) | 
+20 TiB | 
+20,480 GiB x $0.02 = $409.60
+ | 
+Total cost | | 
+$679.60
+Cross-Cloud Interconnect
+Google charges you on an hourly basis for both Cross-Cloud Interconnect connections and VLAN attachments. The hourly charge for each resource, either Cross-Cloud Interconnect connection or VLAN attachment, is charged to the project that owns the resource.
+Data transfer from your Virtual Private Cloud (VPC) networks through your Cross-Cloud Interconnect connections is discounted compared to general network pricing for Google Cloud. Data transfer pricing depends on the number of gibibytes (GiB) transferred and the location of your Cross-Cloud Interconnect connection.
+This discounted pricing applies only to traffic that originates in the region where the VLAN attachment is located. You can use VLAN attachments to access services located in a different region than the VLAN attachment. In this case, you are charged standard cross-region rates for traffic between the region where the VLAN attachment is located and the region where the service is located.
+Cross-Cloud Interconnect data transfer out charges accrue to the project that owns the VLAN attachment. The project that owns the Cloud Interconnect connection is not billed for data transfer. Specifically, costs for data transfer from a VLAN attachment in a Shared VPC service project, which travels through a Cloud Interconnect connection in a different host project, are attributed to the service project.
+For HA VPN over Cloud Interconnect deployments, you are charged for your Cross-Cloud Interconnect connections, VLAN attachments, HA VPN tunnels, and regional external IP addresses, if an IP address is assigned to a VPN gateway but not used by a tunnel.
+In terms of HA VPN over Cloud Interconnect data transfer out, you are charged only for Cloud Interconnect data transfer. You are not charged for Cloud VPN data transfer.
+For more information, see Cloud VPN pricing.
+Pricing tablesCross-Cloud Interconnect pricing
+HourlyHourly
+MonthlyMonthly
+ | 
+Resource | 
+Price
+ | 
+Cross-Cloud Interconnect connection (per 10-Gbps circuit) | $5.60 / 1 hour
+ | 
+Cross-Cloud Interconnect connection ( per 100-Gbps circuit) | $30.00 / 1 hour
+ | 
+50-, 100-, 200-, 300-, 400-, or 500-Mbps VLAN attachment (per VLAN attachment) | $0.10 / 1 hour
+ | 
+1-, 2-, 5-, or 10-Gbps VLAN attachment (per VLAN attachment) | $0.10 / 1 hour
+ | 
+20-Gbps VLAN attachment (per VLAN attachment) | $0.20 / 1 hour
+ | 
+50-Gbps VLAN attachment (per VLAN attachment) | $0.50 / 1 hour
+ | 
+100-Gbps VLAN attachment (per VLAN attachment) | $1.00 / 1 hour
+Application awareness on Cross-Cloud Interconnect pricing
+HourlyHourly
+MonthlyMonthly
+ | 
+Cloud Interconnect connection | 
+Application awareness price
+ | 
+10-Gbps (per 10-Gbps connection) | $0.3492 / 1 hour
+ | 
+100-Gbps (per 100-Gbps connection) | $3.492 / 1 hour
+Data transfer from a VPC network through a Cloud Interconnect connection
+North America
+The following table shows the prices for the North America geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+United States, Canada | 
+United States, Canada | $0.02 / 1 gibibyte
+ | 
+Mexico | 
+United States, Canada | $0.1107 / 1 gibibyte
+Europe, Middle East, and Africa (EMEAR)
+The following table shows the prices for the Europe, Middle East, and Africa (EMEAR) geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+Europe | 
+Europe | $0.02 / 1 gibibyte
+ | 
+Middle East | 
+Europe | $0.10 / 1 gibibyte
+ | 
+Africa | 
+Europe | $0.11 / 1 gibibyte
+ | 
+Middle East | 
+Middle East | $0.09 / 1 gibibyte
+ | 
+Europe | 
+Middle East | $0.10 / 1 gibibyte
+ | 
+Africa | 
+Africa | $0.11 / 1 gibibyte
+Asia
+The following table shows the prices for the Asia geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+Asia* | 
+Asia* | $0.042 / 1 gibibyte
+ | 
+Indonesia | 
+Asia* | $0.0594 / 1 gibibyte
+ | 
+Indonesia | 
+Indonesia | $0.0484 / 1 gibibyte
+ | 
+Asia* | 
+Indonesia | $0.0594 / 1 gibibyte
+ | 
+Manila | 
+Indonesia | $0.1306 / 1 gibibyte
+ | 
+India | 
+India | $0.045 / 1 gibibyte
+* Includes all of Asia except China, India, Indonesia, and the Philippines.
+Australia
+The following table shows the prices for the Australia geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+Australia | 
+Australia | $0.042 / 1 gibibyte
+South America
+The following table shows the prices for the South America geographic area.
+ | 
+Connection location | 
+Region of VLAN attachment | 
+Price
+ | 
+South America | 
+South America | $0.11 / 1 gibibyte
+ | 
+South America | 
+United States | $0.1107 / 1 gibibyte
+Inbound data transfer through a Cloud Interconnect connection
+ | 
+Traffic type | 
+Price
+ | 
+Data transfer in | 
+Google does not charge for inbound data transfer. However, there might be a charge for resources that process the transferred data. For a list of these resources, see the VPC section of All networking pricing.
+Responses to requests count as outbound data transfer traffic and are charged.
+Pricing example
+The following table shows an example usage pattern of Cross-Cloud Interconnect connections for a single month.
+ | 
+Resources | 
+Usage | 
+Estimated cost
+ | 
+Cross-Cloud Interconnect connection | 
+capacity 10 Gbps (1 x 10-Gbps circuit) | 
+1 x 10-Gbps circuit x 24 hrs @ $5.60 per hour x 30 days = $4,032
+ | 
+Redundant Cross-Cloud Interconnect connection | 
+capacity 10 Gbps (1 x 10-Gbps circuit) | 
+1 x 10-Gbps circuit x 24 hrs @ $5.60 per hour x 30 days = $4,032
+ | 
+VLAN attachment | 
+2 (one per Cloud Interconnect connection circuit) | 
+2 x 10-Gbps attachment x 24 hrs @ $0.10 per hour x 30 days = $144.00
+ | 
+Data transfer
+(leaving from a Google Cloud region in the United States over a Cloud Interconnect connection in the United States) | 
+200 TiB | 
+204,800 GiB x $0.02 = $4,096.00
+ | 
+Total cost | 
+- | 
+$12,304
+Pricing scenarios
+This section describes different pricing scenarios for how Google Cloud calculates pricing for Cloud Interconnect outbound data transfer; that is, when a virtual machine (VM) instance or a non-VM Google Cloud product or service sends traffic to your on-premises location over a VLAN attachment located in the same or different geographical location:
+A VM in the same region as a VLAN attachment, using either regional or global VPC dynamic routing
+A VM in the same continent but different region than a VLAN attachment, using global VPC dynamic routing
+A VM in a different continent than a VLAN attachment, using global VPC dynamic routing
+A VM in a different continent than a VLAN attachment, using VPC Network Peering
+A non-VM Google Cloud product or service in a different location than a VLAN attachment, using global VPC dynamic routing
+Note: You have to pay standard inter-region charges for traffic between the region of the VM and the region of the VLAN attachment, which is more if they are in different continents. This applies to non-VM traffic as well.
+For more information about costs for each scenario, including data transfer charges between regions within a continent and between continents, see General network pricing.
+A VM in the same region as a VLAN attachment, using either regional or global VPC dynamic routing
+Note: The dynamic routing mode that you use does not impact the pricing.
+In this scenario, there are two regions within North America, us-west1 and us-east1. These regions use VPC regional dynamic routing provided by Cloud Router. In this scenario, it doesn't matter which dynamic routing mode you use.
+VM in same continent, regional routing. Cloud Interconnect data transfer charges for North America. No region-to-region data transfer charges.
+You order a Cloud Interconnect connection running from your on-premises location to San Jose (SJC) and create two VLAN attachments over that connection. One VLAN attachment goes to region us-east1, and the other VLAN attachment goes to region us-west1.
+If you send traffic from a VM in us-east1 or from a VM in us-west1 to your on-premises location over your Cloud Interconnect connection in SJC, you are charged the following rates:
+Cloud Interconnect data transfer out charges for North America (because that is where the Cloud Interconnect connection is located).
+You are not charged region-to-region data transfer charges because the VMs are using a VLAN attachment in the same region.
+Note: Unless you enable global dynamic routing for your VPC network by using Cloud Router, your regions without a VLAN attachment have no access to your Cloud Interconnect connection. This also means that you can't accidentally incur intercontinental data transfer charges if you have regions located on different continents.
+A VM in the same continent but different region than a VLAN attachment, using global VPC dynamic routing
+In this scenario, you have VMs in two regions located in North America, us-west1 and us-east1. You have enabled global dynamic routing for your VPC network by using Cloud Router. Global dynamic routing enables VLAN attachments in one region to be used by one or more VMs located in another region.
+VM in same continent, global dynamic routing. Region-to-region data transfer charges from us-east1 to us-west1. Cloud Interconnect data transfer charges for North America from us-west1 to on-premises.
+You order a Cloud Interconnect connection running from your on-premises location to San Jose (SJC) and create one VLAN attachment over that connection to us-west1. You then send traffic from a VM in us-east1 to your on-premises location through the VLAN attachment located in us-west1. You are then charged the following rates:
+Region-to-region data transfer charges for forwarding traffic from us-east1 to the VLAN attachment in us-west1. The VLAN attachment in us-west1 is considered the source of traffic.
+Cloud Interconnect data transfer charges for North America for traffic from region us-west1 to your on-premises location.
+A VM in a different continent than a VLAN attachment, using global VPC dynamic routing
+This scenario is the same as the preceding example, except that one region, us-west1, is located in North America, and the other region, asia-east1, is located in Asia. Sending traffic between regions on different continents results in more expensive inter-region data transfer rates.
+VM in a different continent, global dynamic routing. Intercontinental region-to-region data transfer charges for traffic forwarded from asia-east1 to us-west1. Cloud Interconnect data transfer charges for North America from us-west1 to on-premises.
+The only way to send traffic from asia-east1 over Cloud Interconnect in North America is by enabling VPC global dynamic routing. This makes the VLAN attachment in us-west1 available to VMs in all regions in your VPC network. You are then charged the following rates:
+Intercontinental region-to-region data transfer charges for traffic forwarded from asia-east1 to us-west1.
+Cloud Interconnect data transfer charges for North America for traffic from region us-west1 to your on-premises location.
+A VM in a different continent than a VLAN attachment, using VPC Network Peering
+This scenario is similar to the preceding example, except that there are two VPC networks connected through VPC Network Peering. Sending traffic between regions results in the same rates as the preceding example that uses global dynamic routing.
+VM in a different continent, VPC Network Peering. Intercontinental region-to-region data transfer charges for traffic forwarded from us-east4 to asia-northeast1. Cloud Interconnect data transfer charges for Asia from asia-northeast1 to on-premises.
+You send traffic from us-east4 to your on-premises network over Cloud Interconnect in Asia by using VPC Network Peering. You are then charged the following rates:
+Intercontinental region-to-region data transfer charges for traffic forwarded from us-east4 to asia-northeast1.
+Cloud Interconnect data transfer charges for Asia for traffic from region asia-northeast1 to your on-premises location.
+A non-VM Google Cloud product or service in a different location than a VLAN attachment, using global VPC dynamic routing
+In addition to the preceding scenarios, Cloud Interconnect data transfer charges apply to traffic sent from a Google Cloud product or service that is not a VM to your on-premises location over a VLAN attachment. You pay the product's data transfer charges to reach the region of the VLAN attachment, and then pay the Cloud Interconnect data transfer out charges based on the continent where the Cloud Interconnect connection is located.
+Note: For information about data transfer charges for other Google Cloud products not described in this example, see the pricing page for that product.
+The following example describes charges for traffic transferring out from a Cloud Storage bucket in a different region in North America than the region where the VLAN attachment is located.
+Non-VM in two North American regions, global dynamic routing. Cloud Storage data transfer charges for traffic forwarded from a Cloud Storage bucket in northamerica-northeast1 to us-west1. Cloud Interconnect data transfer charges for North America from us-west1 to on-premises.
+In this scenario, you have resources in two regions located in North America, us-west1 (Oregon) and northamerica-northeast1 (Montreal). You have enabled global dynamic routing for your VPC network by using Cloud Router.
+You order a Cloud Interconnect connection running from your on-premises location to San Jose (SJC) and create one VLAN attachment over that connection to us-west1. You then send traffic from a Cloud Storage bucket in northamerica-northeast1 to your on-premises location through the VLAN attachment located in us-west1. You are charged the following rates:
+The Cloud Storage data transfer cost for forwarding traffic from a Cloud Storage bucket in northamerica-northeast1 to a VLAN attachment in us-west1.
+Cloud Interconnect data transfer charges for North America for traffic from region us-west1 to your on-premises location (because that is where your Cloud Interconnect connection is located).
+If the Cloud Storage bucket is located in a different continent than the VLAN attachment, you pay Cloud Storage intercontinental data transfer charges to reach the VLAN attachment in us-west1.
+For a full list of pricing scenarios for Cloud Storage, see the Cloud Storage pricing page.
+Cloud Router
+Cloud Router is provided free of charge. General networking costs apply to control plane (BGP) traffic. In most cases, these costs are negligible.
+For more information about networking costs, see General network pricing in the Virtual Private Cloud (VPC) documentation.
+Cloud VPN
+At a high level, your Cloud VPN charges consist of the following:
+An hourly charge for each Cloud VPN gateway; this charge is determined partly by the number of tunnels attached to the gateway, as well as the location of the gateway
+A monthly charge for IPsec traffic
+An hourly charge for any external IP address assigned to a VPN gateway but not used by a tunnel
+For more information about Cloud VPN, see the Cloud VPN overview.
+Note: Only VPN tunnels in certain tunnel states are billed.
+Pricing table
+To view pricing, select the location of the Cloud VPN gateway. Except where otherwise noted, all details apply to both Classic VPN and HA VPN.
+Iowa (us-central1)
+Johannesburg (africa-south1)
+Taiwan (asia-east1)
+Hong Kong (asia-east2)
+Tokyo (asia-northeast1)
+Osaka (asia-northeast2)
+Seoul (asia-northeast3)
+Mumbai (asia-south1)
+Delhi (asia-south2)
+Singapore (asia-southeast1)
+Jakarta (asia-southeast2)
+Bangkok (asia-southeast3)
+Kuala Lumpur (asia-southeast4)
+Sydney (australia-southeast1)
+Melbourne (australia-southeast2)
+Warsaw (europe-central2)
+Finland (europe-north1)
+Stockholm (europe-north2)
+Madrid (europe-southwest1)
+Belgium (europe-west1)
+Berlin (europe-west10)
+Turin (europe-west12)
+London (europe-west2)
+Frankfurt (europe-west3)
+Netherlands (europe-west4)
+Zurich (europe-west6)
+Milan (europe-west8)
+Paris (europe-west9)
+Doha (me-central1)
+Dammam (me-central2)
+Tel Aviv (me-west1)
+Montreal (northamerica-northeast1)
+Toronto (northamerica-northeast2)
+Mexico (northamerica-south1)
+Sao Paulo (southamerica-east1)
+Santiago (southamerica-west1)
+Iowa (us-central1)
+Oklahoma (us-central2)
+South Carolina (us-east1)
+Northern Virginia (us-east4)
+Columbus (us-east5)
+Alabama (us-east7)
+Dallas (us-south1)
+Oregon (us-west1)
+Los Angeles (us-west2)
+Salt Lake City (us-west3)
+Las Vegas (us-west4)
+Phoenix (us-west8)
+HourlyHourly
+MonthlyMonthly
+ | 
+Component billed | 
+Price (USD)
+ | 
+Hourly charge for each tunnel attached to the gateway.
+HA VPN only: For 99.99% availability, you must configure two tunnels, or, if working with an AWS peer gateway, four tunnels. | $0.05 / 1 hour
+ | 
+IPsec traffic | 
+You are charged as follows:
+If the Cloud VPN tunnel connects to another Cloud VPN gateway, you are charged data transfer pricing as described in VM-VM data transfer pricing within Google Cloud . Data transfer pricing is based on the IP addresses of the destination VPN gateway—not the destination VM address.
+If the source and destination Cloud VPN gateways are in the same Google Cloud region, data transfer is billed as traffic between zones in the same region.
+If the Cloud VPN tunnel connects to a VPN gateway outside of Google Cloud, you are charged as described in Internet data transfer out rates .
+ | 
+External IP address for VPN gateway | 
+You are charged as described in IP address pricing .
+An external IP address is charged only if it is not being used by a VPN tunnel.
+Google does not charge for forwarding rules that send traffic to the VPN gateway.
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Pricing scenarios
+For help understanding Cloud VPN pricing, refer to the following examples.
+us-central1 gateway to data center
+Suppose you have a VPN gateway in us-central1. That gateway uses two tunnels to connect with an on-premises data center in Iowa.
+Each month, you send 2 tebibytes (TiB) of data through the tunnel, from your Virtual Private Cloud (VPC) network to your data center. At the same time, you send 2 TiB in the other direction—from the data center to your VPC network.
+Additionally, your gateway uses a reserved external IP address.
+The following table shows the charges that you'd incur during a 30-day month with this setup.
+ | 
+Gateway | 
+Data transfer | 
+Data transfer in | 
+IP address | 
+Total
+ | 
+us-central1 gateway ($0.050) x 2 tunnels x 720 hours = $72.00 | 
+2 TiB (or 2,048 GiB) x $0.11 = $225.28 | 
+No charge for data transfer in. | 
+No charge for a reserved external IP address that is used by a tunnel. | 
+$297.28
+asia-northeast1 gateway to data center and another VPC network
+Suppose your project has a VPC network called Network A, which includes a VPN gateway in asia-northeast1. This gateway uses two tunnels to connect with an on-premises data center in Tokyo. Additionally, this gateway uses two tunnels to connect with Network B, another VPC network in your project. Network B's gateway is located in europe-west6.
+Each month, your data usage is as follows:
+Users in Network A download 10 TiB of data from Cloud Storage and send it to the Tokyo data center.
+Networks A and B send each other about 20 TiB of data.
+Both the asia-northeast1 and europe-west6 gateways use reserved external IP addresses.
+Additionally, you have a third VPN gateway in southamerica-east1. You created this gateway several months ago and assigned it a reserved external IP address. However, you never set up a tunnel for this gateway.
+The following table shows the charges that this setup would incur during a 30-day month.
+ | 
+Gateway | 
+Data transfer | 
+Data transfer in | 
+IP address | 
+Total
+ | 
+asia-northeast1 gateway ($0.075), with four tunnels x 720 hours = $216.00 | 
+Traffic to the data center:
+10 TiB (or 10,240 GiB) x $0.14 = $1,433.60 | 
+No charge for data transfer in. | 
+No charge for a reserved external IP address that is used by a tunnel. | 
+$3,288.00
+ | 
+Traffic to Network B:
+20 TiB (or 20,480 GiB) x $0.08 = $1,638.40 | 
+No charge for data transfer in.
+ | 
+europe-west6 gateway ($0.065) x 2 tunnels x 720 hours = $93.60 | 
+Traffic to Network A:
+20 TiB (or 20,480 GiB) x $0.08 = $1,638.40 | 
+No charge for data transfer in. | 
+No charge for a reserved external IP address that is used by a tunnel. | 
+$1,732.00
+ | 
+southamerica-east1 gateway ($0.075) x 0 tunnels x 720 hours = no charge | 
+No data transfer out. | 
+No charge for data transfer in. | 
+One unused external IP address in southamerica-east1 ($0.015) x 720 hours = $10.80. | 
+$10.80
+ | 
+Grand total | | | | 
+$5,030.80
+Network Connectivity Center
+This document describes pricing for Network Connectivity Center.
+Network Connectivity Center is a hub-and-spoke model for network connectivity management in Google Cloud. With this model, virtual private cloud networks and on-premises networks connect to a Network Connectivity Center hub by using spokes that have supported Google Cloud spoke resources attached to them.
+For more information about Network Connectivity Center, see the Network Connectivity Center overview.
+Current pricing
+The following sections describe the current pricing for Network Connectivity Center.
+Hubs and spokes
+The following table describes charges for hubs and spokes. Spoke hours refers to the number of hours within a month that a spoke is active.
+Spoke hour charges are waived for up to three VPN spokes and three Cloud Interconnect spokes.
+Note: Cloud Interconnect spokes are sometimes referred to as VLAN attachment spokes.
+ | 
+Resource | 
+Price (USD)
+ | 
+Hub | 
+No charge
+ | 
+Spoke hours (Cloud Interconnect, Cloud VPN and Cloud Router appliance spokes) | 
+$0.075 per hour
+ | 
+Spoke hours (VPC spokes) | 
+$0.10 per hour
+Data transfer
+Data transfer refers to any traffic that flows between a set of hybrid spokes connected to Network Connectivity Center.
+Network Connectivity Center data transfer traffic is different from data transfer in and data transfer out, which flows either into or out of Google's network. In contrast, Network Connectivity Center data transfer can be both: it can flow into and out of Google's network, because it is traffic that is exchanged between any two hybrid spokes.
+Data transfer charges are based on gibibytes (GiB) of traffic per month.
+ | 
+Item | 
+Price (USD)
+ | 
+Data transfer to worldwide destinations
+(excluding Australia)
+(USD) | 
+0 gibibyte to 1,024 gibibyte
+$0.12 / 1 gibibyte, per 1 month / account
+1,024 gibibyte to 10,240 gibibyte
+$0.11 / 1 gibibyte, per 1 month / account
+10,240 gibibyte and above
+$0.08 / 1 gibibyte, per 1 month / account
+ | 
+Data transfer to Australia destinations
+(USD) | 
+0 gibibyte to 1,024 gibibyte
+$0.19 / 1 gibibyte, per 1 month / account
+1,024 gibibyte to 10,240 gibibyte
+$0.18 / 1 gibibyte, per 1 month / account
+10,240 gibibyte and above
+$0.15 / 1 gibibyte, per 1 month / account
+Advanced Data Networking
+Advanced Data Networking (ADN) refers to the processing fee charged for all traffic that is sent from a spoke through a hub.
+The ADN charge is $0.02 per Gibibyte (GiB) per month.
+This charge currently applies for traffic between VPC spokes. ADN charges for hybrid spokes are currently waived.
+Pricing example
+Advanced Data Networking
+In this example, an enterprise has two Virtual Private Cloud (VPC) global networks, VPC-1 and VPC-2, which it connects via VPC spokes to their Network Connectivity Center hub. Each VPC is in its own project distinct from the hub project.
+Each month, VPC-1 sends 10 TiB of data to VPC-2, and VPC-2 sends 5 TiB of data to VPC-1.
+The following table describes the charges for one 30-day month.
+ | 
+Resources | 
+Usage | 
+Formula | 
+Estimated monthly cost
+ | 
+Spoke hour charges | 
+2 spokes | 
+2 x 24 hours x 30 days at $0.10 | 
+$144
+ | 
+Advanced Data Networking charges | 
+10 TiB of data (VPC-1 -> VPC-2)
+5 TiB of data (VPC-2 -> VPC-1) | 
+10 TiB (10 * 1024 GiB = 10,240 GiB) at $0.02 per GiB
+5 TiB (5 *1024 GiB = 5120 GiB) at $0.02 per GiB | 
+$204.80
++ $102.40
+ | 
+Total cost | 
+15 TiB of data | | 
+$451.20
+Note that both the Spoke hour charges and Advanced Data Networking charges for VPC spokes accrue in their respective projects.
+Data transfer
+In this example, an enterprise connects two Router appliance spokes to their Network Connectivity Center hub. One spoke represents an office in Los Angeles (us-west2). Another represents an office in Mumbai (asia-south1).
+Every month, the US office transfers 5 TiB of data to the Asia office, and the Asia office transfers 5 TiB to the US office.
+The following table describes the charges for one 30-day month.
+ | 
+Resources | 
+Usage | 
+Formula | 
+Estimated monthly cost
+ | 
+Spoke hour charges | 
+2 spokes | 
+2 x 24 hours x 30 days at $0.075 | 
+$108.00
+ | 
+Data transfer charges | 
+5 TiB of data transferred
+(Los Angeles -> Mumbai)
+5 TiB of data transferred
+(Mumbai -> Los Angeles)
+Total: 10 TiB between one unique site pair. | 
+5 TiB (5 * 1,024 GiB = 5,120 GiB) at $0.11 per GiB
+5 TiB (5 * 1,024 GiB = 5,120 GiB) at $0.11 per GiB | 
+$563.20
+$563.20
+ | 
+Advanced Data Networking | 
+10 TiB of data | 
+10 TiB (10 * 1,024 GiB = 10,240 GiB) at $0.02 per GiB | 
+$204.80
+Currently waived
+ | 
+Total cost | | | 
+$1,234.40
+Pricing for other Google Cloud resources
+The pricing on this page does not include charges for other Google Cloud resources and products that you might be using in conjunction with Network Connectivity Center. For example:
+If you use Router appliance spokes, you pay for the underlying Compute Engine resources.
+If you use VLAN attachment spokes, you pay for the underlying Cloud Interconnect resources.
+If you use VPN spokes, you pay for the underlying Cloud VPN resources.
+Router appliance
+Pricing for Router appliance is part of Network Connectivity Center pricing. For pricing, see Network Connectivity Center pricing.
+For more information about networking costs, see General network pricing in the Virtual Private Cloud documentation.
+Cloud NAT
+Cloud NAT pricing is based on the following usage:
+An hourly price for the NAT gateway that is based on the number of VM instances that are using the gateway. The per-hour rate is capped at 32 VM instances. Gateways that are serving instances beyond the maximum number are charged at the maximum per-hour rate.
+Google Cloud counts VM instances that get a NAT assignment as using the gateway. The NAT gateway performs source NAT (SNAT) for data transfer traffic from resources that don't have external IP addresses, and destination NAT (DNAT) for ingress packets that arrive as responses to outbound packets.
+A per-GiB cost for data transfer that is processed by the gateway. The data processing price is the same across all regions. Data transfer costs to send traffic from the VM out of the network also apply.
+An hourly price for each static or ephemeral external IP address that is used by a NAT gateway.
+HourlyHourly
+MonthlyMonthly
+ | 
+Number of assigned VM instances | 
+Price per Instance for NAT gateway | 
+Price per GiB processed, inbound and outbound data transfer | 
+Price for a static or an ephemeral external IP address used by a NAT gateway**
+ | 
+Up to 32 VM instances | $0.0014 / 1 hour | $0.045 / 1 gibibyte | $0.005 / 1 hour
+ | 
+More than 32 VM instances | 
+$0.044 per hour | $0.045 / 1 gibibyte | $0.005 / 1 hour
+** Applicable to only Public NAT
+Note: To view your current NAT IP address usage, use the gcloud compute routers get-nat-ip-info command.
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+The total cost for running a NAT gateway and running traffic through it is as follows:
+total cost for running the gateway = hourly cost for the NAT gateway
++ cost per GiB of data that is processed by the gateway
++ hourly cost for the external IP addresses used by the gateway
++ data transfer costs for any traffic leaving the network
+Pricing example
+The following table shows the estimated monthly cost for a single NAT gateway that uses external IP addresses to serve a different number of VM instances. For both cases, the gateway runs for 720 hours in a billing cycle.
+ | 
+Usage | 
+Estimated bill
+ | 
+14 VM instances
+Gateway uses one external IP address
+Gateway processes 100 GiB of traffic (data transfer) | 
+($0.0014 * 14 instances * 720 hours) +
+($0.005 * 1 external IP addresses * 720 hours) +
+(100 GiB processed traffic * $0.045) = $22.21
+ | 
+36 VM instances
+Gateway uses two external IP addresses
+Gateway processes 200 GiB of traffic (data transfer) | 
+($0.044 * 720 hours) +
+($0.005 * 2 external IP addresses * 720 hours) +
+(200 GiB processed traffic * $0.045) = $47.88
+Logging pricing
+NAT logging pricing is described in Network Telemetry pricing.
+Standard pricing for Cloud Logging, BigQuery, or Pub/Sub apply.
+Cloud DNS
+With Cloud DNS pricing, the charge is per zone per month (regardless of whether you use your zone), and you also pay for queries against your zones.
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Note: There is no free tier for Cloud DNS.
+Pricing Table
+The following pricing applies to all zone types: public, private, and forwarding. All zone types are aggregated for purposes of pricing. For example, if you have 10 public zones, 10 private zones, and 10 forwarding zones, then your pricing is based on having 30 zones. All queries are aggregated as well, regardless of zone type.
+You can use labels to label zones in certain ways. You can then use these labels to see per-label breakdowns in your billing.
+Query pricing
+ | 
+Number of queries | 
+Price (USD)
+ | 
+Regular queries | 
+0 count to 1,000,000,000 count
+$0.40 / 1,000,000 count, per 1 month / account
+1,000,000,000 count and above
+$0.20 / 1,000,000 count, per 1 month / account
+ | 
+Routing policy queries | 
+0 count to 1,000,000,000 count
+$0.70 / 1,000,000 count, per 1 month / account
+1,000,000,000 count and above
+$0.35 / 1,000,000 count, per 1 month / account
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Managed zone pricing
+HourlyHourly
+MonthlyMonthly
+ | 
+Managed zones* | 
+Price (USD)
+ | 
+Price | 
+0 month to 25 month
+$0.000273973
+25 month to 10,000 month
+$0.000136986
+10,000 month and above
+$0.000041096
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+* Managed zone pricing is calculated based on the number of managed zones that exist at a time, prorated by the percentage of the month they exist. This prorating is measured by hour. Zones that exist for a fraction of an hour are counted as having existed for the whole hour.
+Cloud DNS usage does not result in any data transfer out charges.
+Pricing for health checks
+ | 
+Health check type | 
+Capabilities | 
+Price
+ | 
+Internal fast health checks | 
+- Default 5s probes (configurable)
+- SSL, TCP, and HTTP protocols | 
+$0.50 per health check per month
+ | 
+Internal premium health checks | 
+- Default 5s probes (configurable)
+- SSL, TCP, HTTP, HTTPS, HTTP/2, and gRPC protocols
+- Content-based health checks (all protocols except gRPC) | 
+$2.00 per health check per month
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Pricing example
+The following table shows sample Cloud DNS usage patterns and the potential costs per month:
+ | 
+Usages | 
+Standard website | 
+Enterprise | 
+Web virtual hosting provider
+ | 
+Zones | 
+5 | 
+200 | 
+100,000
+ | 
+Zone cost | 
+5 * $0.20 = $1.00 | 
+25 * $0.20 = $5.00
+175 * $0.10 = $17.50 | 
+25 * $0.20 = $5.00
+9,975 * $0.10 = $997.50
+90,000 * $0.03 = $2,700.00
+ | 
+Monthly queries | 
+10,000,000 | 
+50,000,000 | 
+100,000,000
+ | 
+Queries cost | 
+10 * $0.40 = $4.00 | 
+50 * $0.40 = $20.00 | 
+100 * $0.40 = $40.00
+ | 
+Total cost | 
+$5.00/month | 
+$42.50/month | 
+$3,742.50/month
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Pricing for queries is proportional to usage. So 500,000 queries would be charged $0.20 (half the price of 1 million queries).
+Note: If you are a high volume user managing millions of DNS zones and/or record sets, contact us to tell us what you need.
+Post GA pricing example for health checks
+ | 
+Resources | 
+Usage | 
+Formula | 
+Estimated cost per month
+ | 
+Internal fast health check | 
+Single service deployed using 3 Layer 4 internal load balancers, situated in us-east, us-central, and us-west | 
+3 * 30 days @$0.50 per month | 
+$1.5
+ | 
+Internal premium health check | 
+Single service deployed using 3 Layer 7 internal load balancers, situated in us-east, us-central, and us-west | 
+3 * 30 days @ $2.0 per month | 
+$6.0
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Service Directory
+HourlyHourly
+MonthlyMonthly
+ | 
+Component billed | 
+Price (USD)
+ | 
+Service Directory namespace, service, or endpoint registered by using the API | $0.000136986 / 1 hour
+ | 
+Service Directory namespace, service, or endpoint registered by using automatic integration, such as an internal load balancer, Private Service Connect, or Google Kubernetes Engine | $0.00 (Free) / 1 hour
+ | 
+Service Directory API calls | $1.00 / 1,000,000 count
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Note that if you use Service Directory zones, you are billed separately for Cloud DNS based on Cloud DNS pricing.
+Service Extensions
+This document explains Service Extensions pricing details.
+Service Extensions Plugins
+The following charges apply for Service Extensions plugins on Cloud Load Balancing.
+ | 
+Type of usage | 
+Price (USD)
+ | 
+Invocations* | 
+0 count to 2,000,000 count
+$0.00 (Free) / 1,000,000 count, per 1 month / account
+2,000,000 count and above
+$0.10 / 1,000,000 count, per 1 month / account
+* An invocation is defined as an individual callback. REQUEST_HEADERS, REQUEST_BODY, RESPONSE_HEADERS, RESPONSE_BODY are all treated as separate callbacks. A single HTTP request may have multiple invocations depending on how many callbacks are configured.
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Service Extensions Callouts
+The following charges apply for Service Extensions callouts on Cloud Load Balancing. Other relevant charges for data transfer may apply for cross-region traffic and any compute at the other end of the callout.
+ | 
+Type of usage | 
+Price (USD)
+ | 
+Invocations* | $0.10 / 1,000,000 count
+* An invocation is defined as an individual callout. A single HTTP request may have multiple invocations depending on how many callouts are configured.
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Cloud Domains
+Pricing overview
+Note: On September 7, 2023 Squarespace acquired all domain registrations and related customer accounts from Google Domains. For more information about how this change affects Cloud Domains, see Cloud Domains feature deprecations, Google Domains FAQ, and Squarespace purchase of Google Domains FAQ.
+Domains are registered in increments of one year. By registering a domain, you're committing to paying for the whole year. Domains are renewed automatically. If your domain renews in Cloud Domains, you are billed for the 12 months following your renewal date. If you want to stop paying for your domain, or if don't want your domain to automatically renew, see Turn off automatic renewal for a domain name.
+Note: If you use Cloud DNS, you are billed separately for the DNS cost. For detailed information on Cloud DNS pricing, see the Cloud DNS pricing page.
+Pricing per domain ending
+Prices vary based on domain endings (TLDs) listed in the pricing table. For example, if you buy example.com, example.charity, and example.wiki, the yearly cost of each of these domains differ because the domain endings .com, .charity, and .wiki have different costs. The yearly price of each domain that you register is added to get the total cost. See the Pricing example.
+Cloud Domains does not support the following kinds of domains:
+Premium domains
+Domains that require a trademark notice
+Billing models
+Caution: Transferring a registered domain from a third-party domain registrar to Cloud Domains is deprecated and removed. For more information, see Google Domains feature deprecation.
+Subscription billing (for Cloud Billing accounts outside Brazil)
+The Subscription billing model bills you the yearly amount for the domain in the first month following a domain registration, renewal, or transfer. This applies to all domains that are registered, renewed, or transferred at Cloud Domains general availability.
+Charges from Cloud Domains show up on your invoice under Charges not specific to a project because the charges are tied to the Cloud Billing account.
+The Subscription billing model is not included in the Enterprise Discount Program.
+Commitment billing (for Cloud Billing accounts in Brazil)
+If your Cloud Billing account has a Brazil address, the Commitment billing model bills you 1/12 of the total cost every month for the next 12 months until the domain expires. This applies to all domains that are registered, renewed, or transferred at Cloud Domains general availability.
+Charges from Cloud Domains show up on your invoice under Charges not specific to a project because the charges are tied to the billing account.
+The Subscription billing model is not included in the Enterprise Discount Program.
+If you choose to transfer a registered domain to another registrar during the 12-month period from your registration, renewal, or transfer to Cloud Domains date, you are charged a cancellation fee. The cancellation fee is equal to the unbilled portion of the annual cost of the domain.
+Billing for newly registered domains
+When you register a domain using Cloud Domains, you are committing to paying for a full year of registration.
+Billing for transferred-in domains
+When you transfer in a domain from another provider, billing is as follows.
+Your existing registration time with your original provider is maintained.
+On completion of the transfer, the registration time is extended by a year.
+You are billed for the extended year right away.
+You are not billed again until your domain is about to expire and needs to be renewed.
+Any domains transferred-in use subscription or commitment billing.
+Example
+The following examples explain how billing works for transferred-in domains.
+If the domain had one month of registration time left before transfer, you get billed for 1 year at time of transfer. The next billing event after the transfer completes is the domain's next renewal, 13 months (1 month + 1 year) after the transfer.
+If the domain had two years of registration time left before transfer, the next billing event is 3 years (2 years + 1 year) later.
+Billing for renewals
+Renewed domains are billed using either subscription or commitment billing.
+Caution: Exporting a registered domain from Cloud Domains to Google Domains is deprecated and removed. For more information, see Cloud Domains feature deprecation.
+To stop automatic renewal, see Turn off automatic renewal for a domain name. To manage a domain's billing account individually (outside of a Google Cloud project), you must transfer it out to a third-party registrar. However, once you register a domain with Cloud Domains, if you choose to transfer your domain to a third party before the 12-month period expires, you are still charged for the domain for the remainder of the 12 months. The billing frequency depends on the billing model for your resource.
+For more information about renewals, see Squarespace purchase of Google Domains FAQ.
+You must use Cloud Domains billing to manage the billing of domains registered with Cloud Domains.
+Free usage
+Cloud Domains does not offer free usage for domain registration. For information on quotas, see the Quotas page.
+Pricing table
+ | 
+Domain ending or TLD | 
+Yearly price per unit (USD)
+ | 
+.academy | $30.00
+ | 
+.accountant | $30.00
+ | 
+.actor | $40.00
+ | 
+.agency | $20.00
+ | 
+.airforce | $30.00
+ | 
+.apartments | $60.00
+ | 
+.app | $14.00
+ | 
+.army | $30.00
+ | 
+.art | $14.00
+ | 
+.associates | $30.00
+ | 
+.attorney | $40.00
+ | 
+.auction | $30.00
+ | 
+.autos | $15.00
+ | 
+.band | $20.00
+ | 
+.bargains | $30.00
+ | 
+.best | $20.00
+ | 
+.bid | $30.00
+ | 
+.bike | $30.00
+ | 
+.bingo | $50.00
+ | 
+.biz | $15.00
+ | 
+.black | $60.00
+ | 
+.blog | $30.00
+ | 
+.blue | $20.00
+ | 
+.boats | $15.00
+ | 
+.boutique | $30.00
+ | 
+.builders | $30.00
+ | 
+.business | $12.00
+ | 
+.buzz | $40.00
+ | 
+.cab | $30.00
+ | 
+.cafe | $40.00
+ | 
+.camera | $40.00
+ | 
+.camp | $40.00
+ | 
+.capital | $50.00
+ | 
+.cards | $30.00
+ | 
+.care | $30.00
+ | 
+.careers | $50.00
+ | 
+.cash | $30.00
+ | 
+.catering | $30.00
+ | 
+.cc | $20.00
+ | 
+.center | $20.00
+ | 
+.charity | $30.00
+ | 
+.chat | $40.00
+ | 
+.cheap | $30.00
+ | 
+.church | $40.00
+ | 
+.city | $20.00
+ | 
+.claims | $60.00
+ | 
+.cleaning | $40.00
+ | 
+.clinic | $50.00
+ | 
+.clothing | $30.00
+ | 
+.cloud | $20.00
+ | 
+.club | $13.00
+ | 
+.co | $30.00
+ | 
+.co.in | $11.00
+ | 
+.co.nz | $19.00
+ | 
+.co.uk | $12.00
+ | 
+.coach | $60.00
+ | 
+.codes | $50.00
+ | 
+.coffee | $30.00
+ | 
+.com | $12.00
+ | 
+.com.mx | $20.00
+ | 
+.community | $30.00
+ | 
+.company | $14.00
+ | 
+.computer | $30.00
+ | 
+.condos | $50.00
+ | 
+.construction | $30.00
+ | 
+.consulting | $30.00
+ | 
+.contact | $12.00
+ | 
+.contractors | $30.00
+ | 
+.cool | $30.00
+ | 
+.coupons | $60.00
+ | 
+.cricket | $30.00
+ | 
+.cruises | $50.00
+ | 
+.dance | $20.00
+ | 
+.date | $30.00
+ | 
+.dating | $50.00
+ | 
+.day | $12.00
+ | 
+.de | $7.00
+ | 
+.deals | $40.00
+ | 
+.degree | $40.00
+ | 
+.delivery | $60.00
+ | 
+.democrat | $30.00
+ | 
+.dental | $50.00
+ | 
+.dentist | $40.00
+ | 
+.design | $40.00
+ | 
+.dev | $12.00
+ | 
+.diamonds | $50.00
+ | 
+.digital | $40.00
+ | 
+.direct | $40.00
+ | 
+.directory | $20.00
+ | 
+.discount | $30.00
+ | 
+.dog | $40.00
+ | 
+.domains | $30.00
+ | 
+.download | $30.00
+ | 
+.earth | $20.00
+ | 
+.education | $20.00
+ | 
+.email | $20.00
+ | 
+.engineer | $30.00
+ | 
+.engineering | $50.00
+ | 
+.enterprises | $30.00
+ | 
+.equipment | $20.00
+ | 
+.estate | $30.00
+ | 
+.events | $30.00
+ | 
+.exchange | $30.00
+ | 
+.expert | $50.00
+ | 
+.exposed | $20.00
+ | 
+.express | $30.00
+ | 
+.fail | $30.00
+ | 
+.faith | $30.00
+ | 
+.family | $20.00
+ | 
+.fan | $40.00
+ | 
+.fans | $12.00
+ | 
+.farm | $30.00
+ | 
+.finance | $60.00
+ | 
+.financial | $50.00
+ | 
+.fish | $30.00
+ | 
+.fitness | $30.00
+ | 
+.flights | $50.00
+ | 
+.florist | $30.00
+ | 
+.football | $30.00
+ | 
+.forsale | $30.00
+ | 
+.foundation | $30.00
+ | 
+.fr | $10.00
+ | 
+.fun | $20.00
+ | 
+.fund | $50.00
+ | 
+.furniture | $50.00
+ | 
+.futbol | $13.00
+ | 
+.fyi | $20.00
+ | 
+.gallery | $20.00
+ | 
+.games | $20.00
+ | 
+.gifts | $40.00
+ | 
+.gives | $30.00
+ | 
+.glass | $40.00
+ | 
+.gmbh | $30.00
+ | 
+.golf | $60.00
+ | 
+.graphics | $20.00
+ | 
+.gratis | $20.00
+ | 
+.gripe | $30.00
+ | 
+.group | $20.00
+ | 
+.guide | $40.00
+ | 
+.guru | $28.00
+ | 
+.haus | $28.00
+ | 
+.healthcare | $60.00
+ | 
+.hockey | $60.00
+ | 
+.holdings | $50.00
+ | 
+.holiday | $50.00
+ | 
+.homes | $15.00
+ | 
+.hospital | $50.00
+ | 
+.house | $30.00
+ | 
+.how | $30.00
+ | 
+.icu | $12.00
+ | 
+.immo | $40.00
+ | 
+.immobilien | $30.00
+ | 
+.in | $12.00
+ | 
+.industries | $30.00
+ | 
+.info | $12.00
+ | 
+.ink | $28.00
+ | 
+.institute | $20.00
+ | 
+.insure | $60.00
+ | 
+.international | $20.00
+ | 
+.io | $60.00
+ | 
+.irish | $14.00
+ | 
+.jetzt | $20.00
+ | 
+.jewelry | $60.00
+ | 
+.jp | $40.00
+ | 
+.kaufen | $30.00
+ | 
+.kitchen | $40.00
+ | 
+.land | $30.00
+ | 
+.lawyer | $40.00
+ | 
+.lease | $50.00
+ | 
+.legal | $60.00
+ | 
+.life | $40.00
+ | 
+.lighting | $20.00
+ | 
+.limited | $30.00
+ | 
+.limo | $50.00
+ | 
+.live | $20.00
+ | 
+.llc | $30.00
+ | 
+.loan | $30.00
+ | 
+.love | $30.00
+ | 
+.ltd | $20.00
+ | 
+.luxury | $40.00
+ | 
+.maison | $50.00
+ | 
+.management | $20.00
+ | 
+.market | $40.00
+ | 
+.marketing | $30.00
+ | 
+.mba | $40.00
+ | 
+.me | $20.00
+ | 
+.media | $30.00
+ | 
+.memorial | $60.00
+ | 
+.men | $30.00
+ | 
+.mobi | $20.00
+ | 
+.moda | $30.00
+ | 
+.money | $40.00
+ | 
+.mortgage | $40.00
+ | 
+.mx | $40.00
+ | 
+.navy | $30.00
+ | 
+.net | $12.00
+ | 
+.network | $20.00
+ | 
+.news | $30.00
+ | 
+.ninja | $19.00
+ | 
+.ni | $8.00
+ | 
+.one | $12.00
+ | 
+.online | $30.00
+ | 
+.ooo | $30.00
+ | 
+.org | $12.00
+ | 
+.page | $10.00
+ | 
+.partners | $50.00
+ | 
+.parts | $30.00
+ | 
+.party | $30.00
+ | 
+.photography | $20.00
+ | 
+.photos | $20.00
+ | 
+.pictures | $11.00
+ | 
+.pizza | $60.00
+ | 
+.place | $15.00
+ | 
+.plumbing | $40.00
+ | 
+.plus | $40.00
+ | 
+.press | $60.00
+ | 
+.pro | $20.00
+ | 
+.productions | $30.00
+ | 
+.promo | $20.00
+ | 
+.properties | $30.00
+ | 
+.pub | $30.00
+ | 
+.pw | $9.00
+ | 
+.racing | $30.00
+ | 
+.recipes | $50.00
+ | 
+.red | $20.00
+ | 
+.rehab | $30.00
+ | 
+.reisen | $20.00
+ | 
+.rentals | $30.00
+ | 
+.repair | $30.00
+ | 
+.report | $20.00
+ | 
+.republican | $30.00
+ | 
+.rest | $40.00
+ | 
+.restaurant | $60.00
+ | 
+.review | $30.00
+ | 
+.reviews | $20.00
+ | 
+.rip | $20.00
+ | 
+.rocks | $13.00
+ | 
+.run | $20.00
+ | 
+.sale | $30.00
+ | 
+.salon | $50.00
+ | 
+.sarl | $40.00
+ | 
+.school | $40.00
+ | 
+.schule | $20.00
+ | 
+.science | $30.00
+ | 
+.services | $30.00
+ | 
+.shoes | $40.00
+ | 
+.shopping | $30.00
+ | 
+.show | $40.00
+ | 
+.singles | $30.00
+ | 
+.site | $20.00
+ | 
+.ski | $50.00
+ | 
+.soccer | $20.00
+ | 
+.social | $30.00
+ | 
+.software | $40.00
+ | 
+.solar | $40.00
+ | 
+.solutions | $20.00
+ | 
+.soy | $20.00
+ | 
+.space | $20.00
+ | 
+.store | $50.00
+ | 
+.stream | $30.00
+ | 
+.studio | $20.00
+ | 
+.style | $40.00
+ | 
+.supplies | $20.00
+ | 
+.supply | $20.00
+ | 
+.support | $20.00
+ | 
+.surgery | $50.00
+ | 
+.systems | $20.00
+ | 
+.tax | $50.00
+ | 
+.taxi | $60.00
+ | 
+.team | $40.00
+ | 
+.tech | $40.00
+ | 
+.technology | $20.00
+ | 
+.tennis | $60.00
+ | 
+.theater | $60.00
+ | 
+.tienda | $50.00
+ | 
+.tips | $20.00
+ | 
+.today | $20.00
+ | 
+.tools | $30.00
+ | 
+.tours | $60.00
+ | 
+.town | $30.00
+ | 
+.toys | $40.00
+ | 
+.trade | $30.00
+ | 
+.training | $30.00
+ | 
+.tube | $30.00
+ | 
+.uk | $12.00
+ | 
+.university | $50.00
+ | 
+.uno | $20.00
+ | 
+.vacations | $30.00
+ | 
+.vegas | $60.00
+ | 
+.ventures | $50.00
+ | 
+.vet | $30.00
+ | 
+.viajes | $50.00
+ | 
+.video | $20.00
+ | 
+.vilas | $50.00
+ | 
+.vin | $60.00
+ | 
+.vision | $30.00
+ | 
+.voyage | $50.00
+ | 
+.watch | $30.00
+ | 
+.webcam | $30.00
+ | 
+.website | $20.00
+ | 
+.wiki | $28.00
+ | 
+.win | $30.00
+ | 
+.wine | $60.00
+ | 
+.works | $30.00
+ | 
+.world | $40.00
+ | 
+.wtf | $30.00
+ | 
+.xyz | $12.00
+ | 
+.zone | $30.00
+If you pay in a currency other than USD, the prices listed in your currency on Cloud Platform SKUs apply.
+Billing SKUs
+To search for appropriate SKUs for the billing model applicable to your registration, transfer, or renewal, use the following links.
+All Cloud Domains SKUs.
+Subscription billing SKUs.
+Commitment billing SKUs.
+Cancellation SKUs.
+Pricing example
+The following examples use US pricing.
+Example 1
+Subscription billing: You buy a $12 .com domain. On your next monthly bill you are charged $12. Your next charge is one year later when the domain renews for $12.
+Commitment billing: You buy a $12 .com domain. On your next monthly bill you are charged $1, and you are charged $1 for each monthly billing cycle until the domain expires. If you decide to delete the domain after being billed for 5 months ($5 total), you are billed a $7 cancellation fee to bring the billed total to $12.
+Example 2
+Suppose that you have registered three domains: example.charity, example.wiki, and example.info.
+The cost is:
+.charity = $30/year
+.wiki = $28/year
+.info = $12/year
+Subscription cost = $30 + $28 + $12 = $70/year
+Commitment billing = 1/12th of the yearly price = $70/12 = $5.83/month
+Whats's next
+Read the Virtual Private Cloud documentation.
+Try the Pricing calculator.
+Learn about VPC solutions and use cases.
+Request a custom quote
+With Google Cloud's pay-as-you-go pricing, you only pay for the services you use. Connect with our sales team to get a custom quote for your organization.
+Contact sales
+menu
+OverviewSolutionsProductsPricingResourcesDocsSupportContact us
+searchsend
+DocsSupportConsole
+Sign in
+Start free
+Start free
+Contact us
+close
+Accelerate your digital transformation
+Whether your business is early in its journey or well on its way to digital transformation, Google Cloud can help solve your toughest challenges.
+Learn more
+Key benefits
+Why Google Cloud
+Top reasons businesses choose us.
+AI and Agents
+Get enterprise-ready AI.
+Multicloud
+Run your apps wherever you need them.
+Global infrastructure
+Build on the same infrastructure as Google.
+Data Cloud
+Make smarter decisions with unified data.
+Modern Infrastructure Cloud
+Next generation of cloud infrastructure.
+Security
+Protect your users, data, and apps.
+Productivity and collaboration
+Connect your teams with AI-powered apps.
+Reports and insights
+Executive insights
+Curated C-suite perspectives.
+Analyst reports
+Read what industry analysts say about us.
+Whitepapers
+Browse and download popular whitepapers.
+Customer stories
+Explore case studies and videos.
+close
+Industry Solutions
+Application Modernization
+Artificial Intelligence
+APIs and Applications
+Data Analytics
+Databases
+Infrastructure Modernization
+Productivity and Collaboration
+Security
+Startups and SMB
+See all solutions
+Industry Solutions
+Reduce cost, increase operational agility, and capture new market opportunities.
+Retail
+Analytics and collaboration tools for the retail value chain.
+Consumer Packaged Goods
+Solutions for CPG digital transformation and brand growth.
+Financial Services
+Computing, data management, and analytics tools for financial services.
+Healthcare and Life Sciences
+Advance research at scale and empower healthcare innovation.
+Media and Entertainment
+Solutions for content production and distribution operations.
+Telecommunications
+Hybrid and multi-cloud services to deploy and monetize 5G.
+Games
+AI-driven solutions to build and scale games faster.
+Manufacturing
+Migration and AI tools to optimize the manufacturing value chain.
+Supply Chain and Logistics
+Enable sustainable, efficient, and resilient data-driven operations across supply chain and logistics operations.
+Government
+Data storage, AI, and analytics solutions for government agencies.
+Education
+Teaching tools to provide more engaging learning experiences.
+Not seeing what you're looking for?
+See all industry solutions
+Application Modernization
+Modernize, automate, and scale your application and data portfolio using enterprise AI, intelligent engineering practices, and cloud-native infrastructure.
+Google Cloud Modernize
+Unified program and AI-powered tools for end-to-end cloud migration and modernization.
+Application Modernization with AI
+AI-assisted code refactoring, assessment, and transformation for legacy applications.
+Gemini for business
+One universal agent for everyone at work. One governed platform to build on.
+AI Hypercomputer
+Integrated supercomputing architecture to train, tune, and serve AI workloads.
+Mainframe Modernization
+Automated tools and AI-driven guidance for moving your mainframe apps to the cloud.
+Database Modernization
+Fully managed database services to migrate, manage, and modernize enterprise data.
+Data Lake Modernization
+Unify and govern multimodal data on an open, high-performance cloud data lake.
+Data Warehouse Modernization
+Migrate and modernize your enterprise data warehouse for serverless analytics and AI.
+APIs
+Unlock legacy applications and build new digital channels using APIs and automation.
+Platform Eng
+Managed services and golden paths to build, manage, and scale internal developer platforms.
+DevOps Best Practices
+Processes and resources for implementing DevOps in your org.
+SRE Principles
+Tools and resources for adopting SRE in your org.
+Artificial Intelligence
+Add intelligence and efficiency to your business with AI and machine learning.
+Gemini for customer experience
+Build and manage agents that live across the entire customer lifecycle.
+Gemini for business
+One universal agent for everyone at work. One governed platform to build on.
+AI Commerce Search
+Google-quality search and product recommendations for retailers.
+Physical AI
+Simulate, train, and operate the next generation of robots, autonomous vehicles, industrial devices, and machines.
+APIs and Applications
+Speed up the pace of innovation without coding, using APIs, apps, and automation.
+New Business Channels Using APIs
+Attract and empower an ecosystem of developers and partners.
+Unlocking Legacy Applications Using APIs
+Cloud services for extending and modernizing legacy apps.
+Open Banking APIx
+Simplify and accelerate secure delivery of open banking compliant APIs.
+Data Analytics
+Generate instant insights from data at any scale with a serverless, fully managed analytics platform that significantly simplifies analytics.
+Data Migration
+Migrate and modernize your data warehouse and data lakes with AI-powered migration services.
+Data Lakehouse
+Unify and govern your multimodal data with a high-performance and open data lakehouse.
+Real-time Analytics
+Insights from ingesting, processing, and analyzing event streams.
+Marketing Analytics
+Solutions for collecting, analyzing, and activating customer data.
+Datasets
+Data from Google, public, and commercial providers to enrich your analytics and AI initiatives.
+Business Intelligence
+Solutions for modernizing your BI stack and creating rich data experiences.
+Data Analytics Agents
+Built-in agents for data lifecycle and tools to build your own agents.
+Geospatial Analytics
+A comprehensive platform to solve for geospatial use cases at scale.
+Data Science
+Managed services and integrated workflows to build, manage, and scale data science.
+Databases
+Migrate and manage enterprise data with security, reliability, high availability, and fully managed data services.
+Database Migration
+Guides and tools to simplify your database migration life cycle.
+Database Modernization
+Upgrades to modernize your operational database infrastructure.
+Databases for Games
+Build global, live games with Google Cloud databases.
+Google Cloud Databases
+Database services to migrate, manage, and modernize data.
+Migrate Oracle workloads to Google Cloud
+Rehost, replatform, rewrite your Oracle workloads.
+Open Source Databases
+Fully managed open source databases with enterprise-grade support.
+SQL Server on Google Cloud
+Options for running SQL Server virtual machines on Google Cloud.
+Gemini for Databases
+Supercharge database development and management with AI.
+Infrastructure Modernization
+Migrate core systems rapidly and modernize enterprise workloads with AI-powered infrastructure and automated cloud solutions.
+Google Cloud Modernize
+Unified program and AI-powered tools for end-to-end cloud migration and modernization.
+Gemini for business
+One universal agent for everyone at work. One governed platform to build on.
+AI Hypercomputer
+Integrated supercomputing architecture to train, tune, and serve AI workloads.
+Rapid Migration and Modernization Program (RaMP)
+End-to-end migration program to simplify and accelerate your path to the cloud.
+Data Center Exits
+Migration solutions for moving VMs, apps, databases, and workloads out of data centers.
+Application Modernization & Migration
+Discovery, assessment, and migration tools for moving and modernizing applications.
+Database Modernization & Migration
+Fully managed database services to migrate, manage, and modernize enterprise data.
+Cross-Cloud Networking
+Simplify hybrid and multicloud networking, and secure your workloads, data, and users.
+High Performance Computing (HPC)
+Compute, storage, and networking options to support any high-performance workload.
+VMware
+Fully managed, native VMware Cloud Foundation software stack on Google Cloud.
+SAP
+Certified infrastructure and AI solutions for running SAP applications and SAP HANA.
+Windows
+Tools, licenses, and partner solutions for running enterprise Windows workloads.
+Productivity and Collaboration
+Change the way teams work with solutions designed for humans and built for impact.
+Google Workspace
+Collaboration and productivity tools for enterprises.
+Google Workspace Essentials
+Secure video meetings and modern collaboration for teams.
+Cloud Identity
+Unified platform for IT admins to manage user devices and apps.
+Chrome Enterprise
+ChromeOS, Chrome Browser, and Chrome devices built for business.
+Security
+Detect, investigate, and respond to online threats to help protect your business.
+Agentic SOC
+Delivering better security outcomes with AI agents.
+Web App and API Protection
+Threat and fraud protection for your web applications and APIs.
+Security and Resilience Framework
+Solutions for each phase of the security and resilience life cycle.
+Risk and compliance as code (RCaC)
+Solution to modernize your governance, risk, and compliance function with automation.
+Software Supply Chain Security
+Solution for improving end-to-end software supply chain security.
+Security Foundation
+Recommended products to help achieve a strong security posture.
+Google Cloud Cybershield™
+Strengthen nationwide cyber defense.
+Startups and SMB
+Accelerate startup and SMB growth with tailored solutions and programs.
+Startup Program
+Get financial, business, and technical support to take your startup to the next level.
+Small and Medium Business
+Explore solutions for web hosting, app development, AI, and analytics.
+Software as a Service
+Build better SaaS products, scale efficiently, and grow your business.
+close
+Featured Products
+AI and Machine Learning
+Business Intelligence
+Compute
+Containers
+Data Analytics
+Databases
+Developer Tools
+Distributed Cloud
+Hybrid and Multicloud
+Industry Specific
+Integration Services
+Management Tools
+Maps and Geospatial
+Media Services
+Migration
+Networking
+Operations
+Productivity and Collaboration
+Security and Identity
+Serverless
+Storage
+Web3
+See all products (100+)
+Featured Products
+Gemini for business
+One universal agent for everyone at work. One governed platform to build on.
+Gemini platform
+Unified platform and API for ML models, generative AI, and agent building.
+Compute Engine
+Virtual machines running in Google’s data center.
+Cloud Storage
+Object storage that’s secure, durable, and scalable.
+BigQuery
+Autonomous data to AI platform for analytics and data science.
+Cloud Run
+Fully managed environment for running containerized apps.
+Google Kubernetes Engine
+Managed environment for running containerized apps.
+Looker
+Platform for BI, data applications, and embedded analytics.
+Apigee API Management
+Manage the full life cycle of APIs anywhere with visibility and control.
+Cloud SQL
+Relational database services for MySQL, PostgreSQL and SQL Server.
+Cloud CDN
+Content delivery network for delivering web and video.
+Not seeing what you're looking for?
+See all products (100+)
+AI and Machine Learning
+Gemini platform
+Unified platform and API for ML models, generative AI, and agent building.
+Gemini for business
+One universal agent for everyone at work. One governed platform to build on.
+Gemini for customer experience
+Build and manage agents that live across the entire customer lifecycle.
+Model Garden
+Single place to discover over 200 models from Google and Google partners.
+Customer Experience Agent Studio
+Build conversational AI with both deterministic and gen AI functionality.
+Agent Search
+Build Google-quality search for your enterprise apps and experiences.
+Speech-to-Text
+Speech recognition and transcription across 125 languages.
+Text-to-Speech
+Speech synthesis in 220+ voices and 40+ languages.
+Translation AI
+Language detection, translation, and glossary support.
+Vision AI
+Custom and pre-trained models to detect emotion, text, and more.
+Contact Center as a Service
+Omnichannel contact center solution that is native to the cloud.
+Not seeing what you're looking for?
+See all AI and machine learning products
+Business Intelligence
+Looker
+Platform for BI, data applications, and embedded analytics.
+Data Studio
+Interactive data suite for dashboarding, reporting, and analytics.
+Compute
+Compute Engine
+Virtual machines running in Google’s data center.
+App Engine
+Serverless application platform for apps and back ends.
+Cloud GPUs
+GPUs for ML, scientific computing, and 3D visualization.
+Migrate to Virtual Machines
+Server and virtual machine migration to Compute Engine.
+Spot VMs
+Compute instances for batch jobs and fault-tolerant workloads.
+Batch
+Fully managed service for scheduling batch jobs.
+Sole-Tenant Nodes
+Dedicated hardware for compliance, licensing, and management.
+Bare Metal
+Infrastructure to run specialized workloads on Google Cloud.
+Recommender
+Usage recommendations for Google Cloud products and services.
+VMware Engine
+Fully managed, native VMware Cloud Foundation software stack.
+Cloud Run
+Fully managed environment for running containerized apps.
+Not seeing what you're looking for?
+See all compute products
+Containers
+Google Kubernetes Engine
+Managed environment for running containerized apps.
+Cloud Run
+Fully managed environment for running containerized apps.
+Cloud Build
+Solution for running build steps in a Docker container.
+Artifact Registry
+Package manager for build artifacts and dependencies.
+Cloud Code
+IDE support to write, run, and debug Kubernetes applications.
+Cloud Deploy
+Fully managed continuous delivery to GKE and Cloud Run.
+Migrate to Containers
+Components for migrating VMs into system containers on GKE.
+Deep Learning Containers
+Containers with data science frameworks, libraries, and tools.
+Knative
+Components to create Kubernetes-native cloud-based software.
+Data Analytics
+BigQuery
+Autonomous data to AI platform for analytics and data science.
+Managed Service for Apache Spark
+Zero-ops serverless or managed clusters, accelerated by Lightning Engine.
+Dataflow
+Real-time analytics for stream and batch processing.
+Looker
+Platform for BI, data applications, and embedded analytics.
+Lakehouse
+Open lakehouse platform with enterprise storage and performance capabilities.
+Pub/Sub
+Messaging service for event ingestion and delivery.
+Managed Service for Apache Airflow
+Workflow orchestration service built on Apache Airflow.
+Knowledge Catalog
+Always-on catalog for AI that provides universal context for agents.
+Data Analytics Agents
+Built-in agents for data lifecycle and tools to build your own agents.
+Data Analytics Migration Services
+Free-to-use, cloud-native and AI-powered data migration services.
+Managed Service for Apache Kafka
+Managed Kafka service to operate highly available Apache Kafka clusters.
+Not seeing what you're looking for?
+See all data analytics products
+Databases
+AlloyDB for PostgreSQL
+Fully managed, PostgreSQL-compatible database for enterprise workloads.
+Cloud SQL
+Fully managed database for MySQL, PostgreSQL, and SQL Server.
+Firestore
+Highly scalable and serverless NoSQL document database, with MongoDB compatibility.
+Spanner
+Cloud-native relational database with unlimited scale and 99.999% availability.
+Bigtable
+Cloud-native wide-column database for large-scale, low-latency workloads.
+Datastream
+Serverless change data capture and replication service.
+Database Migration Service
+Serverless, minimal downtime migrations to Cloud SQL.
+Bare Metal Solution
+Fully managed infrastructure for your Oracle workloads.
+Memorystore
+Fully managed Redis and Memcached for sub-millisecond data access.
+Developer Tools
+Artifact Registry
+Universal package manager for build artifacts and dependencies.
+Cloud Code
+IDE support to write, run, and debug Kubernetes applications.
+Cloud Build
+Continuous integration and continuous delivery platform.
+Cloud Deploy
+Fully managed continuous delivery to GKE and Cloud Run.
+Cloud Deployment Manager
+Service for creating and managing Google Cloud resources.
+Cloud SDK
+Command-line tools and libraries for Google Cloud.
+Cloud Scheduler
+Cron job scheduler for task automation and management.
+Cloud Source Repositories
+Private Git repository to store, manage, and track code.
+Infrastructure Manager
+Automate infrastructure management with Terraform.
+Cloud Workstations
+Managed and secure development environments in the cloud.
+Gemini Code Assist
+AI-powered assistant available across Google Cloud and your IDE.
+Not seeing what you're looking for?
+See all developer tools
+Distributed Cloud
+Google Distributed Cloud Connected
+Distributed cloud services for edge workloads.
+Google Distributed Cloud Air-gapped
+Distributed cloud for air-gapped workloads.
+Hybrid and Multicloud
+Google Kubernetes Engine
+Managed environment for running containerized apps.
+Apigee API Management
+API management, development, and security platform.
+Migrate to Containers
+Tool to move workloads and existing applications to GKE.
+Cloud Build
+Service for executing builds on Google Cloud infrastructure.
+Observability
+Monitoring, logging, and application performance suite.
+Cloud Service Mesh
+Fully managed service mesh based on Envoy and Istio.
+Google Distributed Cloud
+Fully managed solutions for the edge and data centers.
+Industry Specific
+Anti Money Laundering AI
+Detect suspicious, potential money laundering activity with AI.
+Cloud Healthcare API
+Solution for bridging existing care systems and apps on Google Cloud.
+Device Connect for Fitbit
+Gain a 360-degree patient view with connected Fitbit data on Google Cloud.
+Telecom Network Automation
+Ready to use cloud-native automation for telecom networks.
+Telecom Data Fabric
+Telecom data management and analytics with an automated approach.
+Telecom Subscriber Insights
+Ingests data to improve subscriber acquisition and retention.
+Spectrum Access System (SAS)
+Controls fundamental access to the Citizens Broadband Radio Service (CBRS).
+Integration Services
+Application Integration
+Connect to 3rd party apps and enable data consistency without code.
+Workflows
+Workflow orchestration for serverless products and API services.
+Apigee API Management
+Manage the full life cycle of APIs anywhere with visibility and control.
+Cloud Tasks
+Task management service for asynchronous task execution.
+Cloud Scheduler
+Cron job scheduler for task automation and management.
+Managed Service for Apache Spark
+Zero-ops serverless or managed clusters, accelerated by Lightning Engine.
+Cloud Data Fusion
+Data integration for building and managing data pipelines.
+Managed Service for Apache Airflow
+Workflow orchestration service built on Apache Airflow.
+Pub/Sub
+Messaging service for event ingestion and delivery.
+Eventarc
+Build an event-driven architecture that can connect any service.
+Management Tools
+Cloud Shell
+Interactive shell environment with a built-in command line.
+Cloud console
+Web-based interface for managing and monitoring cloud apps.
+Cloud Endpoints
+Deployment and development management for APIs on Google Cloud.
+Cloud IAM
+Permissions management system for Google Cloud resources.
+Cloud APIs
+Programmatic interfaces for Google Cloud services.
+Service Catalog
+Service catalog for admins managing internal enterprise solutions.
+Cost Management
+Tools for monitoring, controlling, and optimizing your costs.
+Observability
+Monitoring, logging, and application performance suite.
+Carbon Footprint
+Dashboard to view and export Google Cloud carbon emissions reports.
+Config Connector
+Kubernetes add-on for managing Google Cloud resources.
+Active Assist
+Tools for easily managing performance, security, and cost.
+Not seeing what you're looking for?
+See all management tools
+Maps and Geospatial
+Earth Engine
+Geospatial platform for Earth observation data and analysis.
+Google Maps Platform
+Create immersive location experiences and improve business operations.
+Media Services
+Cloud CDN
+Content delivery network for serving web and video content.
+Live Stream API
+Service to convert live video and package for streaming.
+OpenCue
+Open source render manager for visual effects and animation.
+Transcoder API
+Convert video files and package them for optimized delivery.
+Video Stitcher API
+Service for dynamic or server side ad insertion.
+Migration
+Migration Center
+Unified platform for migrating and modernizing with Google Cloud.
+Application Migration
+App migration to the cloud for low-cost refresh cycles.
+Migrate to Virtual Machines
+Components for migrating VMs and physical servers to Compute Engine.
+Cloud Foundation Toolkit
+Reference templates for Deployment Manager and Terraform.
+Database Migration Service
+Serverless, minimal downtime migrations to Cloud SQL.
+Migrate to Containers
+Components for migrating VMs into system containers on GKE.
+Data Analytics Migration Services
+Streamlined data warehouse and data lake migration tooling and incentives.
+Rapid Migration and Modernization Program
+End-to-end migration program to simplify your path to the cloud.
+Transfer Appliance
+Storage server for moving large volumes of data to Google Cloud.
+Storage Transfer Service
+Data transfers from online and on-premises sources to Cloud Storage.
+VMware Engine
+Migrate and run your VMware workloads natively on Google Cloud.
+Networking
+Cloud Armor
+Security policies and defense against web and DDoS attacks.
+Cloud CDN and Media CDN
+Content delivery network for serving web and video content.
+Cloud DNS
+Domain name system for reliable and low-latency name lookups.
+Cloud Load Balancing
+Service for distributing traffic across applications and regions.
+Cloud NAT
+NAT service for giving private instances internet access.
+Cloud Connectivity
+Connectivity options for VPN, peering, and enterprise needs.
+Network Connectivity Center
+Connectivity management to help simplify and scale networks.
+Network Intelligence Center
+Network monitoring, verification, and optimization platform.
+Network Service Tiers
+Cloud network options based on performance, availability, and cost.
+Virtual Private Cloud
+Single VPC for an entire organization, isolated within projects.
+Private Service Connect
+Secure connection between your VPC and services.
+Not seeing what you're looking for?
+See all networking products
+Operations
+Cloud Logging
+Google Cloud audit, platform, and application logs management.
+Cloud Monitoring
+Infrastructure and application health with rich metrics.
+Error Reporting
+Application error identification and analysis.
+Managed Service for Prometheus
+Fully-managed Prometheus on Google Cloud.
+Cloud Trace
+Tracing system collecting latency data from applications.
+Cloud Profiler
+CPU and heap profiler for analyzing application performance.
+Cloud Quotas
+Manage quotas for all Google Cloud services.
+Productivity and Collaboration
+AppSheet
+No-code development platform to build and extend applications.
+AppSheet Automation
+Build automations and applications on a unified platform.
+Gemini for business
+One universal agent for everyone at work. One governed platform to build on.
+Google Workspace
+Collaboration and productivity tools for individuals and organizations.
+Google Workspace Essentials
+Secure video meetings and modern collaboration for teams.
+Cloud Identity
+Unified platform for IT admins to manage user devices and apps.
+Chrome Enterprise
+ChromeOS, Chrome browser, and Chrome devices built for business.
+Security and Identity
+Cloud IAM
+Permissions management system for Google Cloud resources.
+Sensitive Data Protection
+Discover, classify, and protect your valuable data assets.
+Mandiant Managed Defense
+Find and eliminate threats with confidence 24x7.
+Google Threat Intelligence
+Know who’s targeting you.
+Security Command Center
+Platform for defending against threats to your Google Cloud assets.
+Cloud Key Management
+Manage encryption keys on Google Cloud.
+Mandiant Incident Response
+Minimize the impact of a breach.
+Chrome Enterprise Premium
+Get secure enterprise browsing with extensive endpoint visibility.
+Assured Workloads
+Compliance and security controls for sensitive workloads.
+Google Security Operations
+Detect, investigate, and respond to cyber threats.
+Mandiant Consulting
+Get expert guidance before, during, and after an incident.
+Not seeing what you're looking for?
+See all security and identity products
+Serverless
+Cloud Run
+Fully managed environment for running containerized apps.
+Cloud Functions
+Platform for creating functions that respond to cloud events.
+App Engine
+Serverless application platform for apps and back ends.
+Workflows
+Workflow orchestration for serverless products and API services.
+API Gateway
+Develop, deploy, secure, and manage APIs with a fully managed gateway.
+Storage
+Cloud Storage
+Object storage that’s secure, durable, and scalable.
+Block Storage
+High-performance storage for AI, analytics, databases, and enterprise applications.
+Filestore
+File storage that is highly scalable and secure.
+Persistent Disk
+Block storage for virtual machine instances running on Google Cloud.
+Cloud Storage for Firebase
+Object storage for storing and serving user-generated content.
+Local SSD
+Block storage that is locally attached for high-performance needs.
+Storage Transfer Service
+Data transfers from online and on-premises sources to Cloud Storage.
+Google Cloud Managed Lustre
+High performance managed parallel file service.
+Google Cloud NetApp Volumes
+File storage service for NFS, SMB, and multi-protocol environments.
+Backup and DR Service
+Service for centralized, application-consistent data protection.
+Web3
+Blockchain Node Engine
+Fully managed node hosting for developing on the blockchain.
+Blockchain RPC
+Enterprise-grade RPC for building on the blockchain.
+close
+Save money with our transparent approach to pricing
+Google Cloud's pay-as-you-go pricing offers automatic savings based on monthly usage and discounted rates for prepaid resources. Contact us today to get a quote.
+Request a quote
+Pricing overview and tools
+Google Cloud pricing
+Pay only for what you use with no lock-in.
+Pricing calculator
+Calculate your cloud savings.
+Google Cloud free tier
+Explore products with free monthly usage.
+Cost optimization framework
+Get best practices to optimize workload costs.
+Cost management tools
+Tools to monitor and control your costs.
+Product-specific Pricing
+Compute Engine
+Cloud SQL
+Google Kubernetes Engine
+Cloud Storage
+BigQuery
+See full price list with 100+ products
+close
+Learn & build
+Google Cloud Free Program
+$300 in free credits and 20+ free products.
+Solution Generator
+Get AI generated solution recommendations.
+Quickstarts
+Get tutorials and walkthroughs.
+Blog
+Read our latest product news and stories.
+Learning Hub
+Grow your career with role-based training.
+Google Cloud certification
+Prepare and register for certifications.
+Cloud computing basics
+Learn more about cloud computing basics.
+Cloud Architecture Center
+Get reference architectures and best practices.
+Connect
+Innovators
+Join Google Cloud's developer program.
+Developer Center
+Stay in the know and stay connected.
+Events and webinars
+Browse upcoming and on demand events.
+Google Cloud Community
+Ask questions, find answers, and connect.
+Consulting and Partners
+Google Cloud Consulting
+Work with our experts on cloud projects.
+Google Cloud Marketplace
+Deploy ready-to-go solutions in a few clicks.
+Find a partner
+Explore the benefits of working with a partner.
+Google Cloud partners
+Learn about the ecosystem and resources.
+close
+Overview
+arrow_forward
+Solutions
+arrow_forward
+Products
+arrow_forward
+Pricing
+arrow_forward
+Resources
+arrow_forward
+Docs
+Support
+Console
+Accelerate your digital transformation
+Learn more
+Key benefits
+Why Google Cloud
+AI and Agents
+Multicloud
+Global infrastructure
+Data Cloud
+Modern Infrastructure Cloud
+Security
+Productivity and collaboration
+Reports and insights
+Executive insights
+Analyst reports
+Whitepapers
+Customer stories
+Industry Solutions
+Retail
+Consumer Packaged Goods
+Financial Services
+Healthcare and Life Sciences
+Media and Entertainment
+Telecommunications
+Games
+Manufacturing
+Supply Chain and Logistics
+Government
+Education
+See all industry solutions
+See all solutions
+Application Modernization
+Google Cloud Modernize
+Application Modernization with AI
+Gemini for business
+AI Hypercomputer
+Mainframe Modernization
+Database Modernization
+Data Lake Modernization
+Data Warehouse Modernization
+APIs
+Platform Eng
+DevOps Best Practices
+SRE Principles
+Artificial Intelligence
+Gemini for customer experience
+Gemini for business
+AI Commerce Search
+Physical AI
+APIs and Applications
+New Business Channels Using APIs
+Unlocking Legacy Applications Using APIs
+Open Banking APIx
+Data Analytics
+Data Migration
+Data Lakehouse
+Real-time Analytics
+Marketing Analytics
+Datasets
+Business Intelligence
+Data Analytics Agents
+Geospatial Analytics
+Data Science
+Databases
+Database Migration
+Database Modernization
+Databases for Games
+Google Cloud Databases
+Migrate Oracle workloads to Google Cloud
+Open Source Databases
+SQL Server on Google Cloud
+Gemini for Databases
+Infrastructure Modernization
+Google Cloud Modernize
+Gemini for business
+AI Hypercomputer
+Rapid Migration and Modernization Program (RaMP)
+Data Center Exits
+Application Modernization & Migration
+Database Modernization & Migration
+Cross-Cloud Networking
+High Performance Computing (HPC)
+VMware
+SAP
+Windows
+Productivity and Collaboration
+Google Workspace
+Google Workspace Essentials
+Cloud Identity
+Chrome Enterprise
+Security
+Agentic SOC
+Web App and API Protection
+Security and Resilience Framework
+Risk and compliance as code (RCaC)
+Software Supply Chain Security
+Security Foundation
+Google Cloud Cybershield™
+Startups and SMB
+Startup Program
+Small and Medium Business
+Software as a Service
+Featured Products
+Gemini for business
+Gemini platform
+Compute Engine
+Cloud Storage
+BigQuery
+Cloud Run
+Google Kubernetes Engine
+Looker
+Apigee API Management
+Cloud SQL
+Cloud CDN
+See all products (100+)
+AI and Machine Learning
+Gemini platform
+Gemini for business
+Gemini for customer experience
+Model Garden
+Customer Experience Agent Studio
+Agent Search
+Speech-to-Text
+Text-to-Speech
+Translation AI
+Vision AI
+Contact Center as a Service
+See all AI and machine learning products
+Business Intelligence
+Looker
+Data Studio
+Compute
+Compute Engine
+App Engine
+Cloud GPUs
+Migrate to Virtual Machines
+Spot VMs
+Batch
+Sole-Tenant Nodes
+Bare Metal
+Recommender
+VMware Engine
+Cloud Run
+See all compute products
+Containers
+Google Kubernetes Engine
+Cloud Run
+Cloud Build
+Artifact Registry
+Cloud Code
+Cloud Deploy
+Migrate to Containers
+Deep Learning Containers
+Knative
+Data Analytics
+BigQuery
+Managed Service for Apache Spark
+Dataflow
+Looker
+Lakehouse
+Pub/Sub
+Managed Service for Apache Airflow
+Knowledge Catalog
+Data Analytics Agents
+Data Analytics Migration Services
+Managed Service for Apache Kafka
+See all data analytics products
+Databases
+AlloyDB for PostgreSQL
+Cloud SQL
+Firestore
+Spanner
+Bigtable
+Datastream
+Database Migration Service
+Bare Metal Solution
+Memorystore
+Developer Tools
+Artifact Registry
+Cloud Code
+Cloud Build
+Cloud Deploy
+Cloud Deployment Manager
+Cloud SDK
+Cloud Scheduler
+Cloud Source Repositories
+Infrastructure Manager
+Cloud Workstations
+Gemini Code Assist
+See all developer tools
+Distributed Cloud
+Google Distributed Cloud Connected
+Google Distributed Cloud Air-gapped
+Hybrid and Multicloud
+Google Kubernetes Engine
+Apigee API Management
+Migrate to Containers
+Cloud Build
+Observability
+Cloud Service Mesh
+Google Distributed Cloud
+Industry Specific
+Anti Money Laundering AI
+Cloud Healthcare API
+Device Connect for Fitbit
+Telecom Network Automation
+Telecom Data Fabric
+Telecom Subscriber Insights
+Spectrum Access System (SAS)
+Integration Services
+Application Integration
+Workflows
+Apigee API Management
+Cloud Tasks
+Cloud Scheduler
+Managed Service for Apache Spark
+Cloud Data Fusion
+Managed Service for Apache Airflow
+Pub/Sub
+Eventarc
+Management Tools
+Cloud Shell
+Cloud console
+Cloud Endpoints
+Cloud IAM
+Cloud APIs
+Service Catalog
+Cost Management
+Observability
+Carbon Footprint
+Config Connector
+Active Assist
+See all management tools
+Maps and Geospatial
+Earth Engine
+Google Maps Platform
+Media Services
+Cloud CDN
+Live Stream API
+OpenCue
+Transcoder API
+Video Stitcher API
+Migration
+Migration Center
+Application Migration
+Migrate to Virtual Machines
+Cloud Foundation Toolkit
+Database Migration Service
+Migrate to Containers
+Data Analytics Migration Services
+Rapid Migration and Modernization Program
+Transfer Appliance
+Storage Transfer Service
+VMware Engine
+Networking
+Cloud Armor
+Cloud CDN and Media CDN
+Cloud DNS
+Cloud Load Balancing
+Cloud NAT
+Cloud Connectivity
+Network Connectivity Center
+Network Intelligence Center
+Network Service Tiers
+Virtual Private Cloud
+Private Service Connect
+See all networking products
+Operations
+Cloud Logging
+Cloud Monitoring
+Error Reporting
+Managed Service for Prometheus
+Cloud Trace
+Cloud Profiler
+Cloud Quotas
+Productivity and Collaboration
+AppSheet
+AppSheet Automation
+Gemini for business
+Google Workspace
+Google Workspace Essentials
+Cloud Identity
+Chrome Enterprise
+Security and Identity
+Cloud IAM
+Sensitive Data Protection
+Mandiant Managed Defense
+Google Threat Intelligence
+Security Command Center
+Cloud Key Management
+Mandiant Incident Response
+Chrome Enterprise Premium
+Assured Workloads
+Google Security Operations
+Mandiant Consulting
+See all security and identity products
+Serverless
+Cloud Run
+Cloud Functions
+App Engine
+Workflows
+API Gateway
+Storage
+Cloud Storage
+Block Storage
+Filestore
+Persistent Disk
+Cloud Storage for Firebase
+Local SSD
+Storage Transfer Service
+Google Cloud Managed Lustre
+Google Cloud NetApp Volumes
+Backup and DR Service
+Web3
+Blockchain Node Engine
+Blockchain RPC
+Save money with our transparent approach to pricing
+Request a quote
+Pricing overview and tools
+Google Cloud pricing
+Pricing calculator
+Google Cloud free tier
+Cost optimization framework
+Cost management tools
+Product-specific Pricing
+Compute Engine
+Cloud SQL
+Google Kubernetes Engine
+Cloud Storage
+BigQuery
+See full price list with 100+ products
+Learn & build
+Google Cloud Free Program
+Solution Generator
+Quickstarts
+Blog
+Learning Hub
+Google Cloud certification
+Cloud computing basics
+Cloud Architecture Center
+Connect
+Innovators
+Developer Center
+Events and webinars
+Google Cloud Community
+Consulting and Partners
+Google Cloud Consulting
+Google Cloud Marketplace
+Find a partner
+Google Cloud partners
+Why Google
+Choosing Google Cloud
+Trust and security
+Modern Infrastructure Cloud
+Multicloud
+Global infrastructure
+Locations
+Customers and case studies
+Analyst reports
+Whitepapers
+Blog
+Products and pricing
+Google Cloud pricing
+Google Workspace pricing
+See all products
+Solutions
+Infrastructure modernization
+Databases
+Application modernization
+Smart analytics
+Artificial Intelligence
+Security
+Productivity & work transformation
+Industry solutions
+DevOps solutions
+Small business solutions
+See all solutions
+Resources
+Google Cloud Affiliate Program
+Google Cloud documentation
+Google Cloud quickstarts
+Google Cloud Marketplace
+Learn about cloud computing
+Support
+Code samples
+Cloud Architecture Center
+Training
+Builders Hub
+Certifications
+Google for Developers
+Google Cloud for Startups
+System status
+Release Notes
+Engage
+Contact sales
+Find a Partner
+Become a Partner
+Events
+Podcasts
+Developer Center
+Press Corner
+Google Cloud on YouTube
+Google Cloud Tech on YouTube
+Follow on X
+Join User Research
+We're hiring. Join Google Cloud!
+Community forums
+About Google
+Privacy
+Site terms
+Google Cloud terms
+Cookies management controls
+Our third decade of climate action: join us
+Sign up for the Google Cloud newsletter
+Subscribe
+language‪English‬
+‪English‬
+‪Deutsch‬
+‪Español‬
+‪Español (Latinoamérica)‬
+‪Français‬
+‪Indonesia‬
+‪Italiano‬
+‪Português (Brasil)‬
+‪简体中文‬
+‪繁體中文‬
+‪日本語‬
+‪한국어‬

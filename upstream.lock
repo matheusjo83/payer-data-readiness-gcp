@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "status": "APPROVED by the owner on 2026-12-11 (decision Q-01, docs/05-approvals.md). Container image digests still to be resolved (backlog 0.3-01).",
+  "repository": "https://github.com/matheusjo83/payer-data-readiness",
+  "policy": [
+    "Read-only: nothing in the upstream repository is changed from this project.",
+    "Only released tags, pinned by commit SHA; main is never consumed.",
+    "Upgrades need an impact assessment and an approval before this file changes.",
+    "A future alignment of the AWS, Azure and GCP implementations to one baseline is required before the definitive comparative campaign (Q-01); this file never changes another repository's pin."
+  ],
+  "pinned": {
+    "version": "v3.10.0",
+    "tag": "v3.10.0",
+    "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+    "release_published_at": "2026-12-11T02:09:41Z",
+    "verified_on": "2026-12-11",
+    "verified_how": "gh release list (v3.10.0 Latest); git rev-parse v3.10.0^{commit} in an independent read-only clone; tag type lightweight (git cat-file -t v3.10.0 = commit)",
+    "container_images": {
+      "status": "not resolved here yet (backlog 0.3-01). Upstream pins postgres:16 by digest in legacy_db/Dockerfile and fhir-db; k6 by digest in the Makefile; HAPI, python:3.12-slim and the lakehouse-catalog postgres by tag only.",
+      "upstream_pinned": {
+        "postgres:16": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+        "grafana/k6:2.4.0": "sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276"
+      },
+      "by_tag_upstream": [
+        "hapiproject/hapi:v8.12.0-2",
+        "python:3.12-slim",
+        "postgres:16 (lakehouse-catalog, airflow-db)"
+      ]
+    },
+    "tool_versions_from_requirements_txt": {
+      "duckdb": "1.5.6",
+      "dbt-core": "1.12.5",
+      "dbt-duckdb": "1.11.0",
+      "psycopg[binary]": "3.3.6",
+      "splink": "5.0.0",
+      "pyarrow": "25.0.1",
+      "pyjwt": "2.15.1",
+      "cryptography": "50.0.2"
+    },
+    "approved_on": "2026-12-11",
+    "approved_by": "owner (approval brief, Q-01)"
+  },
+  "previous_release": {
+    "version": "v3.9.0",
+    "commit": "7920c4dc87def9495260f6d7a12c0d84548b59f4",
+    "note": "Not used here. The AWS implementation's C1 pin (v3.9.0, AWS D-74); cross-version results are never mixed in one claim."
+  }
+}

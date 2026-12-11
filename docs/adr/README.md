@@ -1,0 +1,20 @@
+# Architecture decision records
+
+Status values: **proposed** (awaiting the owner), **accepted** (owner decision recorded in
+[../05-approvals.md](../05-approvals.md)), **accepted, conditional** (accepted with named spikes or
+validations still required). Acceptance never authorizes a GCP action: gates do.
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-primary-architecture.md) | Serverless hybrid (Cloud Run + Cloud SQL + GCS) with a VM control | accepted, conditional (Q-04; spikes S-01..S-03) |
+| [0002](0002-upstream-pinning.md) | Upstream pinned to a released tag by SHA | accepted (Q-01) |
+| [0003](0003-project-isolation.md) | Control project and campaign project | accepted (Q-10), revised for no organization |
+| [0004](0004-ducklake-on-gcs.md) | DuckLake catalog on Cloud SQL; data path on GCS decided by a spike | proposed (spike S-01, Q-06) |
+| [0005](0005-orchestration-workflows.md) | Workflows + Cloud Run Jobs; GCS lease for exclusion | accepted, conditional (Q-04) |
+| [0006](0006-network-without-nat.md) | Private Cloud SQL, no NAT, no public IP | accepted, conditional (Q-04; Q-14 open) |
+| [0007](0007-workload-identity-federation.md) | WIF with impersonation, one SA per responsibility | accepted (brief §3); trust unvalidated until G-07 |
+| [0008](0008-lifecycle-and-watchdog.md) | Lifecycle, independent cleanup and GCP-side watchdog | accepted (brief §5) |
+| [0009](0009-hapi-not-healthcare-api.md) | Keep HAPI FHIR; Cloud Healthcare API not a substitute | accepted (Q-04) |
+| [0010](0010-no-organization.md) | Design for an account without an organization | accepted (Q-03) |
+| [0011](0011-reuse-with-provenance.md) | Reuse of cloud-neutral AWS components, with provenance | accepted (Q-05) |
+| [0012](0012-budget-governance.md) | Cumulative budget, campaign limits and incident rule | accepted (Q-07, Q-08) |

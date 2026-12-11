@@ -1,0 +1,648 @@
+{
+  "schema_version": 1,
+  "status": "estimate, for review (GCP v0.1.0, budget lines approved 2026-12-11). Nothing here is measured or billed.",
+  "prices_file": "prices.us-central1.json",
+  "contingency": 0.3,
+  "notes": [
+    "Quantities are expressions over the scenario's parameters (arithmetic only).",
+    "Free tier, credits and discounts are never subtracted. They are recorded only at reconciliation.",
+    "Taxes and currency conversion are excluded and shown separately at reconciliation."
+  ],
+  "budget": {
+    "decision": "Q-07 and Q-08, approved by the owner on 2026-12-11 (docs/05-approvals.md). Planning figures, not spending authorizations.",
+    "cumulative_limit_usd": 50.0,
+    "lines": {
+      "bootstrap_control_plane": {
+        "limit": 3.0,
+        "title": "Bootstrap and control plane"
+      },
+      "c1": {
+        "limit": 5.0,
+        "title": "C1 initial validation",
+        "operational_target": 3.0,
+        "emergency_margin": 2.0,
+        "note": "The emergency margin is only for failure recovery, safe shutdown and cleanup; a needed cleanup is never stopped because the target was reached."
+      },
+      "spikes_equivalence": {
+        "limit": 7.0,
+        "title": "Technical spikes and equivalence"
+      },
+      "performance_scalability": {
+        "limit": 15.0,
+        "title": "Performance and scalability"
+      },
+      "failure_recovery_cleanup": {
+        "limit": 10.0,
+        "title": "Failures, recovery and cleanup"
+      },
+      "reserve": {
+        "limit": 10.0,
+        "title": "Reserve (not authorized)",
+        "authorized": false
+      }
+    }
+  },
+  "scenarios": {
+    "bootstrap_month": {
+      "title": "Permanent control plane, idle, 30 days (state, registry, evidence, images, watchdog)",
+      "allocation": null,
+      "params": {
+        "hours": 720,
+        "state_gib": 0.1,
+        "evidence_gib": 2,
+        "images_gib": 6,
+        "watchdog_runs": 720,
+        "watchdog_s": 30,
+        "watchdog_vcpu": 1,
+        "watchdog_gib": 0.5,
+        "scheduler_jobs": 1,
+        "log_gib": 0.2
+      },
+      "lines": [
+        {
+          "name": "GCS state, registry and leases",
+          "category": "storage",
+          "class": "permanent",
+          "price": "gcs_standard_gib_hour",
+          "qty": "state_gib * hours"
+        },
+        {
+          "name": "GCS evidence bucket",
+          "category": "storage",
+          "class": "permanent",
+          "price": "gcs_standard_gib_hour",
+          "qty": "evidence_gib * hours"
+        },
+        {
+          "name": "Artifact Registry images (digest-pinned, retained)",
+          "category": "storage",
+          "class": "permanent",
+          "price": "ar_storage_gib_hour",
+          "qty": "images_gib * hours"
+        },
+        {
+          "name": "Watchdog job CPU (hourly, dry-run or act)",
+          "category": "compute",
+          "class": "permanent",
+          "price": "run_vcpu_second",
+          "qty": "watchdog_runs * watchdog_s * watchdog_vcpu"
+        },
+        {
+          "name": "Watchdog job memory",
+          "category": "compute",
+          "class": "permanent",
+          "price": "run_mem_gib_second",
+          "qty": "watchdog_runs * watchdog_s * watchdog_gib"
+        },
+        {
+          "name": "Cloud Scheduler job (watchdog)",
+          "category": "orchestration",
+          "class": "permanent",
+          "price": "scheduler_job_day",
+          "qty": "scheduler_jobs * hours / 24"
+        },
+        {
+          "name": "Watchdog GCS reads (registry, leases)",
+          "category": "storage-ops",
+          "class": "permanent",
+          "price": "gcs_class_b_per_1000",
+          "qty": "watchdog_runs * 20 / 1000"
+        },
+        {
+          "name": "Logging ingestion",
+          "category": "observability",
+          "class": "permanent",
+          "price": "logging_ingest_gib",
+          "qty": "log_gib"
+        }
+      ]
+    },
+    "c1_smoke": {
+      "title": "C1: minimal functional smoke at 1x, cleanup and audit (infrastructure window 3.5 h, TTL-enforced)",
+      "allocation": 3.0,
+      "params": {
+        "window_h": 3.5,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "pipeline_h": 1.5,
+        "pipeline_vcpu": 4,
+        "pipeline_gib": 16,
+        "api_h": 1,
+        "api_vcpu": 4,
+        "api_gib": 8,
+        "log_gib": 0.3,
+        "images_gib": 6,
+        "images_attrib_h": 168,
+        "gcs_gib": 5,
+        "ops_a": 20000,
+        "ops_b": 100000,
+        "egress_gib": 0.5,
+        "secrets": 10,
+        "wf_steps": 2000
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL legacy instance vCPU",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "legacy_vcpu * window_h"
+        },
+        {
+          "name": "Cloud SQL legacy instance memory",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "legacy_gib * window_h"
+        },
+        {
+          "name": "Cloud SQL catalog and HAPI instance vCPU",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "catalog_vcpu * window_h"
+        },
+        {
+          "name": "Cloud SQL catalog and HAPI instance memory",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "catalog_gib * window_h"
+        },
+        {
+          "name": "Cloud SQL SSD, both instances",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "2 * sql_disk_gib * window_h"
+        },
+        {
+          "name": "Cloud Run Jobs pipeline CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_vcpu_second",
+          "qty": "pipeline_h * 3600 * pipeline_vcpu"
+        },
+        {
+          "name": "Cloud Run Jobs pipeline memory",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_mem_gib_second",
+          "qty": "pipeline_h * 3600 * pipeline_gib"
+        },
+        {
+          "name": "API stack (Cloud Run service, instance-based) CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_vcpu_second",
+          "qty": "api_h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API stack memory",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_mem_gib_second",
+          "qty": "api_h * 3600 * api_gib"
+        },
+        {
+          "name": "Logging ingestion",
+          "category": "observability",
+          "class": "temporary",
+          "price": "logging_ingest_gib",
+          "qty": "log_gib"
+        },
+        {
+          "name": "Artifact Registry share attributed to C1",
+          "category": "storage",
+          "class": "permanent-share",
+          "price": "ar_storage_gib_hour",
+          "qty": "images_gib * images_attrib_h"
+        },
+        {
+          "name": "GCS lakehouse, inputs and evidence",
+          "category": "storage",
+          "class": "temporary",
+          "price": "gcs_standard_gib_hour",
+          "qty": "gcs_gib * window_h"
+        },
+        {
+          "name": "GCS Class A operations",
+          "category": "storage-ops",
+          "class": "temporary",
+          "price": "gcs_class_a_per_1000",
+          "qty": "ops_a / 1000"
+        },
+        {
+          "name": "GCS Class B operations",
+          "category": "storage-ops",
+          "class": "temporary",
+          "price": "gcs_class_b_per_1000",
+          "qty": "ops_b / 1000"
+        },
+        {
+          "name": "Internet egress (evidence download, validator traffic)",
+          "category": "network",
+          "class": "temporary",
+          "price": "internet_egress_gib",
+          "qty": "egress_gib"
+        },
+        {
+          "name": "Secret Manager versions",
+          "category": "security",
+          "class": "temporary",
+          "price": "secret_version_hour",
+          "qty": "secrets * window_h"
+        },
+        {
+          "name": "Workflows internal steps",
+          "category": "orchestration",
+          "class": "temporary",
+          "price": "workflows_internal_per_1000",
+          "qty": "wf_steps / 1000"
+        }
+      ]
+    },
+    "c1_failure_overrun": {
+      "title": "Failure: C1 infrastructure left running until the watchdog acts (TTL reached plus one watchdog interval and teardown)",
+      "allocation": null,
+      "params": {
+        "extra_h": 3,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "(legacy_vcpu + catalog_vcpu) * extra_h"
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "(legacy_gib + catalog_gib) * extra_h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "2 * sql_disk_gib * extra_h"
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_vcpu_second",
+          "qty": "extra_h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_mem_gib_second",
+          "qty": "extra_h * 3600 * api_gib"
+        }
+      ]
+    },
+    "forgotten_30d": {
+      "title": "Forgotten resources: C1 infrastructure left for 30 days with no watchdog and no cleanup",
+      "allocation": null,
+      "params": {
+        "extra_h": 720,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "(legacy_vcpu + catalog_vcpu) * extra_h"
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "(legacy_gib + catalog_gib) * extra_h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "2 * sql_disk_gib * extra_h"
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_vcpu_second",
+          "qty": "extra_h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_mem_gib_second",
+          "qty": "extra_h * 3600 * api_gib"
+        }
+      ]
+    },
+    "one_hour_running": {
+      "title": "One hour with every campaign component running at 1x",
+      "allocation": null,
+      "params": {
+        "h": 1,
+        "sql_vcpu": 2,
+        "sql_gib": 7.5,
+        "sql_disk_gib": 20,
+        "pipeline_vcpu": 4,
+        "pipeline_gib": 16,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "sql_vcpu * h"
+        },
+        {
+          "name": "Cloud SQL memory",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "sql_gib * h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "sql_disk_gib * h"
+        },
+        {
+          "name": "Pipeline job CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_vcpu_second",
+          "qty": "h * 3600 * pipeline_vcpu"
+        },
+        {
+          "name": "Pipeline job memory",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_mem_gib_second",
+          "qty": "h * 3600 * pipeline_gib"
+        },
+        {
+          "name": "API service CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_vcpu_second",
+          "qty": "h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_mem_gib_second",
+          "qty": "h * 3600 * api_gib"
+        }
+      ]
+    },
+    "one_day_1x": {
+      "title": "One day of operation at 1x: databases and API up 24 h, pipeline refreshes totalling 2 h of job time",
+      "allocation": null,
+      "params": {
+        "h": 24,
+        "sql_vcpu": 2,
+        "sql_gib": 7.5,
+        "sql_disk_gib": 20,
+        "pipeline_h": 2,
+        "pipeline_vcpu": 4,
+        "pipeline_gib": 16,
+        "api_vcpu": 4,
+        "api_gib": 8,
+        "log_gib": 1,
+        "gcs_gib": 5,
+        "secrets": 10,
+        "wf_steps": 20000
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "sql_vcpu * h"
+        },
+        {
+          "name": "Cloud SQL memory",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "sql_gib * h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "sql_disk_gib * h"
+        },
+        {
+          "name": "Pipeline job CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_vcpu_second",
+          "qty": "pipeline_h * 3600 * pipeline_vcpu"
+        },
+        {
+          "name": "Pipeline job memory",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_mem_gib_second",
+          "qty": "pipeline_h * 3600 * pipeline_gib"
+        },
+        {
+          "name": "API service CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_vcpu_second",
+          "qty": "h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_mem_gib_second",
+          "qty": "h * 3600 * api_gib"
+        },
+        {
+          "name": "Logging ingestion",
+          "category": "observability",
+          "class": "temporary",
+          "price": "logging_ingest_gib",
+          "qty": "log_gib"
+        },
+        {
+          "name": "GCS lakehouse",
+          "category": "storage",
+          "class": "temporary",
+          "price": "gcs_standard_gib_hour",
+          "qty": "gcs_gib * h"
+        },
+        {
+          "name": "Secret Manager versions",
+          "category": "security",
+          "class": "temporary",
+          "price": "secret_version_hour",
+          "qty": "secrets * h"
+        },
+        {
+          "name": "Workflows internal steps",
+          "category": "orchestration",
+          "class": "temporary",
+          "price": "workflows_internal_per_1000",
+          "qty": "wf_steps / 1000"
+        }
+      ]
+    },
+    "month_30d_1x": {
+      "title": "Projection: 30 days of continuous 1x operation (same assumptions as one_day_1x, times 30), plus the permanent control plane",
+      "allocation": null,
+      "params": {
+        "h": 720,
+        "sql_vcpu": 2,
+        "sql_gib": 7.5,
+        "sql_disk_gib": 20,
+        "pipeline_h": 60,
+        "pipeline_vcpu": 4,
+        "pipeline_gib": 16,
+        "api_vcpu": 4,
+        "api_gib": 8,
+        "log_gib": 30,
+        "gcs_gib": 5,
+        "secrets": 10,
+        "wf_steps": 600000,
+        "images_gib": 6,
+        "evidence_gib": 2
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "sql_vcpu * h"
+        },
+        {
+          "name": "Cloud SQL memory",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "sql_gib * h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "sql_disk_gib * h"
+        },
+        {
+          "name": "Pipeline job CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_vcpu_second",
+          "qty": "pipeline_h * 3600 * pipeline_vcpu"
+        },
+        {
+          "name": "Pipeline job memory",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_mem_gib_second",
+          "qty": "pipeline_h * 3600 * pipeline_gib"
+        },
+        {
+          "name": "API service CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_vcpu_second",
+          "qty": "h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_mem_gib_second",
+          "qty": "h * 3600 * api_gib"
+        },
+        {
+          "name": "Logging ingestion",
+          "category": "observability",
+          "class": "temporary",
+          "price": "logging_ingest_gib",
+          "qty": "log_gib"
+        },
+        {
+          "name": "GCS lakehouse",
+          "category": "storage",
+          "class": "temporary",
+          "price": "gcs_standard_gib_hour",
+          "qty": "gcs_gib * h"
+        },
+        {
+          "name": "Secret Manager versions",
+          "category": "security",
+          "class": "temporary",
+          "price": "secret_version_hour",
+          "qty": "secrets * h"
+        },
+        {
+          "name": "Workflows internal steps",
+          "category": "orchestration",
+          "class": "temporary",
+          "price": "workflows_internal_per_1000",
+          "qty": "wf_steps / 1000"
+        },
+        {
+          "name": "Artifact Registry",
+          "category": "storage",
+          "class": "permanent",
+          "price": "ar_storage_gib_hour",
+          "qty": "images_gib * h"
+        },
+        {
+          "name": "Evidence bucket",
+          "category": "storage",
+          "class": "permanent",
+          "price": "gcs_standard_gib_hour",
+          "qty": "evidence_gib * h"
+        }
+      ]
+    }
+  }
+}
