@@ -78,6 +78,17 @@ class RuleOneTest(unittest.TestCase):
         lease.release("done")
         self.assertEqual(decide([sql()], leases={DEP: L.read(store, DEP)}).selected(), [sql().key])
 
+    def test_a_deleted_lease_is_not_a_free_lease(self):
+        store, clock = MemoryStore(), Clock(NOW)
+        make(store, clock, kind="cleanup").acquire()
+        store.delete(L.key_for(DEP))
+        self.assertIsNone(L.read(store, DEP))
+        rec = L.effective_record(store, DEP)
+        self.assertEqual(decide([sql()], leases={DEP: rec}).decisions[0].reason, "lease held")
+        store.history_fails = True
+        with self.assertRaises(L.LeaseMissing):
+            L.effective_record(store, DEP)
+
     def test_expired_lease_needs_an_inactive_holder(self):
         store, clock = MemoryStore(), Clock(NOW - dt.timedelta(minutes=30))
         make(store, clock, kind="campaign", runtime=21600).acquire()  # ttl 600 s, runtime 6 h
@@ -147,6 +158,41 @@ class FalsePositiveTest(unittest.TestCase):
         rep = decide(many, {})
         self.assertEqual(len(rep.selected()), W.MAX_ACTIONS)
         self.assertEqual(sum(1 for d in rep.decisions if d.action == "delay"), 5)
+        self.assertTrue(rep.more_pending)
+
+    def test_bound_defers_the_cheapest_kinds_never_a_database(self):
+        old = T - 10 * 3600
+        many = [res("run-execution", f"{P}-x{i:02d}", CAMPAIGN, created_at=old) for i in range(12)]
+        many += [res("sql-instance", f"{P}-legacy", CAMPAIGN, created_at=old),
+                 res("run-service", f"{P}-api", CAMPAIGN, created_at=old)]
+        sel = decide(many, {}).selected()
+        self.assertEqual(sel[:2], [f"sql-instance/{CAMPAIGN}/us-central1/{P}-legacy", f"run-service/{CAMPAIGN}/us-central1/{P}-api"])
+        self.assertEqual(len(sel), W.MAX_ACTIONS)
+
+    def test_continuation_batches_reach_everything_within_the_execution(self):
+        old = T - 10 * 3600
+        world = {r.key: r for r in [res("run-execution", f"{P}-x{i:02d}", CAMPAIGN, created_at=old) for i in range(25)]}
+        acted = []
+
+        def actor(r):
+            acted.append(r.key)
+            world.pop(r.key)
+
+        cfg = W.Config(CONTROL, CAMPAIGN, mode="act", act_authorization="SIMULATION-ONLY")
+        rep = W.run(list(world.values()), {}, {}, quiet, cfg, NOW, actor=actor, refresh=lambda: list(world.values()))
+        self.assertEqual((len(acted), rep.batches, rep.more_pending), (25, 3, False))
+
+    def test_continuation_stops_at_the_batch_limit_and_time_budget(self):
+        old = T - 10 * 3600
+        world = {r.key: r for r in [res("run-execution", f"{P}-x{i:02d}", CAMPAIGN, created_at=old) for i in range(45)]}
+        cfg = W.Config(CONTROL, CAMPAIGN, mode="act", act_authorization="SIMULATION-ONLY")
+        rep = W.run(list(world.values()), {}, {}, quiet, cfg, NOW, actor=lambda r: world.pop(r.key),
+                    refresh=lambda: list(world.values()))
+        self.assertEqual((rep.batches, len(world), rep.more_pending), (3, 15, True))
+        world2 = {r.key: r for r in [res("run-execution", f"{P}-y{i:02d}", CAMPAIGN, created_at=old) for i in range(25)]}
+        rep = W.run(list(world2.values()), {}, {}, quiet, cfg, NOW, actor=lambda r: world2.pop(r.key),
+                    refresh=lambda: list(world2.values()), elapsed=lambda: W.RUN_BUDGET_S)
+        self.assertEqual((rep.batches, len(world2)), (1, 15))
 
 
 class ModeTest(unittest.TestCase):

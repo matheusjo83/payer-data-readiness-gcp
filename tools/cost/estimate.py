@@ -78,12 +78,53 @@ def check_budget(model: dict) -> list[str]:
     return out
 
 
-def summarize(result: dict, model: dict) -> dict:
-    """Derived figures the brief asks for (§8): C1 failure envelopes, control-plane coverage,
-    and the hour-versus-day decomposition."""
+C1_ENVELOPES = {
+    "planned": [],
+    "rule1_failure": ["c1_failure_overrun"],
+    "forged_registry_cap_6h": ["c1_age_cap_path"],
+    "simultaneous_failures_cap_6h": ["c1_age_cap_missed_run", "residual_soft_delete_7d"],
+    "forged_registry_cap_5h": ["c1_age_cap_5h"],
+    "simultaneous_failures_cap_5h": ["c1_age_cap_5h_missed_run", "residual_soft_delete_7d"],
+    "partial_provisioning_then_full_run": ["c1_partial_provisioning"],
+    "billing_delay_only_no_watchdog": ["billing_delay_24h"],
+}
+
+
+def check_derivations(model: dict) -> list[str]:
+    """Every failure scenario's extra hours follow from its stated timing (no hand-typed figures)."""
+
+    out = []
+    for name, sc in model["scenarios"].items():
+        d = sc.get("derivation")
+        if not d:
+            continue
+        expected = evaluate(d["formula"], {k: v for k, v in d.items() if k != "formula"})
+        if abs(expected - sc["params"]["extra_h"]) > 1e-9:
+            out.append(f"{name}: extra_h {sc['params']['extra_h']} but its derivation gives {expected}")
+    return out
+
+
+def summarize(result: dict, model: dict, prices: dict) -> dict:
+    """Derived figures the brief asks for (§8, second brief §4): C1 envelopes, stress cases beyond
+    the contingency, control-plane coverage and the hour-versus-day decomposition."""
 
     sc = result["scenarios"]
     c1 = model["budget"]["lines"]["c1"]
+    planned = sc["c1_smoke"]["total"]
+    envelopes = {}
+    for name, parts in C1_ENVELOPES.items():
+        total = round(planned + sum(sc[p]["total"] for p in parts), 4)
+        envelopes[name] = {"total": total, "within_target": total <= c1["operational_target"],
+                           "within_limit": total <= c1["limit"], "parts": ["c1_smoke", *parts]}
+    stress = {}
+    for name, spec in (model.get("stress") or {}).items():
+        if not isinstance(spec, dict):
+            continue
+        s = json.loads(json.dumps(model["scenarios"][spec["scenario"]]))
+        s["params"].update(spec["set"])
+        priced = price_scenario(name, s, prices, model["contingency"])
+        stress[name] = {"total": priced["total"], "set": spec["set"], "within_target": priced["total"] <= c1["operational_target"],
+                        "within_limit": priced["total"] <= c1["limit"]}
     month = sc["bootstrap_month"]["total"]
     hour, day = sc["one_hour_running"], sc["one_day_1x"]
     pipe_h = sum(item["cost"] for item in hour["lines"] if item["name"].startswith("Pipeline"))
@@ -95,10 +136,9 @@ def summarize(result: dict, model: dict) -> dict:
     return {
         "c1_operational_target": c1["operational_target"],
         "c1_limit": c1["limit"],
-        "c1_planned_total": sc["c1_smoke"]["total"],
-        "c1_with_watchdog_rule1_failure": round(sc["c1_smoke"]["total"] + sc["c1_failure_overrun"]["total"], 4),
-        "c1_with_forged_registry_age_cap": round(sc["c1_smoke"]["total"] + sc["c1_age_cap_path"]["total"], 4),
-        "c1_with_billing_delay_only": round(sc["c1_smoke"]["total"] + sc["billing_delay_24h"]["total"], 4),
+        "c1_planned_total": planned,
+        "c1_envelopes": envelopes,
+        "c1_stress": stress,
         "control_plane_month_total": month,
         "control_plane_months_in_line": round(model["budget"]["lines"]["bootstrap_control_plane"]["limit"] / month, 2),
         "hour_vs_day": {
@@ -178,7 +218,7 @@ def apply_overrides(model: dict, overrides: list[str]) -> None:
 def run(model_path: Path, overrides: list[str]) -> dict:
     model = json.loads(model_path.read_text())
     prices_doc = json.loads((model_path.parent / model["prices_file"]).read_text())
-    problems = check_budget(model)
+    problems = check_budget(model) + check_derivations(model)
     if problems:
         raise ModelError("; ".join(problems))
     apply_overrides(model, overrides)
@@ -195,7 +235,7 @@ def run(model_path: Path, overrides: list[str]) -> dict:
         },
         "credits_reporting": model.get("credits_reporting"),
     }
-    result["summary"] = summarize(result, model)
+    result["summary"] = summarize(result, model, prices_doc["prices"])
     return result
 
 
@@ -220,9 +260,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{name:20s} subtotal {sc['subtotal']:9.2f}  total {sc['total']:9.2f}{alloc}")
         over |= sc["within_allocation"] is False
     s = result["summary"]
-    print(f"C1: planned {s['c1_planned_total']:.2f}; with rule-1 failure {s['c1_with_watchdog_rule1_failure']:.2f}; "
-          f"forged registry, age cap {s['c1_with_forged_registry_age_cap']:.2f}; billing delay only "
-          f"{s['c1_with_billing_delay_only']:.2f} (target {s['c1_operational_target']:.2f}, limit {s['c1_limit']:.2f})")
+    print(f"C1 envelopes (target {s['c1_operational_target']:.2f}, limit {s['c1_limit']:.2f}):")
+    for name, env in s["c1_envelopes"].items():
+        flag = "within target" if env["within_target"] else ("within limit" if env["within_limit"] else "OVER LIMIT")
+        print(f"  {name:38s} {env['total']:7.2f}  {flag}")
+    for name, st in s["c1_stress"].items():
+        flag = "within target" if st["within_target"] else ("within limit" if st["within_limit"] else "OVER LIMIT")
+        print(f"  stress {name:31s} {st['total']:7.2f}  {flag}")
     print(f"Control plane: {s['control_plane_month_total']:.2f}/month; the USD 3 line covers "
           f"{s['control_plane_months_in_line']:.2f} months")
     if args.json:

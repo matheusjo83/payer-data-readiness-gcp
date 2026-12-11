@@ -1,7 +1,7 @@
 # 05. Approvals, gates and open decisions
 
-Status: register, updated 2026-12-11 with the owner's approval brief (A-02, A-03, Q-01…Q-10);
-v0.2.0 offline work done under A-03 (new open decisions Q-17, Q-18).
+Status: register, updated 2026-12-11 with the owner's second approval brief (A-04, A-05; Q-06,
+Q-09, Q-11…Q-18 resolved). All GCP gates (G-04…G-15) remain blocked.
 
 No implicit authorization replaces a gate. An authorization covers only what it names, in the
 session or campaign it names. GCP spend to date: **USD 0.00** (no GCP account action at all).
@@ -13,6 +13,8 @@ session or campaign it names. GCP spend to date: **USD 0.00** (no GCP account ac
 | A-01 | 2026-12-11 | owner | Read public original and AWS repositories; inspect local files; read official GCP documentation and public prices; architecture analysis; ADRs; security and cost planning; backlog; article methodology; local documentation and planning files; initial structure in an independent directory without overwriting | discovery brief §26 |
 | A-02 | 2026-12-11 | owner | **G-00, partial and local only:** review the discovery files; incorporate the owner's decisions; update ADRs, backlog and docs; review ignored files; check secrets and licences; validate provenance; **first local commit** after those checks | approval brief §13 |
 | A-03 | 2026-12-11 | owner | **v0.2.0 offline development:** Terraform code, modules, parameterized configuration, local tests, mocks, static validation, documentation, workflow templates without authenticated execution, security and control components testable locally. No per-change approval needed inside this scope. Local commits are part of the scope (the closing report lists them) | approval brief §14, §16 |
+| A-04 | 2026-12-11 | owner | **v0.2.0 conditionally approved; Q-15 integration into `main`** after a final review (git status, concurrent changes, collaboration files, commits 411b5e9/95ffe4c/c54c9b7, the 23 Checkov skips, full regression, docs and evidence, secrets and provenance, this brief's decisions). History preserved; no branch with unintegrated work deleted | second approval brief §1 Q-15 |
+| A-05 | 2026-12-11 | owner | **G-00 completion on GitHub only**, after A-04: create the public repository `payer-data-readiness-gcp` under the same owner as the other projects (stop if the name exists), using the existing GitHub authentication; configure the remote; push the reviewed commits; run offline CI only; configure the available branch protections; tag v0.2.0 after the checks pass; publish a technical release with no claim of real cloud validation. **Not:** authenticated infrastructure workflows, infrastructure secrets, GCP credentials, real WIF, paid GitHub features, pushes to the original, AWS or Azure repositories. Continued offline backlog work without per-item approval | second approval brief §5, §6 |
 
 **Not authorized (state on 2026-12-11, approval brief §15):** remote repository creation; push;
 authenticated GCP calls; logging in to the GCP account; creating projects, service accounts,
@@ -28,7 +30,7 @@ Note: the local `git init` (no remote) predates A-02; A-02 keeps it.
 
 | Gate | What it authorizes | Prerequisites | Status |
 |---|---|---|---|
-| G-00 | First commit (local), GitHub repository creation, push, branch protection | owner review of v0.1.0 | **partial: first local commit authorized (A-02); remote, push and protection pending** |
+| G-00 | First commit (local), GitHub repository creation, push, branch protection | owner review of v0.1.0; publication review (doc 20) | **authorized (A-02 local commit; A-05 GitHub)** |
 | G-01 | Architecture (ADR 0001–0009) | this package | **conditionally approved** (Q-04): spikes S-01..S-03 still required |
 | G-02 | Region | availability check (doc 16) | **approved: us-central1** (Q-02); quota check still at G-04 |
 | G-03 | Budget and its split | doc 06 | **approved as planning figures** (Q-07); no spend authorized |
@@ -56,6 +58,16 @@ Note: the local `git init` (no remote) predates A-02; A-02 keeps it.
 | Q-05 | Reuse of AWS code | **Approved for cloud-neutral components**, each recorded with source repository, commit, path, licence, changes, justification and GCP limitations. Code from open branches or PRs only with its state named. Source repositories are never modified | ADR 0011, doc 17 |
 | Q-07 | Budget | **USD 50.00 cumulative** for the whole GCP experiment (not per campaign, not per day), split as planning figures: bootstrap and control plane 3.00; C1 5.00; spikes and equivalence 7.00; performance and scalability 15.00; failures, recovery and cleanup 10.00; reserve (not authorized) 10.00. Each real campaign needs its own authorization. Free tier, credits and discounts are never a condition of viability; if credits exist, gross, credit-eligible, credits consumed, net and projection without credits are reported separately | ADR 0012, doc 06, `cost/cost-model.json` |
 | Q-08 | C1 failure handling | **Operational target USD 3.00 + emergency margin USD 2.00 = planned C1 limit USD 5.00.** The margin is only for failure recovery, safe shutdown and cleanup; a needed cleanup is never stopped because the target was reached; any overrun is an incident (cause, financial impact, resources, prevention). Budgets and billing alerts are not instant financial blocks | ADR 0012, doc 06, doc 11, doc 14 |
+| Q-06 | DuckLake data path fallback | **gcsfuse spike approved for study, preparatory implementation and offline tests only.** Evaluate workload-identity authentication, DuckDB/DuckLake compatibility, filesystem semantics, reads and writes, atomicity, concurrency, consistency, transactional integrity, catalog persistence, cache, memory, failure recovery and GCS operation costs. gcsfuse is not assumed POSIX-complete; no equivalence claim before experimental validation. **Permanent HMAC keys stay forbidden** | ADR 0004, doc 19 S-01, doc 21 |
+| Q-09 | Billing disable | **Billing is never disabled automatically.** Financial shutdown comes from cleanup, watchdog, operational limits and controlled removal. Nothing may compromise other projects of the account or block recovery operations | doc 11 §3, ADR 0012 |
+| Q-11 | Licence and publication | **MIT; public repository `payer-data-readiness-gcp` under the same owner.** Before publication: name availability, authenticated account, licences and attributions, full secret review including the whole history, ignored files, personal information, local user paths, account and project identifiers, credentials and tokens, evidence content, local memory files, data from other repositories. Never publish private agent memory, personal information, sensitive local configuration or documents about the owner's immigration process. Never overwrite an existing remote | `LICENSE`, doc 20 |
+| Q-12 | Effort tracking | **Approved, structured:** human time when known; agent execution time when measurable; test, CI and (later) provisioning time; adaptation time; reused versus GCP-specific components; rework; technical blockers; incidents. Measured versus estimated kept apart; no retroactive invention; method compatible with AWS and Azure | doc 13 §6, `docs/collaboration/effort.md` |
+| Q-13 | Control-plane line | **USD 3.00 approved** within the cumulative 50.00. The control plane stays active only while campaign safety needs it; backlog adds cumulative control-plane cost, budget-consumption projection, a definitive shutdown procedure, evidence export, a no-active-campaign check, and safe removal of control mechanisms after the activities end. Watchdog and cleanup are never removed while campaign resources depend on them; no automatic budget renewal assumed | doc 04 (0.8-06…0.8-08), doc 06 |
+| Q-14 | Control VM egress | **Offline analysis only.** Alternatives without a permanent public IP or unnecessary NAT (pre-built images, Artifact Registry, Private Google Access, private service access, staging outside the campaign, a temporary egress exception only if indispensable), with costs, risks and comparability impact. No real network exception authorized | doc 22, ADR 0006 |
+| Q-15 | Integration of v0.2.0 | **Approved after final review** (A-04) | this register §1 |
+| Q-16 | Terraform or OpenTofu | **Terraform kept**, exact versions and lock files preserved, for consistency with AWS; version, licence, provider compatibility and redistribution limits documented. No OpenTofu migration without technical justification and specific authorization | doc 17 §3 |
+| Q-17 | Watchdog cap | **Global default 6 h approved**, an independent protection even when labels or registry are missing, forged or inconsistent. Backlog: evaluate a 5 h cap for C1. Estimates revised for scheduler frequency, execution delay, failed invocations, retries, discovery time, cleanup time, asynchronous deletes, resources billing during shutdown and billing delay. 6 h is **not** a guarantee of financial shutdown at exactly 6 h. Watchdog stays in dry-run until a specific authorization; an authenticated act-mode validation with minimal scope is required before C1 | doc 11 §2, doc 06, G-11 |
+| Q-18 | Version-only pins | **Temporarily accepted** for offline development; recorded as security debt (SD-01). Before G-07 or any authenticated workflow, whichever comes first: hash pins or equivalent verifiable integrity, transitive dependency review, supply-chain validation, reproducible builds, new vulnerability scan. Never permanent | doc 15 SD-01, doc 04 0.3-08 |
 | Q-10 | Project separation | **Approved: permanent control project + temporary campaign project.** Control holds the independent safety, watchdog, lease, audit and shutdown mechanisms; deploy and run identities must have no permission to modify, delete or disable them; the isolation must be validated, especially without an organization | ADR 0003, ADR 0010, doc 07, `infra/iam/policy.json` |
 
 Also required by the brief (not a question): security baseline §3 (WIF + OIDC, no SA keys, no
@@ -65,15 +77,5 @@ performance method §7, FinOps §8, multi-agent rules §9, CI §11, article evid
 
 ## 4. Decisions still open (need the owner)
 
-| ID | Decision | Recommendation |
-|---|---|---|
-| Q-06 | DuckLake data path if the token spike (S-01) fails: gcsfuse volume vs HMAC key (a long-lived key) | gcsfuse. **HMAC is not authorized** (brief §3, §4.1) and would need an explicit risk acceptance |
-| Q-09 | Automatic billing disable on budget | no; alerts + watchdog + TTL instead (brief Q-08 already says budgets are not blocks) |
-| Q-11 | Repository public under MIT like the others; evidence publication policy as AWS | approve together with the rest of G-00 |
-| Q-12 | Effort tracking by session timestamps in the work log | approve (practice continues meanwhile) |
-| Q-13 | Control-plane line USD 3.00 vs its estimated running cost (doc 06 §4): it covers a limited number of months | create the control project only at G-04, keep it only while campaigns are active, and re-allocate from the reserve if the calendar runs longer |
-| Q-14 | Egress for the G-A control VM (upstream Compose pulls images and calls tx.fhir.org): an exception to "no NAT, no public IP" is likely needed | ephemeral external IP with deny-all ingress, only during the 1x control run, documented as the single exception (ADR 0006) |
-| Q-15 | Integration of the v0.2.0 work branch into `main` (local) | fast-forward after the owner's review |
-| Q-16 | Terraform CLI (BUSL 1.1) vs OpenTofu (MPL 2.0) | Terraform, as the AWS project, for comparability; recorded in the licence review (doc 17 §3) |
-| Q-17 | Watchdog hard age cap default **6 h** (was 8 h in v0.1.0): with 8 h the forged-registry path of C1 is estimated at USD 5.71, over the 5.00 limit; with 6 h, 4.52. A campaign needing more than 6 h of infrastructure requires the owner to raise the cap in the guardrails root first | approve 6 h as the default (implemented in v0.2.0, doc 11 §2, doc 06) |
-| Q-18 | PyYAML (CI) and Checkov are pinned by version, not by hash (Terraform and TFLint by SHA-256) | accept for v0.2.0 offline CI; add a hashed requirements file before any workflow gets cloud access (G-07) |
+None from the discovery and v0.2.0 rounds (Q-01…Q-18 resolved). New questions are added here as
+they arise; see the latest closing report.

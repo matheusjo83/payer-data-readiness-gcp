@@ -47,6 +47,7 @@ class SensitiveTest(unittest.TestCase):
         "github token": "ghs_" + "x" * 36,
         "pem": "-----BEGIN " + "PRIVATE KEY-----",
         "personal email": "someone" + "@" + "mail.example-isp.com",
+        "local path": "checkout in /" + "home/" + "someuser/repositories/x",
     }
 
     def test_planted_values_found(self):

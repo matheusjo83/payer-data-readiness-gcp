@@ -54,4 +54,6 @@ jobs:
       - name: Pinned toolchain (checksums verified)
         run: tools/terraform/install.sh
       - name: fmt, validate without backend, tests with mock providers, TFLint, Checkov, mutations
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # read-only, rate limit of tflint --init only
         run: tools/terraform/check.sh --mutations

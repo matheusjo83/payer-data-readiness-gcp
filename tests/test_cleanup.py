@@ -32,8 +32,8 @@ def entry(**kw) -> C.Entry:
 
 def deployment() -> list:
     return [
-        res("compute-network", f"{P}-net", CAMPAIGN, "global", LAB),
-        res("compute-subnetwork", f"{P}-subnet", CAMPAIGN, labels=LAB),
+        res("compute-network", f"{P}-net", CAMPAIGN, "global"),  # networks carry no labels in GCP
+        res("compute-subnetwork", f"{P}-subnet", CAMPAIGN),
         res("sql-instance", f"{P}-legacy", CAMPAIGN, labels=LAB),
         res("run-service", f"{P}-api", CAMPAIGN, labels=LAB),
         res("run-job", f"{P}-ingest", CAMPAIGN, labels=LAB),
@@ -141,7 +141,6 @@ class AssessTest(Harness):
             "labelled but unnamed": res("run-job", "renamed-job", CAMPAIGN, labels=LAB),
             "other region": res("run-job", f"{P}-z", CAMPAIGN, "us-east1", LAB),
             "other project": res("run-job", f"{P}-w", "unrelated-project", labels=LAB),
-            "not in state": res("compute-instance", f"{P}-vm", CAMPAIGN, labels=LAB),
         }
         for why, r in cases.items():
             with self.subTest(why=why):
@@ -153,6 +152,44 @@ class AssessTest(Harness):
                 with self.assertRaises(C.Refused):
                     C.Executor(self.lease, self.cloud.delete, self.journal).execute(plan, e, a, True)
                 self.assertEqual(self.cloud.calls, [])
+
+    def test_unlabelled_kinds_are_owned_by_name_and_state(self):
+        _, a, _ = self.plan()
+        kinds = {r.kind for r in a.eligible}
+        self.assertTrue({"compute-network", "compute-subnetwork"} <= kinds)
+        self.assertEqual(a.warnings, [])
+
+    def test_stripped_labels_are_drift_not_a_block(self):
+        sql = next(r for r in self.cloud.resources.values() if r.kind == "sql-instance")
+        stripped = res("sql-instance", sql.name, CAMPAIGN)
+        del self.cloud.resources[sql.key]
+        self.cloud.resources[stripped.key] = stripped
+        _, a, plan = self.plan()
+        self.assertTrue(a.consistent)
+        self.assertIn(stripped.key, [r.key for r in a.eligible])
+        self.assertEqual(len(plan["warnings"]), 1)
+
+    def test_orphan_is_reported_does_not_block_and_needs_an_explicit_decision(self):
+        orphan = res("compute-instance", f"{P}-vm", CAMPAIGN, labels=LAB)  # created, state never written
+        self.cloud.resources[orphan.key] = orphan
+        e, a, plan = self.plan()
+        self.assertTrue(a.consistent)
+        self.assertEqual(plan["orphans"], [orphan.key])
+        self.assertNotIn(orphan.key, plan["eligible"])
+        out = C.Executor(self.lease, self.cloud.delete, self.journal).execute(plan, e, a, True)
+        self.assertEqual(len(out["deleted"]), 8)
+        self.assertEqual(C.verify(e, self.cloud.inventory(), CONTROL)["remaining_billable"], [orphan.key])
+        a2 = C.assess(e, self.cloud.inventory(), self.state, CONTROL, include_orphans=True)
+        plan2 = C.plan_document(e, a2, T0)
+        self.assertTrue(plan2["orphans_included"])
+        C.Executor(self.lease, self.cloud.delete, self.journal).execute(plan2, e, a2, True)
+        self.assertEqual(C.verify(e, self.cloud.inventory(), CONTROL)["status"], "audited-clean")
+
+    def test_unlabelled_unstated_resource_with_only_the_prefix_is_inconsistent(self):
+        r = res("run-service", f"{P}-ghost", CAMPAIGN)
+        self.cloud.resources[r.key] = r
+        _, a, _ = self.plan()
+        self.assertFalse(a.consistent)
 
     def test_unreadable_state_leaves_only_service_created_kinds(self):
         _, a, plan = self.plan(state=None)
@@ -206,9 +243,8 @@ class ExecuteTest(Harness):
 
         def delete_then_lose(r):
             n["calls"] += 1
-            if n["calls"] == 2:  # another holder takes over (forced release by deletion)
+            if n["calls"] == 2:  # the lease object is deleted (T-18) while this call runs
                 self.store.delete(L.key_for(DEP))
-                make(self.store, self.clock, kind="watchdog", run="exec-9").acquire()
             return real(r)
 
         self.cloud.delete = delete_then_lose
@@ -266,6 +302,21 @@ class ExecuteTest(Harness):
         self.assertNotIn(late.key, self.cloud.calls)
 
 
+class ReconcileTest(Harness):
+    def test_async_delete_is_done_only_when_reported_done_and_absent(self):
+        sql = next(k for k in self.cloud.resources if "sql-instance" in k)
+        ops = [{"key": sql, "op": "operations/x", "done": False}]
+        status = {"operations/x": "RUNNING"}
+        self.assertFalse(C.reconcile(ops, status.get, self.cloud.inventory())[0]["done"])
+        status["operations/x"] = "DONE"  # reported done, but the instance is still listed
+        r = C.reconcile(ops, status.get, self.cloud.inventory())[0]
+        self.assertEqual((r["done"], r["status"]), (False, "DONE-BUT-PRESENT"))
+        del self.cloud.resources[sql]
+        self.assertTrue(C.reconcile(ops, status.get, self.cloud.inventory())[0]["done"])
+        status["operations/x"] = "ERROR"
+        self.assertFalse(C.reconcile(ops, status.get, self.cloud.inventory())[0]["done"])
+
+
 class VerifyTest(unittest.TestCase):
     def test_listing_gap_is_never_clean(self):
         inv = Inventory([], set(AUDITED_SERVICES) - {"sql.backups"}, {})
@@ -274,8 +325,16 @@ class VerifyTest(unittest.TestCase):
         v = C.verify(entry(), inv, CONTROL)
         self.assertEqual((v["status"], v["unlisted_services"]), ("audit-incomplete", ["logging.sinks"]))
 
-    def test_retained_backup_is_residual(self):
-        inv = full([res("sql-backup", f"{P}-legacy-backup-1", CAMPAIGN, labels=LAB)])
+    def test_retained_backup_is_residual_and_counted(self):
+        inv = full([res("sql-backup", f"{P}-legacy-backup-1", CAMPAIGN, labels=LAB),
+                    res("sql-instance", f"{P}-legacy", CAMPAIGN, labels=LAB)])
+        v = C.verify(entry(), inv, CONTROL)
+        self.assertEqual(v["status"], "residual")
+        self.assertEqual(v["remaining_by_kind"], {"sql-backup": 1, "sql-instance": 1})
+        self.assertEqual(len(v["remaining_billable"]), 1)
+
+    def test_unlabelled_residue_is_found_by_name(self):
+        inv = full([res("compute-network", f"{P}-net", CAMPAIGN, "global")])
         self.assertEqual(C.verify(entry(), inv, CONTROL)["status"], "residual")
 
     def test_control_project_is_not_residue(self):

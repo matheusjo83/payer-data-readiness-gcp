@@ -363,9 +363,258 @@
       "margin": 0.5573
     },
     "c1_failure_overrun": {
-      "title": "Failure: C1 infrastructure left running until the watchdog acts (TTL reached plus one watchdog interval and teardown)",
+      "title": "Failure caught by watchdog rule 1: TTL + 2 h grace + interval + start delay + async deletion",
       "params": {
-        "extra_h": 3,
+        "extra_h": 3.5,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_vcpu_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 7.0,
+          "unit": "vCPU-hour",
+          "unit_price": 0.0413,
+          "cost": 0.2891
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_mem_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 26.25,
+          "unit": "GiB-hour",
+          "unit_price": 0.007,
+          "cost": 0.18375
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ssd_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 70.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.000232877,
+          "cost": 0.016301
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_vcpu_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 50400.0,
+          "unit": "vCPU-second",
+          "unit_price": 1.8e-05,
+          "cost": 0.9072
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_mem_gib_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 100800.0,
+          "unit": "GiB-second",
+          "unit_price": 2e-06,
+          "cost": 0.2016
+        }
+      ],
+      "by_category": {
+        "compute": 1.1088,
+        "database": 0.4892
+      },
+      "by_class": {
+        "residual": 1.598
+      },
+      "subtotal": 1.598,
+      "contingency": 0.4794,
+      "total": 2.0773,
+      "allocation": null,
+      "within_allocation": null,
+      "margin": null
+    },
+    "c1_age_cap_path": {
+      "title": "Failure, forged registry or labels: the 6 h hard age cap acts (cap + interval + start delay + async deletion - C1 window)",
+      "params": {
+        "extra_h": 4.0,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_vcpu_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 8.0,
+          "unit": "vCPU-hour",
+          "unit_price": 0.0413,
+          "cost": 0.3304
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_mem_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 30.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.007,
+          "cost": 0.21
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ssd_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 80.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.000232877,
+          "cost": 0.01863
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_vcpu_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 57600.0,
+          "unit": "vCPU-second",
+          "unit_price": 1.8e-05,
+          "cost": 1.0368
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_mem_gib_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 115200.0,
+          "unit": "GiB-second",
+          "unit_price": 2e-06,
+          "cost": 0.2304
+        }
+      ],
+      "by_category": {
+        "compute": 1.2672,
+        "database": 0.559
+      },
+      "by_class": {
+        "residual": 1.8262
+      },
+      "subtotal": 1.8262,
+      "contingency": 0.5479,
+      "total": 2.3741,
+      "allocation": null,
+      "within_allocation": null,
+      "margin": null
+    },
+    "c1_age_cap_missed_run": {
+      "title": "Simultaneous failures: forged registry, lease deleted (actors fail closed) and one failed watchdog invocation; 6 h cap",
+      "params": {
+        "extra_h": 5.0,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_vcpu_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 10.0,
+          "unit": "vCPU-hour",
+          "unit_price": 0.0413,
+          "cost": 0.413
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_mem_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 37.5,
+          "unit": "GiB-hour",
+          "unit_price": 0.007,
+          "cost": 0.2625
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ssd_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 100.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.000232877,
+          "cost": 0.023288
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_vcpu_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 72000.0,
+          "unit": "vCPU-second",
+          "unit_price": 1.8e-05,
+          "cost": 1.296
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_mem_gib_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 144000.0,
+          "unit": "GiB-second",
+          "unit_price": 2e-06,
+          "cost": 0.288
+        }
+      ],
+      "by_category": {
+        "compute": 1.584,
+        "database": 0.6988
+      },
+      "by_class": {
+        "residual": 2.2828
+      },
+      "subtotal": 2.2828,
+      "contingency": 0.6848,
+      "total": 2.9676,
+      "allocation": null,
+      "within_allocation": null,
+      "margin": null
+    },
+    "c1_age_cap_5h": {
+      "title": "Q-17 evaluation: C1-specific 5 h cap, forged registry (cap + interval + start delay + async deletion - C1 window)",
+      "params": {
+        "extra_h": 3.0,
         "legacy_vcpu": 1,
         "legacy_gib": 3.75,
         "catalog_vcpu": 1,
@@ -445,10 +694,10 @@
       "within_allocation": null,
       "margin": null
     },
-    "c1_age_cap_path": {
-      "title": "Failure, forged registry: C1 infrastructure lives until the watchdog's hard age cap (rule 2) acts; extra hours = cap 6 h + one watchdog interval 1 h - C1 window 3.5 h",
+    "c1_age_cap_5h_missed_run": {
+      "title": "Q-17 evaluation: C1 5 h cap with simultaneous failures (lease deleted, one failed invocation)",
       "params": {
-        "extra_h": 3.5,
+        "extra_h": 4.0,
         "legacy_vcpu": 1,
         "legacy_gib": 3.75,
         "catalog_vcpu": 1,
@@ -464,10 +713,10 @@
           "class": "residual",
           "price_key": "cloudsql_ent_vcpu_hour",
           "price_status": "confirmed-official-page",
-          "quantity": 7.0,
+          "quantity": 8.0,
           "unit": "vCPU-hour",
           "unit_price": 0.0413,
-          "cost": 0.2891
+          "cost": 0.3304
         },
         {
           "name": "Cloud SQL memory, both",
@@ -475,10 +724,10 @@
           "class": "residual",
           "price_key": "cloudsql_ent_mem_gib_hour",
           "price_status": "confirmed-official-page",
-          "quantity": 26.25,
+          "quantity": 30.0,
           "unit": "GiB-hour",
           "unit_price": 0.007,
-          "cost": 0.18375
+          "cost": 0.21
         },
         {
           "name": "Cloud SQL SSD",
@@ -486,10 +735,10 @@
           "class": "residual",
           "price_key": "cloudsql_ssd_gib_hour",
           "price_status": "confirmed-official-page",
-          "quantity": 70.0,
+          "quantity": 80.0,
           "unit": "GiB-hour",
           "unit_price": 0.000232877,
-          "cost": 0.016301
+          "cost": 0.01863
         },
         {
           "name": "API service left with min-instances=1, CPU",
@@ -497,10 +746,10 @@
           "class": "residual",
           "price_key": "run_vcpu_second",
           "price_status": "confirmed-official-page",
-          "quantity": 50400.0,
+          "quantity": 57600.0,
           "unit": "vCPU-second",
           "unit_price": 1.8e-05,
-          "cost": 0.9072
+          "cost": 1.0368
         },
         {
           "name": "API service memory",
@@ -508,22 +757,137 @@
           "class": "residual",
           "price_key": "run_mem_gib_second",
           "price_status": "confirmed-official-page",
-          "quantity": 100800.0,
+          "quantity": 115200.0,
           "unit": "GiB-second",
           "unit_price": 2e-06,
-          "cost": 0.2016
+          "cost": 0.2304
         }
       ],
       "by_category": {
-        "compute": 1.1088,
-        "database": 0.4892
+        "compute": 1.2672,
+        "database": 0.559
       },
       "by_class": {
-        "residual": 1.598
+        "residual": 1.8262
       },
-      "subtotal": 1.598,
-      "contingency": 0.4794,
-      "total": 2.0773,
+      "subtotal": 1.8262,
+      "contingency": 0.5479,
+      "total": 2.3741,
+      "allocation": null,
+      "within_allocation": null,
+      "margin": null
+    },
+    "c1_partial_provisioning": {
+      "title": "Partial provisioning: both Cloud SQL instances created, deploy fails before the API; cleanup removes them within 1.5 h",
+      "params": {
+        "extra_h": 1.5,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 0,
+        "api_gib": 0
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_vcpu_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 3.0,
+          "unit": "vCPU-hour",
+          "unit_price": 0.0413,
+          "cost": 0.1239
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_mem_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 11.25,
+          "unit": "GiB-hour",
+          "unit_price": 0.007,
+          "cost": 0.07875
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ssd_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 30.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.000232877,
+          "cost": 0.006986
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_vcpu_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 0.0,
+          "unit": "vCPU-second",
+          "unit_price": 1.8e-05,
+          "cost": 0.0
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_mem_gib_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 0.0,
+          "unit": "GiB-second",
+          "unit_price": 2e-06,
+          "cost": 0.0
+        }
+      ],
+      "by_category": {
+        "compute": 0.0,
+        "database": 0.2096
+      },
+      "by_class": {
+        "residual": 0.2096
+      },
+      "subtotal": 0.2096,
+      "contingency": 0.0629,
+      "total": 0.2725,
+      "allocation": null,
+      "within_allocation": null,
+      "margin": null
+    },
+    "residual_soft_delete_7d": {
+      "title": "Residual after cleanup: soft-deleted lakehouse objects kept for the default 7-day soft-delete retention [H: retention to confirm per bucket]",
+      "params": {
+        "gcs_gib": 5,
+        "h": 168
+      },
+      "lines": [
+        {
+          "name": "GCS soft-deleted objects",
+          "category": "storage",
+          "class": "residual",
+          "price_key": "gcs_standard_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 840.0,
+          "unit": "GiB-hour",
+          "unit_price": 2.7397e-05,
+          "cost": 0.023013
+        }
+      ],
+      "by_category": {
+        "storage": 0.023
+      },
+      "by_class": {
+        "residual": 0.023
+      },
+      "subtotal": 0.023,
+      "contingency": 0.0069,
+      "total": 0.0299,
       "allocation": null,
       "within_allocation": null,
       "margin": null
@@ -1471,9 +1835,93 @@
     "c1_operational_target": 3.0,
     "c1_limit": 5.0,
     "c1_planned_total": 2.4427,
-    "c1_with_watchdog_rule1_failure": 4.2233,
-    "c1_with_forged_registry_age_cap": 4.52,
-    "c1_with_billing_delay_only": 16.6873,
+    "c1_envelopes": {
+      "planned": {
+        "total": 2.4427,
+        "within_target": true,
+        "within_limit": true,
+        "parts": [
+          "c1_smoke"
+        ]
+      },
+      "rule1_failure": {
+        "total": 4.52,
+        "within_target": false,
+        "within_limit": true,
+        "parts": [
+          "c1_smoke",
+          "c1_failure_overrun"
+        ]
+      },
+      "forged_registry_cap_6h": {
+        "total": 4.8168,
+        "within_target": false,
+        "within_limit": true,
+        "parts": [
+          "c1_smoke",
+          "c1_age_cap_path"
+        ]
+      },
+      "simultaneous_failures_cap_6h": {
+        "total": 5.4402,
+        "within_target": false,
+        "within_limit": false,
+        "parts": [
+          "c1_smoke",
+          "c1_age_cap_missed_run",
+          "residual_soft_delete_7d"
+        ]
+      },
+      "forged_registry_cap_5h": {
+        "total": 4.2233,
+        "within_target": false,
+        "within_limit": true,
+        "parts": [
+          "c1_smoke",
+          "c1_age_cap_5h"
+        ]
+      },
+      "simultaneous_failures_cap_5h": {
+        "total": 4.8467,
+        "within_target": false,
+        "within_limit": true,
+        "parts": [
+          "c1_smoke",
+          "c1_age_cap_5h_missed_run",
+          "residual_soft_delete_7d"
+        ]
+      },
+      "partial_provisioning_then_full_run": {
+        "total": 2.7152,
+        "within_target": true,
+        "within_limit": true,
+        "parts": [
+          "c1_smoke",
+          "c1_partial_provisioning"
+        ]
+      },
+      "billing_delay_only_no_watchdog": {
+        "total": 16.6873,
+        "within_target": false,
+        "within_limit": false,
+        "parts": [
+          "c1_smoke",
+          "billing_delay_24h"
+        ]
+      }
+    },
+    "c1_stress": {
+      "c1_durations_doubled": {
+        "total": 3.859,
+        "set": {
+          "pipeline_h": 3,
+          "api_h": 2,
+          "window_h": 5
+        },
+        "within_target": false,
+        "within_limit": true
+      }
+    },
     "control_plane_month_total": 1.62,
     "control_plane_months_in_line": 1.85,
     "hour_vs_day": {

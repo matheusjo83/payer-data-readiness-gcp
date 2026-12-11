@@ -29,7 +29,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from . import lease as leases
-from .inventory import (DELETE_ORDER, DEPLOYMENT_ID, EVIDENCE_HOLDERS, SERVICE_CREATED, Inventory, Resource)
+from .inventory import (BILLABLE, DELETE_ORDER, DEPLOYMENT_ID, EVIDENCE_HOLDERS, SERVICE_CREATED, UNLABELLED,
+                        Inventory, Resource)
 
 REGION = "us-central1"
 # Control-plane names: never touched, whatever their labels say (doc 07, doc 10 §5).
@@ -85,6 +86,8 @@ class Assessment:
     eligible: list[Resource] = field(default_factory=list)
     protected: list[tuple[Resource, str]] = field(default_factory=list)
     inconsistent: list[tuple[Resource, str]] = field(default_factory=list)
+    orphans: list[Resource] = field(default_factory=list)  # name and labels agree, not in state
+    warnings: list[str] = field(default_factory=list)
     foreign: int = 0
 
     @property
@@ -102,9 +105,23 @@ def protected_reason(r: Resource, control_project: str) -> str | None:
     return None
 
 
-def assess(entry: Entry, inv: Inventory, state_keys: set[str] | None, control_project: str) -> Assessment:
+def assess(entry: Entry, inv: Inventory, state_keys: set[str] | None, control_project: str,
+           include_orphans: bool = False) -> Assessment:
     """`state_keys`: Resource.key of every resource in the campaign's Terraform state, or None when
-    the state could not be read (then only service-created kinds can be eligible)."""
+    the state could not be read (then only service-created kinds can be eligible).
+
+    Revised in the v0.2.0 review (doc 11 §1):
+    - kinds without labels in GCP (networks, subnetworks, firewalls, service networking
+      connections) are owned by name prefix + state + project;
+    - labels **missing** on a named resource in the state are a warning (label drift), not an
+      inconsistency: stripping labels must not stop the cleanup;
+    - labels naming **another** deployment, a resource outside the registered project or region,
+      or a labelled resource without the prefix are inconsistencies and block every destructive call;
+    - a resource whose name and labels agree but which is not in the state (Terraform interrupted
+      between create and state write) is an **orphan**: reported, never deleted silently, eligible
+      only when the plan was made with `include_orphans` (an explicit decision recorded in the
+      plan). Orphans do not block the rest of the cleanup.
+    """
 
     a = Assessment()
     for r in inv.resources:
@@ -121,24 +138,31 @@ def assess(entry: Entry, inv: Inventory, state_keys: set[str] | None, control_pr
         if not claims:
             a.foreign += 1
             continue
-        problems = []
+        conflicts = []
         if r.project != entry.campaign_project:
-            problems.append("outside the registered campaign project")
+            conflicts.append("outside the registered campaign project")
         if r.region not in (entry.region, "global"):
-            problems.append(f"region {r.region}")
-        if dep is None:
-            problems.append("ownership labels missing")
-        elif dep != entry.deployment_id:
-            problems.append(f"labels name deployment {dep!r}")
+            conflicts.append(f"region {r.region}")
+        if dep is not None and dep != entry.deployment_id:
+            conflicts.append(f"labels name deployment {dep!r}")
         if not named:
-            problems.append("name without the deployment prefix")
+            conflicts.append("name without the deployment prefix")
+        if state_keys is None and r.kind not in SERVICE_CREATED:
+            conflicts.append("state unreadable")
+        if conflicts:
+            a.inconsistent.append((r, "; ".join(conflicts)))
+            continue
+        if dep is None and r.kind not in UNLABELLED:
+            a.warnings.append(f"{r.key}: ownership labels missing (label drift); owned by name and state")
         in_state = state_keys is not None and r.key in state_keys
-        if not in_state and r.kind not in SERVICE_CREATED:
-            problems.append("not in the Terraform state" if state_keys is not None else "state unreadable")
-        if problems:
-            a.inconsistent.append((r, "; ".join(problems)))
-        else:
+        if in_state or r.kind in SERVICE_CREATED:
             a.eligible.append(r)
+        elif dep is None and r.kind not in UNLABELLED:
+            a.inconsistent.append((r, "not in the Terraform state and no ownership labels"))
+        else:
+            a.orphans.append(r)
+            if include_orphans:
+                a.eligible.append(r)
     a.eligible.sort(key=_order)
     return a
 
@@ -158,6 +182,9 @@ def plan_document(entry: Entry, a: Assessment, now: dt.datetime) -> dict:
         "eligible": [r.key for r in a.eligible],
         "protected": sorted(f"{r.key}: {why}" for r, why in a.protected),
         "inconsistent": sorted(f"{r.key}: {why}" for r, why in a.inconsistent),
+        "orphans": sorted(r.key for r in a.orphans),
+        "orphans_included": any(r in a.eligible for r in a.orphans),
+        "warnings": sorted(a.warnings),
         "destructive_phase": "allowed" if a.consistent else "blocked",
     }
     return {**body, "sha256": _digest(body)}
@@ -256,6 +283,20 @@ def remaining(entry: Entry, inv: Inventory, control_project: str) -> list[Resour
     return out
 
 
+def reconcile(operations: list[dict], op_status: Callable[[str], str], inv: Inventory) -> list[dict]:
+    """Asynchronous deletes (Cloud SQL, Compute and Cloud Run return long-running operations):
+    an operation is done only when the service reports it DONE **and** the resource no longer
+    appears in a fresh inventory. `op_status(op)` returns "DONE", "RUNNING", "ERROR" or "UNKNOWN"."""
+
+    present = {r.key for r in inv.resources if not r.gone}
+    out = []
+    for o in operations:
+        status = op_status(o["op"])
+        done = status == "DONE" and o["key"] not in present
+        out.append({**o, "done": done, "status": status if not (status == "DONE" and not done) else "DONE-BUT-PRESENT"})
+    return out
+
+
 def verify(entry: Entry, inv: Inventory, control_project: str, operations: list[dict] | None = None) -> dict:
     left = remaining(entry, inv, control_project)
     pending = [o for o in (operations or []) if not o.get("done")] + \
@@ -266,5 +307,9 @@ def verify(entry: Entry, inv: Inventory, control_project: str, operations: list[
         status = "residual"
     else:
         status = "audited-clean"
+    by_kind: dict[str, int] = {}
+    for r in left:
+        by_kind[r.kind] = by_kind.get(r.kind, 0) + 1
     return {"status": status, "remaining": sorted(r.key for r in left), "pending_operations": len(pending),
-            "unlisted_services": inv.missing()}
+            "unlisted_services": inv.missing(), "remaining_by_kind": dict(sorted(by_kind.items())),
+            "remaining_billable": sorted(r.key for r in left if r.kind in BILLABLE)}

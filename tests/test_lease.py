@@ -45,6 +45,24 @@ class MemoryStore:
         self.fail_next = 0  # Unavailable before the write
         self.ambiguous_next = 0  # the write lands, the caller sees Unavailable
         self.read_fails = False
+        self.history_fails = False
+        self.noncurrent: dict[str, list[bytes]] = {}  # versioned bucket: replaced or deleted bodies
+
+    def previous(self, key):
+        if self.history_fails:
+            raise L.Unavailable("versions listing failed")
+        with self.lock:
+            versions = self.noncurrent.get(key) or []
+            return versions[-1] if versions else None
+
+    def restore_previous(self, key):
+        """An operator restores the newest noncurrent version (a new generation of old content)."""
+        with self.lock:
+            body = self.noncurrent[key][-1]
+            if key in self.objects:
+                self.noncurrent.setdefault(key, []).append(self.objects[key][0])
+            self.n += 1
+            self.objects[key] = (body, str(1000 + self.n))
 
     def get(self, key):
         if self.read_fails:
@@ -65,6 +83,8 @@ class MemoryStore:
                 raise L.PreconditionFailed(412)
             self.n += 1
             etag = str(1000 + self.n)  # GCS generations grow; their values are opaque here
+            if cur is not None:
+                self.noncurrent.setdefault(key, []).append(cur[0])
             self.objects[key] = (body, etag)
             self.writes.append((key, etag))
             if self.ambiguous_next:
@@ -74,7 +94,9 @@ class MemoryStore:
 
     def delete(self, key):
         with self.lock:
-            self.objects.pop(key, None)
+            cur = self.objects.pop(key, None)
+            if cur is not None:
+                self.noncurrent.setdefault(key, []).append(cur[0])
 
     def record(self, dep=DEP):
         return json.loads(self.objects[L.key_for(dep)][0])
@@ -342,20 +364,6 @@ class ConcurrencyTest(unittest.TestCase):
 
 
 class GCSSpecificTest(unittest.TestCase):
-    def test_deletion_is_a_forced_release_detected_by_the_holder(self):
-        """On GCS an overwrite needs objects.delete, so a holder could delete the lease. The old
-        holder's next conditional write fails (no generation matches) and it stops."""
-        s, c = MemoryStore(), Clock()
-        a = make(s, c, kind="campaign")
-        a.acquire()
-        s.delete(L.key_for(DEP))
-        b = make(s, c, kind="cleanup", run="202")
-        rec = b.acquire()
-        self.assertEqual(rec["holder"]["run_id"], "202")
-        with self.assertRaises(L.LeaseLost):
-            a.intent("cloudsql.instances.delete pdr-c1-legacy")
-        self.assertEqual(s.record()["holder"]["run_id"], "202")
-
     def test_cleanup_and_deploy_exclude_each_other(self):
         s, c = MemoryStore(), Clock()
         deploy = make(s, c, kind="campaign", run="301", runtime=21600)
@@ -368,11 +376,141 @@ class GCSSpecificTest(unittest.TestCase):
         self.assertEqual(make(s, c, kind="cleanup", run="302").acquire()["generation"], 2)
 
 
+class DeletionThreatTest(unittest.TestCase):
+    """Threat T-18 (doc 23): on GCS every lease writer can delete the object. The nine scenarios of
+    the owner's review. Simulation; the real behaviour of versioned buckets is level A (G-08)."""
+
+    def setUp(self):
+        self.s, self.c = MemoryStore(), Clock()
+        self.a = make(self.s, self.c, kind="campaign", run="101", runtime=21600)
+        self.a.acquire()
+
+    def delete(self):
+        self.s.delete(L.key_for(DEP))
+
+    def test_1_accidental_deletion_by_the_holder_does_not_free_the_lease(self):
+        self.delete()
+        with self.assertRaisesRegex(L.LeaseBusy, "deleted lease held by campaign"):
+            make(self.s, self.c, kind="cleanup", run="202").acquire()
+
+    def test_1b_the_holder_detects_its_own_deletion_and_stops(self):
+        self.delete()
+        with self.assertRaises(L.LeaseLost):
+            self.a.renew()
+
+    def test_2_deletion_by_a_compromised_identity_is_not_a_takeover(self):
+        self.delete()
+        intruder = make(self.s, self.c, kind="watchdog", run="exec-x", runtime=600)
+        with self.assertRaises(L.LeaseBusy):
+            intruder.acquire()
+        self.assertNotIn(L.key_for(DEP), self.s.objects)  # nothing was recreated
+
+    def test_3_after_deletion_a_legitimate_takeover_needs_the_usual_proof(self):
+        self.a.intent("cloudsql.instances.delete pdr-x-legacy")
+        self.delete()
+        self.c.advance(700)  # expired, but the 6 h runtime bound has not elapsed
+        b = make(self.s, self.c, kind="cleanup", run="202")
+        with self.assertRaisesRegex(L.LeaseBusy, "not proven inactive"):
+            b.acquire()
+        rec = b.acquire(holder_inactive=lambda r: True)  # e.g. the GitHub run is cancelled
+        self.assertEqual(rec["generation"], 2)  # numbering continues, no restart at 1
+        self.assertEqual(rec["history"][-1]["event"], "acquired after deletion")
+
+    def test_4_the_successor_inherits_the_pending_intent(self):
+        self.a.intent("cloudsql.instances.delete pdr-x-legacy")
+        self.delete()
+        self.c.advance(700)
+        rec = make(self.s, self.c, kind="cleanup", run="202").acquire(holder_inactive=lambda r: True)
+        self.assertEqual(rec["previous_intent"]["operation"], "cloudsql.instances.delete pdr-x-legacy")
+
+    def test_4b_takeover_without_deletion_also_hands_over_the_intent(self):
+        self.a.intent("run.services.delete pdr-x-api")
+        self.c.advance(700)
+        rec = make(self.s, self.c, kind="cleanup", run="202").acquire(holder_inactive=lambda r: True)
+        self.assertEqual(rec["previous_intent"]["operation"], "run.services.delete pdr-x-api")
+
+    def test_5_replaced_holder_cannot_renew_intend_or_release(self):
+        self.delete()
+        self.c.advance(700)
+        make(self.s, self.c, kind="cleanup", run="202").acquire(holder_inactive=lambda r: True)
+        for action in (self.a.renew, lambda: self.a.intent("x"), lambda: self.a.release("done")):
+            with self.subTest(), self.assertRaises(L.LeaseLost):
+                action()
+        self.assertEqual(self.s.record()["holder"]["run_id"], "202")
+
+    def test_6_restoring_an_old_version_stops_both_holders_and_keeps_numbering_forward(self):
+        self.delete()
+        self.c.advance(700)
+        b = make(self.s, self.c, kind="cleanup", run="202")
+        b.acquire(holder_inactive=lambda r: True)  # generation 2
+        self.s.restore_previous(L.key_for(DEP))  # operator restores generation 1 (holder 101)
+        with self.assertRaises(L.LeaseLost):
+            b.renew()  # its generation no longer matches
+        with self.assertRaises(L.LeaseLost):
+            self.a.renew()  # a restored copy is a new object generation: no silent resurrection
+        rec = make(self.s, self.c, kind="watchdog", run="exec-2", runtime=600).acquire(holder_inactive=lambda r: True)
+        self.assertEqual(rec["generation"], 3)  # max(restored 1, newest noncurrent 2) + 1
+
+    def test_7_cleanup_and_deploy_race_on_the_recreation(self):
+        self.a.release("deployed")
+        self.delete()
+        winners, errors = [], []
+
+        def contender(kind, run):
+            try:
+                make(self.s, self.c, kind=kind, run=run).acquire(attempts=1)
+                winners.append(run)
+            except L.LeaseBusy as exc:
+                errors.append(str(exc))
+
+        threads = [threading.Thread(target=contender, args=(k, r)) for k, r in (("campaign", "301"), ("cleanup", "302"))]
+        for th in threads:
+            th.start()
+        for th in threads:
+            th.join()
+        self.assertEqual(len(winners), 1)
+        self.assertEqual(self.s.record()["holder"]["run_id"], winners[0])
+
+    def test_8_an_old_process_resuming_after_replacement_is_refused(self):
+        ownership = self.a.ownership()
+        self.delete()
+        self.c.advance(21600 + L.SKEW_S + 1)  # runtime bound elapsed: holder provably gone
+        make(self.s, self.c, kind="cleanup", run="202").acquire()
+        with self.assertRaises(L.LeaseLost):
+            L.Lease.adopt(self.s, ownership, L.Holder("campaign", "101", 21600, ownership["owner_id"]), 600, 120,
+                          self.c, self.c.monotonic)
+        with self.assertRaises(L.LeaseLost):
+            self.a.intent("compute.networks.delete pdr-x-net")
+
+    def test_9_deletion_between_intent_and_call_is_not_prevented_but_is_visible(self):
+        """The intent write succeeds, the object is deleted, the call goes out: the lease cannot
+        stop a call already issued (no GCP resource API takes a fencing token, doc 23 §3). The
+        successor sees the operation as previous_intent and must reconcile it first."""
+        self.a.intent("sql.instances.delete pdr-x-legacy")
+        self.delete()
+        issued = ["sql.instances.delete pdr-x-legacy"]  # the paused call still lands
+        self.c.advance(21600 + L.SKEW_S + 1)
+        rec = make(self.s, self.c, kind="cleanup", run="202").acquire()
+        self.assertEqual(rec["previous_intent"]["operation"], issued[0])
+
+    def test_unreadable_history_fails_closed(self):
+        self.delete()
+        self.s.history_fails = True
+        with self.assertRaises(L.LeaseMissing):
+            make(self.s, self.c, kind="cleanup", run="202").acquire()
+        self.assertNotIn(L.key_for(DEP), self.s.objects)
+
+    def test_first_ever_acquisition_still_starts_at_one(self):
+        s = MemoryStore()
+        self.assertEqual(make(s, Clock()).acquire()["generation"], 1)
+
+
 class FakeTransport:
     """Records requests and answers like the Cloud Storage JSON API [D: request preconditions]."""
 
     def __init__(self):
         self.objects: dict[str, tuple[bytes, int]] = {}
+        self.noncurrent: dict[str, list[tuple[bytes, int]]] = {}
         self.calls: list[tuple[str, str, dict]] = []
         self.gen = 1700000000000000
         self.next_status: int | None = None
@@ -385,8 +523,20 @@ class FakeTransport:
             return status, {}, b"{}"
         u = urlparse(url)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        if method == "GET" and u.path.endswith("/o"):
+            key = q["prefix"]
+            items = [{"name": key, "generation": str(g), "timeDeleted": "2026-12-11T00:00:00Z"}
+                     for _, g in self.noncurrent.get(key, [])]
+            if key in self.objects:
+                items.append({"name": key, "generation": str(self.objects[key][1])})
+            return 200, {}, json.dumps({"items": items}).encode()
         if method == "GET":
             key = unquote(u.path.rsplit("/o/", 1)[1])
+            if "generation" in q:
+                for data, g in self.noncurrent.get(key, []):
+                    if str(g) == q["generation"]:
+                        return 200, {"X-Goog-Generation": str(g)}, data
+                return 404, {}, b"{}"
             if key not in self.objects:
                 return 404, {}, b"{}"
             data, gen = self.objects[key]
@@ -396,6 +546,8 @@ class FakeTransport:
         if int(q["ifGenerationMatch"]) != current:
             return 412, {}, b'{"error": {"code": 412}}'
         self.gen += 1
+        if key in self.objects:
+            self.noncurrent.setdefault(key, []).append(self.objects[key])
         self.objects[key] = (body, self.gen)
         return 200, {}, json.dumps({"name": key, "generation": str(self.gen)}).encode()
 
@@ -430,6 +582,16 @@ class GCSStoreTest(unittest.TestCase):
             self.assertIn("ifGenerationMatch=", url)
             self.assertIn("name=leases%2F" + DEP + ".json", url)
         self.assertIn("ifGenerationMatch=0", posts[0][1])
+
+    def test_deleted_lease_is_judged_from_the_versions_listing(self):
+        c = Clock()
+        make(self.store, c, kind="campaign").acquire()
+        key = L.key_for(DEP)
+        self.t.noncurrent.setdefault(key, []).append(self.t.objects.pop(key))  # deleted, versioned
+        with self.assertRaisesRegex(L.LeaseBusy, "deleted lease"):
+            make(self.store, c, kind="cleanup", run="202").acquire()
+        listing = [u for m, u, _ in self.t.calls if m == "GET" and "versions=true" in u]
+        self.assertTrue(listing)
 
     def test_unconditional_write_is_refused_locally(self):
         with self.assertRaises(ValueError):

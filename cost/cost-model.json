@@ -266,58 +266,7 @@
       ]
     },
     "c1_failure_overrun": {
-      "title": "Failure: C1 infrastructure left running until the watchdog acts (TTL reached plus one watchdog interval and teardown)",
-      "allocation": null,
-      "params": {
-        "extra_h": 3,
-        "legacy_vcpu": 1,
-        "legacy_gib": 3.75,
-        "catalog_vcpu": 1,
-        "catalog_gib": 3.75,
-        "sql_disk_gib": 10,
-        "api_vcpu": 4,
-        "api_gib": 8
-      },
-      "lines": [
-        {
-          "name": "Cloud SQL vCPU, both",
-          "category": "database",
-          "class": "residual",
-          "price": "cloudsql_ent_vcpu_hour",
-          "qty": "(legacy_vcpu + catalog_vcpu) * extra_h"
-        },
-        {
-          "name": "Cloud SQL memory, both",
-          "category": "database",
-          "class": "residual",
-          "price": "cloudsql_ent_mem_gib_hour",
-          "qty": "(legacy_gib + catalog_gib) * extra_h"
-        },
-        {
-          "name": "Cloud SQL SSD",
-          "category": "database",
-          "class": "residual",
-          "price": "cloudsql_ssd_gib_hour",
-          "qty": "2 * sql_disk_gib * extra_h"
-        },
-        {
-          "name": "API service left with min-instances=1, CPU",
-          "category": "compute",
-          "class": "residual",
-          "price": "run_vcpu_second",
-          "qty": "extra_h * 3600 * api_vcpu"
-        },
-        {
-          "name": "API service memory",
-          "category": "compute",
-          "class": "residual",
-          "price": "run_mem_gib_second",
-          "qty": "extra_h * 3600 * api_gib"
-        }
-      ]
-    },
-    "c1_age_cap_path": {
-      "title": "Failure, forged registry: C1 infrastructure lives until the watchdog's hard age cap (rule 2) acts; extra hours = cap 6 h + one watchdog interval 1 h - C1 window 3.5 h",
+      "title": "Failure caught by watchdog rule 1: TTL + 2 h grace + interval + start delay + async deletion",
       "allocation": null,
       "params": {
         "extra_h": 3.5,
@@ -367,10 +316,323 @@
         }
       ],
       "derivation": {
+        "grace_h": 2,
+        "watchdog_interval_h": 1,
+        "scheduler_and_start_delay_h": 0.25,
+        "async_deletion_h": 0.25,
+        "formula": "grace_h + watchdog_interval_h + scheduler_and_start_delay_h + async_deletion_h"
+      }
+    },
+    "c1_age_cap_path": {
+      "title": "Failure, forged registry or labels: the 6 h hard age cap acts (cap + interval + start delay + async deletion - C1 window)",
+      "allocation": null,
+      "params": {
+        "extra_h": 4.0,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "(legacy_vcpu + catalog_vcpu) * extra_h"
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "(legacy_gib + catalog_gib) * extra_h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "2 * sql_disk_gib * extra_h"
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_vcpu_second",
+          "qty": "extra_h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_mem_gib_second",
+          "qty": "extra_h * 3600 * api_gib"
+        }
+      ],
+      "derivation": {
         "hard_max_age_h": 6,
         "watchdog_interval_h": 1,
-        "c1_window_h": 3.5
+        "scheduler_and_start_delay_h": 0.25,
+        "async_deletion_h": 0.25,
+        "c1_window_h": 3.5,
+        "formula": "hard_max_age_h + watchdog_interval_h + scheduler_and_start_delay_h + async_deletion_h - c1_window_h"
       }
+    },
+    "c1_age_cap_missed_run": {
+      "title": "Simultaneous failures: forged registry, lease deleted (actors fail closed) and one failed watchdog invocation; 6 h cap",
+      "allocation": null,
+      "params": {
+        "extra_h": 5.0,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "(legacy_vcpu + catalog_vcpu) * extra_h"
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "(legacy_gib + catalog_gib) * extra_h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "2 * sql_disk_gib * extra_h"
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_vcpu_second",
+          "qty": "extra_h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_mem_gib_second",
+          "qty": "extra_h * 3600 * api_gib"
+        }
+      ],
+      "derivation": {
+        "hard_max_age_h": 6,
+        "missed_invocations": 1,
+        "watchdog_interval_h": 1,
+        "scheduler_and_start_delay_h": 0.25,
+        "async_deletion_h": 0.25,
+        "c1_window_h": 3.5,
+        "formula": "hard_max_age_h + watchdog_interval_h * (1 + missed_invocations) + scheduler_and_start_delay_h + async_deletion_h - c1_window_h"
+      }
+    },
+    "c1_age_cap_5h": {
+      "title": "Q-17 evaluation: C1-specific 5 h cap, forged registry (cap + interval + start delay + async deletion - C1 window)",
+      "allocation": null,
+      "params": {
+        "extra_h": 3.0,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "(legacy_vcpu + catalog_vcpu) * extra_h"
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "(legacy_gib + catalog_gib) * extra_h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "2 * sql_disk_gib * extra_h"
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_vcpu_second",
+          "qty": "extra_h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_mem_gib_second",
+          "qty": "extra_h * 3600 * api_gib"
+        }
+      ],
+      "derivation": {
+        "hard_max_age_h": 5,
+        "watchdog_interval_h": 1,
+        "scheduler_and_start_delay_h": 0.25,
+        "async_deletion_h": 0.25,
+        "c1_window_h": 3.5,
+        "formula": "hard_max_age_h + watchdog_interval_h + scheduler_and_start_delay_h + async_deletion_h - c1_window_h"
+      }
+    },
+    "c1_age_cap_5h_missed_run": {
+      "title": "Q-17 evaluation: C1 5 h cap with simultaneous failures (lease deleted, one failed invocation)",
+      "allocation": null,
+      "params": {
+        "extra_h": 4.0,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "(legacy_vcpu + catalog_vcpu) * extra_h"
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "(legacy_gib + catalog_gib) * extra_h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "2 * sql_disk_gib * extra_h"
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_vcpu_second",
+          "qty": "extra_h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_mem_gib_second",
+          "qty": "extra_h * 3600 * api_gib"
+        }
+      ],
+      "derivation": {
+        "hard_max_age_h": 5,
+        "missed_invocations": 1,
+        "watchdog_interval_h": 1,
+        "scheduler_and_start_delay_h": 0.25,
+        "async_deletion_h": 0.25,
+        "c1_window_h": 3.5,
+        "formula": "hard_max_age_h + watchdog_interval_h * (1 + missed_invocations) + scheduler_and_start_delay_h + async_deletion_h - c1_window_h"
+      }
+    },
+    "c1_partial_provisioning": {
+      "title": "Partial provisioning: both Cloud SQL instances created, deploy fails before the API; cleanup removes them within 1.5 h",
+      "allocation": null,
+      "params": {
+        "extra_h": 1.5,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 0,
+        "api_gib": 0
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "(legacy_vcpu + catalog_vcpu) * extra_h"
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "(legacy_gib + catalog_gib) * extra_h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "2 * sql_disk_gib * extra_h"
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_vcpu_second",
+          "qty": "extra_h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_mem_gib_second",
+          "qty": "extra_h * 3600 * api_gib"
+        }
+      ],
+      "derivation": {
+        "cleanup_reaction_h": 1.0,
+        "async_deletion_h": 0.5,
+        "formula": "cleanup_reaction_h + async_deletion_h"
+      }
+    },
+    "residual_soft_delete_7d": {
+      "title": "Residual after cleanup: soft-deleted lakehouse objects kept for the default 7-day soft-delete retention [H: retention to confirm per bucket]",
+      "allocation": null,
+      "params": {
+        "gcs_gib": 5,
+        "h": 168
+      },
+      "lines": [
+        {
+          "name": "GCS soft-deleted objects",
+          "category": "storage",
+          "class": "residual",
+          "price": "gcs_standard_gib_hour",
+          "qty": "gcs_gib * h"
+        }
+      ]
     },
     "billing_delay_24h": {
       "title": "Billing delay: C1 infrastructure keeps running for the assumed budget-notification delay (24 h, hypothesis) with no watchdog action",
@@ -964,5 +1226,24 @@
       "net_cost",
       "projection_without_credits"
     ]
+  },
+  "shutdown_timing": {
+    "note": "Hypotheses [H] for the time from the trigger until billing stops (doc 06 \u00a7C1 envelopes). Cloud Scheduler runs at most once per interval; an execution can start late, fail and be retried at the next interval; discovery takes minutes; Cloud SQL and Cloud Run deletes are long-running operations during which the resources still bill. None of this is measured.",
+    "watchdog_interval_h": 1,
+    "scheduler_and_start_delay_h": 0.25,
+    "async_deletion_h": 0.25,
+    "c1_window_h": 3.5,
+    "missed_invocations": 1
+  },
+  "stress": {
+    "note": "Scenarios that can exceed the 30% contingency, shown separately (owner's brief \u00a74): the C1 durations are hypotheses until measured.",
+    "c1_durations_doubled": {
+      "scenario": "c1_smoke",
+      "set": {
+        "pipeline_h": 3,
+        "api_h": 2,
+        "window_h": 5
+      }
+    }
   }
 }

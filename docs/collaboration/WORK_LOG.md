@@ -80,3 +80,26 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - No GCP call, login, plan or apply against GCP; no remote; no push; spend USD 0.00.
 - Pending: owner review and merge (Q-15); Q-17, Q-18 new; v0.3.0.
 
+## 2026-12-11 — Claude Code (Opus 5.5) — v0.2.0 review and integration (A-04)
+
+- Session: start 13:08-03:00 (this entry at about 13:40; the session continues with G-00 on
+  GitHub and v0.3.0, next entries).
+- Pre-change checks: clean tree on `v0.2.0-offline`, one worktree, no stash, no concurrent work,
+  agent memory empty.
+- Decisions Q-06, Q-09, Q-11…Q-18 recorded; A-04 and A-05 added (doc 05). New backlog items
+  0.2-14…0.2-19, 0.3-08…0.3-12, 0.8-06…0.8-08 (Q-13 placed in v0.8.0, no new version created).
+- Lease (doc 23, ADR 0013 proposed): finding — deletion let anyone recreate the lease at
+  generation 1 without proof of inactivity; fixed (absent lease judged from its newest noncurrent
+  version, fail-closed). Finding — a restored old version was adopted as an ambiguous write;
+  fixed (exact content only). Intent hand-over added. 13 scenario tests. Delete preconditions of
+  ten GCP APIs read from public discovery documents.
+- Cleanup: finding — GCP network kinds carry no labels and blocked cleanup; label drift and
+  orphans no longer block; async-delete reconciliation; residual accounting. Watchdog: cost
+  priority, continuation batches, deleted lease judged from history.
+- FinOps: shutdown-timing derivations; finding — combined failures exceed the C1 limit with the
+  6 h cap (5.44) but not with 5 h (4.85); stress case reported separately.
+- State bucket: noncurrent purge now keeps the last version of a deleted lease.
+- Publication review (doc 20): whole-history scan 0 findings; local paths removed from current
+  files and refused by a new rule; LICENSE added.
+- Regression: 154 unit tests; check.sh with mutations 190 s; all checks 0 findings.
+- No GCP call; spend USD 0.00; the AWS checkout and other repositories untouched.

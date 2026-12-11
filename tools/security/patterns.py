@@ -42,6 +42,7 @@ DETECT = {
     "AWS access key ID": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     "GitHub token": re.compile(r"\b(?:ghp|gho|ghs|ghu|github_pat)_[A-Za-z0-9_]{20,}"),
     "PEM private key": re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"),
+    "local user path": re.compile(r"(?<![\w.])/(?:home|Users)/[A-Za-z0-9_.-]+/"),
     "e-mail address": re.compile(
         r"\b[A-Za-z0-9._%+-]+@(?!(?:example\.(?:com|org|net)|users\.noreply\.github\.com|anthropic\.com)\b)"
         r"(?![A-Za-z0-9.-]*\.(?:invalid|test|example)(?![A-Za-z0-9.-]))"
@@ -50,6 +51,7 @@ DETECT = {
 
 # Order matters: whole keys, URLs and e-mails first, so a number inside them is replaced once.
 REPLACE = {
+    "local-path": (re.compile(r"(?<![\w.])/(?:home|Users)/[A-Za-z0-9_.-]+/"), "local user path"),
     "private-key": (re.compile(r"-----BEGIN (RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"
                                r"(?:.*?-----END \1?PRIVATE KEY-----|(?:[A-Za-z0-9+/=\s]|\\n)*)", re.DOTALL),
                     "PEM private key"),

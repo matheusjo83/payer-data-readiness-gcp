@@ -30,6 +30,13 @@ BILLABLE = {"run-service", "run-execution", "sql-instance", "compute-instance", 
 # Kinds created by the service rather than by Terraform: eligible without a state entry when their
 # labels and parent agree (closed list, doc 07 §4).
 SERVICE_CREATED = {"run-execution", "sql-backup", "run-revision", "workflow-execution"}
+# Kinds that carry no labels in GCP: ownership is name prefix + Terraform state + project [D: Compute
+# networks, subnetworks and firewall rules have no labels field; service networking connections
+# neither].
+UNLABELLED = {"compute-network", "compute-subnetwork", "compute-firewall", "service-networking-connection"}
+# Order in which the watchdog acts when it may not act on everything in one run: most expensive
+# per hour first (doc 06 prices: a Cloud SQL instance and the API instance dominate).
+COST_PRIORITY = ("sql-instance", "run-service", "compute-instance", "run-execution", "compute-disk")
 # Kinds whose deletion destroys evidence: only after the export was verified outside GCP (doc 10 §2).
 EVIDENCE_HOLDERS = {"storage-bucket", "sql-instance"}
 # Order of deletion: dependents first; the network last.

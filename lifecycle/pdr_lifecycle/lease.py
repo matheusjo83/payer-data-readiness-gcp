@@ -15,9 +15,13 @@ conditional overwrite with `status = released`, never a delete. **GCP difference
 object requires `storage.objects.delete` as well as `storage.objects.create` [D: Cloud Storage IAM
 permissions, read 2026-12-11], so every lease holder can technically delete the object; the AWS
 guarantee "no role may delete it" does not port. Mitigation: the state bucket is versioned with
-soft delete (a deleted lease survives as a noncurrent version for the audit), a deletion acts as
-a forced release that every holder detects at its next conditional write (the generation no longer
-matches), and the record's own counter may restart at 1 after such a deletion (doc 10 §3).
+soft delete, and acquisition reads the newest noncurrent version whenever the object is absent:
+a deleted lease is judged exactly like a live one (a live holder still blocks), the counter
+continues from it, and its pending intent is handed over as `previous_intent`. If that history
+cannot be read, acquisition fails closed (`LeaseMissing`). The previous holder detects the
+replacement at its next conditional write. Deletion therefore no longer bypasses the takeover
+rules; what remains is a window between a holder's last intent and its call, and an identity
+with lease write access can still overwrite the record (doc 23).
 
 Guarantees and their limits:
 
@@ -81,6 +85,10 @@ class LeaseLost(LeaseError):
     """This holder no longer owns the lease: stop every destructive step."""
 
 
+class LeaseMissing(LeaseError):
+    """The lease object is absent but its history cannot be read: fail closed (T-18)."""
+
+
 class LeaseUnavailable(LeaseError):
     """GCS could not be reached or the outcome of a write is unknown: start nothing new."""
 
@@ -108,6 +116,10 @@ class Store(Protocol):
 
     def get(self, key: str) -> tuple[bytes, str] | None: ...
     def put(self, key: str, body: bytes, *, if_generation_match: str) -> str: ...
+    def previous(self, key: str) -> bytes | None:
+        """Body of the most recent noncurrent version (deleted or overwritten), or None if the key
+        never had one. Raises Unavailable when the history cannot be read."""
+        ...
 
 
 Transport = Callable[[str, str, dict, bytes | None], tuple[int, dict, bytes]]
@@ -152,6 +164,26 @@ class GCSStore:
         if status == 404:
             return None
         raise self._classify(status)
+
+    def previous(self, key: str) -> bytes | None:
+        """Newest noncurrent version through the versions listing (the state bucket is versioned).
+        Needs storage.objects.list (bucket level) and storage.objects.get on the prefix."""
+        b = quote(self.bucket, safe="")
+        query = urlencode({"prefix": key, "versions": "true", "fields": "items(name,generation,timeDeleted)"})
+        status, _h, body = self._call("GET", f"{self.API}/b/{b}/o?{query}")
+        if status != 200:
+            raise Unavailable(f"versions listing HTTP {status}")
+        try:
+            items = [i for i in json.loads(body or b"{}").get("items", []) if i.get("name") == key and i.get("timeDeleted")]
+        except ValueError as exc:
+            raise Unavailable("versions listing is not JSON") from exc
+        if not items:
+            return None
+        newest = max(items, key=lambda i: int(i["generation"]))
+        status, _h, data = self._call("GET", f"{self.API}/b/{b}/o/{quote(key, safe='')}?alt=media&generation={newest['generation']}")
+        if status != 200:
+            raise Unavailable(f"noncurrent version read HTTP {status}")
+        return data
 
     def put(self, key: str, body: bytes, *, if_generation_match: str) -> str:
         if if_generation_match is None or not str(if_generation_match).isdigit():
@@ -234,6 +266,7 @@ class Lease:
         self._deadline = 0.0  # monotonic
         self._lost = False
         self._seq = 0
+        self._ambiguous: dict | None = None
 
     # --- state --------------------------------------------------------------------------------
     @property
@@ -285,7 +318,9 @@ class Lease:
         try:
             etag = self.store.put(self.key, body, if_generation_match="0" if create else if_match)
         except Unavailable as exc:
+            self._ambiguous = rec  # may have landed: only this exact content may be adopted later
             raise LeaseUnavailable(f"lease write outcome unknown: {exc}") from exc
+        self._ambiguous = None
         self._etag, self._record = etag, rec
         self._deadline = sent + self.ttl_s - self.safety_s
         self._lost = False
@@ -301,7 +336,18 @@ class Lease:
                 cur = self._read()
                 try:
                     if cur is None:
-                        self._write(self._record_for(None, 1, "acquired", now), create=True)
+                        prev = self._previous()
+                        if prev is None:
+                            self._write(self._record_for(None, 1, "acquired", now), create=True)
+                            return dict(self._record)
+                        # The lease was deleted (T-18). Deletion is never a release: the deleted
+                        # record is judged exactly like a live one, numbering continues, and its
+                        # pending intent is handed to the next holder.
+                        self._judge(prev, now, holder_inactive, deleted=True)
+                        gen = int(prev.get("generation", 0)) + 1
+                        rec = self._record_for(prev, gen, "acquired after deletion", now,
+                                               previous_intent=prev.get("intent"))
+                        self._write(rec, create=True)
                         return dict(self._record)
                     rec, etag = cur
                     h = rec.get("holder") or {}
@@ -311,25 +357,58 @@ class Lease:
                         self._deadline = self.monotonic() + max(
                             0.0, ((_parse(rec.get("expires_at")) or now) - now).total_seconds() - self.safety_s)
                         return dict(rec)
-                    gen = int(rec.get("generation", 0)) + 1
+                    gen = max(int(rec.get("generation", 0)), self._previous_generation()) + 1
                     if rec.get("status") == "released":
                         self._write(self._record_for(rec, gen, "acquired after release", now), if_match=etag)
                         return dict(self._record)
-                    if not expired(rec, now):
-                        raise LeaseBusy(f"held by {h.get('kind')} run {h.get('run_id')} until {rec.get('expires_at')}")
-                    external = holder_inactive(rec) if holder_inactive else None
-                    if external is False:
-                        raise LeaseBusy(f"expired, but {h.get('kind')} run {h.get('run_id')} is still active")
-                    if external is not True and not proven_inactive_by_runtime(rec, now):
-                        raise LeaseBusy(f"expired, but {h.get('kind')} run {h.get('run_id')} is not proven inactive "
-                                        "(expiry alone never authorizes a takeover)")
-                    reason = "external check" if external is True else "runtime bound elapsed"
-                    self._write(self._record_for(rec, gen, f"takeover from {h.get('kind')} ({reason})", now),
-                                if_match=etag)
+                    reason = self._judge(rec, now, holder_inactive)
+                    self._write(self._record_for(rec, gen, f"takeover from {h.get('kind')} ({reason})", now,
+                                                 previous_intent=rec.get("intent")), if_match=etag)
                     return dict(self._record)
                 except (PreconditionFailed, NotFound):
                     continue  # another writer won the race: read again and decide again
             raise LeaseBusy("lost every acquisition race")
+
+    def _previous(self) -> dict | None:
+        try:
+            body = self.store.previous(self.key)
+        except Unavailable as exc:
+            raise LeaseMissing(f"lease absent and its history unreadable ({exc}): refusing to create it") from exc
+        if body is None:
+            return None
+        try:
+            rec = json.loads(body)
+        except (ValueError, UnicodeDecodeError) as exc:
+            raise LeaseMissing("lease absent and its last version is not JSON: refusing to create it") from exc
+        if not isinstance(rec, dict) or rec.get("deployment_id") != self.deployment_id:
+            raise LeaseMissing("lease absent and its last version names another deployment")
+        return rec
+
+    def _previous_generation(self) -> int:
+        """Highest counter in the newest noncurrent version: after a restore of an old version
+        (T-18 scenario 6) numbering still moves forward. Unreadable history counts as 0 here
+        because the current record exists and is judged on its own."""
+        try:
+            body = self.store.previous(self.key)
+            return int(json.loads(body).get("generation", 0)) if body else 0
+        except (Unavailable, ValueError, TypeError, AttributeError):
+            return 0
+
+    def _judge(self, rec: dict, now: dt.datetime, holder_inactive, deleted: bool = False) -> str:
+        """Raise LeaseBusy unless `rec` may be taken over; return the reason when it may."""
+        h = rec.get("holder") or {}
+        where = "deleted lease " if deleted else ""
+        if rec.get("status") == "released":
+            return "released"
+        if not expired(rec, now):
+            raise LeaseBusy(f"{where}held by {h.get('kind')} run {h.get('run_id')} until {rec.get('expires_at')}")
+        external = holder_inactive(rec) if holder_inactive else None
+        if external is False:
+            raise LeaseBusy(f"{where}expired, but {h.get('kind')} run {h.get('run_id')} is still active")
+        if external is not True and not proven_inactive_by_runtime(rec, now):
+            raise LeaseBusy(f"{where}expired, but {h.get('kind')} run {h.get('run_id')} is not proven inactive "
+                            "(expiry alone never authorizes a takeover)")
+        return "external check" if external is True else "runtime bound elapsed"
 
     def _update(self, event: str, *, intent: str | None = None, release: bool = False, outcome: str | None = None,
                 extend: bool = True) -> dict:
@@ -355,10 +434,10 @@ class Lease:
                 except PreconditionFailed:
                     # Our previous write may have landed with its response lost (an ambiguous
                     # outcome): adopt it once if the object still names this owner and generation.
+                    # Only the exact content of that ambiguous write qualifies: a restored old
+                    # version also names this owner and generation, and must not be adopted (T-18).
                     cur = self._read()
-                    mine = cur is not None and cur[0].get("status") == "held" and \
-                        (cur[0].get("holder") or {}).get("owner_id") == self.holder.owner_id and \
-                        cur[0].get("generation") == rec["generation"]
+                    mine = cur is not None and self._ambiguous is not None and cur[0] == self._ambiguous
                     if not mine:
                         raise
                     self._write(rec, if_match=cur[1])
@@ -423,6 +502,20 @@ def read(store: Store, deployment_id: str) -> dict | None:
     """The lease as other actors see it (no ownership)."""
     got = store.get(key_for(deployment_id))
     return json.loads(got[0]) if got else None
+
+
+def effective_record(store: Store, deployment_id: str) -> dict | None:
+    """What a non-holder (the watchdog) must judge: the current record, or, when the object is
+    absent, its newest noncurrent version (a deleted lease is not a free lease, T-18). Raises
+    LeaseMissing when the object is absent and the history is unreadable (fail closed)."""
+    got = store.get(key_for(deployment_id))
+    if got:
+        return json.loads(got[0])
+    try:
+        prev = store.previous(key_for(deployment_id))
+    except Unavailable as exc:
+        raise LeaseMissing(f"lease absent and its history unreadable ({exc})") from exc
+    return json.loads(prev) if prev else None
 
 
 class Heartbeat:

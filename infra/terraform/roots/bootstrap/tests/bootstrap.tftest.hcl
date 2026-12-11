@@ -19,6 +19,10 @@ run "control_buckets_keep_history_and_are_never_force_destroyed" {
     condition     = module.evidence_bucket.posture.retention_seconds == "7776000" && !module.evidence_bucket.posture.retention_locked
     error_message = "Evidence retention exists and stays unlocked until a decision."
   }
+  assert {
+    condition     = module.state_bucket.posture.noncurrent_min_newer == 20
+    error_message = "The state bucket never purges the last version of a deleted lease (doc 23)."
+  }
 }
 
 run "default_compute_editor_is_removed_in_both_projects" {

@@ -14,6 +14,17 @@ scope (backlog 0.7-07). Labels as in document 03.
 | `execute` | cleanup SA | acquires the lease, revalidates the plan digest and the eligible set, destroy, sweep, records operations |
 | `verify` | audit SA + lease/registry write | residual audit, registry status, lease release, sanitized report |
 
+Ownership rules (revised in the v0.2.0 review): kinds without labels in GCP (networks,
+subnetworks, firewall rules, service networking connections) are owned by name prefix, state and
+project; labels missing on a named resource in the state are label drift (a warning), so stripping
+labels cannot stop the cleanup; labels naming another deployment, another project or region, or a
+labelled resource without the prefix are inconsistencies; a resource whose name and labels agree
+but which is missing from the state is an orphan, reported, never deleted silently, eligible only
+with an explicit `include_orphans` decision recorded in the plan, and it does not block the rest.
+Asynchronous deletes are reconciled: an operation counts as done only when reported DONE **and**
+the resource is absent from a fresh inventory. Verify reports remaining resources by kind and the
+billable ones separately.
+
 Rules: idempotent; partial failures resume; any ownership divergence blocks destructive calls;
 evidence is preserved before its holders are deleted; `audited-clean` only if every service was
 listed, nothing remains, no operation is pending and ownership is consistent.
@@ -42,7 +53,19 @@ and nothing permanent belongs in the campaign project. The lease is still respec
 unexpired holder delays the action, never cancels it.
 
 Modes: `dry-run` (default, built first), `act` (separate authorization, gate G-11). Any mode
-value other than exactly `act`, or `act` without an authorization record, runs as dry-run.
+value other than exactly `act`, or `act` without an authorization record, runs as dry-run. The
+watchdog stays in dry-run until that authorization; an authenticated act-mode validation with
+minimal scope is required before C1 (Q-17).
+
+Per-run bound (reviewed): at most 10 actions per batch, chosen most expensive first (Cloud SQL,
+the API service, VMs, executions, disks), so the bound defers the cheapest resources, never a
+database. When selections remain, the same execution re-lists the inventory and decides again,
+up to 3 batches and 8 of its 10 minutes; anything left goes to the next scheduled run and is
+reported (`more_pending`). A deleted lease is judged from its last version, not treated as free.
+
+The cap is not a guarantee of financial shutdown at the cap: scheduler interval and delay, failed
+invocations, discovery and asynchronous deletion add hours (doc 06 "Shutdown timing"). For C1 a
+5 h cap is recommended (doc 06 envelopes; decision at G-13).
 
 Offline implementation (v0.2.0): `lifecycle/pdr_lifecycle/watchdog.py` (`decide`, `run`) and
 `tests/test_watchdog.py` (14 tests: each rule-1 condition required, recent activity and held leases
@@ -63,8 +86,9 @@ A budget on the billing account (or scoped to the two projects) with thresholds 
 (C1 target), 5 (C1 limit) and 25, 40, 50 (cumulative), notifying e-mail and Pub/Sub. **Alert only:** "an alerts-only budget
 doesn't automatically cap usage or spending" and notifications can take hours [D]. The documented
 "disable billing" automation removes billing from the project, "shutting down all resources" that
-"might be irretrievably deleted" [D]: offered as option Q-09, **not recommended** as a default
-because it could destroy evidence and the state bucket.
+"might be irretrievably deleted" [D]. **Decision Q-09: billing is never disabled automatically**;
+financial shutdown comes from cleanup, watchdog, operational limits and controlled removal, and
+nothing may affect other projects of the account or block recovery.
 
 ## 4. Emergency procedure (owner, break-glass)
 

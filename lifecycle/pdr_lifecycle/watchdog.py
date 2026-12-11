@@ -27,12 +27,14 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from . import lease as leases
-from .inventory import BILLABLE, Resource
+from .inventory import BILLABLE, COST_PRIORITY, Resource
 
 DEFAULT_HARD_MAX_AGE_H = 6  # same default as the guardrails root; cost scenario c1_age_cap_path
 DEFAULT_GRACE_S = 2 * 3600  # doc 10 §2: TTL plus a 2-hour grace before acting on evidence holders
 DEFAULT_QUIET_S = 30 * 60
-MAX_ACTIONS = 10  # bounded per run (doc 11 §2)
+MAX_ACTIONS = 10  # per batch: bounds the blast radius of a wrong decision (doc 11 §2)
+MAX_BATCHES = 3  # batches per execution, each re-listing the inventory and deciding again
+RUN_BUDGET_S = 480  # stop starting batches after 8 of the job's 10 minutes
 
 
 @dataclass(frozen=True)
@@ -73,6 +75,9 @@ class Report:
     skipped: dict[str, str] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
+    more_pending: bool = False  # selections deferred by the per-batch bound
+    batches: int = 0
+
     def selected(self) -> list[str]:
         return [d.key for d in self.decisions if d.action == "select"]
 
@@ -93,7 +98,8 @@ def decide(resources: list[Resource], registry: dict[str, dict], lease_records: 
            activity: Callable[[Resource], float | None], cfg: Config, now: dt.datetime,
            holder_inactive: Callable[[dict], bool | None] = lambda r: None) -> Report:
     """`registry`: deployment id -> registry document; `lease_records`: deployment id -> lease
-    record (None: no lease); `activity(r)`: epoch of the last observed activity, or None."""
+    record from `lease.effective_record` (None: never had a lease; a deleted lease is judged from
+    its last version); `activity(r)`: epoch of the last observed activity, or None."""
 
     rep = Report(cfg.mode if cfg.acting else "dry-run", now.astimezone(dt.UTC).isoformat(timespec="seconds"))
     if cfg.mode == "act" and not cfg.acting:
@@ -158,19 +164,39 @@ def decide(resources: list[Resource], registry: dict[str, dict], lease_records: 
         else:
             rep.decisions.append(Decision(r.key, "registry", "select", "expired, labelled, lease free, quiet"))
 
-    chosen = [d for d in rep.decisions if d.action == "select"]
+    # Most expensive first, so the bound defers the cheapest resources, never a database.
+    def priority(d: Decision) -> tuple[int, str]:
+        kind = d.key.split("/", 1)[0]
+        return (COST_PRIORITY.index(kind) if kind in COST_PRIORITY else len(COST_PRIORITY), d.key)
+
+    chosen = sorted((d for d in rep.decisions if d.action == "select"), key=priority)
     for d in chosen[MAX_ACTIONS:]:
-        d.action, d.reason = "delay", d.reason + f"; over the per-run bound of {MAX_ACTIONS}"
+        d.action, d.reason = "delay", d.reason + f"; over the per-batch bound of {MAX_ACTIONS}"
+        rep.more_pending = True
+    rep.decisions.sort(key=lambda d: (d.action != "select", priority(d)))
     return rep
 
 
 def run(resources, registry, lease_records, activity, cfg: Config, now: dt.datetime,
-        actor: Callable[[Resource], None] | None = None, holder_inactive=lambda r: None) -> Report:
-    """Decide, and act only in authorized act mode (not reachable in v0.2.0: no authorization)."""
+        actor: Callable[[Resource], None] | None = None, holder_inactive=lambda r: None,
+        refresh: Callable[[], list[Resource]] | None = None,
+        elapsed: Callable[[], float] = lambda: 0.0) -> Report:
+    """Decide, and act only in authorized act mode (gate G-11; in v0.2.0 reachable in simulation
+    only). When a batch leaves selections pending, the next batch re-lists the inventory
+    (`refresh`) and decides again from scratch, up to MAX_BATCHES and RUN_BUDGET_S; what remains
+    goes to the next scheduled execution. Acting never widens the selection rules."""
 
     rep = decide(resources, registry, lease_records, activity, cfg, now, holder_inactive)
-    if cfg.acting and actor is not None:  # pragma: no cover - gate G-11
+    rep.batches = 1
+    if not (cfg.acting and actor is not None):
+        return rep
+    while True:
         by_key = {r.key: r for r in resources}
         for key in rep.selected():
             actor(by_key[key])
-    return rep
+        if not rep.more_pending or refresh is None or rep.batches >= MAX_BATCHES or elapsed() >= RUN_BUDGET_S:
+            return rep
+        resources = refresh()
+        batches = rep.batches
+        rep = decide(resources, registry, lease_records, activity, cfg, now, holder_inactive)
+        rep.batches = batches + 1

@@ -18,11 +18,16 @@ Status: **estimate**, not measured, not billed. GCP spend so far: **USD 0.00**.
 Revised in v0.2.0 (FinOps, backlog 0.2-07). Every figure is an **estimate** (USD, gross list price).
 
 | Scenario | Class | Subtotal | Total (+30%) | Allocation |
-|---|---|---:|---:|---:|
+|---|---|---|---:|---:|
 | Bootstrap / idle control plane, 30 days | permanent | 1.25 | **1.62** | — |
 | **C1** smoke (3.5 h infrastructure window) | temporary | 1.88 | **2.44** | 3.00 (margin 0.56) |
-| Failure: C1 left until watchdog rule 1 acts (+3 h) | residual | 1.37 | 1.78 | — |
-| Failure, forged registry: until the 6 h age cap acts (+3.5 h) | residual | 1.60 | 2.08 | — |
+| Failure caught by watchdog rule 1 (+3.5 h) | residual | 1.60 | 2.08 | — |
+| Forged registry, 6 h age cap (+4.0 h) | residual | 1.83 | 2.37 | — |
+| Simultaneous failures, 6 h cap, one failed invocation (+5.0 h) | residual | 2.28 | 2.97 | — |
+| Forged registry, 5 h C1 cap (+3.0 h) | residual | 1.37 | 1.78 | — |
+| Simultaneous failures, 5 h C1 cap (+4.0 h) | residual | 1.83 | 2.37 | — |
+| Partial provisioning: databases only, removed within 1.5 h | residual | 0.21 | 0.27 | — |
+| Soft-deleted lakehouse objects kept 7 days | residual | 0.02 | 0.03 | — |
 | Billing delay: C1 running 24 h more, no watchdog | residual | 10.96 | 14.24 | — |
 | Forgotten C1 resources for 30 days, no watchdog | forgotten | 328.72 | 427.34 | — |
 | One hour with everything running at 1x | temporary | 0.83 | 1.08 | — |
@@ -56,23 +61,49 @@ Equivalently, 24 × 0.831 = 19.94, minus the 22 hours without pipeline (22 × 0.
 0.72 of per-day items = 12.43. The idle day (14.40) shows that most of a day's cost is the
 always-on part: Cloud SQL and an instance-billed API bill whether or not they work.
 
-### C1 envelopes (Q-08: target 3.00, limit 5.00)
+### Shutdown timing (revised after Q-17)
+
+The hours a failed C1 keeps billing are derived, not typed: each failure scenario carries a
+`derivation` that the estimator re-evaluates (a mismatch is a model error). Hypotheses [H], none
+measured: Cloud Scheduler interval 1 h; scheduling and start delay 0.25 h; asynchronous deletion
+(Cloud SQL and Cloud Run return long-running operations and bill until done) 0.25 h; one failed
+or retried invocation costs one more interval; the soft-delete retention keeps deleted objects for
+7 days. A 6 h cap therefore does **not** mean billing stops at 6 h: on the forged-registry path it
+stops about 7.5 h after creation, or 8.5 h with one failed invocation.
+
+### C1 envelopes (Q-08: target 3.00, limit 5.00) — estimates, not guaranteed limits
 
 | Path | Estimate | Within |
 |---|---:|---|
-| Planned C1 | 2.44 | target (3.00) |
-| C1 + failure caught by watchdog rule 1 (TTL + 2 h grace + 1 h interval) | 4.22 | limit (5.00) |
-| C1 + forged registry, caught by rule 2 at the 6 h cap | 4.52 | limit (5.00) |
-| C1 + failure with budget alerts only (24 h notification delay [H]) | 16.69 | **no** |
+| Planned C1 | 2.44 | target |
+| + failure caught by rule 1 | 4.52 | limit |
+| + forged registry, 6 h global cap | 4.82 | limit (margin 0.18) |
+| + simultaneous failures (forged registry, deleted lease, one failed invocation) and soft-delete residue, 6 h cap | **5.44** | **no** |
+| + forged registry, 5 h cap | 4.22 | limit |
+| + simultaneous failures and residue, 5 h cap | 4.85 | limit |
+| Partial provisioning, then a full run | 2.72 | target |
+| + failure with budget alerts only (24 h delay) | 16.69 | **no** |
 
-The last row is why budget alerts are not a control for C1 and the watchdog must be validated in
-act mode (G-11) before C1 (ADR 0012). With an 8 h cap the forged-registry row would be about 5.71,
-over the limit, which is why the cap default is now 6 h (doc 11 §2, Q-17).
+**Finding.** The approved 6 h global cap does not keep C1 within its limit when failures combine;
+a 5 h cap does, with a thin margin (0.15). Recommendation (decision at G-13): the owner sets
+`watchdog_hard_max_age_h = 5` in the guardrails root for the C1 period and restores 6 h after.
+A per-campaign cap selected by labels is **not** proposed: labels are writable by the deploy
+identity, which could relabel to obtain a longer cap.
+
+### Stress beyond the 30% contingency (shown separately)
+
+The C1 durations are hypotheses until the local benchmark (0.5-03). With pipeline, API and window
+durations doubled (`pipeline_h` 3, `api_h` 2, `window_h` 5) the planned C1 is **3.86**: over the
+3.00 target, within the 5.00 limit, and it would leave only 1.14 for failures. The controller's TTL
+and cost meter (0.4-01) must enforce the window; the estimate alone does not.
 
 ### Control-plane line (Q-13)
 
-The permanent control plane is estimated at USD 1.62 per 30 days, so its USD 3.00 line covers
-about **1.85 months** (`summary.control_plane_months_in_line`). Q-13 stays open.
+The permanent control plane is estimated at USD 1.62 per 30 days, so its approved USD 3.00 line
+(Q-13) covers about **1.85 months** (`summary.control_plane_months_in_line`). It is therefore
+created only at G-04, kept only while campaigns need it, and removed by the definitive shutdown
+procedure (0.8-08); its cumulative cost is tracked in the ledger (0.8-06). No automatic renewal of
+the budget is assumed.
 
 ### Credits and the spend ledger
 

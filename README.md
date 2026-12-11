@@ -5,8 +5,8 @@ Google Cloud implementation, in planning, of
 independently of the [AWS implementation](https://github.com/matheusjo83/payer-data-readiness-aws)
 and reuses its lessons where they apply.
 
-> **Status: GCP v0.1.0 approved conditionally (2026-12-11); v0.2.0 offline work complete on branch
-> `v0.2.0-offline`, awaiting the owner's review (Q-15).**
+> **Status: GCP v0.2.0 (offline) approved conditionally and released as a technical release
+> (2026-12-11). No real cloud validation has been performed.**
 > Nothing is deployed. No GCP project exists for this work. GCP spend: USD 0.00.
 > All data is synthetic. This project makes no HIPAA, CMS or production-readiness claim.
 

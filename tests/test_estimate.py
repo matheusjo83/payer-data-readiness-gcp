@@ -85,24 +85,42 @@ class BudgetAndFinOpsTests(unittest.TestCase):
                 with self.assertRaises(estimate.ModelError):
                     estimate.run(path, [])
 
-    def test_c1_planned_within_target_and_failures_within_limit(self):
-        self.assertLessEqual(self.s["c1_planned_total"], self.s["c1_operational_target"])
-        self.assertLessEqual(self.s["c1_with_watchdog_rule1_failure"], self.s["c1_limit"])
-        self.assertLessEqual(self.s["c1_with_forged_registry_age_cap"], self.s["c1_limit"])
+    def test_c1_envelopes(self):
+        env = self.s["c1_envelopes"]
+        self.assertTrue(env["planned"]["within_target"])
+        for name in ("rule1_failure", "forged_registry_cap_6h", "forged_registry_cap_5h",
+                     "simultaneous_failures_cap_5h", "partial_provisioning_then_full_run"):
+            self.assertTrue(env[name]["within_limit"], name)
+
+    def test_the_6h_cap_does_not_cover_simultaneous_failures_for_c1(self):
+        """Recorded finding (doc 06, Q-17): one missed watchdog run plus a forged registry and a
+        deleted lease exceeds the C1 limit with the 6 h global cap, not with a 5 h C1 cap."""
+        env = self.s["c1_envelopes"]
+        self.assertFalse(env["simultaneous_failures_cap_6h"]["within_limit"])
+        self.assertTrue(env["simultaneous_failures_cap_5h"]["within_limit"])
 
     def test_budget_alerts_alone_do_not_protect_c1(self):
-        """Billing delay with no watchdog exceeds the limit: the watchdog is required (ADR 0012)."""
-        self.assertGreater(self.s["c1_with_billing_delay_only"], self.s["c1_limit"])
+        self.assertFalse(self.s["c1_envelopes"]["billing_delay_only_no_watchdog"]["within_limit"])
 
-    def test_age_cap_scenario_matches_the_watchdog_default_and_c1_window(self):
+    def test_stress_beyond_contingency_is_reported_separately(self):
+        st = self.s["c1_stress"]["c1_durations_doubled"]
+        self.assertFalse(st["within_target"])
+        self.assertTrue(st["within_limit"])
+
+    def test_failure_hours_follow_from_their_derivation(self):
+        self.assertEqual(estimate.check_derivations(self.model), [])
+        model = json.loads(json.dumps(self.model))
+        model["scenarios"]["c1_age_cap_path"]["params"]["extra_h"] = 1.0
+        self.assertTrue(estimate.check_derivations(model))
+
+    def test_age_cap_scenarios_match_the_watchdog_and_guardrails_defaults(self):
         sys.path.insert(0, str(ROOT / "lifecycle"))
         from pdr_lifecycle import watchdog
 
-        d = self.model["scenarios"]["c1_age_cap_path"]["derivation"]
-        self.assertEqual(d["hard_max_age_h"], watchdog.DEFAULT_HARD_MAX_AGE_H)
-        self.assertEqual(d["c1_window_h"], self.model["scenarios"]["c1_smoke"]["params"]["window_h"])
-        self.assertEqual(self.model["scenarios"]["c1_age_cap_path"]["params"]["extra_h"],
-                         d["hard_max_age_h"] + d["watchdog_interval_h"] - d["c1_window_h"])
+        self.assertEqual(self.model["scenarios"]["c1_age_cap_path"]["derivation"]["hard_max_age_h"],
+                         watchdog.DEFAULT_HARD_MAX_AGE_H)
+        self.assertEqual(self.model["scenarios"]["c1_age_cap_path"]["derivation"]["c1_window_h"],
+                         self.model["scenarios"]["c1_smoke"]["params"]["window_h"])
         tf = (ROOT / "infra" / "terraform" / "roots" / "guardrails" / "main.tf").read_text()
         self.assertRegex(tf, r'variable "watchdog_hard_max_age_h" \{[^}]*default\s+=\s+6\b')
 
@@ -128,6 +146,7 @@ class BudgetAndFinOpsTests(unittest.TestCase):
         self.assertEqual(classes["idle_day_1x"], {"idle"})
         self.assertEqual(classes["forgotten_30d"], {"forgotten"})
         self.assertIn("residual", classes["c1_failure_overrun"])
+        self.assertEqual(classes["residual_soft_delete_7d"], {"residual"})
         for name in ("one_hour_running", "one_day_1x", "month_30d_1x", "duty_cycle_30d_4h", "billing_delay_24h"):
             self.assertIn(name, classes)
 

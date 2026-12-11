@@ -35,8 +35,14 @@ Copyright (c) 2026 Matheus Julio de Oliveira (notice kept in each file header).
 
 | Component | Licence | Use here | Note |
 |---|---|---|---|
-| This repository | intended MIT (Q-11) | — | no `LICENSE` file until Q-11 is approved; the repository stays local and private meanwhile |
+| This repository | MIT (Q-11 approved 2026-12-11) | `LICENSE` | same text and holder as the upstream and AWS repositories; per-file provenance notices kept for copied code |
 | Upstream `payer-data-readiness` | MIT | read-only reference, pinned | nothing copied |
 | `payer-data-readiness-aws` | MIT | copies listed in §1 | notice kept per file |
 | Python standard library | PSF | all tools and tests | — |
+| Terraform CLI 1.17.3 (Q-16: kept) | Business Source License 1.1 (HashiCorp) | developer and CI tool, downloaded by `tools/terraform/install.sh` with SHA-256 verification; **not redistributed** (the binary is never committed or published) | the BUSL additional use grant permits this non-competitive use [H: legal reading, not legal advice]; OpenTofu (MPL 2.0) only with technical justification and a specific authorization |
+| Terraform providers `hashicorp/google` 8.12.0, `hashicorp/random` 3.9.1 | MPL-2.0 | downloaded at `init`, pinned in committed lock files with hashes | compatible with Terraform 1.17.x (validated offline); not redistributed; checked by `check_provenance.py` |
+| TFLint 0.66.0, ruleset google 0.41.0 | MPL-2.0 | lint, CI only | not redistributed |
+| Checkov 3.4.14 | Apache-2.0 | static analysis, CI only, pinned by version (security debt SD-01) | not redistributed |
+| PyYAML 6.0.3 | MIT | workflow checker, CI only, pinned by version (SD-01) | not redistributed |
+| GitHub Actions (`actions/*`, `google-github-actions/auth`) | MIT / Apache-2.0 | pinned by commit SHA | referenced, not copied |
 | Google price pages (snapshots) | Google site terms | text snapshots kept as evidence of the prices used | factual data with source URL and date; not redistributed as a product |

@@ -53,6 +53,35 @@ equivalence results, performance results, real and estimated costs, limitations,
 recovery strategies, operational complexity, security and governance differences (doc 07 §6),
 sanitized raw evidence.
 
+## 3c. Effort records (Q-12, approved 2026-12-11)
+
+Kept in [docs/collaboration/effort.md](collaboration/effort.md), one row per session or activity:
+human time when known, agent execution time when measurable (session start and end timestamps
+from the work log), test and CI durations (measured by the runner), later provisioning time,
+adaptation time of reused components, rework, technical blockers and incidents. Every figure is
+labelled **measured** or **estimate**; nothing is reconstructed retroactively (a missing value
+stays "not recorded"). Reused components (doc 17 §1) and GCP-specific ones are listed separately.
+The same fields are proposed to the AWS and Azure projects for comparability; their own records
+are not edited from here.
+
+## 3d. Cross-cloud differences to record (owner's second brief §7)
+
+Recorded as they are found, each with its evidence level, never as a verdict:
+
+| Topic | GCP finding so far | Where |
+|---|---|---|
+| Lease mechanism | GCS generation preconditions; holders can delete (overwrite needs delete); fail-closed reconstruction from noncurrent versions; Firestore evaluated | doc 23, ADR 0013 |
+| IAM model | allow-only without an organization; custom roles; object-name prefix conditions [H]; no deny policies | doc 07, ADR 0010 |
+| Isolation | two projects (control, campaign) instead of accounts; no organization policies, no VPC Service Controls | ADR 0003, 0010 |
+| Compensating controls | hard age cap, prefix conditions, audits; never presented as equivalent to organizational controls | doc 07 §6 |
+| Cleanup | unlabelled network kinds; delete preconditions only on some APIs (doc 23 §4); asynchronous operations | doc 11 |
+| Billing | budgets alert only, with delay; no automatic billing disable (Q-09); credits reported separately | doc 06, ADR 0012 |
+| Adaptation effort and reuse | per-session records; reuse ledger | effort.md, doc 17 |
+| Measured results | none yet (no campaign has run) | — |
+
+No statement that one cloud is better than another is made before comparable campaigns ran on
+each (same baseline, doc 13 §3a).
+
 ## 4. Article structure (for later)
 
 Context and scope; upstream as reference; per-platform architecture and decisions; security and

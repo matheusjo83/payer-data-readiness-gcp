@@ -96,15 +96,16 @@ resource "google_project_service" "this" {
 }
 
 module "state_bucket" {
-  source              = "../../modules/gcs-bucket"
-  project_id          = var.control_project_id
-  name                = var.state_bucket
-  labels              = merge(local.labels, { pdr_bucket = "state" })
-  versioning          = true
-  soft_delete_seconds = 604800
-  noncurrent_days     = 30
-  force_destroy       = false
-  depends_on          = [google_project_service.this]
+  source               = "../../modules/gcs-bucket"
+  project_id           = var.control_project_id
+  name                 = var.state_bucket
+  labels               = merge(local.labels, { pdr_bucket = "state" })
+  versioning           = true
+  soft_delete_seconds  = 604800
+  noncurrent_days      = 30
+  noncurrent_min_newer = 20
+  force_destroy        = false
+  depends_on           = [google_project_service.this]
 }
 
 module "evidence_bucket" {

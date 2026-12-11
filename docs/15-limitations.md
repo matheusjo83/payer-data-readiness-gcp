@@ -33,6 +33,15 @@ Likelihood / impact: L, M, H. Labels as in document 03.
 | RG-25 | Generated DB passwords are stored in Terraform state [H] | H | M | State bucket in control project, prefix-conditioned access; synthetic data; rotate per campaign (campaign databases are destroyed) | G-06 |
 | RG-26 | G-A control VM needs internet egress (images, tx.fhir.org) | H | L | Q-14 exception, off by default | 0.8-03 |
 | RG-27 | Offline tests (mock providers, fakes, simulated IAM) prove no GCP behaviour | certain | M | Every result labelled with its level; level-A tests at the gates | always |
+| RG-28 | A lease writer can delete or overwrite the lease (GCS overwrite needs delete); a call issued between intent and deletion lands | M | M | Fail-closed acquisition from noncurrent versions, intent hand-over, reconciliation; Firestore evaluated (ADR 0013, doc 23) | G-08 |
+| RG-29 | The 6 h global watchdog cap does not keep C1 within USD 5.00 when failures combine (estimate 5.44) | M | M | 5 h cap during C1 (recommended, doc 06); act-mode validation before C1 | G-11, G-13 |
+| RG-30 | GCP resource delete APIs take no external fencing token; Cloud SQL, Compute, Workflows and Scheduler deletes take no precondition at all | certain | M | Intent records and reconciliation; `etag` where offered (doc 23 §4) | 0.4-02 |
+
+## Security debt
+
+| ID | Debt | Accepted by | Due | Plan |
+|---|---|---|---|---|
+| SD-01 | PyYAML (CI) and Checkov pinned by version, not by hash; transitive dependencies not reviewed (Q-18) | owner, 2026-12-11, temporary | before G-07 or any authenticated workflow, whichever first | 0.3-08: hash-pinned requirements, transitive review, supply-chain validation, reproducible install, new vulnerability scan |
 
 Not claimed by this project: HIPAA, CMS certification, production readiness, regulatory
 compliance, or equivalence beyond the matrix in document 08.

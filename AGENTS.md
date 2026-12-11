@@ -7,7 +7,7 @@ the current state, the [handoff](docs/collaboration/HANDOFF.md) for the last ver
 
 ## Before any change (no agent has exclusive use of this directory)
 
-1. Check the current directory (`/home/matheusjo/repositories/payer-data-readiness-gcp`).
+1. Check the current directory (this repository's checkout, never another project's).
 2. Run `git status`.
 3. Check branches, worktrees, stashes and recent commits.
 4. Identify versioned and unversioned changes and who made them.

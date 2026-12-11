@@ -49,6 +49,12 @@ variable "noncurrent_days" {
   default     = null
 }
 
+variable "noncurrent_min_newer" {
+  description = "With noncurrent_days: delete a noncurrent version only if at least this many newer versions exist, so the last version of a deleted object is never purged (lease history, doc 23). Null: age only."
+  type        = number
+  default     = null
+}
+
 variable "force_destroy" {
   description = "Only campaign buckets set this; control buckets never do."
   type        = bool
@@ -88,6 +94,7 @@ resource "google_storage_bucket" "this" {
     content {
       condition {
         days_since_noncurrent_time = lifecycle_rule.value
+        num_newer_versions         = var.noncurrent_min_newer
         with_state                 = "ARCHIVED"
       }
       action {
@@ -116,5 +123,6 @@ output "posture" {
     retention_locked         = anytrue([for r in google_storage_bucket.this.retention_policy : r.is_locked])
     retention_seconds        = try(google_storage_bucket.this.retention_policy[0].retention_period, null)
     labels                   = google_storage_bucket.this.labels
+    noncurrent_min_newer     = try([for r in google_storage_bucket.this.lifecycle_rule : one(r.condition).num_newer_versions if one(r.condition).num_newer_versions != null][0], null)
   }
 }

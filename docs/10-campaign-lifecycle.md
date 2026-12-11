@@ -58,7 +58,11 @@ Object `leases/<deployment_id>.json` in the control project's state bucket.
   the lease code never deletes; versioning and soft delete keep a deleted lease; a deletion acts as
   a forced release that the previous holder detects at its next conditional write (threat T-18,
   `tests/test_lease.py`). This is a difference from AWS, where a deny on `s3:DeleteObject` makes the
-  lease undeletable.
+  lease undeletable. **Review (doc 23):** acquisition now judges an absent lease from its newest
+  noncurrent version (fail-closed if unreadable), numbering continues, intents are handed over,
+  and restored versions are never adopted; holders therefore also need `storage.objects.list`
+  (bucket level) and `get` on noncurrent versions of `leases/` [H: prefix conditions on
+  noncurrent versions, G-08]. Alternative store: ADR 0013 (proposed).
 - **Content:** holder kind (campaign / cleanup / watchdog), deployment ID, GitHub run ID or
   execution ID, holder nonce, generation observed, `acquired_at`, `heartbeat_at`, `expires_at`.
 - **Heartbeat:** every 60 s by conditional write; a lost precondition means the lease was taken:

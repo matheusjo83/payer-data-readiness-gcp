@@ -53,6 +53,17 @@ Changes made while implementing (each justified in the doc named): the WIF bindi
 cannot be made undeletable on GCS (doc 10 §3, T-18); the watchdog cap defaults to 6 h (doc 11 §2,
 Q-17); Cloud SQL modules carry a low-volume logging baseline (doc 09 §4).
 
+v0.2.0 security and operations review (owner's second brief §2–§4, done offline 2026-12-11, A-04):
+
+| ID | Item | Acceptance | Status |
+|---|---|---|---|
+| 0.2-14 | Lease deletion threat T-18: nine scenarios; fail-closed acquisition on an absent lease; no adoption of restored versions; intent hand-over | `tests/test_lease.py` `DeletionThreatTest`; doc 23 | done |
+| 0.2-15 | Fencing support of GCP delete APIs; lease-store alternatives (GCS, Firestore, broker) | doc 23 §4–5, ADR 0013 (proposed) | done (decision at G-08) |
+| 0.2-16 | Cleanup review: unlabelled kinds, label drift, orphans, async-delete reconciliation, residual accounting | `tests/test_cleanup.py` | done |
+| 0.2-17 | Watchdog review: cost priority under the per-batch bound, continuation batches, deleted lease judged from history | `tests/test_watchdog.py` | done |
+| 0.2-18 | Q-17: evaluate a 5 h cap for C1; shutdown-timing model (scheduler interval and delay, failed invocation, async deletion, soft-delete residue) | doc 06 envelopes; recommendation: owner sets the guardrails cap to 5 h for the C1 period | done (analysis); decision at G-13 |
+| 0.2-19 | Publication review for G-00 (history, ignored files, personal data, paths, identifiers, tokens, evidence, memory, other repositories) | doc 20 | done |
+
 ## v0.3.0 — Application and data adapters, offline parts of the spikes
 
 | ID | Item | Acceptance | Auth |
@@ -64,13 +75,18 @@ Q-17); Cloud SQL modules carry a low-volume logging baseline (doc 09 §4).
 | 0.3-05 | **S-03 offline:** API stack as a multi-container definition; failure-check adapter | local run of API checks | — |
 | 0.3-06 | Images (pipeline, api, legacy-db stand-in) with SBOM and scan | images CI green, offline | — |
 | 0.3-07 | Workflows definition + local harness | steps, retries, exclusion simulated | — |
+| 0.3-08 | **Supply-chain debt SD-01 (Q-18):** hash-pinned Python requirements (PyYAML, Checkov and transitive dependencies), dependency review, reproducible install, vulnerability scan | `pip install --require-hashes` in CI; report in evidence | before G-07 or any authenticated workflow |
+| 0.3-09 | **S-01 gcsfuse offline (Q-06):** semantics matrix (atomic rename, concurrent writers, consistency, cache, memory, recovery, operation costs) for DuckDB/DuckLake files; test plan for G-14 | doc 21; no equivalence claim | — |
+| 0.3-10 | **S-04 offline (ADR 0013):** Firestore `Store` implementation behind the lease protocol, request shapes tested against a fake | same lease test suite passes on the Firestore fake | — |
+| 0.3-11 | **Q-14 offline:** control-VM egress alternatives (pre-built images, Artifact Registry, Private Google Access, staging), costs, risks, comparability | doc 22; no real exception | — |
+| 0.3-12 | **Q-12:** structured effort records (measured vs estimated) | `docs/collaboration/effort.md` + test of its format | — |
 
 ## v0.4.0 — Lifecycle integration and evidence (offline)
 
 | ID | Item | Acceptance |
 |---|---|---|
 | 0.4-01 | Campaign controller (`campaign.py`) with registry, cost meter and TTL, using 0.2-08..10 | all failure rows of doc 10 §2 simulated |
-| 0.4-02 | Inventory adapters per GCP service (API clients mocked) | request shapes tested |
+| 0.4-02 | Inventory adapters per GCP service (API clients mocked) | request shapes tested; deletes send the assessed `etag` where the API accepts one (Cloud Run v2, Secret Manager) or `ifMetagenerationMatch` (GCS buckets) (doc 23 §4) |
 | 0.4-03 | Evidence export, outer package with upstream packages nested | sanitizer applied, SHA256SUMS |
 | 0.4-04 | Emergency procedure scripted and rehearsed in dry-run | doc 11 §4 |
 
@@ -113,6 +129,9 @@ Q-17); Cloud SQL modules carry a low-volume logging baseline (doc 09 §4).
 | 0.8-03 | G-A control run at 1x | G-14, Q-14 |
 | 0.8-04 | Performance and scalability campaigns (progressive, line USD 15.00) | G-14 each |
 | 0.8-05 | Failure, recovery and cleanup campaigns (line USD 10.00) | G-14 each |
+| 0.8-06 | **Q-13:** Cumulative control-plane cost tracked in `cost/ledger.json` and projected against its USD 3.00 line; acceptance: ledger test; monthly projection | — |
+| 0.8-07 | **Q-13:** Budget-consumption projection across all lines after each campaign; acceptance: report per campaign | — |
+| 0.8-08 | **Q-13:** Definitive shutdown procedure: export evidence, verify no active campaign (registry, inventory, lease), remove campaign project, then the control mechanisms last; watchdog and cleanup never removed while campaign resources exist; acceptance: dry-run rehearsal offline; real run under its own gate | G-15 |
 
 ## v1.0.0 — Reproducible GCP implementation
 
