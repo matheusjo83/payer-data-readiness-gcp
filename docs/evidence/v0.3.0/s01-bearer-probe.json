@@ -1,0 +1,90 @@
+{
+ "level": "simulation: local XML-API stand-in; not real Cloud Storage",
+ "client": {
+  "duckdb": "1.5.6",
+  "steps": {
+   "write_parquet": {
+    "ok": true,
+    "rows": [
+     [
+      50000
+     ]
+    ]
+   },
+   "read_parquet": {
+    "ok": true,
+    "rows": [
+     [
+      50000,
+      49999
+     ]
+    ]
+   },
+   "glob": {
+    "ok": true,
+    "rows": [
+     [
+      1
+     ]
+    ]
+   },
+   "ducklake_attach": {
+    "ok": true,
+    "rows": []
+   },
+   "ducklake_create": {
+    "ok": true,
+    "rows": [
+     [
+      20000
+     ]
+    ]
+   },
+   "ducklake_insert": {
+    "ok": true,
+    "rows": [
+     [
+      1000
+     ]
+    ]
+   },
+   "ducklake_read": {
+    "ok": true,
+    "rows": [
+     [
+      21000,
+      60997
+     ]
+    ]
+   },
+   "ducklake_snapshots": {
+    "ok": true,
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  }
+ },
+ "requests": 10,
+ "request_shapes": {
+  "PUT": 3,
+  "HEAD": 1,
+  "GET": 5,
+  "GET ?encoding-type&list-type&prefix": 1
+ },
+ "auth_schemes": [
+  "Bearer"
+ ],
+ "every_request_carried_the_bearer_token": true,
+ "statuses": [
+  200,
+  206
+ ],
+ "objects_written": [
+  "pdr-probe/lake/main/claims/ducklake-01a2662e-f281-73bd-8067-5a6fb0a207f4.parquet",
+  "pdr-probe/lake/main/claims/ducklake-01a2662e-f2b8-7e40-ae64-236334f5f796.parquet",
+  "pdr-probe/raw/t.parquet"
+ ]
+}

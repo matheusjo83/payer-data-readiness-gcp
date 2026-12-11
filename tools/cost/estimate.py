@@ -104,6 +104,61 @@ def check_derivations(model: dict) -> list[str]:
     return out
 
 
+def cap_study(result: dict, model: dict, prices: dict) -> dict:
+    """C1 caps side by side (third brief §2): the five deadlines, the useful window, the failure
+    paths and their cost against the C1 target and limit. Durations are hypotheses [H]."""
+
+    cs = model.get("cap_study")
+    if not cs:
+        return {}
+    c1 = model["budget"]["lines"]["c1"]
+    planned = result["scenarios"]["c1_smoke"]["total"]
+    residue = result["scenarios"][cs["residue_scenario"]]["total"]
+    reaction = cs["watchdog_interval_h"] + cs["max_invocation_delay_h"] + cs["discovery_h"]
+    out = {}
+    for cap in cs["caps_h"]:
+        def timeline(missed: int) -> dict:
+            t2 = cap + reaction + cs["watchdog_interval_h"] * missed
+            t3 = t2 + cs["cleanup_exec_h"]
+            t5 = t3 + cs["async_deletion_h"]
+            return {"T1_stop_new_activities_h": round(cap - cs["campaign_cleanup_reserve_h"], 4),
+                    "T2_cleanup_start_h": round(t2, 4), "T3_cleanup_done_h": round(t3, 4),
+                    "T4_absence_verified_h": round(t5 + cs["verification_h"], 4),
+                    "T5_costs_cease_h": round(t5, 4)}
+
+        def priced(extra_h: float) -> float:
+            s = json.loads(json.dumps(model["scenarios"][cs["cost_template"]]))
+            s["params"]["extra_h"] = extra_h
+            return price_scenario("cap", s, prices, model["contingency"])["total"]
+
+        one, two = timeline(0), timeline(cs["missed_invocations_simultaneous"])
+        forged = round(planned + priced(one["T5_costs_cease_h"] - cs["c1_window_h"]), 4)
+        simult = round(planned + priced(two["T5_costs_cease_h"] - cs["c1_window_h"]) + residue, 4)
+        # Fifth brief §4.1: a held lease defers rule 2 by up to lease_deferral_h (watchdog
+        # LEASE_DEFERRAL_H). The selection happens at the first run after cap + deferral.
+        defer = cs.get("lease_deferral_h", 0)
+        held = round(planned + priced(one["T5_costs_cease_h"] + defer - cs["c1_window_h"]), 4)
+        held_simult = round(planned + priced(two["T5_costs_cease_h"] + defer - cs["c1_window_h"]) + residue, 4)
+        useful = round(one["T1_stop_new_activities_h"] - cs["provisioning_h"], 4)
+        out[str(cap)] = {
+            "cap_h": cap, "reaction_h": round(reaction, 4),
+            "useful_window_h": useful,
+            "planned_window_fits": one["T1_stop_new_activities_h"] >= cs["c1_window_h"],
+            "stress_window_fits": one["T1_stop_new_activities_h"] >= cs["stress_window_h"],
+            "deadlines_single_failure": one, "deadlines_simultaneous_failures": two,
+            "forged_registry_or_lease_total": forged, "forged_margin_to_limit": round(c1["limit"] - forged, 4),
+            "simultaneous_failures_total": simult, "simultaneous_margin_to_limit": round(c1["limit"] - simult, 4),
+            "simultaneous_within_limit": simult <= c1["limit"],
+            "lease_deferral_h": defer,
+            "held_lease_deferred_costs_cease_h": round(one["T5_costs_cease_h"] + defer, 4),
+            "held_lease_deferred_total": held, "held_lease_deferred_margin_to_limit": round(c1["limit"] - held, 4),
+            "held_lease_deferred_simultaneous_costs_cease_h": round(two["T5_costs_cease_h"] + defer, 4),
+            "held_lease_deferred_simultaneous_total": held_simult,
+            "held_lease_deferred_simultaneous_margin_to_limit": round(c1["limit"] - held_simult, 4),
+        }
+    return out
+
+
 def summarize(result: dict, model: dict, prices: dict) -> dict:
     """Derived figures the brief asks for (§8, second brief §4): C1 envelopes, stress cases beyond
     the contingency, control-plane coverage and the hour-versus-day decomposition."""
@@ -139,6 +194,7 @@ def summarize(result: dict, model: dict, prices: dict) -> dict:
         "c1_planned_total": planned,
         "c1_envelopes": envelopes,
         "c1_stress": stress,
+        "c1_cap_study": cap_study(result, model, prices),
         "control_plane_month_total": month,
         "control_plane_months_in_line": round(model["budget"]["lines"]["bootstrap_control_plane"]["limit"] / month, 2),
         "hour_vs_day": {
@@ -267,6 +323,12 @@ def main(argv: list[str] | None = None) -> int:
     for name, st in s["c1_stress"].items():
         flag = "within target" if st["within_target"] else ("within limit" if st["within_limit"] else "OVER LIMIT")
         print(f"  stress {name:31s} {st['total']:7.2f}  {flag}")
+    print("C1 cap study (hours from creation; USD with contingency; estimates, not limits):")
+    for cap, c in s["c1_cap_study"].items():
+        print(f"  cap {cap:>3}h useful {c['useful_window_h']:.2f}h plan-fits {c['planned_window_fits']!s:5} "
+              f"stress-fits {c['stress_window_fits']!s:5} costs-cease {c['deadlines_simultaneous_failures']['T5_costs_cease_h']:.2f}h "
+              f"forged {c['forged_registry_or_lease_total']:.2f} simultaneous {c['simultaneous_failures_total']:.2f} "
+              f"(margin {c['simultaneous_margin_to_limit']:+.2f})")
     print(f"Control plane: {s['control_plane_month_total']:.2f}/month; the USD 3 line covers "
           f"{s['control_plane_months_in_line']:.2f} months")
     if args.json:

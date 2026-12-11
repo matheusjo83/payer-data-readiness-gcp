@@ -77,6 +77,30 @@ O operational, S security). Every row is **PENDING VALIDATION**: no adapted or G
 | **X12** | — | **Not implemented upstream**: only X12 review action codes (A1/A3/A4) inside PAS/PDex resources, counted as unverified; "no X12 278" [I] | — | — | **NOT APPLICABLE** (no X12 component exists to port) |
 | Cloud Healthcare API | — | not used upstream | — | — | NOT APPLICABLE |
 
+### 4.1 Offline evidence added in v0.3.0 (A-07 §13) — **no status above changes**
+
+Every row stays PENDING VALIDATION: nothing has run on GCP. The table only records which local
+or simulated evidence now exists, by class.
+
+| Row | Evidence | Class |
+|---|---|---|
+| Legacy source + CDC; Slot drill | non-superuser slot create/peek/advance/drop; allowlist refusal; slot lost past a 48 MB cap and reads refused; recovery; restart; delegation granted and revoked (doc 19 S-02) | local test (PostgreSQL 16.16 container), not Cloud SQL |
+| Bronze, DuckLake, dbt, Patient/Provider Access APIs | upstream C1 steps run unchanged through `pdr-step` and the docker shim, 3 timed local runs (doc 06 §C1 local benchmark) | local test; the step outcomes are upstream's own checks on this machine |
+| Failure behaviour | the 12 checks classified: 5 portable, 4 need a Cloud SQL stop/start adapter, 3 not reproducible in the one-service topology (doc 19 S-03) | inspection |
+| Orchestration | Workflows definition: intent ids, reconciliation, no automatic re-run on ambiguity (doc 10 §2.1) | simulation (harness, 19 tests) |
+
+### 4.2 Evidence added by A-09: **no status above changes**
+
+| Row | Evidence | Class |
+|---|---|---|
+| Synthetic data (Synthea) | Synthea moved to an isolated `generator` image. Same records in all 24 NDJSON files before and after the split; record order varies between runs of the same image, so byte equality is not the criterion (doc 27 §5) | local measurement |
+| DuckLake on object storage | 22 S-01 cases against **real Cloud Storage**, with DuckDB local and a local catalog. Write, read, commit, renewal and exact retry pass. Failed statements leave incomplete multipart uploads, and the DuckLake orphan function fails on GCS (doc 28 §9) | class A spike (real service, synthetic data); catalog on Cloud SQL not covered |
+| Failure behaviour | Cloud SQL adapter post-condition (offline); A vs B comparison (doc 29 §2); checks 6–9 **partial**, 10–12 **none** in the one-service topology | simulation / inspection |
+| Images | runtime and generator images with SBOM, scan, policy and gate (doc 27) | local build |
+
+The matrix rows stay PENDING VALIDATION. S-01 is a spike, not an equivalence run of the upstream
+pipeline.
+
 ## 5. AWS cross-reference
 
 AWS records ci-matched x86_64 at its v0.7.0 tag as **NOT SHOWN EQUIVALENT** (backlog 0.8-09) [I].

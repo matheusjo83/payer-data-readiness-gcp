@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-11T20:41:09Z",
+  "billing": {
+    "billingEnabled": false
+  },
+  "project": {
+    "labels": {
+      "pdr-spike": "g08",
+      "purpose": "lease-spike",
+      "temporary": "true"
+    },
+    "lifecycleState": "DELETE_REQUESTED"
+  }
+}

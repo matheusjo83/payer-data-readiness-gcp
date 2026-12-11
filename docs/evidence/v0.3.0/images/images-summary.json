@@ -1,0 +1,832 @@
+{
+  "class": "measured (local build and scan)",
+  "generated_at": "2026-12-11T21:37:50+00:00",
+  "images": [
+    {
+      "derived_from": null,
+      "image_id": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+      "kind": "upstream base (pinned by digest, lock)",
+      "layers": 4,
+      "name": "python-base",
+      "os_arch": "linux/amd64",
+      "ref": "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+      "repo_digests": [
+        "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+      ],
+      "sbom": "sbom/python-base.spdx.json.gz",
+      "sbom_summary": {
+        "by_ecosystem": {
+          "deb": 87,
+          "generic": 1,
+          "oci": 1,
+          "other": 6,
+          "pypi": 1
+        },
+        "licenses_distinct": 58,
+        "licenses_noassertion": 8,
+        "licenses_top": {
+          "Apache-2.0 AND LicenseRef-Artistic AND GPL-1.0-only AND GPL-1.0-or-later": 3,
+          "BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND LicenseRef-BSLA AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND ISC AND LicenseRef-LGPL AND LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-public-domain": 9,
+          "BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later": 2,
+          "BSD-3-Clause AND LicenseRef-BSD-tcp-wrappers AND Beerware AND GPL-1.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.0-only AND LGPL-2.0-or-later AND LicenseRef-public-domain": 4,
+          "BSD-3-Clause AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND curl": 2,
+          "BSD-3-Clause AND LicenseRef-MIT-X11 AND X11": 4,
+          "GPL-1.0-only AND GPL-2.0-only AND LGPL-2.1-only": 2,
+          "GPL-2.0-only": 2,
+          "GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-only": 2,
+          "GPL-2.0-only AND LicenseRef-public-domain": 2,
+          "LicenseRef-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79": 3,
+          "NOASSERTION": 8
+        },
+        "packages": 96
+      },
+      "scan": {
+        "by_severity": {
+          "Critical": 0,
+          "High": 89,
+          "Low": 17,
+          "Medium": 90,
+          "Negligible": 55,
+          "Unknown": 0
+        },
+        "critical": [],
+        "fixable_by_severity": {
+          "Critical": 0,
+          "High": 31,
+          "Low": 8,
+          "Medium": 37,
+          "Negligible": 2,
+          "Unknown": 0
+        },
+        "grype_db_built": "2026-12-11T06:24:32Z"
+      },
+      "size_bytes": 177267120
+    },
+    {
+      "derived_from": null,
+      "image_id": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+      "kind": "upstream base (pinned by digest, upstream and lock)",
+      "layers": 13,
+      "name": "postgres-base",
+      "os_arch": "linux/amd64",
+      "ref": "postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+      "repo_digests": [
+        "postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+      ],
+      "sbom": "sbom/postgres-base.spdx.json.gz",
+      "sbom_summary": {
+        "by_ecosystem": {
+          "deb": 145,
+          "golang": 4,
+          "oci": 1
+        },
+        "licenses_distinct": 88,
+        "licenses_noassertion": 4,
+        "licenses_top": {
+          "BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND LicenseRef-BSLA AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND ISC AND LicenseRef-LGPL AND LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-public-domain": 9,
+          "BSD-2-Clause AND LicenseRef-BSD-3-clause-Berkeley AND LicenseRef-BSD-3-clause-Carnegie AND LicenseRef-BSD-3-clause-Oracle AND LicenseRef-BSD-3-clause-WIDE AND LicenseRef-BSD-like-Spencer AND BSL-1.0 AND LicenseRef-CORE-MATH AND LicenseRef-Carnegie AND LicenseRef-DEC AND FSFAP AND GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-GPL-2--with-link-exception AND GPL-3.0-only AND GPL-3.0-or-later AND LicenseRef-IBM AND ISC AND LicenseRef-Inner-Net AND LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LicenseRef-LGPL-2.1--with-link-exception AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-MIT-like-Lord AND LicenseRef-PCRE AND SunPro AND Unicode-DFS-2016 AND LicenseRef-Univ-Coimbra AND LicenseRef-public-domain": 4,
+          "BSD-3-Clause AND CC0-1.0 AND LicenseRef-Expat AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-RFC-Reference AND LicenseRef-TinySCHEME AND LicenseRef-permissive": 7,
+          "BSD-3-Clause AND LicenseRef-BSD-tcp-wrappers AND Beerware AND GPL-1.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.0-only AND LGPL-2.0-or-later AND LicenseRef-public-domain": 4,
+          "BSD-3-Clause AND LicenseRef-MIT-X11 AND X11": 4,
+          "CC0-1.0 AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LicenseRef-public-domain": 4,
+          "GPL-2.0-only": 3,
+          "GPL-2.0-only AND GPL-2.0-or-later": 3,
+          "LicenseRef-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79": 3,
+          "LicenseRef-936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816": 4,
+          "LicenseRef-Artistic AND Artistic-2.0 AND Artistic-dist AND BSD-3-Clause AND LicenseRef-BSD-3-clause-GENERIC AND LicenseRef-BSD-3-clause-with-weird-numbering AND LicenseRef-BSD-4-clause-POWERDOG AND LicenseRef-BZIP AND LicenseRef-DONT-CHANGE-THE-GPL AND LicenseRef-Expat AND FSFAP AND GPL-1.0-only AND GPL-1.0-or-later AND GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-GPL-3--WITH-BISON-EXCEPTION AND LGPL-2.1-only AND LicenseRef-REGCOMP AND LicenseRef-REGCOMP- AND LicenseRef-SDBM-PUBLIC-DOMAIN AND LicenseRef-TEXT-TABS AND LicenseRef-Unicode AND Zlib": 4,
+          "NOASSERTION": 4
+        },
+        "packages": 150
+      },
+      "scan": {
+        "by_severity": {
+          "Critical": 4,
+          "High": 157,
+          "Low": 41,
+          "Medium": 142,
+          "Negligible": 116,
+          "Unknown": 5
+        },
+        "critical": [
+          {
+            "fix": [],
+            "id": "CVE-2026-6653",
+            "package": "libxml2",
+            "type": "deb",
+            "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3"
+          },
+          {
+            "fix": [
+              "1.24.13",
+              "1.25.7",
+              "1.26.0-rc.3"
+            ],
+            "id": "GO-2026-4337",
+            "package": "stdlib",
+            "type": "go-module",
+            "version": "go1.24.6"
+          },
+          {
+            "fix": [
+              "1.26.9",
+              "1.27.2"
+            ],
+            "id": "GO-2026-6604",
+            "package": "stdlib",
+            "type": "go-module",
+            "version": "go1.24.6"
+          },
+          {
+            "fix": [
+              "1.26.9"
+            ],
+            "id": "GO-2026-6612",
+            "package": "stdlib",
+            "type": "go-module",
+            "version": "go1.24.6"
+          }
+        ],
+        "fixable_by_severity": {
+          "Critical": 3,
+          "High": 67,
+          "Low": 12,
+          "Medium": 54,
+          "Negligible": 0,
+          "Unknown": 5
+        },
+        "grype_db_built": "2026-12-11T06:24:32Z"
+      },
+      "size_bytes": 661073199
+    },
+    {
+      "derived_from": null,
+      "image_id": "sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e",
+      "kind": "upstream image, used as is (pinned by digest, lock)",
+      "layers": 37,
+      "name": "hapi",
+      "os_arch": "linux/amd64",
+      "ref": "hapiproject/hapi:v8.12.0-2@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e",
+      "repo_digests": [
+        "hapiproject/hapi@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e"
+      ],
+      "sbom": "sbom/hapi.spdx.json.gz",
+      "sbom_summary": {
+        "by_ecosystem": {
+          "deb": 25,
+          "maven": 402,
+          "oci": 1
+        },
+        "licenses_distinct": 54,
+        "licenses_noassertion": 123,
+        "licenses_top": {
+          "(EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0)": 6,
+          "Apache-2.0": 166,
+          "Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ICU AND MIT": 10,
+          "Apache-2.0 AND BSD-3-Clause": 15,
+          "BSD-3-Clause": 10,
+          "LicenseRef--Apache-2.0-": 4,
+          "LicenseRef-Apache-2.0": 7,
+          "LicenseRef-Apache-License--Version-2.0": 8,
+          "LicenseRef-MIT-License": 5,
+          "LicenseRef-cbe57001c861adfae59886f1b9d5cb5a1d7872e31d8b7e758878ea749b286425": 4,
+          "MIT": 9,
+          "NOASSERTION": 123
+        },
+        "packages": 428
+      },
+      "scan": {
+        "by_severity": {
+          "Critical": 11,
+          "High": 68,
+          "Low": 18,
+          "Medium": 55,
+          "Negligible": 21,
+          "Unknown": 1
+        },
+        "critical": [
+          {
+            "fix": [
+              "1.1.0-2+deb13u1"
+            ],
+            "id": "CVE-2026-111497",
+            "package": "libbrotli1",
+            "type": "deb",
+            "version": "1.1.0-2+b7"
+          },
+          {
+            "fix": [
+              "2.26.1"
+            ],
+            "id": "GHSA-xw7x-h9fj-p2c7",
+            "package": "opentelemetry-javaagent",
+            "type": "java-archive",
+            "version": "2.24.0"
+          },
+          {
+            "fix": [],
+            "id": "GHSA-j9f9-w8pj-32f8",
+            "package": "spring-webmvc",
+            "type": "java-archive",
+            "version": "6.2.19"
+          },
+          {
+            "fix": [],
+            "id": "GHSA-pc63-qcmh-9cmg",
+            "package": "spring-webmvc",
+            "type": "java-archive",
+            "version": "6.2.19"
+          },
+          {
+            "fix": [
+              "9.0.123",
+              "10.1.61",
+              "11.0.27"
+            ],
+            "id": "CVE-2026-101296",
+            "package": "tomcat-embed-core",
+            "type": "java-archive",
+            "version": "10.1.59"
+          },
+          {
+            "fix": [
+              "9.0.123",
+              "10.1.61",
+              "11.0.27"
+            ],
+            "id": "CVE-2026-101356",
+            "package": "tomcat-embed-core",
+            "type": "java-archive",
+            "version": "10.1.59"
+          },
+          {
+            "fix": [
+              "9.0.124",
+              "10.1.62",
+              "11.0.29"
+            ],
+            "id": "CVE-2026-116561",
+            "package": "tomcat-embed-core",
+            "type": "java-archive",
+            "version": "10.1.59"
+          },
+          {
+            "fix": [
+              "9.0.0-M0",
+              "9.0.124",
+              "10.1.62",
+              "11.0.29"
+            ],
+            "id": "CVE-2026-118028",
+            "package": "tomcat-embed-core",
+            "type": "java-archive",
+            "version": "10.1.59"
+          },
+          {
+            "fix": [
+              "9.0.122",
+              "10.1.60",
+              "11.0.26"
+            ],
+            "id": "CVE-2026-86248",
+            "package": "tomcat-embed-core",
+            "type": "java-archive",
+            "version": "10.1.59"
+          },
+          {
+            "fix": [
+              "9.0.122",
+              "10.1.60",
+              "11.0.26"
+            ],
+            "id": "CVE-2026-86350",
+            "package": "tomcat-embed-core",
+            "type": "java-archive",
+            "version": "10.1.59"
+          },
+          {
+            "fix": [
+              "9.0.122",
+              "10.1.60",
+              "11.0.26"
+            ],
+            "id": "CVE-2026-76183",
+            "package": "tomcat-embed-websocket",
+            "type": "java-archive",
+            "version": "10.1.59"
+          }
+        ],
+        "fixable_by_severity": {
+          "Critical": 9,
+          "High": 47,
+          "Low": 13,
+          "Medium": 37,
+          "Negligible": 0,
+          "Unknown": 1
+        },
+        "grype_db_built": "2026-12-11T06:24:32Z"
+      },
+      "size_bytes": 1055992163
+    },
+    {
+      "derived_from": "postgres-base",
+      "image_id": "sha256:fd6a200eb499a4b8e551e16d2e330413fd31aa38c834c3795abdefb7a1f1fa9a",
+      "kind": "upstream Dockerfile, unchanged",
+      "layers": 14,
+      "name": "legacy-db",
+      "os_arch": "linux/amd64",
+      "ref": "pdrgcp/legacy-db:0.3.0-local",
+      "repo_digests": [
+        "pdrgcp/legacy-db@sha256:fd6a200eb499a4b8e551e16d2e330413fd31aa38c834c3795abdefb7a1f1fa9a"
+      ],
+      "sbom": "sbom/legacy-db.spdx.json.gz",
+      "sbom_summary": {
+        "by_ecosystem": {
+          "deb": 146,
+          "golang": 4,
+          "oci": 1
+        },
+        "licenses_distinct": 88,
+        "licenses_noassertion": 4,
+        "licenses_top": {
+          "BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND LicenseRef-BSLA AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND ISC AND LicenseRef-LGPL AND LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-public-domain": 9,
+          "BSD-2-Clause AND LicenseRef-BSD-3-clause-Berkeley AND LicenseRef-BSD-3-clause-Carnegie AND LicenseRef-BSD-3-clause-Oracle AND LicenseRef-BSD-3-clause-WIDE AND LicenseRef-BSD-like-Spencer AND BSL-1.0 AND LicenseRef-CORE-MATH AND LicenseRef-Carnegie AND LicenseRef-DEC AND FSFAP AND GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-GPL-2--with-link-exception AND GPL-3.0-only AND GPL-3.0-or-later AND LicenseRef-IBM AND ISC AND LicenseRef-Inner-Net AND LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LicenseRef-LGPL-2.1--with-link-exception AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-MIT-like-Lord AND LicenseRef-PCRE AND SunPro AND Unicode-DFS-2016 AND LicenseRef-Univ-Coimbra AND LicenseRef-public-domain": 4,
+          "BSD-3-Clause": 4,
+          "BSD-3-Clause AND CC0-1.0 AND LicenseRef-Expat AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-RFC-Reference AND LicenseRef-TinySCHEME AND LicenseRef-permissive": 7,
+          "BSD-3-Clause AND LicenseRef-BSD-tcp-wrappers AND Beerware AND GPL-1.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.0-only AND LGPL-2.0-or-later AND LicenseRef-public-domain": 4,
+          "BSD-3-Clause AND LicenseRef-MIT-X11 AND X11": 4,
+          "CC0-1.0 AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LicenseRef-public-domain": 4,
+          "GPL-2.0-only AND GPL-2.0-or-later": 3,
+          "LicenseRef-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79": 3,
+          "LicenseRef-936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816": 4,
+          "LicenseRef-Artistic AND Artistic-2.0 AND Artistic-dist AND BSD-3-Clause AND LicenseRef-BSD-3-clause-GENERIC AND LicenseRef-BSD-3-clause-with-weird-numbering AND LicenseRef-BSD-4-clause-POWERDOG AND LicenseRef-BZIP AND LicenseRef-DONT-CHANGE-THE-GPL AND LicenseRef-Expat AND FSFAP AND GPL-1.0-only AND GPL-1.0-or-later AND GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-GPL-3--WITH-BISON-EXCEPTION AND LGPL-2.1-only AND LicenseRef-REGCOMP AND LicenseRef-REGCOMP- AND LicenseRef-SDBM-PUBLIC-DOMAIN AND LicenseRef-TEXT-TABS AND LicenseRef-Unicode AND Zlib": 4,
+          "NOASSERTION": 4
+        },
+        "packages": 151
+      },
+      "scan": {
+        "by_severity": {
+          "Critical": 4,
+          "High": 157,
+          "Low": 41,
+          "Medium": 142,
+          "Negligible": 116,
+          "Unknown": 5
+        },
+        "critical": [
+          {
+            "fix": [],
+            "id": "CVE-2026-6653",
+            "package": "libxml2",
+            "type": "deb",
+            "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3"
+          },
+          {
+            "fix": [
+              "1.24.13",
+              "1.25.7",
+              "1.26.0-rc.3"
+            ],
+            "id": "GO-2026-4337",
+            "package": "stdlib",
+            "type": "go-module",
+            "version": "go1.24.6"
+          },
+          {
+            "fix": [
+              "1.26.9",
+              "1.27.2"
+            ],
+            "id": "GO-2026-6604",
+            "package": "stdlib",
+            "type": "go-module",
+            "version": "go1.24.6"
+          },
+          {
+            "fix": [
+              "1.26.9"
+            ],
+            "id": "GO-2026-6612",
+            "package": "stdlib",
+            "type": "go-module",
+            "version": "go1.24.6"
+          }
+        ],
+        "fixable_by_severity": {
+          "Critical": 3,
+          "High": 67,
+          "Low": 12,
+          "Medium": 54,
+          "Negligible": 0,
+          "Unknown": 5
+        },
+        "grype_db_built": "2026-12-11T06:24:32Z"
+      },
+      "size_bytes": 661838906
+    },
+    {
+      "derived_from": null,
+      "image_id": "sha256:051b120ca619f1020812c13b16fb9c07675d860cf0caef3f2c926f144afda99d",
+      "kind": "upstream Dockerfile, unchanged (its FROM python:3.12-slim is by tag upstream)",
+      "layers": 5,
+      "name": "fhir-python-upstream",
+      "os_arch": "linux/amd64",
+      "ref": "pdrgcp/fhir-python-upstream:0.3.0-local",
+      "repo_digests": [
+        "pdrgcp/fhir-python-upstream@sha256:051b120ca619f1020812c13b16fb9c07675d860cf0caef3f2c926f144afda99d"
+      ],
+      "sbom": "sbom/fhir-python-upstream.spdx.json.gz",
+      "sbom_summary": {
+        "by_ecosystem": {
+          "deb": 87,
+          "generic": 1,
+          "oci": 1,
+          "other": 6,
+          "pypi": 8
+        },
+        "licenses_distinct": 63,
+        "licenses_noassertion": 8,
+        "licenses_top": {
+          "Apache-2.0 AND LicenseRef-Artistic AND GPL-1.0-only AND GPL-1.0-or-later": 3,
+          "BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND LicenseRef-BSLA AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND ISC AND LicenseRef-LGPL AND LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-public-domain": 9,
+          "BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later": 2,
+          "BSD-3-Clause AND LicenseRef-BSD-tcp-wrappers AND Beerware AND GPL-1.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.0-only AND LGPL-2.0-or-later AND LicenseRef-public-domain": 4,
+          "BSD-3-Clause AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND curl": 2,
+          "BSD-3-Clause AND LicenseRef-MIT-X11 AND X11": 4,
+          "GPL-1.0-only AND GPL-2.0-only AND LGPL-2.1-only": 2,
+          "GPL-2.0-only": 2,
+          "GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-only": 2,
+          "GPL-2.0-only AND LicenseRef-public-domain": 2,
+          "LicenseRef-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79": 3,
+          "NOASSERTION": 8
+        },
+        "packages": 103
+      },
+      "scan": {
+        "by_severity": {
+          "Critical": 0,
+          "High": 94,
+          "Low": 23,
+          "Medium": 109,
+          "Negligible": 55,
+          "Unknown": 0
+        },
+        "critical": [],
+        "fixable_by_severity": {
+          "Critical": 0,
+          "High": 36,
+          "Low": 14,
+          "Medium": 56,
+          "Negligible": 2,
+          "Unknown": 0
+        },
+        "grype_db_built": "2026-12-11T06:24:32Z"
+      },
+      "size_bytes": 243141546
+    },
+    {
+      "derived_from": "fhir-python-upstream",
+      "image_id": "sha256:4098c64ff757e919e2ae09a96691a02f9dc20c6a358bfe4e7bcf1df5db645ad7",
+      "kind": "derived: upstream gateway/auth code copied in",
+      "layers": 7,
+      "name": "api",
+      "os_arch": "linux/amd64",
+      "ref": "pdrgcp/api:0.3.0-local",
+      "repo_digests": [
+        "pdrgcp/api@sha256:4098c64ff757e919e2ae09a96691a02f9dc20c6a358bfe4e7bcf1df5db645ad7"
+      ],
+      "sbom": "sbom/api.spdx.json.gz",
+      "sbom_summary": {
+        "by_ecosystem": {
+          "deb": 87,
+          "generic": 1,
+          "oci": 1,
+          "other": 6,
+          "pypi": 8
+        },
+        "licenses_distinct": 63,
+        "licenses_noassertion": 8,
+        "licenses_top": {
+          "Apache-2.0 AND LicenseRef-Artistic AND GPL-1.0-only AND GPL-1.0-or-later": 3,
+          "BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND LicenseRef-BSLA AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND ISC AND LicenseRef-LGPL AND LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-public-domain": 9,
+          "BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later": 2,
+          "BSD-3-Clause AND LicenseRef-BSD-tcp-wrappers AND Beerware AND GPL-1.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.0-only AND LGPL-2.0-or-later AND LicenseRef-public-domain": 4,
+          "BSD-3-Clause AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND curl": 2,
+          "BSD-3-Clause AND LicenseRef-MIT-X11 AND X11": 4,
+          "GPL-1.0-only AND GPL-2.0-only AND LGPL-2.1-only": 2,
+          "GPL-2.0-only": 2,
+          "GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-only": 2,
+          "GPL-2.0-only AND LicenseRef-public-domain": 2,
+          "LicenseRef-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79": 3,
+          "NOASSERTION": 8
+        },
+        "packages": 103
+      },
+      "scan": {
+        "by_severity": {
+          "Critical": 0,
+          "High": 94,
+          "Low": 23,
+          "Medium": 109,
+          "Negligible": 55,
+          "Unknown": 0
+        },
+        "critical": [],
+        "fixable_by_severity": {
+          "Critical": 0,
+          "High": 36,
+          "Low": 14,
+          "Medium": 56,
+          "Negligible": 2,
+          "Unknown": 0
+        },
+        "grype_db_built": "2026-12-11T06:24:32Z"
+      },
+      "size_bytes": 243480414
+    },
+    {
+      "derived_from": "python-base",
+      "image_id": "sha256:97a059d6a81a976dc027894603877a399fdb723cc3bdb6477485371b724a4a1b",
+      "kind": "derived: upstream checkout, requirements, pdr-step (no Java, no Synthea)",
+      "layers": 13,
+      "name": "pipeline",
+      "os_arch": "linux/amd64",
+      "ref": "pdrgcp/pipeline:0.3.0-local",
+      "repo_digests": [
+        "pdrgcp/pipeline@sha256:97a059d6a81a976dc027894603877a399fdb723cc3bdb6477485371b724a4a1b"
+      ],
+      "sbom": "sbom/pipeline.spdx.json.gz",
+      "sbom_summary": {
+        "by_ecosystem": {
+          "deb": 88,
+          "generic": 1,
+          "maven": 6,
+          "oci": 1,
+          "other": 6,
+          "pypi": 69
+        },
+        "licenses_distinct": 71,
+        "licenses_noassertion": 13,
+        "licenses_top": {
+          "Apache-2.0": 16,
+          "Apache-2.0 AND LicenseRef-Artistic AND GPL-1.0-only AND GPL-1.0-or-later": 3,
+          "BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND LicenseRef-BSLA AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND ISC AND LicenseRef-LGPL AND LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-public-domain": 9,
+          "BSD-3-Clause": 11,
+          "BSD-3-Clause AND LicenseRef-BSD-tcp-wrappers AND Beerware AND GPL-1.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.0-only AND LGPL-2.0-or-later AND LicenseRef-public-domain": 4,
+          "BSD-3-Clause AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND curl": 2,
+          "BSD-3-Clause AND LicenseRef-MIT-X11 AND X11": 4,
+          "GPL-2.0-only AND LicenseRef-public-domain": 2,
+          "LicenseRef-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79": 3,
+          "MIT": 29,
+          "MPL-2.0": 2,
+          "NOASSERTION": 13
+        },
+        "packages": 171
+      },
+      "scan": {
+        "by_severity": {
+          "Critical": 0,
+          "High": 89,
+          "Low": 17,
+          "Medium": 91,
+          "Negligible": 55,
+          "Unknown": 0
+        },
+        "critical": [],
+        "fixable_by_severity": {
+          "Critical": 0,
+          "High": 31,
+          "Low": 8,
+          "Medium": 38,
+          "Negligible": 2,
+          "Unknown": 0
+        },
+        "grype_db_built": "2026-12-11T06:24:32Z"
+      },
+      "size_bytes": 1002000399
+    },
+    {
+      "derived_from": "pipeline",
+      "image_id": "sha256:ec612c6d83f1c693f997d3d4eca955bbe782502a6ac6ad9498e4d3e4c58d8e01",
+      "kind": "derived: pipeline + Java + Synthea jar (data generation only)",
+      "layers": 15,
+      "name": "generator",
+      "os_arch": "linux/amd64",
+      "ref": "pdrgcp/generator:0.3.0-local",
+      "repo_digests": [
+        "pdrgcp/generator@sha256:ec612c6d83f1c693f997d3d4eca955bbe782502a6ac6ad9498e4d3e4c58d8e01"
+      ],
+      "sbom": "sbom/generator.spdx.json.gz",
+      "sbom_summary": {
+        "by_ecosystem": {
+          "deb": 96,
+          "generic": 1,
+          "maven": 119,
+          "oci": 1,
+          "other": 6,
+          "pypi": 69
+        },
+        "licenses_distinct": 93,
+        "licenses_noassertion": 96,
+        "licenses_top": {
+          "Apache-2.0": 17,
+          "Apache-2.0 AND LicenseRef-Artistic AND GPL-1.0-only AND GPL-1.0-or-later": 3,
+          "BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND LicenseRef-BSLA AND LicenseRef-Expat AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND ISC AND LicenseRef-LGPL AND LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-public-domain": 9,
+          "BSD-3-Clause": 11,
+          "BSD-3-Clause AND LicenseRef-BSD-tcp-wrappers AND Beerware AND GPL-1.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.0-only AND LGPL-2.0-or-later AND LicenseRef-public-domain": 4,
+          "BSD-3-Clause AND LicenseRef-MIT-X11 AND X11": 4,
+          "LicenseRef-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79": 3,
+          "LicenseRef-Apache-License--Version-2.0": 3,
+          "LicenseRef-The-Apache-Software-License--Version-2.0": 10,
+          "MIT": 30,
+          "MPL-2.0": 3,
+          "NOASSERTION": 96
+        },
+        "packages": 292
+      },
+      "scan": {
+        "by_severity": {
+          "Critical": 17,
+          "High": 159,
+          "Low": 18,
+          "Medium": 109,
+          "Negligible": 60,
+          "Unknown": 0
+        },
+        "critical": [
+          {
+            "fix": [
+              "1.10.0"
+            ],
+            "id": "GHSA-599f-7c49-w659",
+            "package": "commons-text",
+            "type": "java-archive",
+            "version": "1.9"
+          },
+          {
+            "fix": [
+              "5.6.92"
+            ],
+            "id": "GHSA-jqh6-9574-5x22",
+            "package": "org.hl7.fhir.convertors",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "6.9.0"
+            ],
+            "id": "GHSA-p7m9-v2cm-2h7m",
+            "package": "org.hl7.fhir.convertors",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "6.9.0"
+            ],
+            "id": "GHSA-p7m9-v2cm-2h7m",
+            "package": "org.hl7.fhir.dstu2",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "6.9.0"
+            ],
+            "id": "GHSA-p7m9-v2cm-2h7m",
+            "package": "org.hl7.fhir.dstu2016may",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "6.9.0"
+            ],
+            "id": "GHSA-p7m9-v2cm-2h7m",
+            "package": "org.hl7.fhir.dstu3",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "6.9.0"
+            ],
+            "id": "GHSA-p7m9-v2cm-2h7m",
+            "package": "org.hl7.fhir.r4",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "5.6.92"
+            ],
+            "id": "GHSA-jqh6-9574-5x22",
+            "package": "org.hl7.fhir.r4b",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "6.9.0"
+            ],
+            "id": "GHSA-p7m9-v2cm-2h7m",
+            "package": "org.hl7.fhir.r4b",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "5.6.92"
+            ],
+            "id": "GHSA-jqh6-9574-5x22",
+            "package": "org.hl7.fhir.r5",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "6.9.0"
+            ],
+            "id": "GHSA-p7m9-v2cm-2h7m",
+            "package": "org.hl7.fhir.r5",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "6.9.10"
+            ],
+            "id": "GHSA-2f55-g35j-5jmf",
+            "package": "org.hl7.fhir.utilities",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "5.6.92"
+            ],
+            "id": "GHSA-jqh6-9574-5x22",
+            "package": "org.hl7.fhir.utilities",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "6.9.0"
+            ],
+            "id": "GHSA-p7m9-v2cm-2h7m",
+            "package": "org.hl7.fhir.utilities",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "5.6.92"
+            ],
+            "id": "GHSA-jqh6-9574-5x22",
+            "package": "org.hl7.fhir.validation",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "6.9.0"
+            ],
+            "id": "GHSA-p7m9-v2cm-2h7m",
+            "package": "org.hl7.fhir.validation",
+            "type": "java-archive",
+            "version": "5.6.36"
+          },
+          {
+            "fix": [
+              "6.9.4"
+            ],
+            "id": "GHSA-vr79-8m62-wh98",
+            "package": "org.hl7.fhir.validation",
+            "type": "java-archive",
+            "version": "5.6.36"
+          }
+        ],
+        "fixable_by_severity": {
+          "Critical": 17,
+          "High": 101,
+          "Low": 9,
+          "Medium": 56,
+          "Negligible": 2,
+          "Unknown": 0
+        },
+        "grype_db_built": "2026-12-11T06:24:32Z"
+      },
+      "size_bytes": 1672530544
+    }
+  ],
+  "schema_version": 1,
+  "tools": {
+    "grype": "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c",
+    "syft": "anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+  },
+  "upstream": {
+    "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+    "export": "git archive of the pinned commit; its root .dockerignore removed from the export (derived images' named context)"
+  }
+}

@@ -25,8 +25,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.13"
-      - name: Dependencies (pinned)
-        run: python -m pip install --disable-pip-version-check -r tools/requirements-dev.txt
+      - name: Dependencies (hash-locked)
+        run: python -m pip install --disable-pip-version-check --require-hashes -r tools/requirements/dev.txt
       - name: Unit tests (lease, cleanup, watchdog, IAM, WIF, cost, checks)
         run: python -m unittest discover -s tests -v
       - name: Repository, provenance, IAM, Terraform policy and workflow checks
@@ -51,9 +51,29 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.13"
-      - name: Pinned toolchain (checksums verified)
+      - name: Pinned toolchain (checksums verified; Checkov is installed by its own job)
+        env:
+          PDR_CHECKOV: separate
         run: tools/terraform/install.sh
-      - name: fmt, validate without backend, tests with mock providers, TFLint, Checkov, mutations
+      - name: fmt, validate without backend, tests with mock providers, TFLint, mutations
         env:
           GITHUB_TOKEN: ${{ github.token }}  # read-only, rate limit of tflint --init only
+          PDR_CHECKOV: separate
         run: tools/terraform/check.sh --mutations
+
+  checkov:
+    # SD-02: Checkov's pinned asteval has advisories. Own job: no token in the step environment,
+    # read-only contents, no secrets, no id-token; hash-locked install; scan without network.
+    # The job token has no scope at all (the repository is public: checkout needs none).
+    permissions: {}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Checkov (hash-locked, isolated, every skip justified inline)
+        run: tools/terraform/checkov-isolated.sh

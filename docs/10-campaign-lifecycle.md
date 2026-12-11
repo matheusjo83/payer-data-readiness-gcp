@@ -43,6 +43,75 @@ needs registry + state + labels to agree (document 07).
 | Partial destroy | Registry stays `destroying`; next cleanup run resumes idempotently |
 | Audit fails | Status `audit-incomplete`; never `audited-clean` |
 
+### 2.1 Pipeline step retries and ambiguous outcomes (fourth brief §6)
+
+Documentary facts [D] (pages read 2026-12-11; Workflows connectors overview, `jobs.run` connector
+reference, `http.default_retry_predicate_non_idempotent`, Cloud Run v2 `jobs.run` and
+`jobs.executions.list` references, AIP-194):
+
+- Connectors apply a non-idempotent retry policy to POST: they retry 429, 503 and
+  `ConnectionFailedError` themselves; the `jobs.run` connector raises `HttpError` for ≥ 400
+  "excluding 429 and 503". The idempotent default (`http.default_retry_predicate`) also retries
+  502, 504, `ConnectionError` and `TimeoutError`.
+- `RunJobRequest` has `validateOnly`, `etag` (the job's fingerprint, not a request id) and
+  `overrides`: **no idempotency key or request id**. `executions.list` has `pageSize`,
+  `pageToken`, `showDeleted`: **no filter**.
+- AIP-194: `RESOURCE_EXHAUSTED` (429) "should not be automatically retried"; it says nothing about
+  whether a side effect happened. **No page found states that a 429 or 503 from `jobs.run` means no
+  execution was created**; that the connector retries them suggests Google treats them as safe,
+  which is an inference [H], not a guarantee.
+- Residual outside this project's control: the connector's own retry of a 503 that had in fact
+  been accepted would create a second execution that the workflow never sees as an error.
+
+Design (`infra/workflows/pipeline.yaml`):
+
+| Element | Behaviour |
+|---|---|
+| Intent id | `PDR_INTENT_ID = <campaign run>/<job>` in `overrides.containerOverrides[].env` (the runtime SA already has `run.jobs.runWithOverrides`) |
+| Before each step | list the job's executions; one with the intent that succeeded → adopted, not re-run; any other match (running, failed, several) or more than one page → stop `needs_reconciliation` |
+| Workflow-level retry | **none**; the step is invoked at most once per workflow execution |
+| Ran and failed (`OperationError`) | `failed` |
+| Refused before start (400, 401, 403, 404) | `rejected` [H: a 4xx creates nothing] |
+| 429, 5xx, `ConnectionError`, `TimeoutError`, response without name | reconcile from the listing: exactly one succeeded execution → continue; none, running, failed, several → stop `needs_reconciliation` |
+| After each step | the same listing: anything but exactly one succeeded execution (a duplicate from the connector's retry included) stops the sequence |
+| Listing unavailable | the workflow fails; nothing is started |
+| Orchestrator restart (new workflow execution, same campaign run) | finished steps adopted, a running one stops the sequence |
+
+`needs_reconciliation` is never followed by an automatic re-run: the controller (or the owner)
+decides from the listing (wait, cancel the extra execution, or re-run with a new campaign run id).
+Absence in the listing is not proof that nothing was created (eventual consistency [H]); a 429 or
+any ambiguous outcome with nothing listed still stops.
+
+| Case | Shown by | Level |
+|---|---|---|
+| 400/403/404, 429, 500/502/503/504 after start, 500 with nothing created, connection lost before/after start, timeout, accepted and still running, no id returned, duplicate, orchestrator restart (finished and running), other campaign run, listing unavailable, second page | `tests/test_workflows_harness.py` (19 tests) | simulation of documented semantics |
+| Real error shapes (`tags`, `code`), `Execution.template` carrying the overrides, `succeededCount`/`taskCount` semantics, listing consistency, connector internals | — | **hypothesis until an authenticated spike (G-10/G-13)** |
+
+### 2.2 Duplicate executions: prevention in the step itself (fifth brief §8)
+
+The reconciliation above **detects** a duplicate after the fact; it does not stop a second
+execution created by the connector's own retry from running the step's side effects. Prevention
+at the application level is the **step claim** (`runtime/pdr_step/claim.py`, offline):
+
+| Question (brief §8) | Answer |
+|---|---|
+| Unique id per execution | `CLOUD_RUN_EXECUTION` (set by Cloud Run [D]) or `PDR_EXECUTION_ID`, recorded in the result and the claim |
+| Unique id per step | `PDR_INTENT_ID = <campaign run>/<job>` (already passed by the workflow) |
+| Persistent record and atomic right to run | `claims/<intent>.json` created with a create-only condition (GCS `ifGenerationMatch=0`, Firestore `exists=false`, local `O_EXCL`): exactly one execution wins |
+| Deduplication | every other execution of the same intent runs nothing, exits **4 (duplicate)** and writes `<step>.duplicate-<execution>.json`; the winner's result file is never replaced |
+| Completion state | the winner writes `succeeded`/`failed`/`refused` into the claim, conditional on its own generation |
+| Interrupted execution | a claim left `running` is never taken over: a later execution exits `duplicate` with `needs_reconciliation` (no automatic re-run, A-07) |
+| Side effects and partial completion | upstream steps are not transactional; an execution that dies after its effects and before recording the outcome leaves `running` → reconciliation inspects the data (upstream's own checks: `cdc-reconcile`, API checks) |
+| Cap reached (T1, doc 06) | `PDR_STOP_NEW_AFTER` (UTC, set by the workflow to cap − 0.5 h): after it no step starts, exit **5 (past cut-off)**, whether or not the campaign holds its lease; an unreadable value refuses too (fifth brief §4) |
+| Two executions starting simultaneously | tested: two threads, one runs (`make` called once), the other exits 4 (`tests/test_pdr_step.py`); over the lease store protocol as well |
+
+Limits: the claim prevents duplicates only among executions sharing the claim store and the intent
+id; it is **not exactly-once** (a crash between effect and record is possible; an execution that
+never reaches the claim write is not counted); the claim store must be reachable (an unreachable
+store fails the step, never runs it unclaimed — to wire with the GCS backend when the pipeline
+image runs on GCP, G-10/G-13). Whether two executions of the same Cloud Run job really start after
+a connector retry is **not observed** (needs an authenticated run; not part of G-08).
+
 ## 3. Lease (mutual exclusion of campaign, cleanup and watchdog)
 
 Object `leases/<deployment_id>.json` in the control project's state bucket.

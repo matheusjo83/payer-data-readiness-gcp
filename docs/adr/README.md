@@ -18,4 +18,4 @@ validations still required). Acceptance never authorizes a GCP action: gates do.
 | [0010](0010-no-organization.md) | Design for an account without an organization | accepted (Q-03) |
 | [0011](0011-reuse-with-provenance.md) | Reuse of cloud-neutral AWS components, with provenance | accepted (Q-05) |
 | [0012](0012-budget-governance.md) | Cumulative budget, campaign limits and incident rule | accepted (Q-07, Q-08) |
-| [0013](0013-lease-store.md) | Lease store: GCS kept (fail-closed on deletion), Firestore evaluated (S-04) | proposed (decide at G-08) |
+| [0013](0013-lease-store.md) | Lease store: hybrid — Firestore lease, GCS create-only genesis records (doc 26); GCS-only lease kept as reference | accepted as direction (A-09); implementation offline, real validation pending |

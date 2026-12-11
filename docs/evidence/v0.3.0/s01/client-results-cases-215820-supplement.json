@@ -1,0 +1,458 @@
+{
+  "negatives": {
+    "duckdb": "1.5.6",
+    "http_log": {
+      "authorization_header_lines": 11,
+      "bytes": 19908,
+      "token_found": true
+    },
+    "steps": [
+      {
+        "name": "reader-6",
+        "ok": true,
+        "op": "secret",
+        "s": 0.0,
+        "start": 1797028797.868
+      },
+      {
+        "name": "reader_reads",
+        "nrows": 1,
+        "ok": true,
+        "op": "sql",
+        "rows": [
+          [
+            "100000"
+          ]
+        ],
+        "s": 0.97,
+        "start": 1797028797.869
+      },
+      {
+        "error": "HTTP Error: Unable to connect to URL gs://<spike-bucket>/s01/215820/neg/reader.parquet: Forbidden (HTTP code 403)\n\nAccessDenied: Access denied.",
+        "error_class": "HTTPException",
+        "name": "reader_writes",
+        "ok": false,
+        "op": "sql",
+        "s": 1.31,
+        "start": 1797028798.834,
+        "token_in_error": false
+      },
+      {
+        "name": "nc0",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028800.147
+      },
+      {
+        "name": "nc1",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028800.148
+      },
+      {
+        "name": "nc2",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028800.149
+      },
+      {
+        "name": "denied-7",
+        "ok": true,
+        "op": "secret",
+        "s": 0.0,
+        "start": 1797028800.149
+      },
+      {
+        "error": "HTTP Error: HTTP error on 'https://storage.googleapis.com/<spike-bucket>/s01/215820/basic/t.parquet' (HTTP 403 Forbidden)\n\nAuthentication Failure - GCS authentication failed.\n* Bearer token was provided but authentication failed.\n* Ensure your OAuth2 token is valid and not expired.\n\nAuthentication Failure - GCS authentication failed.\n* Bearer token was provided but authentication failed.\n* En",
+        "error_class": "HTTPException",
+        "name": "denied_reads",
+        "ok": false,
+        "op": "sql",
+        "s": 1.15,
+        "start": 1797028800.15,
+        "token_in_error": false
+      },
+      {
+        "name": "invalid-0",
+        "ok": true,
+        "op": "secret",
+        "s": 0.0,
+        "start": 1797028801.298
+      },
+      {
+        "error": "HTTP Error: HTTP GET error reading 'https://storage.googleapis.com/<spike-bucket>/s01/215820/basic/t.parquet' in region '' (HTTP 401 Unauthorized)\n\nAuthenticationRequired: Authentication required.",
+        "error_class": "HTTPException",
+        "name": "invalid_reads",
+        "ok": false,
+        "op": "sql",
+        "s": 0.63,
+        "start": 1797028801.299,
+        "token_in_error": false
+      },
+      {
+        "name": "writer-8",
+        "ok": true,
+        "op": "secret",
+        "s": 0.0,
+        "start": 1797028801.926
+      },
+      {
+        "name": "revoked_reads",
+        "nrows": 1,
+        "ok": true,
+        "op": "sql",
+        "rows": [
+          [
+            "100000"
+          ]
+        ],
+        "s": 1.29,
+        "start": 1797028801.927
+      }
+    ],
+    "token_in_client_output": false
+  },
+  "new-connection": {
+    "duckdb": "1.5.6",
+    "http_log": {
+      "authorization_header_lines": 0,
+      "bytes": 0,
+      "token_found": false
+    },
+    "steps": [
+      {
+        "name": "writer-5",
+        "ok": true,
+        "op": "secret",
+        "s": 0.0,
+        "start": 1797028792.541
+      },
+      {
+        "name": "attach",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.02,
+        "start": 1797028792.541
+      },
+      {
+        "error": "Catalog Error: Table with name claims does not exist!\nDid you mean \"information_schema.columns\"?\n\nLINE 1: SELECT count(*), count(DISTINCT id) FROM lake.claims\n                                                 ^",
+        "error_class": "CatalogException",
+        "name": "count",
+        "ok": false,
+        "op": "sql",
+        "s": 0.02,
+        "start": 1797028792.564,
+        "token_in_error": false
+      },
+      {
+        "error": "Catalog Error: Table with name claims does not exist!\nDid you mean \"information_schema.columns\"?\n\nLINE 1: SELECT data_file, data_file_size_bytes FROM ducklake_list_files('lake', 'claims')\n                                                    ^",
+        "error_class": "CatalogException",
+        "name": "files",
+        "ok": false,
+        "op": "sql",
+        "s": 0.0,
+        "start": 1797028792.584,
+        "token_in_error": false
+      },
+      {
+        "error": "Catalog Error: Table with name claims does not exist!\nDid you mean \"information_schema.columns\"?\n\nLINE 1: SELECT list(data_file || '|' || data_file_size_bytes) FROM ducklake_list_files('lake', 'claims')\n                                                                   ^",
+        "error_class": "CatalogException",
+        "name": "files_all",
+        "ok": false,
+        "op": "sql",
+        "s": 0.0,
+        "start": 1797028792.586,
+        "token_in_error": false
+      }
+    ],
+    "token_in_client_output": false
+  },
+  "sup-expiry": {
+    "duckdb": "1.5.6",
+    "http_log": {
+      "authorization_header_lines": 68,
+      "bytes": 151133,
+      "token_found": true
+    },
+    "steps": [
+      {
+        "name": "writer-1",
+        "ok": true,
+        "op": "secret",
+        "s": 0.0,
+        "start": 1797028248.696
+      },
+      {
+        "name": "warm",
+        "nrows": 1,
+        "ok": true,
+        "op": "sql",
+        "rows": [
+          [
+            "100000"
+          ]
+        ],
+        "s": 1.11,
+        "start": 1797028248.696
+      },
+      {
+        "name": "threads",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028249.802
+      },
+      {
+        "name": "nc0",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028249.803
+      },
+      {
+        "name": "nc1",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028249.803
+      },
+      {
+        "name": "nc2",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028249.803
+      },
+      {
+        "name": "sleep_until",
+        "ok": true,
+        "op": "sleep_until",
+        "s": 268.18,
+        "start": 1797028249.803
+      },
+      {
+        "error": "HTTP Error: HTTP GET error reading 'https://storage.googleapis.com/<spike-bucket>/s01/215820/many/k%3D15/data_0.parquet' in region '' (HTTP 401 Unauthorized)\n\nAuthenticationRequired: Authentication required.",
+        "error_class": "HTTPException",
+        "name": "long_read",
+        "ok": false,
+        "op": "sql",
+        "s": 31.42,
+        "start": 1797028517.982,
+        "token_in_error": false
+      },
+      {
+        "name": "sleep_until",
+        "ok": true,
+        "op": "sleep_until",
+        "s": 238.58,
+        "start": 1797028549.401
+      },
+      {
+        "name": "cache_on",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028787.983
+      },
+      {
+        "error": "HTTP Error: HTTP GET error reading 'https://storage.googleapis.com/<spike-bucket>/s01/215820/basic/t.parquet' in region '' (HTTP 401 Unauthorized)\n\nAuthenticationRequired: Authentication required.",
+        "error_class": "HTTPException",
+        "name": "cached_read",
+        "ok": false,
+        "op": "sql",
+        "s": 0.56,
+        "start": 1797028787.985,
+        "token_in_error": false
+      },
+      {
+        "name": "nc20",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028788.544
+      },
+      {
+        "name": "nc21",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028788.544
+      },
+      {
+        "name": "nc22",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028788.544
+      },
+      {
+        "error": "HTTP Error: HTTP GET error reading 'https://storage.googleapis.com/<spike-bucket>/s01/215820/basic/t.parquet' in region '' (HTTP 401 Unauthorized)\n\nAuthenticationRequired: Authentication required.",
+        "error_class": "HTTPException",
+        "name": "remote_read",
+        "ok": false,
+        "op": "sql",
+        "s": 0.99,
+        "start": 1797028788.545,
+        "token_in_error": false
+      },
+      {
+        "error": "HTTP Error: HTTP GET error reading 'https://storage.googleapis.com/<spike-bucket>/s01/215820/conc/w0.parquet' in region '' (HTTP 401 Unauthorized)\n\nAuthenticationRequired: Authentication required.",
+        "error_class": "HTTPException",
+        "name": "remote_read_other",
+        "ok": false,
+        "op": "sql",
+        "s": 0.77,
+        "start": 1797028789.531,
+        "token_in_error": false
+      },
+      {
+        "name": "writer-2",
+        "ok": true,
+        "op": "secret",
+        "s": 0.0,
+        "start": 1797028790.3
+      },
+      {
+        "name": "after_renewal",
+        "nrows": 1,
+        "ok": true,
+        "op": "sql",
+        "rows": [
+          [
+            "200000"
+          ]
+        ],
+        "s": 0.66,
+        "start": 1797028790.301
+      }
+    ],
+    "token_in_client_output": false
+  },
+  "sup-orphans": {
+    "duckdb": "1.5.6",
+    "http_log": null,
+    "steps": [
+      {
+        "name": "writer-4",
+        "ok": true,
+        "op": "secret",
+        "s": 0.0,
+        "start": 1797028293.236
+      },
+      {
+        "name": "attach",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028293.236
+      },
+      {
+        "name": "list",
+        "nrows": 1,
+        "ok": true,
+        "op": "sql",
+        "rows": [
+          [
+            "['gs://<spike-bucket>/s01/215820/lakec/main/t/k=0/ducklake-01a26729-164c-72aa-a8f0-fa1f2211ebce.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=10/ducklake-01a26729-164e-7338-a4f5-0fc36ec5e1f6.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=100/ducklake-01a26729-1ad0-7429-b449-76cdd4b7fad5.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=101/ducklake-01a26729-1c52-740b-8a71-40bf52298229.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=102/ducklake-01a26729-1dd0-7e98-aba1-f6fa41ce33a4.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=103/ducklake-01a26729-2286-7be1-964b-21d587287ab5.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=104/ducklake-01a26729-2402-70eb-9ac6-b49d215164ca.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=105/ducklake-01a26729-259d-75be-9351-4c3720dd9c82.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=106/ducklake-01a26729-270b-746e-b1fd-a79c93b45ad1.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=107/ducklake-01a26729-28dd-738c-92ba-85e8d1581f55.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=108/ducklake-01a26729-2a4d-7d65-ae11-45fe2abb5ff9.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=109/ducklake-01a26729-2c41-7c3a-87f9-ea6d0b76443d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=11/ducklake-01a26729-164e-7fbf-8706-de25f36c0c20.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=110/ducklake-01a26729-30b2-770b-b10a-27133d8788c8.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=111/ducklake-01a26729-324d-78bb-82e0-e672b70679a2.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=112/ducklake-01a26729-33e5-7fe6-962d-26f8eef35680.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=113/ducklake-01a26729-356a-716d-a7e1-32be88ef2c1c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=114/ducklake-01a26729-3703-7c41-b7c8-86d313de6d9d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=115/ducklake-01a26729-38aa-7e0b-9420-add89ba91cc1.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=116/ducklake-01a26729-3a46-7fa9-ac58-dfa6fcc6de1d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=117/ducklake-01a26729-3bc1-7771-8082-832811c02c71.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=118/ducklake-01a26729-3e35-783b-bc1e-65b24fb92f84.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=119/ducklake-01a26729-3fa7-7cbc-a4b0-419b7748b575.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=12/ducklake-01a26729-164e-7db1-83a6-dc41aa8d2f4f.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=121/ducklake-01a26729-42b3-7add-9779-073296be6395.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=122/ducklake-01a26729-4454-71bc-8358-e3855b75c83c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=123/ducklake-01a26729-45ed-77ab-9702-25e7efcb820d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=124/ducklake-01a26729-476b-715a-b6a2-185a0f6cbeba.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=125/ducklake-01a26729-48d1-792d-8ecc-924162a664f4.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=126/ducklake-01a26729-4cdb-7273-817a-91d046b3f413.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=127/ducklake-01a26729-4e74-75e5-80b2-25a65abea6bb.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=128/ducklake-01a26729-4fe5-7071-ac80-19a1c3a481c0.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=129/ducklake-01a26729-515a-7d1d-b0b4-f82caa086896.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=13/ducklake-01a26729-164e-7986-a512-907965edc7b6.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=130/ducklake-01a26729-52da-7f14-af40-1157f5bc4ae3.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=131/ducklake-01a26729-54c5-7b97-805e-bdc45ce8d626.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=132/ducklake-01a26729-569e-7f5f-a9d0-eaeedfcadb52.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=133/ducklake-01a26729-583e-7eb5-aa9c-df438a8da261.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=134/ducklake-01a26729-59d3-76d4-8ac3-18447a6c8d2d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=135/ducklake-01a26729-5b31-73c2-aee8-4c755d2a589e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=136/ducklake-01a26729-5cbb-7c79-9208-ec82bb89a393.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=137/ducklake-01a26729-5e28-7b17-a10d-556365611c79.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=138/ducklake-01a26729-5fa6-7c50-a986-fad4a20f4d7e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=139/ducklake-01a26729-6139-7c43-aa73-132bb80200ef.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=14/ducklake-01a26729-164e-7f11-a0b9-ebd49fb0f34b.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=140/ducklake-01a26729-62b7-7309-b12c-e874297e5843.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=141/ducklake-01a26729-6445-7d49-b875-1e8e70c4b97e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=142/ducklake-01a26729-65c2-73d7-8686-423935e8d261.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=143/ducklake-01a26729-6776-791b-ac55-37b72514bffd.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=144/ducklake-01a26729-6974-78f0-a2a4-5680a1d4540a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=145/ducklake-01a26729-6b01-72a5-88c7-0ead27b34312.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=146/ducklake-01a26729-6f3f-771c-85aa-c3712e1a9727.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=147/ducklake-01a26729-70c6-7aff-816b-986cc2efca82.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=148/ducklake-01a26729-7275-7759-900a-470bc1152870.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=149/ducklake-01a26729-73f2-783e-8046-ded39eeb8063.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=15/ducklake-01a26729-164e-739a-b8ec-17072753f479.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=150/ducklake-01a26729-7588-7872-916b-485466c1277c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=151/ducklake-01a26729-7788-7ea5-b1bc-8026ed016ab2.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=152/ducklake-01a26729-7905-790a-9b1c-e6bf33d7a984.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=153/ducklake-01a26729-7a79-71f6-bf4e-cae5b6d68b96.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=154/ducklake-01a26729-7c09-7e14-afed-d48b2980e49a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=155/ducklake-01a26729-7d8f-7436-9b76-c749d1d48694.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=156/ducklake-01a26729-7f0f-701e-8ab3-95a23a0a0abb.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=157/ducklake-01a26729-806a-7634-9285-b4e8694fd7e3.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=158/ducklake-01a26729-81f8-70f5-86f4-24d6886ac38d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=159/ducklake-01a26729-83ad-72b0-a111-75aedd16a71d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=16/ducklake-01a26729-164e-7ee7-bf8c-0609e7d11cde.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=160/ducklake-01a26729-8558-7aac-ae63-615f13a96c16.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=161/ducklake-01a26729-86d2-7b75-a388-3504f9d9ec6f.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=162/ducklake-01a26729-88f8-7d73-94fa-71f7e27d351f.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=163/ducklake-01a26729-8d3b-7d44-be59-acc934889f1d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=165/ducklake-01a26729-90b3-7f47-a9ab-16aae3aa45bf.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=166/ducklake-01a26729-9205-7741-af9d-9d782f5e0114.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=167/ducklake-01a26729-9383-73c8-a8fd-55094aab6158.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=168/ducklake-01a26729-97db-7de0-b493-9a846892f968.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=169/ducklake-01a26729-997c-7e56-b497-1393d3347b45.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=17/ducklake-01a26729-164e-7864-8d52-7c4baf941f09.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=170/ducklake-01a26729-9b04-7164-ad93-6902115a4e3a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=171/ducklake-01a26729-9cbc-789d-ac4f-9687a8971679.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=172/ducklake-01a26729-9e41-7b57-b228-7550bc44eea9.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=173/ducklake-01a26729-9fa7-746f-bdc6-beea7bae21bd.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=174/ducklake-01a26729-a127-7ce8-8ecc-33c4a4c620dd.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=175/ducklake-01a26729-a2c9-7ad0-9d6b-3f3c4b68923c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=176/ducklake-01a26729-a528-7886-9de7-0b60420c3f8c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=177/ducklake-01a26729-a6b1-7f78-b3a3-2c3c4517b36c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=178/ducklake-01a26729-a845-7d73-a3a1-3cbf8a350de7.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=179/ducklake-01a26729-a9ea-722a-9a99-235a9fd214ad.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=18/ducklake-01a26729-164e-736a-812a-7a8787b9dcd3.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=180/ducklake-01a26729-ab91-707d-ad7c-289fdce8d7d9.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=181/ducklake-01a26729-b0b8-7c64-a90e-3122e0076c1d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=182/ducklake-01a26729-b76a-7dc8-b056-d4997d3a7e95.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=183/ducklake-01a26729-bbec-79d4-809a-b8eecc89c8f6.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=184/ducklake-01a26729-c033-7c78-a9c4-587e802f58a1.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=185/ducklake-01a26729-c24e-73df-b3a9-36795aba806b.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=186/ducklake-01a26729-c429-79be-87ba-c0c33db02d2b.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=187/ducklake-01a26729-c5d9-7485-91c6-f87a86c9a1a1.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=188/ducklake-01a26729-ca2e-78bd-ae03-b824ed2f1a17.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=189/ducklake-01a26729-cbed-733c-b943-c10437307598.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=19/ducklake-01a26729-164e-77da-b808-94d3abe549ae.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=190/ducklake-01a26729-d0a9-7e1a-9844-9c234225418a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=191/ducklake-01a26729-d26b-7246-afb9-ee7b91a7f4c9.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=192/ducklake-01a26729-d458-7898-b5bd-40627eb94577.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=193/ducklake-01a26729-d628-71da-a85b-84735ffd0536.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=194/ducklake-01a26729-d7a7-712a-a6d6-3d83501fbaa5.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=196/ducklake-01a26729-dad1-7de4-8087-7e77ae52346f.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=197/ducklake-01a26729-dd00-74cb-ad33-314cd7d44d8d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=198/ducklake-01a26729-deaf-740e-a007-fead04621e86.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=199/ducklake-01a26729-e077-7ec1-8bd8-9366c1bd12de.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=2/ducklake-01a26729-164d-7aff-8ead-3e068353ffe2.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=20/ducklake-01a26729-164f-78b8-9bd1-35d16c54b4ec.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=200/ducklake-01a26729-e2a6-783c-82d0-4b84620ecdf8.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=201/ducklake-01a26729-e86c-7765-90a6-ba49a568a15f.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=202/ducklake-01a26729-ed1c-70ee-9cc2-95bf73928edf.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=203/ducklake-01a26729-ef8c-7c40-8d16-17b4f7e58628.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=204/ducklake-01a26729-f137-75f9-aa11-260f4ca1596a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=205/ducklake-01a26729-f377-7f6f-94fd-12f7d915d208.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=206/ducklake-01a26729-f5d3-710f-b26a-ee9a04cd0c2a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=207/ducklake-01a26729-f8b5-7caf-b22d-8d00f7ef55b4.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=208/ducklake-01a26729-fa7a-79ef-bf3d-bc8e12b073d5.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=209/ducklake-01a26729-fc4f-7344-90d0-e429f8020353.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=21/ducklake-01a26729-164f-7bd4-9ab7-4aed3c3ccd3f.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=210/ducklake-01a26729-fe07-7538-88b9-5b8bd6650dee.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=211/ducklake-01a26729-ffe5-70aa-b156-642fd1b0c291.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=212/ducklake-01a2672a-0224-71bd-945c-1dfb0580c235.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=213/ducklake-01a2672a-03fb-7f9b-bc47-3cfa2711b1b0.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=214/ducklake-01a2672a-0871-7b32-9c01-20d486b97e3e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=215/ducklake-01a2672a-0d5f-7edc-8b8d-bd236681c9c1.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=216/ducklake-01a2672a-0f8f-7ac7-b86f-34abd90a593d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=217/ducklake-01a2672a-11b7-79dd-b2c1-29d1e807bcd0.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=218/ducklake-01a2672a-1394-71c2-98d3-f2a595795524.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=219/ducklake-01a2672a-159b-76e7-82de-6f01bd5f23b5.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=22/ducklake-01a26729-164f-7190-837f-f09af96103d4.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=220/ducklake-01a2672a-17aa-7e42-819d-25ed2d4618c9.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=221/ducklake-01a2672a-1994-7562-bb98-8df2f27ef40e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=222/ducklake-01a2672a-1b5f-7a93-b979-54927f5a22d6.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=223/ducklake-01a2672a-1cfd-7d02-8f99-fe473141cae4.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=224/ducklake-01a2672a-1ea9-7d65-8c89-9c6d7f4fd8f1.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=225/ducklake-01a2672a-2063-7669-8c7c-2cf42fd60573.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=227/ducklake-01a2672a-237d-7daa-b222-eb705f1c0853.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=228/ducklake-01a2672a-2593-7ab4-9319-61456ed3854a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=229/ducklake-01a2672a-2761-7db0-8c0d-566065a1b6de.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=23/ducklake-01a26729-164f-7140-a551-9b0006b4c267.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=230/ducklake-01a2672a-2c0e-725b-aed0-d08e5676c5b3.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=231/ducklake-01a2672a-2ddc-7e9b-a495-7cc004a66720.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=232/ducklake-01a2672a-3034-7ba4-8d98-8233bd3e9b4a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=233/ducklake-01a2672a-321b-726a-9768-6986cd8f2d62.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=234/ducklake-01a2672a-3403-7c1d-9742-d19148223dd7.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=235/ducklake-01a2672a-35cc-70e0-97ae-00e3a8a9ec9c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=236/ducklake-01a2672a-3764-7832-8a37-7eac0ef422a0.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=237/ducklake-01a2672a-398e-7992-a919-87729d08ca7b.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=239/ducklake-01a2672a-4087-7a13-a886-6df68b6ee726.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=24/ducklake-01a26729-164f-7a72-9d98-b0b87ba97621.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=240/ducklake-01a2672a-4234-7647-ad96-ba205a378eb7.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=241/ducklake-01a2672a-439f-765a-a3b1-87f3c1d24e5c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=242/ducklake-01a2672a-4836-748c-9be1-9aa62a90340a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=243/ducklake-01a2672a-4a5d-76fa-ba35-9a91fec9397d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=244/ducklake-01a2672a-4c3d-77c1-987c-046e10020d3b.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=245/ducklake-01a2672a-4e5d-76dc-b05d-afbea8d8cb61.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=246/ducklake-01a2672a-50d5-7288-90e9-986af29cd36d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=247/ducklake-01a2672a-52b1-7c07-a357-1c81aac6f733.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=248/ducklake-01a2672a-5463-789a-a565-3080fc1c3305.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=249/ducklake-01a2672a-564f-7408-8689-1911541e4fd2.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=25/ducklake-01a26729-164f-70ad-acf9-9053e22064b5.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=250/ducklake-01a2672a-5871-7e17-ba0e-444aed3f449b.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=251/ducklake-01a2672a-59f9-7788-beeb-c12f085754e4.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=252/ducklake-01a2672a-5bd9-7223-810a-a762d2587517.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=253/ducklake-01a2672a-5dc1-7795-a053-8c34094d161e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=254/ducklake-01a2672a-5faa-7acd-9eef-b5e59acd6c74.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=255/ducklake-01a2672a-61e5-7379-be6a-bcbedb08ef9b.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=256/ducklake-01a2672a-64d0-771e-8d7c-557d3042c855.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=257/ducklake-01a2672a-66ac-7d18-90cb-21ec2dfdc48b.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=258/ducklake-01a2672a-6853-7193-a4d5-c2d7629c61b1.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=259/ducklake-01a2672a-69fd-73e4-8a29-ae1b6eddc328.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=26/ducklake-01a26729-164f-7094-90f1-54fea12dd7d1.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=260/ducklake-01a2672a-6bfe-790f-bf43-a915595892f0.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=261/ducklake-01a2672a-6e12-7329-a3f7-8e1cd2113ff9.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=262/ducklake-01a2672a-703c-7088-b1fd-9c3af2d4574a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=263/ducklake-01a2672a-7561-7906-8e38-f8d291490e2d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=264/ducklake-01a2672a-76fc-771e-b71e-17ea3b94640f.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=265/ducklake-01a2672a-78ed-7a40-aeaf-6d172a0423be.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=266/ducklake-01a2672a-7ad8-7104-af0c-55d82a8d5a94.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=267/ducklake-01a2672a-7cc6-7c12-9f6f-53a949bb0bba.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=268/ducklake-01a2672a-7f28-7fdf-ab23-33920a45307d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=269/ducklake-01a2672a-8108-77b8-8128-37f81b13bc6a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=27/ducklake-01a26729-164f-71f1-bcf0-283804cb9d71.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=270/ducklake-01a2672a-859d-729f-b609-d3fe395880f9.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=271/ducklake-01a2672a-8761-7bd9-9b4e-bdbe27b4b37c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=272/ducklake-01a2672a-8a1f-7bd0-a188-a0dc63ee4997.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=273/ducklake-01a2672a-8bcc-7a6f-ba6d-fdc54d1ea380.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=274/ducklake-01a2672a-8d7d-77a6-87f5-638f7c9af6b1.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=275/ducklake-01a2672a-8f32-796a-bd43-d0f9f03d5cc9.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=276/ducklake-01a2672a-90fb-7fd1-a5aa-6640ad15a6b7.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=277/ducklake-01a2672a-95d6-7d93-8970-9bf3c5199df5.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=278/ducklake-01a2672a-9857-74b2-9fbb-beb9eb3c3a4c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=279/ducklake-01a2672a-9cd8-7495-8424-0d8ecd223081.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=28/ducklake-01a26729-164f-74c8-a600-79328c75506f.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=280/ducklake-01a2672a-9ee9-71ea-92ad-617ba8b54dbb.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=281/ducklake-01a2672a-a12e-7b67-8590-050f3f8ffc1c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=282/ducklake-01a2672a-a31c-7b00-b9cc-43c8f88e3293.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=283/ducklake-01a2672a-a50b-7b74-a310-5d6b9bb1c35e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=284/ducklake-01a2672a-a766-7c5d-93f0-2badbba5b572.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=285/ducklake-01a2672a-a916-7072-8f49-c9d3d9f7fa14.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=286/ducklake-01a2672a-aace-77a6-9576-e3ca211f22c0.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=287/ducklake-01a2672a-ac57-7f03-95c0-5f621fabf8b7.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=288/ducklake-01a2672a-adf4-7b27-a8ab-cbfe80cd82e4.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=289/ducklake-01a2672a-afa4-7b88-ad56-dfdc501583ad.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=29/ducklake-01a26729-164f-79a3-a169-923c63c986d7.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=290/ducklake-01a2672a-b194-75d5-b8b8-8ae23e02862a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=291/ducklake-01a2672a-b334-79f5-a3bb-4f8b54405295.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=292/ducklake-01a2672a-b4a2-7e07-928d-f00277b59f1d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=293/ducklake-01a2672a-b61d-785e-a285-6152e3ae7be5.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=294/ducklake-01a2672a-b781-77f1-9456-7d2215280d0a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=295/ducklake-01a2672a-b9a8-7f59-882d-ffa471b9c920.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=296/ducklake-01a2672a-bbac-75f0-be00-cf2b1d737177.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=297/ducklake-01a2672a-bd40-7b63-ba6a-790fc56d743e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=298/ducklake-01a2672a-beb7-7486-8024-4ccc569cc1a9.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=299/ducklake-01a2672a-c02e-705d-b7b4-7523a9218cd3.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=3/ducklake-01a26729-164d-7370-b82e-8cf4a2be697e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=30/ducklake-01a26729-164f-7a03-8ccf-115f2b05c432.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=31/ducklake-01a26729-164f-7321-ad4f-ff126f2cd3d7.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=32/ducklake-01a26729-1650-7b70-84ab-7b92d5f9f2d7.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=33/ducklake-01a26729-1650-7cd6-8737-bdbdc75dbb4f.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=34/ducklake-01a26729-1650-73d4-9a78-78a7050a310e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=35/ducklake-01a26729-1650-761d-8d51-16aa691157ad.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=36/ducklake-01a26729-1650-79c5-a6b2-3004ca965e79.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=37/ducklake-01a26729-1650-7293-a429-a75f54ec863f.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=38/ducklake-01a26729-1650-7c34-badf-78e1b5b2a73f.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=39/ducklake-01a26729-1650-7569-a773-7402dc378d81.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=4/ducklake-01a26729-164d-7b6c-840b-e4825925fff8.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=40/ducklake-01a26729-1650-7a83-a481-835ee92206e4.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=41/ducklake-01a26729-1650-7a67-bb8a-d79c9d747550.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=42/ducklake-01a26729-1650-7d9f-9f27-4498d5b79013.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=43/ducklake-01a26729-1650-7148-9e4b-440d7ed10a37.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=44/ducklake-01a26729-1650-74ae-aa66-dc163e4fef22.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=45/ducklake-01a26729-1651-73be-8617-afe5b3c8012e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=46/ducklake-01a26729-1651-78da-9a40-1265a9bebb9c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=47/ducklake-01a26729-1651-7e05-8979-8dbad4b6bb04.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=48/ducklake-01a26729-1651-7f14-bcf1-e1b46e10041d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=49/ducklake-01a26729-1651-7603-aa32-a7a2cdeeacab.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=5/ducklake-01a26729-164d-760e-9949-9de9d71b82bb.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=50/ducklake-01a26729-1651-72b0-bf41-6ced3690bca8.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=51/ducklake-01a26729-1651-7c76-8777-9153ee8d3be3.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=52/ducklake-01a26729-1651-74bc-98e8-d26284e0037c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=53/ducklake-01a26729-1651-7f16-a098-f14b3d6fc795.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=55/ducklake-01a26729-1651-7a3e-b1f8-9071e671a234.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=57/ducklake-01a26729-1652-7e90-a155-1ec1cd49a8db.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=59/ducklake-01a26729-1652-7ae7-a041-3ed749c49d55.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=60/ducklake-01a26729-1652-749d-818b-b031aee08cf2.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=61/ducklake-01a26729-1652-76f2-88c1-e83a49ea75e4.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=62/ducklake-01a26729-1652-74f9-ad0f-e52ee244b76b.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=63/ducklake-01a26729-1652-7581-bc6e-183b49c39190.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=64/ducklake-01a26729-1652-7f7e-8f86-5257fc8a4c2a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=65/ducklake-01a26729-1652-7f60-a47a-dc2df15dcd4d.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=66/ducklake-01a26729-1652-7eb6-8a44-6bc445e0de2e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=67/ducklake-01a26729-1652-7c21-bfec-254ec6757263.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=68/ducklake-01a26729-1652-76bf-abd8-330c4a3f6250.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=7/ducklake-01a26729-164d-7b90-a317-ef6f681dcd1e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=70/ducklake-01a26729-1652-76ec-9ee7-c57a4c45c4de.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=71/ducklake-01a26729-1652-7307-b2ce-bce9b33c378a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=72/ducklake-01a26729-1652-77af-aa84-7e7cd3bf4922.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=73/ducklake-01a26729-1653-720d-b005-6854add77b9c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=74/ducklake-01a26729-1653-74a8-a3eb-9d1282e8c588.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=75/ducklake-01a26729-1653-7f19-9adb-cc305337a3e9.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=76/ducklake-01a26729-1653-7a40-ae9d-6c55111f98dd.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=77/ducklake-01a26729-1653-73c0-829a-cf628c20e509.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=78/ducklake-01a26729-1653-7df8-98ea-93489c58eb1c.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=79/ducklake-01a26729-1653-70ae-9fe8-ac2d1d29c622.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=8/ducklake-01a26729-164d-7743-b6fc-c54fd0d57c71.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=80/ducklake-01a26729-1653-7cb4-8bc0-b6ba7a956319.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=81/ducklake-01a26729-1653-773e-a1d6-74bb76240956.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=82/ducklake-01a26729-1653-774b-8226-92a9693a9ff1.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=84/ducklake-01a26729-1653-756d-8810-b544cebf0655.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=85/ducklake-01a26729-1653-711f-897c-af8c0d16e7c5.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=86/ducklake-01a26729-1654-717d-9095-c3b9c1db80b0.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=87/ducklake-01a26729-1654-7916-9c33-c55e8de3b3e0.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=88/ducklake-01a26729-1654-777f-9c23-2b7862977dc1.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=89/ducklake-01a26729-1654-70d1-84b7-85b125afec78.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=9/ducklake-01a26729-164d-74b4-9327-e01b84eea344.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=90/ducklake-01a26729-1654-7e7f-b65c-bf204e577f1a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=91/ducklake-01a26729-1654-7b66-bef0-9ba472731dd2.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=92/ducklake-01a26729-1654-7516-a30b-13eaea1d23e0.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=93/ducklake-01a26729-1654-788e-aa36-d99efa69966e.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=94/ducklake-01a26729-1654-7ae5-ba56-3e324d143f94.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=95/ducklake-01a26729-1654-7e27-8980-d03e8e189897.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=96/ducklake-01a26729-1654-7742-b2a9-86d14c9f3e9a.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=97/ducklake-01a26729-1654-7ff7-93ba-7e5794e38814.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=98/ducklake-01a26729-1654-7774-85e9-b6873e07b2b3.parquet', 'gs://<spike-bucket>/s01/215820/lakec/main/t/k=99/ducklake-01a26729-1654-7457-b13f-fb495df01063.parquet']"
+          ]
+        ],
+        "s": 1.05,
+        "start": 1797028293.24
+      },
+      {
+        "name": "count",
+        "nrows": 1,
+        "ok": true,
+        "op": "sql",
+        "rows": [
+          [
+            "31000",
+            "31000"
+          ]
+        ],
+        "s": 19.0,
+        "start": 1797028294.286
+      }
+    ],
+    "token_in_client_output": false
+  },
+  "sup-orphans-after": {
+    "duckdb": "1.5.6",
+    "http_log": null,
+    "steps": [
+      {
+        "name": "writer-4",
+        "ok": true,
+        "op": "secret",
+        "s": 0.0,
+        "start": 1797028455.134
+      },
+      {
+        "name": "attach",
+        "nrows": 0,
+        "ok": true,
+        "op": "sql",
+        "rows": [],
+        "s": 0.0,
+        "start": 1797028455.135
+      },
+      {
+        "name": "left",
+        "nrows": 1,
+        "ok": true,
+        "op": "sql",
+        "rows": [
+          [
+            "0"
+          ]
+        ],
+        "s": 0.76,
+        "start": 1797028455.139
+      },
+      {
+        "name": "count",
+        "nrows": 1,
+        "ok": true,
+        "op": "sql",
+        "rows": [
+          [
+            "31000",
+            "31000"
+          ]
+        ],
+        "s": 16.67,
+        "start": 1797028455.898
+      }
+    ],
+    "token_in_client_output": false
+  }
+}

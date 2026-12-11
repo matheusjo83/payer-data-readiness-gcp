@@ -9,7 +9,7 @@ Status: **approved by the owner on 2026-12-11** (decision Q-01): v3.10.0 `659ffa
 |---|---|
 | Repository | https://github.com/matheusjo83/payer-data-readiness (MIT) |
 | Latest release | v3.10.0, "Phase 12: FHIR referential integrity", marked Latest, not draft or prerelease |
-| Tag commit | `659ffa0de138ac3d9293a1387317a6646c96acaa` (lightweight tag; `main` points at the same commit on 2026-12-11) |
+| Tag commit | `659ffa0de138ac3d9293a1387317a6646c96acaa` (annotated tag object `c1abc163`, peeling to this commit — corrected 2026-12-11, first recorded as lightweight; `main` pointed at the same commit on 2026-12-11) |
 | Published | 2026-12-11T02:09:41Z |
 | Previous | v3.9.0 `7920c4dc87def9495260f6d7a12c0d84548b59f4` (AWS's current pin) |
 

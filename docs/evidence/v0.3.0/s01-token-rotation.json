@@ -1,0 +1,206 @@
+{
+ "level": "simulation: local XML-API stand-in; expiry = the stand-in stops accepting the token",
+ "client": {
+  "duckdb": "1.5.6",
+  "steps": [
+   {
+    "step": "attach",
+    "ok": true,
+    "rows": []
+   },
+   {
+    "step": "create",
+    "ok": true,
+    "rows": [
+     [
+      20000
+     ]
+    ]
+   },
+   {
+    "step": "snapshots_0",
+    "ok": true,
+    "rows": [
+     [
+      2
+     ]
+    ]
+   },
+   {
+    "step": "A_insert_with_expired_token",
+    "ok": false,
+    "error_class": "HTTPException",
+    "error": "HTTP Error: Unable to connect to URL gs://pdr-probe/lake/main/claims/ducklake-01a266da-595f-7ce4-863b-a697ca464e59.parquet: Unauthorized (HTTP code 401)",
+    "token_in_error": false
+   },
+   {
+    "step": "A_snapshots_after_failure",
+    "ok": true,
+    "rows": [
+     [
+      2
+     ]
+    ]
+   },
+   {
+    "step": "A_read_with_expired_token",
+    "ok": true,
+    "rows": [
+     [
+      20000
+     ]
+    ]
+   },
+   {
+    "step": "A_insert_after_secret_replaced",
+    "ok": true,
+    "rows": [
+     [
+      1000
+     ]
+    ]
+   },
+   {
+    "step": "A_count",
+    "ok": true,
+    "rows": [
+     [
+      21000,
+      21000
+     ]
+    ]
+   },
+   {
+    "step": "A_snapshots",
+    "ok": true,
+    "rows": [
+     [
+      3
+     ]
+    ]
+   },
+   {
+    "step": "B_create_big",
+    "ok": true,
+    "rows": []
+   },
+   {
+    "step": "B_snapshots_before",
+    "ok": true,
+    "rows": [
+     [
+      4
+     ]
+    ]
+   },
+   {
+    "step": "B_big_insert_token_expires_midway",
+    "ok": false,
+    "error_class": "HTTPException",
+    "error": "HTTP Error: Unexpected response during S3 multipart upload finalization: 401\n\n<Error><Code>AuthenticationRequired</Code></Error>",
+    "token_in_error": false
+   },
+   {
+    "step": "B_snapshots_after_failure",
+    "ok": true,
+    "rows": [
+     [
+      4
+     ]
+    ]
+   },
+   {
+    "step": "B_count_after_failure",
+    "ok": true,
+    "rows": [
+     [
+      0
+     ]
+    ]
+   },
+   {
+    "step": "B_retry_same_insert",
+    "ok": true,
+    "rows": [
+     [
+      3000000
+     ]
+    ]
+   },
+   {
+    "step": "B_count_after_retry",
+    "ok": true,
+    "rows": [
+     [
+      3000000,
+      3000000
+     ]
+    ]
+   },
+   {
+    "step": "B_snapshots_after_retry",
+    "ok": true,
+    "rows": [
+     [
+      5
+     ]
+    ]
+   },
+   {
+    "step": "C_read_with_expired_token",
+    "ok": true,
+    "rows": [
+     [
+      60997
+     ]
+    ]
+   },
+   {
+    "step": "C_read_after_secret_replaced",
+    "ok": true,
+    "rows": [
+     [
+      60997
+     ]
+    ]
+   },
+   {
+    "step": "files_claims",
+    "ok": true,
+    "rows": [
+     [
+      2
+     ]
+    ]
+   },
+   {
+    "step": "files_big",
+    "ok": true,
+    "rows": [
+     [
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ "requests": 42,
+ "statuses": [
+  200,
+  206,
+  401
+ ],
+ "rejected_requests": 3,
+ "request_shapes": {
+  "PUT  200": 2,
+  "PUT  401": 2,
+  "GET  206": 30,
+  "POST ?uploads 200": 2,
+  "PUT ?partNumber&uploadId 200": 4,
+  "POST ?uploadId 401": 1,
+  "POST ?uploadId 200": 1
+ },
+ "objects_left_in_store": 3,
+ "token_value_in_any_error": false,
+ "token_value_in_client_output": false
+}

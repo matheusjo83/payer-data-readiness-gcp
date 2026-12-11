@@ -1,0 +1,323 @@
+{
+ "kind": "local measurement on one developer machine; NOT a GCP duration and not evidence of one",
+ "upstream_sha": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+ "host": {
+  "cpus": 20,
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "mem_gib": 15.6
+ },
+ "prepared_outside_the_timed_runs": {
+  "python_env_s": 34.7,
+  "synthea_jar_download_s": 29.21,
+  "images_build_s_first": 3.7,
+  "note": "measured once; the runs start with images, environment and jar present (pre-staging)"
+ },
+ "runs": [
+  {
+   "run": 1,
+   "ok": true,
+   "total_s": 768.9,
+   "phases": {
+    "startup_databases": 8.0,
+    "initial_load": 53.0,
+    "cdc": 61.8,
+    "pipelines_dbt": 31.6,
+    "data_validation": 1.5,
+    "startup_api": 10.0,
+    "service_availability": 41.5,
+    "pipelines_publish": 127.5,
+    "api_validation": 425.3,
+    "evidence": 0.0,
+    "shutdown": 7.7,
+    "cleanup": 1.1
+   },
+   "residue_after": {
+    "containers": [],
+    "volumes": []
+   }
+  },
+  {
+   "run": 2,
+   "ok": true,
+   "total_s": 760.7,
+   "phases": {
+    "startup_databases": 7.9,
+    "initial_load": 54.8,
+    "cdc": 65.1,
+    "pipelines_dbt": 30.6,
+    "data_validation": 1.5,
+    "startup_api": 9.8,
+    "service_availability": 39.2,
+    "pipelines_publish": 124.9,
+    "api_validation": 418.3,
+    "evidence": 0.0,
+    "shutdown": 7.5,
+    "cleanup": 1.0
+   },
+   "residue_after": {
+    "containers": [],
+    "volumes": []
+   }
+  },
+  {
+   "run": 3,
+   "ok": true,
+   "total_s": 777.0,
+   "phases": {
+    "startup_databases": 8.3,
+    "initial_load": 54.4,
+    "cdc": 60.2,
+    "pipelines_dbt": 32.3,
+    "data_validation": 1.6,
+    "startup_api": 10.3,
+    "service_availability": 45.6,
+    "pipelines_publish": 145.6,
+    "api_validation": 410.3,
+    "evidence": 0.0,
+    "shutdown": 7.3,
+    "cleanup": 1.2
+   },
+   "residue_after": {
+    "containers": [],
+    "volumes": []
+   }
+  }
+ ],
+ "summary_by_phase": {
+  "startup_databases": {
+   "runs_s": [
+    8.0,
+    7.9,
+    8.3
+   ],
+   "median_s": 8.0,
+   "max_s": 8.3
+  },
+  "initial_load": {
+   "runs_s": [
+    53.0,
+    54.8,
+    54.4
+   ],
+   "median_s": 54.4,
+   "max_s": 54.8
+  },
+  "cdc": {
+   "runs_s": [
+    61.8,
+    65.1,
+    60.2
+   ],
+   "median_s": 61.8,
+   "max_s": 65.1
+  },
+  "pipelines_dbt": {
+   "runs_s": [
+    31.6,
+    30.6,
+    32.3
+   ],
+   "median_s": 31.6,
+   "max_s": 32.3
+  },
+  "data_validation": {
+   "runs_s": [
+    1.5,
+    1.5,
+    1.6
+   ],
+   "median_s": 1.5,
+   "max_s": 1.6
+  },
+  "startup_api": {
+   "runs_s": [
+    10.0,
+    9.8,
+    10.3
+   ],
+   "median_s": 10.0,
+   "max_s": 10.3
+  },
+  "service_availability": {
+   "runs_s": [
+    41.5,
+    39.2,
+    45.6
+   ],
+   "median_s": 41.5,
+   "max_s": 45.6
+  },
+  "pipelines_publish": {
+   "runs_s": [
+    127.5,
+    124.9,
+    145.6
+   ],
+   "median_s": 127.5,
+   "max_s": 145.6
+  },
+  "api_validation": {
+   "runs_s": [
+    425.3,
+    418.3,
+    410.3
+   ],
+   "median_s": 418.3,
+   "max_s": 425.3
+  },
+  "evidence": {
+   "runs_s": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "median_s": 0.0,
+   "max_s": 0.0
+  },
+  "shutdown": {
+   "runs_s": [
+    7.7,
+    7.5,
+    7.3
+   ],
+   "median_s": 7.5,
+   "max_s": 7.7
+  },
+  "cleanup": {
+   "runs_s": [
+    1.1,
+    1.0,
+    1.2
+   ],
+   "median_s": 1.1,
+   "max_s": 1.2
+  },
+  "total": {
+   "runs_s": [
+    768.9,
+    760.7,
+    777.0
+   ],
+   "median_s": 768.9,
+   "max_s": 777.0
+  }
+ },
+ "summary_by_step": {
+  "api-check": {
+   "runs_s": [
+    52.13,
+    46.72,
+    45.9
+   ],
+   "median_s": 46.72,
+   "max_s": 52.13,
+   "all_succeeded": true
+  },
+  "cdc-reconcile": {
+   "runs_s": [
+    1.36,
+    1.43,
+    1.54
+   ],
+   "median_s": 1.43,
+   "max_s": 1.54,
+   "all_succeeded": true
+  },
+  "dbt": {
+   "runs_s": [
+    31.54,
+    30.58,
+    32.21
+   ],
+   "median_s": 31.54,
+   "max_s": 32.21,
+   "all_succeeded": true
+  },
+  "fhir-publish": {
+   "runs_s": [
+    127.4,
+    124.8,
+    145.48
+   ],
+   "median_s": 127.4,
+   "max_s": 145.48,
+   "all_succeeded": true
+  },
+  "ingest": {
+   "runs_s": [
+    18.95,
+    18.11,
+    19.35
+   ],
+   "median_s": 18.95,
+   "max_s": 19.35,
+   "all_succeeded": true
+  },
+  "pbm": {
+   "runs_s": [
+    0.4,
+    0.3,
+    0.33
+   ],
+   "median_s": 0.33,
+   "max_s": 0.4,
+   "all_succeeded": true
+  },
+  "provider-api-check": {
+   "runs_s": [
+    372.94,
+    371.35,
+    364.2
+   ],
+   "median_s": 371.35,
+   "max_s": 372.94,
+   "all_succeeded": true
+  },
+  "seed": {
+   "runs_s": [
+    1.28,
+    1.35,
+    1.57
+   ],
+   "median_s": 1.35,
+   "max_s": 1.57,
+   "all_succeeded": true
+  },
+  "synthea": {
+   "runs_s": [
+    32.1,
+    34.73,
+    32.82
+   ],
+   "median_s": 32.82,
+   "max_s": 34.73,
+   "all_succeeded": true
+  }
+ },
+ "step_outputs_identical_across_runs": {
+  "api-check": {
+   "fhir_api.json": false
+  },
+  "cdc-reconcile": {
+   "cdc_reconcile.json": false
+  },
+  "dbt": {
+   "dbt_run_results.json": false
+  },
+  "fhir-publish": {
+   "fhir_publish.json": false,
+   "fhir_publish_provider.json": false,
+   "fhir_reference_integrity_patient-access.json": false,
+   "fhir_reference_integrity_provider-access.json": false
+  },
+  "ingest": {},
+  "pbm": {},
+  "provider-api-check": {
+   "fhir_provider_api.json": false
+  },
+  "seed": {},
+  "synthea": {}
+ },
+ "other_containers_unchanged": true,
+ "note": "3 runs: median and maximum only, no percentiles. Phases run sequentially as upstream's Makefile does; CDC includes upstream's fixed 60 s simulated-change window. Pipeline and check steps ran through runtime/bin/pdr-step with the docker shim (local backend)."
+}

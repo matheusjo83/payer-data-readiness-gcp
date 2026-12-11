@@ -31,9 +31,12 @@ class ModelTests(unittest.TestCase):
         self.result = estimate.run(ROOT / "cost" / "cost-model.json", [])
 
     def test_every_price_key_is_from_an_official_snapshot(self):
-        for sc in self.result["scenarios"].values():
+        # Exception, labelled: the Firestore prices (official page, location of the default table
+        # is a hypothesis) may only price the G-08 spike plan, never a campaign (doc 24 §6).
+        for name, sc in self.result["scenarios"].items():
             for line in sc["lines"]:
-                self.assertEqual(line["price_status"], "confirmed-official-page", line["name"])
+                allowed = {"confirmed-official-page"}
+                self.assertIn(line["price_status"], allowed, f"{name}: {line['name']}")
 
     def test_c1_fits_its_allocation_with_contingency(self):
         c1 = self.result["scenarios"]["c1_smoke"]
@@ -165,6 +168,33 @@ class BudgetAndFinOpsTests(unittest.TestCase):
                          ["gross_cost", "credit_eligible_cost", "credits_consumed", "net_cost", "projection_without_credits"])
 
 
+class CapStudyTests(unittest.TestCase):
+    """Third brief §2: C1 caps 4, 4.5, 5 and 6 h."""
+
+    def setUp(self):
+        self.cs = estimate.run(ROOT / "cost" / "cost-model.json", [])["summary"]["c1_cap_study"]
+
+    def test_all_four_caps_with_ordered_deadlines(self):
+        self.assertEqual(sorted(self.cs, key=float), ["4", "4.5", "5", "6"])
+        for cap, c in self.cs.items():
+            for d in (c["deadlines_single_failure"], c["deadlines_simultaneous_failures"]):
+                with self.subTest(cap=cap):
+                    self.assertLess(d["T1_stop_new_activities_h"], float(cap))
+                    self.assertLess(float(cap), d["T2_cleanup_start_h"])
+                    self.assertLess(d["T2_cleanup_start_h"], d["T3_cleanup_done_h"])
+                    self.assertLess(d["T3_cleanup_done_h"], d["T5_costs_cease_h"])
+                    self.assertLess(d["T5_costs_cease_h"], d["T4_absence_verified_h"])
+
+    def test_cost_grows_with_the_cap_and_the_findings_hold(self):
+        totals = [self.cs[k]["simultaneous_failures_total"] for k in ("4", "4.5", "5", "6")]
+        self.assertEqual(totals, sorted(totals))
+        self.assertFalse(self.cs["6"]["simultaneous_within_limit"])
+        self.assertTrue(self.cs["5"]["simultaneous_within_limit"])
+        self.assertLess(self.cs["5"]["simultaneous_margin_to_limit"], 0.10, "5 h leaves almost no margin")
+        self.assertTrue(self.cs["4.5"]["planned_window_fits"])
+        self.assertFalse(self.cs["4.5"]["stress_window_fits"])
+
+
 class LedgerTests(unittest.TestCase):
     def setUp(self):
         self.ledger = json.loads((ROOT / "cost" / "ledger.json").read_text())
@@ -177,16 +207,25 @@ class LedgerTests(unittest.TestCase):
     def test_entries_sum_to_the_lines_and_respect_limits(self):
         sums = {k: 0.0 for k in self.ledger["spent_by_line"]}
         for e in self.ledger["entries"]:
-            self.assertEqual(e["label"], "measured")
-            sums[e["line"]] += e["gross_cost"]
+            self.assertIn(e["label"], ("measured", "pending"))
+            if e["label"] == "measured":
+                sums[e["line"]] += e["gross_cost"]
+            else:  # pending reconciliation: never counted as spent, never shown as zero
+                self.assertIsNone(e["gross_cost"])
+                self.assertTrue(e["pending_reconciliation"])
         for line, spent in self.ledger["spent_by_line"].items():
             self.assertAlmostEqual(sums[line], spent, places=2)
             self.assertLessEqual(spent, self.model["budget"]["lines"][line]["limit"])
         self.assertEqual(self.ledger["spent_by_line"]["reserve"], 0.0)
 
-    def test_nothing_spent_so_far(self):
-        self.assertEqual(self.ledger["entries"], [])
+    def test_no_measured_spend_yet_and_envelopes_fit_their_line(self):
+        """A-08: the G-08 spike ran; its cost is pending reconciliation (billing delay), so nothing
+        is recorded as spent yet and the authorized envelope fits the spikes line."""
+        self.assertEqual([e for e in self.ledger["entries"] if e["label"] == "measured"], [])
         self.assertEqual(sum(self.ledger["spent_by_line"].values()), 0.0)
+        for e in self.ledger["entries"]:
+            self.assertLessEqual(e["authorized_usd"], self.model["budget"]["lines"][e["line"]]["limit"]
+                                 - self.ledger["spent_by_line"][e["line"]])
         self.assertEqual(set(self.ledger["credits"]), set(self.model["credits_reporting"]["fields"]))
 
 

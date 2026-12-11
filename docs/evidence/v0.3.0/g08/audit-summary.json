@@ -1,0 +1,38 @@
+{
+  "auditor": {
+    "by_method_status": {
+      "storage.googleapis.com storage.objects.get code=0 log=data_access": 1
+    },
+    "entries": 1
+  },
+  "holder": {
+    "by_method_status": {
+      "firestore.googleapis.com google.firestore.admin.v1.FirestoreAdmin.DeleteDatabase code=7 log=activity": 1,
+      "firestore.googleapis.com google.firestore.admin.v1.FirestoreAdmin.UpdateDatabase code=7 log=activity": 1,
+      "firestore.googleapis.com google.firestore.v1.Firestore.BeginTransaction code=7 log=data_access": 1,
+      "firestore.googleapis.com google.firestore.v1.Firestore.DeleteDocument code=7 log=data_access": 4,
+      "firestore.googleapis.com google.firestore.v1.Firestore.GetDocument code=0 log=data_access": 66,
+      "firestore.googleapis.com google.firestore.v1.Firestore.GetDocument code=5 log=data_access": 41,
+      "firestore.googleapis.com google.firestore.v1.Firestore.ListDocuments code=7 log=data_access": 1,
+      "firestore.googleapis.com google.firestore.v1.Firestore.UpdateDocument code=0 log=data_access": 66,
+      "firestore.googleapis.com google.firestore.v1.Firestore.UpdateDocument code=6 log=data_access": 26,
+      "firestore.googleapis.com google.firestore.v1.Firestore.UpdateDocument code=9 log=data_access": 9,
+      "storage.googleapis.com storage.buckets.delete code=7 log=activity": 1,
+      "storage.googleapis.com storage.buckets.update code=7 log=activity": 3,
+      "storage.googleapis.com storage.objects.create code=0 log=data_access": 64,
+      "storage.googleapis.com storage.objects.create code=6 log=data_access": 24,
+      "storage.googleapis.com storage.objects.create code=7 log=data_access": 1,
+      "storage.googleapis.com storage.objects.create code=9 log=data_access": 12,
+      "storage.googleapis.com storage.objects.delete code=0 log=data_access": 7,
+      "storage.googleapis.com storage.objects.delete code=7 log=data_access": 2,
+      "storage.googleapis.com storage.objects.get code=0 log=data_access": 71,
+      "storage.googleapis.com storage.objects.get code=5 log=data_access": 48,
+      "storage.googleapis.com storage.objects.get code=7 log=data_access": 1,
+      "storage.googleapis.com storage.objects.list code=0 log=data_access": 152,
+      "storage.googleapis.com storage.objects.restore code=7 log=data_access": 1,
+      "storage.googleapis.com storage.setIamPermissions code=7 log=activity": 1
+    },
+    "entries": 604
+  },
+  "read_at": "2026-12-11T20:38:29Z"
+}

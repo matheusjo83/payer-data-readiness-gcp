@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-11T21:56:40Z",
+  "billing": {
+    "billingEnabled": true
+  },
+  "buckets": [
+    "<spike-bucket>"
+  ],
+  "custom_roles": [
+    "pdrS01Reader",
+    "pdrS01Writer"
+  ],
+  "keys_user_managed": {
+    "denied": [],
+    "reader": [],
+    "writer": []
+  },
+  "label": "after-provision",
+  "project": {
+    "labels": {
+      "pdr-spike": "s01",
+      "purpose": "duckdb-gcs-spike",
+      "temporary": "true"
+    },
+    "lifecycleState": "ACTIVE"
+  },
+  "service_accounts": [
+    "<denied-sa>",
+    "<reader-sa>",
+    "<writer-sa>"
+  ]
+}

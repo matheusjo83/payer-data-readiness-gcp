@@ -88,5 +88,23 @@ class EveryProfileTest(unittest.TestCase):
                 self.assertLessEqual(gib, 32)  # and 32 GiB [D]
 
 
+class GuardrailsProfileTest(unittest.TestCase):
+    def test_c1_cap_profile_matches_the_c1_campaign_and_a06(self):
+        text = (PROFILES / "guardrails" / "c1.tfvars").read_text()
+        caps = dict(re.findall(r"(\w+)\s*=\s*([0-9.]+)", text.split("{", 1)[1].split("}", 1)[0]))
+        campaign = re.search(r'(?m)^campaign\s*=\s*"([^"]+)"', profile("c1-smoke.tfvars")).group(1)
+        self.assertEqual(list(caps), [campaign])
+        self.assertLessEqual(float(caps[campaign]), 5.0, "A-06: C1 at most 5 h")
+        self.assertNotIn("watchdog_hard_max_age_h", text, "the 6 h global default is not changed here")
+
+    def test_candidate_4h30_is_separate_and_shorter(self):
+        """A-07: 4.5 h is a candidate; the approved 5 h file stays as it is until confirmed."""
+        approved = (PROFILES / "guardrails" / "c1.tfvars").read_text()
+        cand = (PROFILES / "guardrails" / "c1-candidate-4h30.tfvars").read_text()
+        self.assertRegex(approved, r"c1\s*=\s*5\b")
+        self.assertRegex(cand, r"c1\s*=\s*4\.5\b")
+        self.assertIn("CANDIDATE", cand)
+
+
 if __name__ == "__main__":
     unittest.main()

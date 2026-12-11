@@ -102,3 +102,10 @@ class ProvenanceRuleTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SpikeIds(unittest.TestCase):
+    def test_real_spike_ids_are_flagged_placeholders_are_not(self):
+        from tools.checks import check_repo as R
+        self.assertEqual(len(R.spike_id_findings("x.md", "project pdr-g08-" + "4b5c6d" + " deleted")), 1)
+        self.assertEqual(R.spike_id_findings("x.md", "pdr-s01-abc123 and pdr-g08-0f0f0f, pdr-s01-<6 hex>"), [])

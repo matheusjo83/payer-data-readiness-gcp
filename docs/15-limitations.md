@@ -41,7 +41,8 @@ Likelihood / impact: L, M, H. Labels as in document 03.
 
 | ID | Debt | Accepted by | Due | Plan |
 |---|---|---|---|---|
-| SD-01 | PyYAML (CI) and Checkov pinned by version, not by hash; transitive dependencies not reviewed (Q-18) | owner, 2026-12-11, temporary | before G-07 or any authenticated workflow, whichever first | 0.3-08: hash-pinned requirements, transitive review, supply-chain validation, reproducible install, new vulnerability scan |
+| SD-01 | PyYAML (CI) and Checkov pinned by version, not by hash; transitive dependencies not reviewed (Q-18) | owner, 2026-12-11, temporary | before G-07 or any authenticated workflow, whichever first | **integrity closed in v0.3.0:** hash locks for PyYAML and Checkov with 96 transitive packages (`tools/requirements/`), `--require-hashes --no-deps`, install verified on Python 3.13 and 3.14, `pip check` clean. **Open:** pip-audit 2.10.0 reports advisories in Checkov's dependencies (SD-02); rescan before G-07 |
+| SD-02 | Checkov 3.4.14 pins `asteval==1.0.6` (GHSA-9w56-46f6-3qhx; PYSEC-2026-3807 / CVE-2026-55244; fixed in 1.0.9); `ecdsa` 0.19.2 (CVE-2024-23342, timing attack on signing, no fix) and `orjson` 3.13.0 (four advisories, no fixed version) (pip-audit 2026-12-11) | owner, 2026-12-11, temporary (A-06: no forced override) | review at every Checkov release and before G-07; resolved or a demonstrated mitigation approved before any authenticated workflow | doc 25: not applicable to Checkov's asteval configuration per inspection and probe [I, L]; Checkov isolated in its own job, no token, no secrets, no network; closing condition: Checkov release allowing asteval ≥ 1.0.9 |
 
 Not claimed by this project: HIPAA, CMS certification, production readiness, regulatory
 compliance, or equivalence beyond the matrix in document 08.

@@ -1,0 +1,99 @@
+{
+  "apis": [
+    {
+      "config": {
+        "name": "billingbudgets.googleapis.com"
+      }
+    },
+    {
+      "config": {
+        "name": "cloudbilling.googleapis.com"
+      }
+    },
+    {
+      "config": {
+        "name": "firebaserules.googleapis.com"
+      }
+    },
+    {
+      "config": {
+        "name": "firestore.googleapis.com"
+      }
+    },
+    {
+      "config": {
+        "name": "iam.googleapis.com"
+      }
+    },
+    {
+      "config": {
+        "name": "iamcredentials.googleapis.com"
+      }
+    },
+    {
+      "config": {
+        "name": "logging.googleapis.com"
+      }
+    },
+    {
+      "config": {
+        "name": "storage.googleapis.com"
+      }
+    },
+    {
+      "config": {
+        "name": "telemetry.googleapis.com"
+      }
+    }
+  ],
+  "at": "2026-12-11T20:38:38Z",
+  "billing": {
+    "billingEnabled": true
+  },
+  "buckets": [
+    {
+      "name": "<spike-bucket>"
+    }
+  ],
+  "custom_roles": [
+    {
+      "name": "projects/<spike-project>/roles/pdrG08AuditorFs"
+    },
+    {
+      "name": "projects/<spike-project>/roles/pdrG08AuditorGcs"
+    },
+    {
+      "name": "projects/<spike-project>/roles/pdrG08FsHolder"
+    },
+    {
+      "name": "projects/<spike-project>/roles/pdrG08Genesis"
+    },
+    {
+      "name": "projects/<spike-project>/roles/pdrG08Holder"
+    },
+    {
+      "name": "projects/<spike-project>/roles/pdrG08Lister"
+    }
+  ],
+  "firestore": [
+    {
+      "name": "projects/<spike-project>/databases/pdr-g08-leases"
+    }
+  ],
+  "project": {
+    "labels": {
+      "pdr-spike": "g08",
+      "purpose": "lease-spike",
+      "temporary": "true"
+    },
+    "lifecycleState": "ACTIVE"
+  },
+  "service_accounts": [
+    {
+      "email": "<auditor-sa>"
+    },
+    {
+      "email": "<holder-sa>"
+    }
+  ]
+}

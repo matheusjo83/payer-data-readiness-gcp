@@ -1,0 +1,140 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "result": "stopped before any case: impersonation refused (IAM_PERMISSION_DENIED, iam.serviceAccounts.getAccessToken) about 1 min after the token-creator grant: propagation"
+    },
+    {
+      "attempt": 2,
+      "result": "phase A steps missing: DuckDB 1.5.6 rejects the deprecated setting http_logging_output (client fixed to enable_logging('HTTP')); then reader impersonation not yet propagated"
+    },
+    {
+      "attempt": 3,
+      "result": "this run; IAM ready after 4.6 s"
+    }
+  ],
+  "cases": [
+    {
+      "case": "1",
+      "classification": "pass",
+      "observed_truncated_200": "ok (1.24 s, rows [['100000', '99999']])"
+    },
+    {
+      "case": "2",
+      "classification": "pass",
+      "observed_truncated_200": "ok (2.18 s, rows [['100000']]); object listed by the owner"
+    },
+    {
+      "case": "3",
+      "classification": "pass",
+      "observed_truncated_200": "attach ok (0.03 s); create ok (0.04 s)"
+    },
+    {
+      "case": "4",
+      "classification": "pass",
+      "observed_truncated_200": "ok (1.0 s, rows [['20000']]); snapshots [['3']]"
+    },
+    {
+      "case": "5",
+      "classification": "pass",
+      "observed_truncated_200": "ok (0.78 s, rows [['20000', '59997']])"
+    },
+    {
+      "case": "16a",
+      "classification": "pass",
+      "observed_truncated_200": "ok (58.14 s, rows [['1500000']]); object size 105064371"
+    },
+    {
+      "case": "15",
+      "classification": "pass",
+      "observed_truncated_200": "{\"conc-r\": true, \"conc-w1\": true, \"conc-w0\": true}"
+    },
+    {
+      "case": "6",
+      "classification": "not provoked",
+      "observed_truncated_200": "ok (164.82 s, rows [['60000']]); expiry inside the statement"
+    },
+    {
+      "case": "19",
+      "classification": "recorded",
+      "observed_truncated_200": "ok (0.68 s, rows [['100000']])"
+    },
+    {
+      "case": "20",
+      "classification": "fail",
+      "observed_truncated_200": "ok (1.14 s, rows [['100000']])"
+    },
+    {
+      "case": "9",
+      "classification": "pass",
+      "observed_truncated_200": "ok (148.62 s, rows [['60000']])"
+    },
+    {
+      "case": "10",
+      "classification": "pass",
+      "observed_truncated_200": "after renewal ok (148.62 s, rows [['60000']]) (no reconnect in this program)"
+    },
+    {
+      "case": "7",
+      "classification": "pass",
+      "observed_truncated_200": "error HTTPException: HTTP Error: Unable to connect to URL gs://<spike-bucket>/s01/215820/wexp/k=183/data_0.parquet: Unauthorized (HTTP code 401)"
+    },
+    {
+      "case": "8",
+      "classification": "pass",
+      "observed_truncated_200": "error HTTPException: HTTP Error: Unable to connect to URL gs://<spike-bucket>/s01/215820/lakec/main/t/k=160/ducklake-01a26729-8558-7aac-ae63-615f13a96c16.parquet: Unauthorized  (162.99 s); expiry"
+    },
+    {
+      "case": "14",
+      "classification": "pass",
+      "observed_truncated_200": "retry ok (148.87 s, rows [['30000']]); rows [['31000', '31000']]"
+    },
+    {
+      "case": "12",
+      "classification": "pass",
+      "observed_truncated_200": "snapshots before [['4']], after failure [['4']], after retry [['5']]; final rows [['31000', '31000']]"
+    },
+    {
+      "case": "17",
+      "classification": "pass",
+      "observed_truncated_200": "DuckLake orphan files (dry run) [['288']]; incomplete multipart uploads under the prefix: 0 (HTTP 200)"
+    },
+    {
+      "case": "18",
+      "classification": "recorded",
+      "observed_truncated_200": "DuckLake orphans deleted error IOException: IO Error: Failed to remove files: HTTP 400 (Bad Request)"
+    },
+    {
+      "case": "16",
+      "classification": "not provoked",
+      "observed_truncated_200": "ok (61.57 s, rows [['1500000']]); expiry inside the statement; final object present: True; incomplete uploads found before abort: 0"
+    },
+    {
+      "case": "11",
+      "classification": "pass",
+      "observed_truncated_200": "ok (18.62 s, rows [['50000', '50000']])"
+    },
+    {
+      "case": "13",
+      "classification": "pass",
+      "observed_truncated_200": "301 catalog files checked, mismatches 0 []"
+    }
+  ],
+  "class": "A (real Cloud Storage, DuckDB 1.5.6 local, synthetic data)",
+  "http_log_findings": {
+    "commit (case 8)": "one 401 at 22:13:52Z (~63 s after nominal expiry); 12 multipart uploads left incomplete (aborted in cleanup); the failed statement added no snapshot",
+    "ducklake_delete_orphaned_files (case 18)": "HTTP 400 InvalidRequest on the bulk-delete POST: the function cannot delete on GCS through the gcs secret; superseded by per-object deletion in the supplement",
+    "multipart (case 16)": "completed at ~26 s after nominal expiry: not interrupted; superseded by the supplement (process killed)",
+    "read (cases 6, 19, 20)": "all 306 requests with the short token accepted, the last at 22:14:08Z (~80 s after nominal expiry): the case-20 check at expiry+15 s fell inside Cloud Storage's acceptance of a just-expired token; superseded by the supplement (exact exp from tokeninfo)",
+    "write (case 7)": "first 401 at 22:13:17Z, ~29 s after nominal expiry; 36 multipart uploads left incomplete (found and aborted in cleanup)"
+  },
+  "short_token_lifetime_s": 300,
+  "short_tokens_issued_utc": [
+    "22:07:46",
+    "22:07:48",
+    "22:07:49",
+    "22:07:50"
+  ],
+  "source": "reconstructed from the run's console log: the program stopped with UnboundLocalError in case 22 (a local import shadowed urllib) before writing its evidence; observations are truncated to 200 characters as printed. Cases 22 and 21 ran in the supplement.",
+  "tag": "215820"
+}

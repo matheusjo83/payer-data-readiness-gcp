@@ -121,9 +121,17 @@ def make(store, clock, kind="cleanup", run="101", ttl=600, safety=120, runtime=3
     return L.Lease(store, DEP, L.Holder(kind, run, runtime), ttl, safety, clock, clock.monotonic)
 
 
-class AcquisitionTest(unittest.TestCase):
+class StoreAgnostic(unittest.TestCase):
+    """The protocol suite: every subclass runs again over another Store (S-04, test_lease_firestore)."""
+
+    @staticmethod
+    def new_store():
+        return MemoryStore()
+
+
+class AcquisitionTest(StoreAgnostic):
     def setUp(self):
-        self.s, self.c = MemoryStore(), Clock()
+        self.s, self.c = self.new_store(), Clock()
 
     def test_first_acquisition_creates_generation_one(self):
         a = make(self.s, self.c)
@@ -134,7 +142,7 @@ class AcquisitionTest(unittest.TestCase):
 
     def test_simultaneous_acquisition_has_exactly_one_winner(self):
         for _ in range(20):
-            s, c = MemoryStore(), Clock()
+            s, c = self.new_store(), Clock()
             leases = [make(s, c, run=str(i)) for i in range(8)]
             barrier, won, busy = threading.Barrier(8), [], []
 
@@ -175,7 +183,7 @@ class AcquisitionTest(unittest.TestCase):
         self.assertEqual(rec["generation"], 2)
         self.assertIn("takeover from campaign (external check)", rec["history"][-1]["event"])
         # the watchdog's own bound: a Cloud Run task cannot outlive its timeout
-        s, c = MemoryStore(), Clock()
+        s, c = self.new_store(), Clock()
         make(s, c, kind="watchdog", ttl=600, runtime=120).acquire()
         c.advance(600 + L.SKEW_S)
         rec = make(s, c).acquire()
@@ -207,9 +215,9 @@ class AcquisitionTest(unittest.TestCase):
             L.Lease(self.s, DEP, L.Holder("cleanup", "1", 60), 100, 100)
 
 
-class HolderTest(unittest.TestCase):
+class HolderTest(StoreAgnostic):
     def setUp(self):
-        self.s, self.c = MemoryStore(), Clock()
+        self.s, self.c = self.new_store(), Clock()
         self.a = make(self.s, self.c)
         self.a.acquire()
 
@@ -285,14 +293,19 @@ class HolderTest(unittest.TestCase):
         self.assertEqual(self.s.record()["holder"]["owner_id"], self.a.holder.owner_id)
 
     def test_ambiguous_create_is_adopted_on_retry(self):
-        s, c = MemoryStore(), Clock()
+        s, c = self.new_store(), Clock()
         x = make(s, c)
-        s.ambiguous_next = 1
-        with self.assertRaises(L.LeaseUnavailable):
-            x.acquire()
+        s.ambiguous_next = 1  # the genesis marker lands, its response is lost: adopted as ours
         rec = x.acquire()
-        self.assertEqual(rec["holder"]["owner_id"], x.holder.owner_id)
-        self.assertEqual(len(s.writes), 1)
+        self.assertEqual(rec["generation"], 1)
+        y_store = self.new_store()
+        z = make(y_store, c, run="103")
+        y_store.ambiguous_next = 2  # marker and lease both land, both responses lost
+        with self.assertRaises(L.LeaseUnavailable):
+            z.acquire()
+        rec = z.acquire()
+        self.assertEqual(rec["holder"]["owner_id"], z.holder.owner_id)
+        self.assertEqual(len([w for w in y_store.writes if "lease-genesis" not in str(w[0])]), 1)
 
     def test_release_only_by_the_owner_and_never_a_delete(self):
         own = self.a.ownership()
@@ -342,9 +355,9 @@ class HolderTest(unittest.TestCase):
         self.assertLessEqual(len(self.s.record()["history"]), L.HISTORY)
 
 
-class ConcurrencyTest(unittest.TestCase):
+class ConcurrencyTest(StoreAgnostic):
     def test_heartbeats_and_intents_from_two_threads_never_lose_the_lease(self):
-        s, c = MemoryStore(), Clock()
+        s, c = self.new_store(), Clock()
         a = make(s, c)
         a.acquire()
         errors = []
@@ -363,9 +376,9 @@ class ConcurrencyTest(unittest.TestCase):
         self.assertEqual(s.refused, 0)
 
 
-class GCSSpecificTest(unittest.TestCase):
+class GCSSpecificTest(StoreAgnostic):
     def test_cleanup_and_deploy_exclude_each_other(self):
-        s, c = MemoryStore(), Clock()
+        s, c = self.new_store(), Clock()
         deploy = make(s, c, kind="campaign", run="301", runtime=21600)
         deploy.acquire()
         with self.assertRaisesRegex(L.LeaseBusy, "held by campaign"):
@@ -500,6 +513,65 @@ class DeletionThreatTest(unittest.TestCase):
             make(self.s, self.c, kind="cleanup", run="202").acquire()
         self.assertNotIn(L.key_for(DEP), self.s.objects)
 
+    def test_10_history_entirely_gone_is_not_a_first_acquisition(self):
+        """Fourth brief §4.1: live object, noncurrent versions and soft delete all gone (purge, then
+        7 days). The genesis marker, which holders cannot delete, refuses the recreation."""
+        key = L.key_for(DEP)
+        self.s.objects.pop(key)
+        self.s.noncurrent.pop(key, None)
+        self.c.advance(30 * 86400)
+        with self.assertRaisesRegex(L.LeaseMissing, "genesis marker"):
+            make(self.s, self.c, run="202").acquire(holder_inactive=lambda r: True)
+
+    def test_10b_crash_between_marker_and_lease_is_recovered_by_the_same_holder_only(self):
+        s = MemoryStore()
+        a = make(s, self.c, run="301")
+        s.put(L.genesis_key_for(DEP), json.dumps({"deployment_id": DEP, "owner_id": a.holder.owner_id}).encode(),
+              if_generation_match="0")
+        with self.assertRaises(L.LeaseMissing):
+            make(s, self.c, run="302").acquire()
+        self.assertEqual(a.acquire()["generation"], 1)
+
+    def test_10c_unreadable_or_foreign_marker_fails_closed(self):
+        s = MemoryStore()
+        s.put(L.genesis_key_for(DEP), b"not json", if_generation_match="0")
+        with self.assertRaises(L.LeaseMissing):
+            make(s, self.c, run="303").acquire()
+        s2 = MemoryStore()
+        s2.put(L.genesis_key_for(DEP), b"{}", if_generation_match="0")
+        s2.read_fails = True
+        with self.assertRaises(L.LeaseUnavailable):
+            make(s2, self.c, run="304").acquire()
+
+    def test_10d_concurrent_first_acquisition_loser_is_busy_not_missing(self):
+        """Fifth brief §3.1 (race on the marker): the winner created the marker and has not written
+        the lease yet. The loser must end LeaseBusy (read again), not LeaseMissing, which would send
+        an ordinary race to the break-glass procedure. With real latencies (G-08) this interleaving
+        is common; in-memory threads rarely produce it, so it is forced here."""
+        s = MemoryStore()
+        winner = make(s, self.c, run="401")
+        s.put(L.genesis_key_for(DEP), json.dumps({"deployment_id": DEP, "owner_id": winner.holder.owner_id,
+                                                  "created_at": L._iso(self.c())}).encode(), if_generation_match="0")
+        with self.assertRaisesRegex(L.LeaseBusy, "lost every acquisition race"):
+            make(s, self.c, run="402").acquire()
+        self.assertNotIn(L.key_for(DEP), s.objects)
+        self.assertEqual(winner.acquire()["generation"], 1)  # the winner finishes undisturbed
+        with self.assertRaisesRegex(L.LeaseBusy, "held by"):
+            make(s, self.c, run="403").acquire()
+
+    def test_10e_orphan_marker_of_another_owner_is_busy_within_grace_then_missing(self):
+        """A marker whose creator died before writing the lease: other owners wait out the grace
+        period (LeaseBusy), then refuse (LeaseMissing, break-glass). Never a silent recreation."""
+        s = MemoryStore()
+        s.put(L.genesis_key_for(DEP), json.dumps({"deployment_id": DEP, "owner_id": "dead-owner",
+                                                  "created_at": L._iso(self.c())}).encode(), if_generation_match="0")
+        with self.assertRaises(L.LeaseBusy):
+            make(s, self.c, run="404").acquire()
+        self.c.advance(L.GENESIS_GRACE_S + L.SKEW_S + 1)
+        with self.assertRaisesRegex(L.LeaseMissing, "genesis marker"):
+            make(s, self.c, run="405").acquire()
+        self.assertNotIn(L.key_for(DEP), s.objects)
+
     def test_first_ever_acquisition_still_starts_at_one(self):
         s = MemoryStore()
         self.assertEqual(make(s, Clock()).acquire()["generation"], 1)
@@ -511,6 +583,7 @@ class FakeTransport:
     def __init__(self):
         self.objects: dict[str, tuple[bytes, int]] = {}
         self.noncurrent: dict[str, list[tuple[bytes, int]]] = {}
+        self.soft_deleted: dict[str, list[tuple[bytes, int]]] = {}
         self.calls: list[tuple[str, str, dict]] = []
         self.gen = 1700000000000000
         self.next_status: int | None = None
@@ -525,6 +598,10 @@ class FakeTransport:
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if method == "GET" and u.path.endswith("/o"):
             key = q["prefix"]
+            if q.get("softDeleted") == "true":
+                items = [{"name": key, "generation": str(g), "softDeleteTime": "2026-12-11T00:00:00Z"}
+                         for _, g in self.soft_deleted.get(key, [])]
+                return 200, {}, json.dumps({"items": items}).encode()
             items = [{"name": key, "generation": str(g), "timeDeleted": "2026-12-11T00:00:00Z"}
                      for _, g in self.noncurrent.get(key, [])]
             if key in self.objects:
@@ -533,7 +610,8 @@ class FakeTransport:
         if method == "GET":
             key = unquote(u.path.rsplit("/o/", 1)[1])
             if "generation" in q:
-                for data, g in self.noncurrent.get(key, []):
+                pool = self.soft_deleted if q.get("softDeleted") == "true" else self.noncurrent
+                for data, g in pool.get(key, []):
                     if str(g) == q["generation"]:
                         return 200, {"X-Goog-Generation": str(g)}, data
                 return 404, {}, b"{}"
@@ -553,6 +631,40 @@ class FakeTransport:
 
 
 class GCSStoreTest(unittest.TestCase):
+    def purge_history(self, key):
+        """A compromised holder deletes the live object and every noncurrent generation: all of it
+        lands in soft delete, which holders cannot shorten."""
+        moved = self.t.noncurrent.pop(key, []) + ([self.t.objects.pop(key)] if key in self.t.objects else [])
+        self.t.soft_deleted.setdefault(key, []).extend(moved)
+
+    def test_purged_history_is_read_from_soft_delete(self):
+        c = Clock()
+        a = make(self.store, c, kind="campaign", runtime=21600)
+        a.acquire()
+        a.renew()
+        self.purge_history(L.key_for(DEP))
+        with self.assertRaisesRegex(L.LeaseBusy, "deleted lease"):
+            make(self.store, c, run="202").acquire()
+        c.advance(21600 + L.SKEW_S + 1)
+        rec = make(self.store, c, run="202").acquire()
+        self.assertEqual(rec["generation"], 2)
+        self.assertIn("after deletion", rec["history"][-1]["event"])
+
+    def test_unreadable_soft_delete_listing_fails_closed(self):
+        c = Clock()
+        make(self.store, c).acquire()
+        self.purge_history(L.key_for(DEP))
+        orig = self.t.__call__
+
+        def broken(method, url, headers, body):
+            if "softDeleted=true" in url and "/o?" in url:
+                return 403, {}, b"{}"
+            return orig(method, url, headers, body)
+
+        self.store.transport = broken
+        with self.assertRaises(L.LeaseMissing):
+            make(self.store, c, run="202").acquire()
+
     def setUp(self):
         self.t = FakeTransport()
         self.store = L.GCSStore("pdr-state-test", self.t, token=lambda: "test-token")
@@ -579,9 +691,9 @@ class GCSStoreTest(unittest.TestCase):
         for _, url, headers in self.t.calls:
             self.assertEqual(headers["Authorization"], "Bearer test-token")
         for _, url, _ in posts:
-            self.assertIn("ifGenerationMatch=", url)
-            self.assertIn("name=leases%2F" + DEP + ".json", url)
-        self.assertIn("ifGenerationMatch=0", posts[0][1])
+            self.assertIn("ifGenerationMatch=0", url)  # marker and first lease: create-only
+        self.assertIn("name=lease-genesis%2F" + DEP + ".json", posts[0][1])
+        self.assertIn("name=leases%2F" + DEP + ".json", posts[1][1])
 
     def test_deleted_lease_is_judged_from_the_versions_listing(self):
         c = Clock()

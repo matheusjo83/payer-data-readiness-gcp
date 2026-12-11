@@ -1,0 +1,110 @@
+{
+  "cases": [
+    {
+      "case": "1",
+      "classification": "pass",
+      "duration_s": 10.12,
+      "expected": "same outcomes as the offline suite",
+      "identity": "holder",
+      "objective": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt",
+      "observed": "generations 1 then 2; store token changed on every write; adopt held=True",
+      "preconditions": "fresh deployment id, repetition 1",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "acquire",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "renew",
+          "result": "ok",
+          "status": null
+        },
+        {
+          "op": "intent",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "release",
+          "result": "released",
+          "status": null
+        },
+        {
+          "op": "acquire after release",
+          "result": "generation 2",
+          "status": null
+        },
+        {
+          "op": "adopt by a later job of the same holder",
+          "result": "held=True",
+          "status": null
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "1",
+      "classification": "pass",
+      "duration_s": 12.83,
+      "expected": "same outcomes as the offline suite",
+      "identity": "holder",
+      "objective": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt",
+      "observed": "generations 1 then 2; store token changed on every write; adopt held=True",
+      "preconditions": "fresh deployment id, repetition 1",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "acquire",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "renew",
+          "result": "ok",
+          "status": null
+        },
+        {
+          "op": "intent",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "release",
+          "result": "released",
+          "status": null
+        },
+        {
+          "op": "acquire after release",
+          "result": "generation 2",
+          "status": null
+        },
+        {
+          "op": "adopt by a later job of the same holder",
+          "result": "held=True",
+          "status": null
+        }
+      ],
+      "store": "firestore"
+    }
+  ],
+  "finished_at": "2026-12-11T20:27:08Z",
+  "latency": {
+    "firestore": {
+      "conditional_writes": 6,
+      "max_ms": 1828.6,
+      "p50_ms": 1527.75,
+      "p95_ms": 1828.6
+    },
+    "gcs": {
+      "conditional_writes": 6,
+      "max_ms": 1308.1,
+      "p50_ms": 549.2,
+      "p95_ms": 1308.1
+    }
+  },
+  "requests": 23,
+  "run_tag": "202645",
+  "started_at": "2026-12-11T20:26:45Z"
+}

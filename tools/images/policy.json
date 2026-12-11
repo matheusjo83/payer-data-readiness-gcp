@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "description": "Image security policy (A-09 §6.5; doc 27). Classes say what an image is for; only `deployment_candidate` images can ever be published (gate G-12), and only when the gate passes. Critical findings stay visible: no exception by image, package or severity; each exception names one finding (id + package + version) in one image.",
+  "classes": {
+    "upstream_reference": "upstream images and bases scanned for visibility; never deployed by this project as is",
+    "derived": "built by this project from upstream code without changing it",
+    "data_generation": "runs only the data generation step, isolated (no egress, write-only output)",
+    "runtime": "runs campaign steps or serves the API",
+    "experimental": "local study only",
+    "deployment_candidate": "a runtime or data_generation image proposed for publication; gated"
+  },
+  "images": {
+    "python-base": {"classes": ["upstream_reference"]},
+    "postgres-base": {"classes": ["upstream_reference"], "note": "base of legacy-db; local reproduction only"},
+    "hapi": {"classes": ["upstream_reference", "runtime", "deployment_candidate"], "note": "used as published by upstream (pinned digest); deployment needs a fixed upstream tag or a derived image with regression (doc 27 §3)"},
+    "legacy-db": {"classes": ["upstream_reference"], "note": "local reproduction only; on GCP the legacy database is Cloud SQL (managed, not this image)"},
+    "fhir-python-upstream": {"classes": ["upstream_reference"]},
+    "api": {"classes": ["derived", "runtime", "deployment_candidate"]},
+    "pipeline": {"classes": ["derived", "runtime", "deployment_candidate"]},
+    "generator": {"classes": ["derived", "data_generation", "deployment_candidate"]}
+  },
+  "deployable": {
+    "_rule": "An image may be listed here only while the gate passes for it (tools/images/gate.py checks this on every CI run). Empty: nothing is authorized for deployment.",
+    "images": []
+  },
+  "gate": {"block_severities": ["Critical"], "require_fields": ["id", "image", "package", "version", "scope", "justification", "exposure", "compensating_control", "owner", "review_by", "closure_criterion", "approved_by"]},
+  "exceptions": []
+}

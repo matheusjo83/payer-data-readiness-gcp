@@ -58,7 +58,7 @@ v0.2.0 security and operations review (owner's second brief §2–§4, done offl
 | ID | Item | Acceptance | Status |
 |---|---|---|---|
 | 0.2-14 | Lease deletion threat T-18: nine scenarios; fail-closed acquisition on an absent lease; no adoption of restored versions; intent hand-over | `tests/test_lease.py` `DeletionThreatTest`; doc 23 | done |
-| 0.2-15 | Fencing support of GCP delete APIs; lease-store alternatives (GCS, Firestore, broker) | doc 23 §4–5, ADR 0013 (proposed) | done (decision at G-08) |
+| 0.2-15 | Fencing support of GCP delete APIs; lease-store alternatives (GCS, Firestore, broker) | doc 23 §4–5, ADR 0013 (proposed) | done; G-08 run 2026-12-11 (doc 24 §10), recommendation in ADR 0013 for the owner |
 | 0.2-16 | Cleanup review: unlabelled kinds, label drift, orphans, async-delete reconciliation, residual accounting | `tests/test_cleanup.py` | done |
 | 0.2-17 | Watchdog review: cost priority under the per-batch bound, continuation batches, deleted lease judged from history | `tests/test_watchdog.py` | done |
 | 0.2-18 | Q-17: evaluate a 5 h cap for C1; shutdown-timing model (scheduler interval and delay, failed invocation, async deletion, soft-delete residue) | doc 06 envelopes; recommendation: owner sets the guardrails cap to 5 h for the C1 period | done (analysis); decision at G-13 |
@@ -68,18 +68,18 @@ v0.2.0 security and operations review (owner's second brief §2–§4, done offl
 
 | ID | Item | Acceptance | Auth |
 |---|---|---|---|
-| 0.3-01 | Fetch pinned upstream read-only; resolve image digests | lock completed | — |
-| 0.3-02 | **S-01 offline:** DuckLake data path (bearer token vs gcsfuse) against fake-gcs-server | decision record; HMAC only with Q-06 | — |
-| 0.3-03 | `pdr-step` and docker shim with a GCP backend (Cloud Run Admin API mocked) | upstream steps run unchanged locally | — |
-| 0.3-04 | **S-02 offline:** Cloud SQL adaptations, non-superuser slot drill on PostgreSQL 16 + wal2json | drill passes with a non-superuser role | — |
-| 0.3-05 | **S-03 offline:** API stack as a multi-container definition; failure-check adapter | local run of API checks | — |
-| 0.3-06 | Images (pipeline, api, legacy-db stand-in) with SBOM and scan | images CI green, offline | — |
-| 0.3-07 | Workflows definition + local harness | steps, retries, exclusion simulated | — |
-| 0.3-08 | **Supply-chain debt SD-01 (Q-18):** hash-pinned Python requirements (PyYAML, Checkov and transitive dependencies), dependency review, reproducible install, vulnerability scan | `pip install --require-hashes` in CI; report in evidence | before G-07 or any authenticated workflow |
-| 0.3-09 | **S-01 gcsfuse offline (Q-06):** semantics matrix (atomic rename, concurrent writers, consistency, cache, memory, recovery, operation costs) for DuckDB/DuckLake files; test plan for G-14 | doc 21; no equivalence claim | — |
-| 0.3-10 | **S-04 offline (ADR 0013):** Firestore `Store` implementation behind the lease protocol, request shapes tested against a fake | same lease test suite passes on the Firestore fake | — |
-| 0.3-11 | **Q-14 offline:** control-VM egress alternatives (pre-built images, Artifact Registry, Private Google Access, staging), costs, risks, comparability | doc 22; no real exception | — |
-| 0.3-12 | **Q-12:** structured effort records (measured vs estimated) | `docs/collaboration/effort.md` + test of its format | — |
+| 0.3-01 | Fetch pinned upstream read-only; resolve image digests | lock completed | — · done offline: commit and annotated tag verified, digests resolved (upstream.lock) |
+| 0.3-02 | **S-01 offline:** DuckLake data path (bearer token vs gcsfuse) against fake-gcs-server | decision record; HMAC only with Q-06 | — · partial offline (A-07): bearer-token request shapes probed against a local stand-in (DuckDB 1.5.6 + DuckLake write/read, every request Bearer); token-refresh finding; no real-GCS claim; decision waits for G-14; A-08: token-expiry probe (`s01_token_rotation.py`) and 15-point evaluation, real-validation plan (doc 19); **A-09: authenticated S-01 run against real Cloud Storage (22 cases, doc 28): object-store side done**; catalog side with S-02/S-03 |
+| 0.3-03 | `pdr-step` and docker shim with a GCP backend (Cloud Run Admin API mocked) | upstream steps run unchanged locally | — · done offline (A-07): `runtime/pdr_step` (contract, exit codes 0/1/2/3, `results/<step>.json`), shim with local and Cloud Run backends (request shapes mocked; scaling mapping [H]), 16 tests; the C1 steps ran unchanged through it in the local benchmark (doc 06) |
+| 0.3-04 | **S-02 offline:** Cloud SQL adaptations, non-superuser slot drill on PostgreSQL 16 + wal2json | drill passes with a non-superuser role | — · partial offline: slot create/peek/advance/drop as non-superuser passes; A-07 extension: allowlist, WAL cap loss, recovery, restart, delegation revoke (doc 19 S-02); upstream `cdc-check` with Cloud SQL adaptations still open; A-09: minimal authenticated plan (doc 29 §1, not authorized) |
+| 0.3-05 | **S-03 offline:** API stack as a multi-container definition; failure-check adapter | local run of API checks | — · partial offline (A-07): API checks run locally in the benchmark; the 12 failure checks classified (5 portable, 4 need a Cloud SQL adapter, 3 not reproducible in one service; doc 19); separate-services variant not written; A-09: Cloud SQL adapter finished offline (post-condition read), A vs B compared (doc 29, recommendation A, needs an ADR) |
+| 0.3-06 | Images (pipeline, api, legacy-db stand-in) with SBOM and scan | images CI green, offline | — · **done offline (A-09)**: runtime `pipeline` image without Java/Synthea (0 Critical), separate `generator` image (Synthea; 17 Critical, isolated, blocked), deduplicated inventory (32 Critical pairs, 20 ids), triage, image policy and gate, images CI workflow, per-image equivalence incl. Synthea dataset equivalence (doc 27); not published (G-12) |
+| 0.3-07 | Workflows definition + local harness | steps, retries, exclusion simulated | — · done offline (A-07): intent ids, before/after reconciliation, no automatic re-run on ambiguity (19 harness tests, doc 10 §2.1); controller under the campaign lease (`pdr_lifecycle.controller`, 11 tests) |
+| 0.3-08 | **Supply-chain debt SD-01 (Q-18):** hash-pinned Python requirements (PyYAML, Checkov and transitive dependencies), dependency review, reproducible install, vulnerability scan | `pip install --require-hashes` in CI; report in evidence | before G-07 or any authenticated workflow · done offline (SD-01 integrity; SD-02 advisories open) |
+| 0.3-09 | **S-01 gcsfuse offline (Q-06):** semantics matrix (atomic rename, concurrent writers, consistency, cache, memory, recovery, operation costs) for DuckDB/DuckLake files; test plan for G-14 | doc 21; no equivalence claim | — · done offline (doc 21) |
+| 0.3-10 | **S-04 offline (ADR 0013):** Firestore `Store` implementation behind the lease protocol, request shapes tested against a fake | same lease test suite passes on the Firestore fake | — · done offline (30 tests) |
+| 0.3-11 | **Q-14 offline:** control-VM egress alternatives (pre-built images, Artifact Registry, Private Google Access, staging), costs, risks, comparability | doc 22; no real exception | — · done offline (doc 22) |
+| 0.3-12 | **Q-12:** structured effort records (measured vs estimated) | `docs/collaboration/effort.md` + test of its format | — · done (tests/test_effort.py) |
 
 ## v0.4.0 — Lifecycle integration and evidence (offline)
 

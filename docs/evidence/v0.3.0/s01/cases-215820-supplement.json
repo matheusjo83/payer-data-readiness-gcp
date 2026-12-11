@@ -1,0 +1,337 @@
+{
+  "cases": [
+    {
+      "case": "16",
+      "classification": "pass",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "an incomplete upload with parts remains; no object",
+      "identity": "writer",
+      "objective": "interrupted multipart upload (writer process killed after 35 s)",
+      "observed": "incomplete uploads under the prefix: 1 (HTTP 200); parts in the first: 12; final object present: False",
+      "operation": "COPY of 105 MB in 5 MB parts, SIGKILL",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:31:30Z",
+      "status_codes": [
+        "200"
+      ]
+    },
+    {
+      "case": "17b",
+      "classification": "pass",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "listed with key, id, initiation",
+      "identity": "owner (XML API)",
+      "objective": "orphan multipart identification",
+      "observed": "[{\"key\": \"s01/215820/mpu/killed.parquet\", \"initiated\": \"2026-12-11T22:30:51.870207Z\"}]",
+      "operation": "GET ?uploads&prefix, GET ?uploadId",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:31:30Z",
+      "status_codes": []
+    },
+    {
+      "case": "18b",
+      "classification": "pass",
+      "duration_s": 0.3,
+      "evidence": "",
+      "expected": "none left; other objects untouched",
+      "identity": "owner",
+      "objective": "safe removal of incomplete uploads",
+      "observed": "aborted [204]; left 0; completed object of 16a still present: True",
+      "operation": "abort only uploads under this run's prefix initiated before the kill",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:31:31Z",
+      "status_codes": [
+        "204"
+      ]
+    },
+    {
+      "case": "18c",
+      "classification": "pass",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "orphans gone; table intact",
+      "identity": "writer",
+      "objective": "safe removal of DuckLake orphan files",
+      "observed": "orphans listed 288; DELETE status {'204': 288}; left [['0']]; rows [['31000', '31000']] (before [['31000', '31000']])",
+      "operation": "paths from ducklake_delete_orphaned_files(dry_run); per-object DELETE (JSON API); the bulk delete of the function itself failed with HTTP 400 on GCS",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:34:32Z",
+      "status_codes": []
+    },
+    {
+      "case": "E",
+      "classification": "recorded",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "first 401 at or shortly after exp",
+      "identity": "writer, 300 s token, exp from tokeninfo",
+      "objective": "exact acceptance of an expired token by Cloud Storage",
+      "observed": "exp 2026-12-11T22:35:48Z; last 200 at exp+20.6 s; first 401 at exp+25.9 s; 401 body: {\n  \"error\": {\n    \"code\": 401,\n    \"message\": \"Invalid Credentials\",\n    \"errors\": [\n      {\n        \"message\": \"Invali",
+      "operation": "JSON API GET every 5 s around exp",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:39:50Z",
+      "status_codes": [
+        "200",
+        "401"
+      ]
+    },
+    {
+      "case": "6",
+      "classification": "pass",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "fails once Cloud Storage rejects the token",
+      "identity": "writer, 300 s token",
+      "objective": "expiry during a read (statement starts 30 s before exp; no cache)",
+      "observed": "error HTTPException: HTTP Error: HTTP GET error reading 'https://storage.googleapis.com/<spike-bucket>/s01/215820/many/k%3D15/data_0.parquet' in region '' (HTTP 401 Unauthorize (31.42 s); statement start exp-30 s",
+      "operation": "long read over 300 files, one thread",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:39:50Z",
+      "status_codes": [
+        "401"
+      ]
+    },
+    {
+      "case": "19",
+      "classification": "recorded",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "recorded: a success is not authentication",
+      "identity": "expired token",
+      "objective": "cache-served read after rejection",
+      "observed": "error HTTPException: HTTP Error: HTTP GET error reading 'https://storage.googleapis.com/<spike-bucket>/s01/215820/basic/t.parquet' in region '' (HTTP 401 Unauthorized)\n\nAuthent (0.56 s)",
+      "operation": "re-read of a file read before expiry, cache on, at exp+240 s",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:39:50Z",
+      "status_codes": [
+        "401"
+      ]
+    },
+    {
+      "case": "20",
+      "classification": "pass",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "401",
+      "identity": "expired token",
+      "objective": "read that must reach Cloud Storage after rejection",
+      "observed": "same file: error HTTPException: HTTP Error: HTTP GET error reading 'https://storage.googleapis.com/<spike-bucket>/s01/215820/basic/t.parquet' in region '' (HTTP 401 Unauthorized)\n\nAuthent (0.99 s); unread file: error HTTPException: HTTP Error: HTTP GET error reading 'https://storage.googleapis.com/<spike-bucket>/s01/215820/conc/w0.parquet' in region '' (HTTP 401 Unauthorized)\n\nAuthent (0.77 s)",
+      "operation": "same file and an unread file, caches off, at exp+240 s",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:39:50Z",
+      "status_codes": [
+        "401"
+      ]
+    },
+    {
+      "case": "9b",
+      "classification": "pass",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "succeeds",
+      "identity": "writer, new token",
+      "objective": "renewal after rejection, same connection",
+      "observed": "ok (0.66 s, rows [['200000']])",
+      "operation": "CREATE OR REPLACE SECRET, re-read",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:39:50Z",
+      "status_codes": []
+    },
+    {
+      "case": "11",
+      "classification": "fail",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "catalog and data readable",
+      "identity": "writer, new token",
+      "objective": "recovery through a new connection",
+      "observed": "error CatalogException: Catalog Error: Table with name claims does not exist!\nDid you mean \"information_schema.columns\"?\n\nLINE 1: SELECT count(*), count(DISTINCT id) FROM lake.claims\n  (0.02 s)",
+      "operation": "new process, new secret, re-attach the catalog",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:39:52Z",
+      "status_codes": []
+    },
+    {
+      "case": "13",
+      "classification": "fail",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "all present, sizes equal",
+      "identity": "owner (JSON API)",
+      "objective": "integrity of the persisted objects",
+      "observed": "0 catalog files checked, mismatches 0 []",
+      "operation": "every data file in the catalog exists with its size",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:39:52Z",
+      "status_codes": []
+    },
+    {
+      "case": "22",
+      "classification": "pass",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "reader reads only; others refused; codes distinguish invalid/expired/revoked",
+      "identity": "reader; unbound identity; invalid token; revoked token",
+      "objective": "negative permissions and invalid credentials",
+      "observed": "{\"reader_reads\": \"ok (0.97 s, rows [['100000']])\", \"reader_writes\": \"error HTTPException: HTTP Error: Unable to connect to URL gs://<spike-bucket>/s01/215820/neg/reader.parquet: Forbidden (HTTP code 403)\\n\\nAccessDenied: Access denied. (1.31 s)\", \"denied_reads\": \"error HTTPException: HTTP Error: HTTP error on 'https://storage.googleapis.com/<spike-bucket>/s01/215820/basic/t.parquet' (HTTP 403 Forbidden)\\n\\nAuthentication Failure - GCS aut (1.15 s)\", \"invalid_reads\": \"error HTTPException: HTTP Error: HTTP GET error reading 'https://storage.googleapis.com/<spike-bucket>/s01/215820/basic/t.parquet' in region '' (HTTP 401 Unauthorized)\\n\\nAuthent (0.63 s)\", \"revoked_reads\": \"ok (1.29 s, rows [['100000']])\"}; revoke endpoint HTTP 400",
+      "operation": "read and write attempts",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:40:03Z",
+      "status_codes": [
+        "400",
+        "401",
+        "403"
+      ]
+    },
+    {
+      "case": "21",
+      "classification": "pass (outputs) / finding (HTTP debug log)",
+      "duration_s": 0.0,
+      "evidence": "",
+      "expected": "no value in any output; HTTP debug logs reported separately",
+      "identity": "-",
+      "objective": "no credential in logs or outputs",
+      "observed": "9 token values searched; found in outputs/errors/journal/evidence: none; DuckDB HTTP debug logs (local, mode 600, deleted at cleanup) containing a token: 2 of 12 - DuckDB 1.5.6 logs the Authorization header in clear when HTTP logging is enabled",
+      "operation": "search every token value issued in this run in client outputs, error messages, the gcloud journal, the evidence files and the DuckDB HTTP debug logs",
+      "preconditions": "",
+      "started_at": "2026-12-11T22:40:03Z",
+      "status_codes": []
+    }
+  ],
+  "class": "A (real Cloud Storage, DuckDB 1.5.6 local, synthetic data)",
+  "exact_expiry": {
+    "exp": "2026-12-11T22:35:48Z",
+    "tokeninfo": {
+      "exp": 1797028548,
+      "expires_in": 297,
+      "http": 200
+    }
+  },
+  "expiry_probes": [
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -299.1
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -278.1
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -257.7
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -237.3
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -216.9
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -196.4
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -176.1
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -155.0
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -134.0
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -113.7
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -93.4
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -72.7
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -52.4
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -32.1
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -11.7
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -6.3
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": -0.8
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": 4.5
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": 9.9
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": 15.3
+    },
+    {
+      "body": "",
+      "http": 200,
+      "t_rel_exp_s": 20.6
+    },
+    {
+      "body": "{\n  \"error\": {\n    \"code\": 401,\n    \"message\": \"Invalid Credentials\",\n    \"errors\": [\n      {\n        \"message\": \"Invalid Credentials\",\n        \"domain\": \"globa",
+      "http": 401,
+      "t_rel_exp_s": 25.9
+    },
+    {
+      "body": "{\n  \"error\": {\n    \"code\": 401,\n    \"message\": \"Invalid Credentials\",\n    \"errors\": [\n      {\n        \"message\": \"Invalid Credentials\",\n        \"domain\": \"globa",
+      "http": 401,
+      "t_rel_exp_s": 31.9
+    },
+    {
+      "body": "{\n  \"error\": {\n    \"code\": 401,\n    \"message\": \"Invalid Credentials\",\n    \"errors\": [\n      {\n        \"message\": \"Invalid Credentials\",\n        \"domain\": \"globa",
+      "http": 401,
+      "t_rel_exp_s": 37.2
+    }
+  ],
+  "finished_at": "2026-12-11T22:40:03Z",
+  "started_at": "2026-12-11T22:30:45Z",
+  "tag": "215820"
+}

@@ -103,3 +103,143 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   files and refused by a new rule; LICENSE added.
 - Regression: 154 unit tests; check.sh with mutations 190 s; all checks 0 findings.
 - No GCP call; spend USD 0.00; the AWS checkout and other repositories untouched.
+
+## 2026-12-11 — Claude Code (Opus 5.5) — G-00 on GitHub (A-05) and v0.3.0 offline
+
+- 13:23 `main` fast-forwarded to `bbbe43a` (no rewrite; branches kept). GitHub account checked
+  (owner's), name absent → public repository created, `origin` added, `main` pushed. CI run
+  48824365300: python 20 s, terraform 93 s, green. Ruleset `protect-main` (as on the AWS
+  repository, checks `python`, `terraform`). Tag `v0.2.0`, technical release without cloud claims.
+- Branch `v0.3.0-offline` (local): 0.3-08 hash locks for PyYAML and Checkov (+96 transitive),
+  generated in a clean container, installs verified on 3.13/3.14, pip-audit evidence; finding:
+  Checkov pins a vulnerable asteval (SD-02, owner decision). 0.3-10 Firestore `Store` with the
+  unchanged protocol suite (22) + 8 specific tests. 0.3-09 doc 21 (gcsfuse semantics from the
+  public gcsfuse documentation). 0.3-11 doc 22. 0.3-12 effort format test. 192 tests OK.
+- No GCP call; spend USD 0.00; AWS checkout and other repositories untouched; nothing pushed after
+  the tag and release.
+
+## 2026-12-11 — Claude Code (Opus 5.5) — third brief (A-06), v0.3.0 offline continued
+
+- Session about 13:46–14:05 (start approximate: arrival of the brief). Pre-change checks: clean tree, remote equal to the report, no
+  concurrent work, memory empty; AWS checkout on `watchdog-lease-offline` (9 changes), untouched.
+- Security review of `a21997d` (new blobs scanned: 0); branch pushed; draft PR #1.
+- Findings fixed: (1) GCS lease history purge by a holder (soft-deleted versions now read; fail
+  closed); (2) overlapping watchdog executions after a Scheduler retry (watchdog lease, intent
+  before delete); (3) one API failure aborted the watchdog batch; (4) `pipeline.yaml` was invalid
+  YAML; (5) its retry predicate could start a step twice.
+- Firestore residuals recorded by tests; doc 23 §6–§8; G-08 plan doc 24 (USD 0.65 estimate).
+- C1 cap study 4/4.5/5/6 h (doc 06): 5 h margin USD 0.05; 4.5 h proposed. C1 ≤ 5 h profile
+  (fail-safe per-campaign caps), 6 h global default kept.
+- SD-02 (doc 25): not applicable per inspection and probe; Checkov isolated (own job, no token,
+  no network verified); `checkov` added to required checks.
+- 0.3-01 digests resolved; upstream tag is annotated (record corrected). 0.3-04 slot drill
+  (non-superuser) passes locally. 0.3-07 harness.
+- No GCP call; spend USD 0.00; other repositories untouched.
+
+## 2026-12-11 — Claude Code (Opus 5.5) — fourth brief (A-07), v0.3.0 offline continued
+
+- Session about 14:06–15:45 (start approximate: arrival of the brief; one context compaction).
+  Pre-change checks: clean tree, remote equal to the report, no concurrent work, memory empty;
+  AWS checkout on `breakglass-offline` (0 changes), untouched.
+- A-07 recorded; C1 4h30 candidate profile (separate from the approved 5 h; 6 h default kept).
+- Lease: protected genesis marker (create/get, no delete) refuses recreation after full history
+  loss; `fence()` = (generation, store token); Firestore fencing and delete-denied tests.
+- Watchdog: finding fixed — a lease held for ever deferred the age cap indefinitely (now at most
+  1 h past the cap); ≥ 60 s of validity per delete; failure-path tests; break-glass (doc 11).
+- Workflows (§6): documentary check (connector retries 429/503 itself; `jobs.run` has no
+  idempotency key; no doc guarantees "429 = nothing created"); intent ids, reconciliation before
+  and after each step, no automatic re-run; controller under the campaign lease.
+- 0.3-03 `pdr-step` + docker shim. Incident avoided: upstream hard-codes `docker kill/start
+  payer-fhir-gateway`; the first benchmark trial was stopped before that step because a stopped
+  container of another local stack has that name; the shim (explicit map, refusal otherwise) was
+  added and the benchmark re-run through it; the other stack's containers verified unchanged.
+- S-01 bearer probe (simulation), S-02 drill extension (local PostgreSQL), S-03 failure-check
+  classification; Firestore us-central1 prices confirmed from the page; G-08 plan revised (15
+  points, dedicated project recommended, envelope USD 1.67); SD-02 review, Checkov job token
+  without scope; C1 local benchmark 3 runs (median 768.9 s); duration sensitivity.
+- Commits `f8c4d17` and the records commit, pushed to `v0.3.0-offline`; PR #1 stays draft.
+- No GCP call; spend USD 0.00; other repositories untouched.
+
+## 2026-12-11 — Claude Code (Opus 5.5) — fifth brief (A-08): 0.3-06, G-08 preparation, offline items
+
+- Session: start about 16:50-03:00 (arrival of the brief); this entry written before the
+  authenticated part, which needs the owner's login (next entry).
+- Pre-change checks: directory, `git status` clean on `v0.3.0-offline` = origin, PR #1 draft at
+  `b5a1249`, `main` `bbbe43a`, HANDOFF, WORK_LOG, AGENTS, CLAUDE, approvals; memory directory empty.
+  Two stale waiter shells of the previous session (mine) stopped.
+- Recorded A-08 (doc 05): G-04 and G-08 in the lease spike's scope only.
+- 0.3-06: `runtime/images/{pipeline,api}/Dockerfile` (derived), upstream Dockerfiles for legacy-db and
+  the gateway base built unchanged from a `git archive` of the pinned commit,
+  `tools/images/build_and_scan.py` (Syft v1.57.2 SBOM without network, Grype v0.122.1 scan, both by
+  digest; SBOM e-mail addresses redacted; tags `pdrgcp/*` only, tag-collision guard). Defects met:
+  upstream's root `.dockerignore` emptied the named context (removed from the export only); the
+  export has no `tools/`; scanners need a writable `/tmp`; Docker Hub token timeouts (retries).
+  pdr-step reads the SHA from `.upstream-sha` when there is no `.git`.
+- GitHub (A-08 §10, this repository only, free on a public repository): `sha_pinning_required=true`;
+  fork PR approval `all_external_contributors` (was `first_time_contributors`). Every `uses:` in
+  `.github/workflows` and `infra/github/workflow-templates` already pinned by full SHA; no composite
+  or reusable actions. Ruleset `protect-main` unchanged (active).
+- Lease (fifth brief §3.1): **race on the genesis marker found**: a loser of a concurrent first
+  acquisition read the winner's marker before the lease existed and raised `LeaseMissing`
+  (break-glass) instead of `LeaseBusy`; the old 8-thread test passed by timing (one flaky failure
+  seen this session). Fix: a foreign marker younger than `GENESIS_GRACE_S` (300 s + skew) means a
+  first acquisition in progress (read again → `LeaseBusy`); older → `LeaseMissing`. Tests 10d, 10e.
+- Watchdog/FinOps (§4.1): the 1 h lease deferral was **not** in the cap-study figures. Priced now
+  (`lease_deferral_h`): 4h30 held-lease 4.63, held-lease + simultaneous failures **5.25** (over the
+  5.00 limit); 5 h 4.92 / **5.55**. Watchdog changed: only a `cleanup` lease defers the cap
+  (bounded 1 h); a campaign's own lease never extends its cap.
+- Workflows (§8): step claims in `pdr-step` (exit 4 duplicate; create-only claim per intent; no
+  takeover of an interrupted claim). S-03 (§7): Cloud SQL stop/start backend in the shim
+  (`sql:` map values), routing per name; alternatives for checks 10–12 in doc 19. S-02 (§6):
+  local/expected/hypothesis table in doc 19.
+- G-08 tooling: `tools/g08/spike.py`, `cleanup.sh`, `deadline.sh`, tests `test_g08_spike.py`;
+  gcloud 595.0.0 installed in `~/.local/opt/pdr-gcloud` (published SHA-256 of the unversioned
+  archive verified; the versioned archive's digest differs from the published one and was not
+  used), isolated configuration `~/.config/pdr-g08-gcloud`, no credentials yet. Pre-flight review:
+  doc 24 §9.
+
+## 2026-12-11 (second entry, fifth brief A-08: authenticated G-08 and closing work) — Claude Code (Opus 5.5)
+
+- Owner logged in to gcloud in the isolated configuration (nothing shared in chat) and confirmed
+  the account and billing account in the session. Pre-flight OK; existing projects recorded
+  locally, never named by a command.
+- Watcher `deadline.sh` started 20:21:42Z (warning +105 min, hard stop +150 min); project created
+  20:21:52Z; provisioned 20:25:33Z. Configuration failures fixed and resumed: `--condition=None`
+  for unconditional bucket bindings, Firestore audit service is `datastore.googleapis.com`, budget
+  in the billing account's currency (BRL 12.00).
+- Battery 20:27:15–20:37:48Z: 35 results, 32 pass, 1 pass (fail closed), 2 recorded; 597 calls.
+  Differences from the mocks: soft-deleted GCS content unreadable (400) → after a purge the store
+  refuses (`LeaseMissing`); Firestore missing-document precondition 400 (not 404); Firestore
+  holders can overwrite the genesis marker; Firestore transactions need more than
+  create/update/get; GCS list is bucket-wide.
+- Audit read; cleanup 20:39:14–20:40:29Z; project `DELETE_REQUESTED`, billing unlinked, bucket
+  404, budget deleted; watcher exited on the cleanup marker; credentials revoked.
+- Evidence redacted (the existing project's id found in the journal by the leak grep and added to
+  the redactor before publication); the IAM snapshot's bucket policy was lost to a script defect
+  (duplicate dict key) and recovered from the journal, the defect fixed.
+- ADR 0013: results table and recommendation (Firestore with controls) — stays proposed.
+- S-01 (§5): `tools/spikes/s01_token_rotation.py` (expiry before write, mid multipart, before
+  read; secret replacement; catalog integrity; no token exposure); 15-point evaluation and a
+  separate real-validation plan in doc 19.
+- §4: six deadlines and the deferral review in doc 06; `pdr-step` cut-off `PDR_STOP_NEW_AFTER`
+  (exit 5) so no step starts after T1 even with a held lease.
+- Ledger: G-08 entry `pending` (authorized 1.67, gross/net null until billed); tests adapted so a
+  pending entry is never counted as spent nor as zero.
+- Tests 302 OK; check_repo, provenance, terraform, workflows 0 findings; estimate reproducible.
+
+## 2026-12-11 (third entry, sixth brief A-09) — Claude Code (Opus 5.5)
+
+- Decisions recorded (A-09 row, ADR 0013 accepted as direction, implementation validation pending).
+- Hybrid lease offline (`lease_hybrid.py`, 22 tests incl. the 15 cross-service scenarios; IAM G11;
+  Terraform leases database and genesis bucket; doc 26). Commit `33d54e5`.
+- Images (§6): runtime/generator split; Synthea dataset equivalence measured (same records in all
+  24 files, order varies run to run); inventory, triage, policy, gate, images CI; doc 27.
+- S-01 authenticated (§5): owner logged in to `~/.config/pdr-s01-gcloud`; pre-flight 10/10; T0
+  21:54:10Z; provisioned in 126 s; attempts 1–2 stopped early (IAM propagation; DuckDB 1.5.6
+  deprecated HTTP logging setting); main battery and a targeted supplement; cleanup 22:40:46–
+  22:41:45Z (48 incomplete multipart uploads aborted); project `DELETE_REQUESTED`, billing off;
+  credentials revoked. DuckDB HTTP debug logs held bearer tokens in clear: local only (mode 600),
+  summarized without tokens, deleted. Evidence redacted; leak grep clean.
+- §7 stop-new vs cleanup tests; 4h30 scenarios labelled (doc 06). §8–§11 doc 29: S-02 plan,
+  S-03 A vs B (recommendation A), Cloud SQL adapter post-condition, audited claim abandonment.
+- Ledger: S-01 entry pending; authorized exposure 2.17; nothing recorded as zero.

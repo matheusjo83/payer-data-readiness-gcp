@@ -67,10 +67,18 @@ KINDS = ("campaign", "cleanup", "watchdog")
 SCHEMA = 1
 SKEW_S = 60  # clock skew allowed between actors when judging another holder's expiry
 HISTORY = 20  # transitions kept in the object
+GENESIS_GRACE_S = 300  # a foreign marker younger than this is a first acquisition in progress
 
 
 def key_for(deployment_id: str) -> str:
     return f"leases/{deployment_id}.json"
+
+
+def genesis_key_for(deployment_id: str) -> str:
+    """Existence marker, written once before the first lease (doc 23 §9). Lease writers may create
+    and read it but never delete it (custom role pdrLeaseGenesisCreator, prefix `lease-genesis/`;
+    creating an absent object needs no delete permission [D])."""
+    return f"lease-genesis/{deployment_id}.json"
 
 
 class LeaseError(RuntimeError):
@@ -99,6 +107,11 @@ class LeaseCorrupt(LeaseError):
 
 class PreconditionFailed(Exception):
     pass
+
+
+class _GenesisInProgress(PreconditionFailed):
+    """Another acquirer created the marker moments ago and may not have written the lease yet:
+    read again (and end as LeaseBusy), never as a lost history."""
 
 
 class NotFound(Exception):
@@ -166,23 +179,33 @@ class GCSStore:
         raise self._classify(status)
 
     def previous(self, key: str) -> bytes | None:
-        """Newest noncurrent version through the versions listing (the state bucket is versioned).
-        Needs storage.objects.list (bucket level) and storage.objects.get on the prefix."""
+        """Newest earlier version of the key: noncurrent (versions listing) **or soft-deleted**.
+
+        A holder has storage.objects.delete (T-18), so it can also delete noncurrent generations;
+        those land in soft delete (retention 7 days, bucket policy that holders cannot change),
+        so both listings are read and the highest generation wins (doc 23 §6). Either listing
+        failing raises Unavailable: no evidence, no creation (fail closed). Needs
+        storage.objects.list and get on the prefix [H: soft-deleted listing and get permissions
+        and parameters to confirm at G-08]."""
         b = quote(self.bucket, safe="")
-        query = urlencode({"prefix": key, "versions": "true", "fields": "items(name,generation,timeDeleted)"})
-        status, _h, body = self._call("GET", f"{self.API}/b/{b}/o?{query}")
-        if status != 200:
-            raise Unavailable(f"versions listing HTTP {status}")
-        try:
-            items = [i for i in json.loads(body or b"{}").get("items", []) if i.get("name") == key and i.get("timeDeleted")]
-        except ValueError as exc:
-            raise Unavailable("versions listing is not JSON") from exc
-        if not items:
+        found: list[tuple[int, str]] = []
+        for flag, marker in (("versions", "timeDeleted"), ("softDeleted", "softDeleteTime")):
+            query = urlencode({"prefix": key, flag: "true", "fields": f"items(name,generation,{marker})"})
+            status, _h, body = self._call("GET", f"{self.API}/b/{b}/o?{query}")
+            if status != 200:
+                raise Unavailable(f"{flag} listing HTTP {status}")
+            try:
+                items = json.loads(body or b"{}").get("items", [])
+                found += [(int(i["generation"]), flag) for i in items if i.get("name") == key and i.get(marker)]
+            except (ValueError, KeyError, TypeError) as exc:
+                raise Unavailable(f"{flag} listing is not usable") from exc
+        if not found:
             return None
-        newest = max(items, key=lambda i: int(i["generation"]))
-        status, _h, data = self._call("GET", f"{self.API}/b/{b}/o/{quote(key, safe='')}?alt=media&generation={newest['generation']}")
+        gen, flag = max(found)
+        extra = "&softDeleted=true" if flag == "softDeleted" else ""
+        status, _h, data = self._call("GET", f"{self.API}/b/{b}/o/{quote(key, safe='')}?alt=media&generation={gen}{extra}")
         if status != 200:
-            raise Unavailable(f"noncurrent version read HTTP {status}")
+            raise Unavailable(f"earlier version read HTTP {status}")
         return data
 
     def put(self, key: str, body: bytes, *, if_generation_match: str) -> str:
@@ -254,9 +277,11 @@ class Lease:
     main thread share it)."""
 
     def __init__(self, store: Store, deployment_id: str, holder: Holder, ttl_s: int, safety_s: int,
-                 clock: Callable[[], dt.datetime] = utcnow, monotonic: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], dt.datetime] = utcnow, monotonic: Callable[[], float] = time.monotonic,
+                 genesis_grace_s: int = GENESIS_GRACE_S):
         if not 0 < safety_s < ttl_s:
             raise ValueError("0 < safety_s < ttl_s")
+        self.genesis_grace_s = genesis_grace_s
         self.store, self.deployment_id, self.holder = store, deployment_id, holder
         self.key, self.ttl_s, self.safety_s = key_for(deployment_id), ttl_s, safety_s
         self.clock, self.monotonic = clock, monotonic
@@ -285,6 +310,14 @@ class Lease:
     def ownership(self) -> dict:
         """What a later job of the same holder needs to release it (no secret)."""
         return {"deployment_id": self.deployment_id, "owner_id": self.holder.owner_id, "generation": self.generation}
+
+    def fence(self) -> tuple[int | None, str | None]:
+        """Fencing token for writes this project controls: (lease generation, store token).
+        The store token is the object generation (GCS) or `updateTime` (Firestore), both strictly
+        increasing per key [D]. The lease generation alone can repeat on Firestore after a
+        write-back of an old body (doc 23 §8); the pair cannot. A consumer keeps the highest pair it
+        has seen per deployment and refuses lower ones. External GCP APIs cannot check it."""
+        return self.generation, self._etag
 
     # --- helpers ------------------------------------------------------------------------------
     def _read(self) -> tuple[dict, str] | None:
@@ -338,6 +371,10 @@ class Lease:
                     if cur is None:
                         prev = self._previous()
                         if prev is None:
+                            # No lease and no history: a first acquisition only if this deployment
+                            # never had a lease. An absent history is not evidence of that; the
+                            # protected genesis marker is (doc 23 §9).
+                            self._genesis(now)
                             self._write(self._record_for(None, 1, "acquired", now), create=True)
                             return dict(self._record)
                         # The lease was deleted (T-18). Deletion is never a release: the deleted
@@ -368,6 +405,43 @@ class Lease:
                 except (PreconditionFailed, NotFound):
                     continue  # another writer won the race: read again and decide again
             raise LeaseBusy("lost every acquisition race")
+
+    def _genesis(self, now: dt.datetime) -> None:
+        """Create the marker, or accept it only if this very holder created it (a crash between
+        marker and lease). A marker of anyone else with no lease and no history means the lease and
+        its history were lost: refuse (fail closed); recovery is the break-glass procedure."""
+        gkey = genesis_key_for(self.deployment_id)
+        body = json.dumps({"deployment_id": self.deployment_id, "owner_id": self.holder.owner_id,
+                           "created_at": _iso(now)}, sort_keys=True).encode()
+        try:
+            self.store.put(gkey, body, if_generation_match="0")
+            return
+        except PreconditionFailed:
+            pass
+        except Unavailable:
+            pass  # may have landed: decided below from what is stored, never assumed
+        try:
+            got = self.store.get(gkey)
+        except Unavailable as exc:
+            raise LeaseMissing(f"genesis marker unreadable ({exc}): refusing to create the lease") from exc
+        if got is None:
+            raise LeaseUnavailable("genesis marker write outcome unknown and not stored: retry later")
+        mark = None
+        if got is not None:
+            try:
+                mark = json.loads(got[0])
+            except (ValueError, UnicodeDecodeError):
+                mark = None
+        if isinstance(mark, dict) and mark.get("owner_id") == self.holder.owner_id:
+            return
+        created = _parse(mark.get("created_at")) if isinstance(mark, dict) else None
+        if created is not None and now < created + dt.timedelta(seconds=self.genesis_grace_s + SKEW_S):
+            # Concurrent first acquisition (G-08 §3.1): the winner wrote the marker and is writing
+            # the lease. Read again; if the lease never appears this ends as LeaseBusy, and after
+            # the grace period an orphan marker of another owner is a lost lease (below).
+            raise _GenesisInProgress("first acquisition in progress by another owner")
+        raise LeaseMissing("lease and its history are gone but the deployment had a lease (genesis marker): "
+                           "recreation refused; break-glass procedure (doc 11)")
 
     def _previous(self) -> dict | None:
         try:

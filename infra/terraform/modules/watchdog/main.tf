@@ -52,6 +52,16 @@ variable "schedule" {
   default = "0 * * * *"
 }
 
+variable "campaign_max_age_h" {
+  description = "Per-campaign caps by the pdr_campaign label (A-06: c1 <= 5). A resource whose label is not a key gets the strictest cap; never above hard_max_age_h."
+  type        = map(number)
+  default     = {}
+  validation {
+    condition     = alltrue([for k, v in var.campaign_max_age_h : v >= 1 && v <= var.hard_max_age_h])
+    error_message = "Each campaign cap between 1 h and the global cap."
+  }
+}
+
 variable "hard_max_age_h" {
   description = "Nothing billable may live in the campaign project longer than this (doc 11 §2)."
   type        = number
@@ -122,6 +132,10 @@ resource "google_cloud_run_v2_job" "this" {
           name  = "PDR_HARD_MAX_AGE_H"
           value = tostring(var.hard_max_age_h)
         }
+        env {
+          name  = "PDR_CAMPAIGN_MAX_AGE_H"
+          value = jsonencode(var.campaign_max_age_h)
+        }
         dynamic "env" {
           for_each = var.env
           content {
@@ -167,6 +181,7 @@ output "posture" {
   value = {
     mode               = one([for e in google_cloud_run_v2_job.this.template[0].template[0].containers[0].env : e.value if e.name == "PDR_WATCHDOG_MODE"])
     hard_max_age_h     = one([for e in google_cloud_run_v2_job.this.template[0].template[0].containers[0].env : e.value if e.name == "PDR_HARD_MAX_AGE_H"])
+    campaign_max_age_h = jsondecode(one([for e in google_cloud_run_v2_job.this.template[0].template[0].containers[0].env : e.value if e.name == "PDR_CAMPAIGN_MAX_AGE_H"]))
     service_account    = google_cloud_run_v2_job.this.template[0].template[0].service_account
     scheduler_identity = google_cloud_scheduler_job.this.http_target[0].oauth_token[0].service_account_email
     schedule           = google_cloud_scheduler_job.this.schedule

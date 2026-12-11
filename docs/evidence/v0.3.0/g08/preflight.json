@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-11T20:21:32Z",
+  "checks": [
+    {
+      "check": "gcloud isolated configuration",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "authenticated account matches the state",
+      "detail": "<owner-account>",
+      "ok": true
+    },
+    {
+      "check": "no default project in the configuration",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "spike project id not in use yet",
+      "detail": "absent",
+      "ok": true
+    },
+    {
+      "check": "billing account open and visible",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "existing projects recorded (never touched)",
+      "detail": "1 existing",
+      "ok": true
+    },
+    {
+      "check": "spike id distinct from every existing project",
+      "detail": "",
+      "ok": true
+    }
+  ]
+}

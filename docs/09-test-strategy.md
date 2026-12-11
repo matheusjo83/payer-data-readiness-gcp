@@ -41,7 +41,7 @@ All results below are **level S or simulation**; none shows what GCP grants, ref
 
 | Suite | Command | Result |
 |---|---|---|
-| Python unit tests (11 modules) | `python3 -m unittest discover -s tests` | 154 passed, 0 skipped (after the A-04 review; 128 at the first v0.2.0 commits) |
+| Python unit tests (19 modules) | `python3 -m unittest discover -s tests` | 272 passed, 0 skipped (v0.3.0 offline, fourth brief; 214 at `8ce8b00`, 192 at `a21997d`, 154 at v0.2.0) |
 | Terraform fmt / validate (3 roots, 12 modules, no backend) | `tools/terraform/check.sh` | pass |
 | `terraform test`, mock providers | same | bootstrap 6, guardrails 6, campaign 10 × 3 profiles: 42 runs pass (190 s for the whole script with mutations) |
 | Terraform mutations (8: public SQL IP, backups on, job egress, public ingress, API scale-out, bucket public access, VM external IP, deployment label) | `tools/terraform/check.sh --mutations` | 8 of 8 detected |

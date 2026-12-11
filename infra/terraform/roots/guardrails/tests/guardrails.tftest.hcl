@@ -21,6 +21,7 @@ variables {
   campaign_project_id  = "pdr-campaign-test"
   state_bucket         = "pdr-state-test"
   evidence_bucket      = "pdr-evidence-test"
+  genesis_bucket       = "pdr-genesis-test"
   github_owner_id      = "1000001"
   github_repository_id = "2000002"
   github_repository    = "example-owner/payer-data-readiness-gcp"
@@ -60,8 +61,12 @@ run "identities_and_roles_follow_the_policy_model" {
     error_message = "No basic role is ever granted."
   }
   assert {
-    condition     = module.iam.posture.unconditioned_bucket == 6
-    error_message = "Only the six list-only bucket bindings are unconditioned."
+    condition     = module.iam.posture.unconditioned_bucket == 11
+    error_message = "Only the six list-only bindings and the five create-only/read-only genesis-bucket bindings are unconditioned."
+  }
+  assert {
+    condition     = module.iam.posture.firestore_bindings == 6 && alltrue([for c in module.iam.posture.firestore_conditions : c == "resource.name.startsWith(\"projects/pdr-control-test/databases/pdr-leases\")"])
+    error_message = "Lease database roles are conditioned on the named database (ADR 0013, A-09)."
   }
   assert {
     condition     = alltrue([for c in module.iam.posture.bucket_conditions : startswith(c, "resource.name.startsWith(\"projects/_/buckets/pdr-")])
@@ -84,8 +89,30 @@ run "watchdog_defaults_to_dry_run" {
   }
   assert {
     condition     = tonumber(module.watchdog.posture.hard_max_age_h) == 6
-    error_message = "Hard age cap defaults to 6 h (C1 forged-registry path within USD 5)."
+    error_message = "Hard age cap defaults to 6 h (global default, A-06)."
   }
+  assert {
+    condition     = length(module.watchdog.posture.campaign_max_age_h) == length(var.watchdog_campaign_max_age_h)
+    error_message = "Per-campaign caps come only from the configuration (empty by default; the C1 profile sets one)."
+  }
+}
+
+run "c1_profile_sets_the_c1_cap" {
+  variables {
+    watchdog_campaign_max_age_h = { c1 = 5 }
+  }
+  assert {
+    condition     = module.watchdog.posture.campaign_max_age_h["c1"] == 5 && tonumber(module.watchdog.posture.hard_max_age_h) == 6
+    error_message = "C1 at 5 h, global default kept at 6 h (A-06)."
+  }
+}
+
+run "campaign_cap_above_the_global_cap_is_refused" {
+  command = plan
+  variables {
+    watchdog_campaign_max_age_h = { c1 = 7 }
+  }
+  expect_failures = [var.watchdog_campaign_max_age_h]
 }
 
 run "act_mode_needs_an_authorization_record" {
