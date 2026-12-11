@@ -25,6 +25,11 @@ STEPS = {
 }
 
 
+# Image roles (A-09 §6.4): data generation (Synthea, Java) is kept out of the runtime image.
+STEP_ROLE = {"synthea": "generator"}
+ROLES = ("runtime", "generator")
+
+
 def _now() -> str:
     return dt.datetime.now(dt.UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
@@ -49,6 +54,13 @@ def run_step(step: str, upstream: Path, results: Path, python: str, env: dict | 
     if step not in STEPS:
         rec.update(status="refused", exit_code=REFUSED, reason=f"unknown step {step!r}")
         return _write(results, step, rec)
+    role = e.get("PDR_IMAGE_ROLE")
+    if role:
+        need = STEP_ROLE.get(step, "runtime")
+        if role not in ROLES or role != need:
+            rec.update(status="refused", exit_code=REFUSED,
+                       reason=f"step {step!r} runs in the {need} image; this is the {role!r} image")
+            return _write(results, step, rec)
     cutoff = e.get("PDR_STOP_NEW_AFTER")
     if cutoff:
         # T1 of the campaign cap (doc 06): no new step starts after it, whether or not the campaign
@@ -77,8 +89,11 @@ def run_step(step: str, upstream: Path, results: Path, python: str, env: dict | 
                                else "claimed by another execution, running or interrupted: needs_reconciliation"))
             return _write(results, f"{step}.duplicate-{rec['execution'] or 'local'}", rec, step)
         rec["claim"] = "claimed"
-    sha = runner(["git", "rev-parse", "HEAD"], cwd=upstream, capture_output=True, text=True)
-    rec["upstream_sha"] = sha.stdout.strip() if sha.returncode == 0 else None
+    try:
+        sha = runner(["git", "rev-parse", "HEAD"], cwd=upstream, capture_output=True, text=True)
+        rec["upstream_sha"] = sha.stdout.strip() if sha.returncode == 0 else None
+    except FileNotFoundError:
+        rec["upstream_sha"] = None  # no git in the images (found running the image, A-09)
     if rec["upstream_sha"] is None and (upstream / ".upstream-sha").is_file():
         # images carry a `git archive` export without .git: the SHA is written at build time
         rec["upstream_sha"] = (upstream / ".upstream-sha").read_text().strip()

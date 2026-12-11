@@ -1,0 +1,63 @@
+# Images (backlog 0.3-06; A-09 §6.6). Builds the images locally on the runner, SBOM (Syft) and
+# scan (Grype) pinned by digest, the deduplicated inventory and the deployment gate. Offline with
+# respect to GCP: no cloud identity, no registry push, no secrets.
+#
+# Two separate outcomes, never mixed:
+#   - reference scan: every finding of every image stays visible in the artifact; findings do not
+#     fail this workflow (the upstream images carry them, doc 27);
+#   - deployment gate: verdict per deployment candidate ("blocked" while a Critical has no valid
+#     exception). It fails this workflow only on a policy error (an image listed as deployable
+#     while blocked, an invalid or generic exception). A green run is not a security approval.
+# Cost: runs only when image inputs change or by hand (~20-30 runner minutes, artifact ~15 MB,
+# 14 days retention).
+name: images
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "runtime/images/**"
+      - "runtime/pdr_step/**"
+      - "runtime/bin/**"
+      - "tools/images/**"
+      - "upstream.lock"
+      - ".github/workflows/images.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Upstream at the pinned tag, commit verified against upstream.lock
+        run: |
+          tag=$(python -c "import json;print(json.load(open('upstream.lock'))['pinned']['tag'])")
+          sha=$(python -c "import json;print(json.load(open('upstream.lock'))['pinned']['commit'])")
+          git clone --quiet --depth 1 --branch "$tag" https://github.com/matheusjo83/payer-data-readiness "$RUNNER_TEMP/upstream"
+          test "$(git -C "$RUNNER_TEMP/upstream" rev-parse HEAD)" = "$sha"
+      - name: Build, verify digests and labels, SBOM and reference scan
+        run: python tools/images/build_and_scan.py "$RUNNER_TEMP/upstream" --work "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/evidence"
+      - name: Deduplicated inventory and derived-versus-base comparison
+        run: python tools/images/inventory.py --evidence "$RUNNER_TEMP/evidence"
+      - name: Package sets against the committed evidence (informative)
+        run: python tools/images/compare.py --committed docs/evidence/v0.3.0/images --built "$RUNNER_TEMP/evidence"
+      - name: Deployment gate (policy consistency; verdicts reported, not approvals)
+        run: python tools/images/gate.py --inventory "$RUNNER_TEMP/evidence/vulnerability-inventory.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: images-evidence
+          path: ${{ runner.temp }}/evidence
+          retention-days: 14

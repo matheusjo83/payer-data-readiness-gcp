@@ -116,6 +116,29 @@ class ContractTest(unittest.TestCase):
         self.run_step("seed")
         self.assertEqual(self.result("seed")["upstream_sha"], "659ffa0de138ac3d9293a1387317a6646c96acaa")
 
+    def test_an_image_without_git_does_not_crash(self):
+        """Found running the pipeline image (A-09): no `git` binary at all, not just no .git."""
+        (self.up / ".upstream-sha").write_text("659ffa0de138ac3d9293a1387317a6646c96acaa\n")
+
+        def runner(argv, **kw):
+            if argv[0] == "git":
+                raise FileNotFoundError(2, "No such file or directory", "git")
+            return subprocess.run(argv, **kw)
+        self.assertEqual(C.run_step("seed", self.up, self.res, sys.executable, env=self.env, runner=runner), C.OK)
+        self.assertEqual(self.result("seed")["upstream_sha"], "659ffa0de138ac3d9293a1387317a6646c96acaa")
+
+    def test_each_image_role_runs_only_its_steps(self):
+        """A-09 §6.4: Synthea (data generation) runs only in the generator image; the runtime
+        image refuses it, and the generator refuses every other step."""
+        self.env["PDR_IMAGE_ROLE"] = "runtime"
+        self.assertEqual(self.run_step("synthea"), C.REFUSED)
+        self.assertIn("generator image", self.result("synthea")["reason"])
+        self.assertEqual(self.run_step("seed"), C.OK)
+        self.env["PDR_IMAGE_ROLE"] = "generator"
+        self.assertEqual(self.run_step("seed"), C.REFUSED)
+        self.env["PDR_IMAGE_ROLE"] = "other"
+        self.assertEqual(self.run_step("seed"), C.REFUSED)
+
     # --- step claims (fifth brief §8): duplicate executions after a connector retry -------------
     def counting_runner(self):
         calls = []

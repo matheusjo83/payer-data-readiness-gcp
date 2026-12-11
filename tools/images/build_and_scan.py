@@ -78,10 +78,14 @@ def images(stage: Path) -> list[dict]:
         {"name": "api", "ref": f"pdrgcp/api:{TAG}", "kind": "derived: upstream gateway/auth code copied in",
          "base": "fhir-python-upstream",
          "build": ["--file", str(REPO / "runtime/images/api/Dockerfile"), "--build-context", f"upstream={stage}", str(REPO)]},
-        {"name": "pipeline", "ref": f"pdrgcp/pipeline:{TAG}", "kind": "derived: upstream checkout, requirements, Java, pdr-step",
+        {"name": "pipeline", "ref": f"pdrgcp/pipeline:{TAG}", "kind": "derived: upstream checkout, requirements, pdr-step (no Java, no Synthea)",
          "base": "python-base",
          "build": ["--file", str(REPO / "runtime/images/pipeline/Dockerfile"), "--build-context", f"upstream={stage}",
                    "--build-arg", f"UPSTREAM_SHA={lock()['commit']}", str(REPO)]},
+        {"name": "generator", "ref": f"pdrgcp/generator:{TAG}", "kind": "derived: pipeline + Java + Synthea jar (data generation only)",
+         "base": "pipeline",
+         "build": ["--file", str(REPO / "runtime/images/generator/Dockerfile"),
+                   "--build-arg", f"PIPELINE_IMAGE=pdrgcp/pipeline:{TAG}", str(REPO / "runtime/images/generator")]},
     ]
 
 
@@ -109,6 +113,22 @@ def guard_tags(specs: list[dict]) -> None:
                            capture_output=True, text=True)
         if r.returncode == 0 and "payer-data-readiness-gcp" not in (r.stdout or ""):
             sys.exit(f"{s['ref']} exists and was not built here: refusing to overwrite it")
+
+
+def verify(specs: list[dict], sha: str) -> None:
+    """Pulled images carry the pinned digest; built images carry this repository's label and the
+    pinned upstream revision. Stops on any mismatch."""
+    for s in specs:
+        r = json.loads(subprocess.run(["docker", "image", "inspect", s["ref"]], capture_output=True, text=True,
+                                      check=True).stdout)[0]
+        if "build" in s:
+            labels = r.get("Config", {}).get("Labels") or {}
+            if labels.get("org.opencontainers.image.revision") != sha or "payer-data-readiness-gcp" not in str(labels):
+                sys.exit(f"{s['ref']}: built image without this repository's label or the pinned revision")
+        else:
+            digest = s["ref"].split("@", 1)[1]
+            if not any(d.endswith("@" + digest) for d in r.get("RepoDigests", [])):
+                sys.exit(f"{s['ref']}: the local image does not carry the pinned digest")
 
 
 def inspect(ref: str) -> dict:
@@ -198,12 +218,14 @@ def main(argv=None) -> int:
             pull(s["ref"])
     for tool in (SYFT, GRYPE):
         pull(tool)
+    verify(specs, sha)
     db = work / "grype-db"
     db.mkdir(exist_ok=True)
     sh(["docker", "run", "--rm", "--tmpfs", "/tmp:rw,mode=1777", "-v", f"{db}:/db", "--user", _uid(), "-e", "GRYPE_DB_CACHE_DIR=/db",
         "-e", "GRYPE_CHECK_FOR_APP_UPDATE=false", GRYPE, "db", "update"])
     raw = out / "sbom"
     raw.mkdir(exist_ok=True)
+    (out / "scan").mkdir(exist_ok=True)
     report = {"schema_version": 1, "generated_at": started, "class": "measured (local build and scan)",
               "upstream": {"commit": sha, "export": "git archive of the pinned commit; its root .dockerignore removed from the export (derived images' named context)"},
               "tools": {"syft": SYFT, "grype": GRYPE}, "images": []}
@@ -212,6 +234,8 @@ def main(argv=None) -> int:
         doc = json.loads(f.read_text())
         g = scan(f, s["name"], db)
         (work / f"{s['name']}.grype.json").write_text(json.dumps(g))
+        with gzip.GzipFile(str(out / "scan" / f"{s['name']}.grype.json.gz"), "wb", mtime=0) as dst:
+            dst.write(EMAIL.sub("<email-redacted>", json.dumps(g, sort_keys=True)).encode())
         # Package metadata carries maintainers' e-mail addresses (Debian, PyPI): third-party
         # personal data, redacted in the published copy; package names, versions, licences and
         # checksums are untouched. Gzip without a timestamp so the archive is reproducible.
