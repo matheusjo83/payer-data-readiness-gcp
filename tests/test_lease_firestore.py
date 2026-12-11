@@ -153,6 +153,35 @@ class FirestoreLeaseTest(unittest.TestCase):
         with self.assertRaises(L.LeaseLost):
             a.renew()
 
+    def test_residual_rollback_by_a_writer_repeats_generation_numbers(self):
+        """No version history in Firestore: an identity with update can write back an old body.
+        Holders detect the change (LeaseLost), but the next acquisition numbers from the old body,
+        so a fencing number can repeat. On GCS the noncurrent history prevents this (test_6).
+        Documented residual (doc 23 §7); fencing on Firestore must use updateTime as well."""
+        path = f"leases/{DEP}.json"
+        a = make(self.store, self.c)
+        a.acquire()
+        old_body = self.fs.docs[path][0]
+        a.release("done")
+        b = make(self.store, self.c, run="202")
+        self.assertEqual(b.acquire()["generation"], 2)
+        self.store.put(L.key_for(DEP), old_body.encode(), if_generation_match=self.fs.docs[path][1])
+        with self.assertRaises(L.LeaseLost):
+            b.renew()
+        self.c.advance(600 + L.SKEW_S + 1)
+        rec = make(self.store, self.c, run="303").acquire(holder_inactive=lambda r: True)
+        self.assertEqual(rec["generation"], 2, "generation 2 issued twice: the documented residual")
+
+    def test_residual_if_iam_lets_a_holder_delete_the_guarantee_is_gone(self):
+        """Firestore's deletion resistance is IAM only: with delete granted, a deleted lease looks
+        never-created and is re-created at generation 1 without proof (the pre-v0.2.0 GCS defect).
+        G-08 must show the delete denied."""
+        fs = FakeFirestore(holder_may_delete=True)
+        store = FirestoreStore("pdr-control-test", "pdr-leases", fs, token=lambda: "t")
+        make(store, self.c, kind="campaign", runtime=21600).acquire()
+        self.assertEqual(fs("DELETE", store._url(L.key_for(DEP)), {}, None)[0], 200)
+        self.assertEqual(make(store, self.c, run="202").acquire()["generation"], 1)
+
 
 class _Objects:
     """MemoryStore.objects over the fake's documents: (body bytes, token)."""

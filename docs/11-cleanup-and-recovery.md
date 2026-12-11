@@ -100,3 +100,18 @@ nothing may affect other projects of the account or block recovery.
 5. Run the audit; record everything in the work log and the campaign evidence.
 
 Exact commands are written and dry-run tested before C1 (backlog 0.7-06).
+
+## Watchdog review (third brief §8)
+
+| Topic | Behaviour (tests in `tests/test_watchdog.py`) | Finding |
+|---|---|---|
+| 3 batches of 10, 480 s | most expensive kinds first; databases never deferred; re-list between batches; leftovers to the next run | kept |
+| Overlap between invocations | job timeout 600 s < Scheduler interval 3 600 s: hourly runs do not overlap. **But** Scheduler retries once (`retry_count = 1`): a trigger whose response was lost can start a second execution while the first runs | **fixed:** acting needs the watchdog's own lease (kind `watchdog`, runtime bound 600 s); the second execution only reports (`ExecutionSafetyTest`) |
+| Lease lost mid-batch | every delete is preceded by an intent write (fencing) | stops before the next delete |
+| API failures | **finding:** one failing delete aborted the whole batch | **fixed:** failure recorded, batch continues, the resource is re-decided after re-listing; bounded by MAX_BATCHES, reported in `failed` |
+| Asynchronous deletes, partial deletion | resources reported `gone` are skipped; `acted` lists accepted requests, not completions; cleanup `reconcile` confirms absence | kept |
+| Dependencies vs cost priority | the watchdog selects billable kinds only (Cloud SQL, Cloud Run, Compute instances and disks); networks, connections and firewalls are left to cleanup. An attached disk fails until its instance is gone, then succeeds after re-listing (the failure path above) | priority by cost does not block: dependency failures are retried, never forced |
+| Unlabelled, orphan, forged registry, absent lease, unavailable history | rule 2 (age cap) acts on age alone; absent lease judged from history (`effective_record`); unreadable history → `unknown` → rule 1 does not act, rule 2 still does | kept |
+| C1 cap (A-06) | per-campaign caps from configuration, never from labels alone: an unknown or missing `pdr_campaign` label gets the strictest configured cap | new; 6 h global default unchanged |
+| Mode | dry-run; act needs the G-11 authorization record and the lease | unchanged; real act mode blocked |
+| Residual | `now` is not advanced between batches (ages slightly understated, conservative); retries within a run are bounded to 3 | documented |

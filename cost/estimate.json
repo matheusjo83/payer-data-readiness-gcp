@@ -1819,6 +1819,127 @@
       "allocation": null,
       "within_allocation": null,
       "margin": null
+    },
+    "g08_lease_spike": {
+      "title": "G-08 lease spike (doc 24): GCS vs Firestore lease, IAM denials, history purge; at most 2 h, from the operator's machine with impersonated short-lived tokens. Allocation: the spikes and equivalence line.",
+      "params": {
+        "h": 2,
+        "residue_h": 168,
+        "state_gib": 0.01,
+        "fs_gib": 0.01,
+        "gcs_ops_a": 20000,
+        "gcs_ops_b": 20000,
+        "fs_reads": 20000,
+        "fs_writes": 20000,
+        "fs_deletes": 500,
+        "log_gib": 0.2,
+        "runs": 3
+      },
+      "lines": [
+        {
+          "name": "GCS test bucket storage (versions + soft delete)",
+          "category": "storage",
+          "class": "temporary",
+          "price_key": "gcs_standard_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 1.7,
+          "unit": "GiB-hour",
+          "unit_price": 2.7397e-05,
+          "cost": 4.7e-05
+        },
+        {
+          "name": "GCS class A (conditional writes, version and soft-delete listings)",
+          "category": "storage-ops",
+          "class": "temporary",
+          "price_key": "gcs_class_a_per_1000",
+          "price_status": "confirmed-official-page",
+          "quantity": 60.0,
+          "unit": "1,000 operations",
+          "unit_price": 0.005,
+          "cost": 0.3
+        },
+        {
+          "name": "GCS class B (reads of current and earlier versions)",
+          "category": "storage-ops",
+          "class": "temporary",
+          "price_key": "gcs_class_b_per_1000",
+          "price_status": "confirmed-official-page",
+          "quantity": 60.0,
+          "unit": "1,000 operations",
+          "unit_price": 0.0004,
+          "cost": 0.024
+        },
+        {
+          "name": "Firestore document reads",
+          "category": "database",
+          "class": "temporary",
+          "price_key": "firestore_read_per_100k",
+          "price_status": "official-page-location-hypothesis",
+          "quantity": 0.6,
+          "unit": "100,000 document reads",
+          "unit_price": 0.03,
+          "cost": 0.018
+        },
+        {
+          "name": "Firestore document writes",
+          "category": "database",
+          "class": "temporary",
+          "price_key": "firestore_write_per_100k",
+          "price_status": "official-page-location-hypothesis",
+          "quantity": 0.6,
+          "unit": "100,000 document writes",
+          "unit_price": 0.09,
+          "cost": 0.054
+        },
+        {
+          "name": "Firestore document deletes (denied attempts counted as if billed)",
+          "category": "database",
+          "class": "temporary",
+          "price_key": "firestore_delete_per_100k",
+          "price_status": "official-page-location-hypothesis",
+          "quantity": 0.015,
+          "unit": "100,000 document deletes",
+          "unit_price": 0.01,
+          "cost": 0.00015
+        },
+        {
+          "name": "Firestore storage until the database is deleted",
+          "category": "database",
+          "class": "temporary",
+          "price_key": "firestore_storage_gib_hour",
+          "price_status": "official-page-location-hypothesis",
+          "quantity": 0.02,
+          "unit": "GiB-hour",
+          "unit_price": 0.000205479,
+          "cost": 4e-06
+        },
+        {
+          "name": "Audit logs (data access for GCS and Firestore, enabled for the spike)",
+          "category": "observability",
+          "class": "temporary",
+          "price_key": "logging_ingest_gib",
+          "price_status": "confirmed-official-page",
+          "quantity": 0.2,
+          "unit": "GiB",
+          "unit_price": 0.5,
+          "cost": 0.1
+        }
+      ],
+      "by_category": {
+        "database": 0.0722,
+        "observability": 0.1,
+        "storage": 0.0,
+        "storage-ops": 0.324
+      },
+      "by_class": {
+        "temporary": 0.4962
+      },
+      "subtotal": 0.4962,
+      "contingency": 0.1489,
+      "total": 0.6451,
+      "allocation": 7.0,
+      "within_allocation": true,
+      "margin": 6.3549
     }
   },
   "credits_reporting": {
@@ -1920,6 +2041,112 @@
         },
         "within_target": false,
         "within_limit": true
+      }
+    },
+    "c1_cap_study": {
+      "4": {
+        "cap_h": 4,
+        "reaction_h": 1.3,
+        "useful_window_h": 3.0,
+        "planned_window_fits": true,
+        "stress_window_fits": false,
+        "deadlines_single_failure": {
+          "T1_stop_new_activities_h": 3.5,
+          "T2_cleanup_start_h": 5.3,
+          "T3_cleanup_done_h": 5.43,
+          "T4_absence_verified_h": 5.73,
+          "T5_costs_cease_h": 5.68
+        },
+        "deadlines_simultaneous_failures": {
+          "T1_stop_new_activities_h": 3.5,
+          "T2_cleanup_start_h": 6.3,
+          "T3_cleanup_done_h": 6.43,
+          "T4_absence_verified_h": 6.73,
+          "T5_costs_cease_h": 6.68
+        },
+        "forged_registry_or_lease_total": 3.7366,
+        "forged_margin_to_limit": 1.2634,
+        "simultaneous_failures_total": 4.36,
+        "simultaneous_margin_to_limit": 0.64,
+        "simultaneous_within_limit": true
+      },
+      "4.5": {
+        "cap_h": 4.5,
+        "reaction_h": 1.3,
+        "useful_window_h": 3.5,
+        "planned_window_fits": true,
+        "stress_window_fits": false,
+        "deadlines_single_failure": {
+          "T1_stop_new_activities_h": 4.0,
+          "T2_cleanup_start_h": 5.8,
+          "T3_cleanup_done_h": 5.93,
+          "T4_absence_verified_h": 6.23,
+          "T5_costs_cease_h": 6.18
+        },
+        "deadlines_simultaneous_failures": {
+          "T1_stop_new_activities_h": 4.0,
+          "T2_cleanup_start_h": 6.8,
+          "T3_cleanup_done_h": 6.93,
+          "T4_absence_verified_h": 7.23,
+          "T5_costs_cease_h": 7.18
+        },
+        "forged_registry_or_lease_total": 4.0333,
+        "forged_margin_to_limit": 0.9667,
+        "simultaneous_failures_total": 4.6568,
+        "simultaneous_margin_to_limit": 0.3432,
+        "simultaneous_within_limit": true
+      },
+      "5": {
+        "cap_h": 5,
+        "reaction_h": 1.3,
+        "useful_window_h": 4.0,
+        "planned_window_fits": true,
+        "stress_window_fits": false,
+        "deadlines_single_failure": {
+          "T1_stop_new_activities_h": 4.5,
+          "T2_cleanup_start_h": 6.3,
+          "T3_cleanup_done_h": 6.43,
+          "T4_absence_verified_h": 6.73,
+          "T5_costs_cease_h": 6.68
+        },
+        "deadlines_simultaneous_failures": {
+          "T1_stop_new_activities_h": 4.5,
+          "T2_cleanup_start_h": 7.3,
+          "T3_cleanup_done_h": 7.43,
+          "T4_absence_verified_h": 7.73,
+          "T5_costs_cease_h": 7.68
+        },
+        "forged_registry_or_lease_total": 4.3301,
+        "forged_margin_to_limit": 0.6699,
+        "simultaneous_failures_total": 4.9535,
+        "simultaneous_margin_to_limit": 0.0465,
+        "simultaneous_within_limit": true
+      },
+      "6": {
+        "cap_h": 6,
+        "reaction_h": 1.3,
+        "useful_window_h": 5.0,
+        "planned_window_fits": true,
+        "stress_window_fits": true,
+        "deadlines_single_failure": {
+          "T1_stop_new_activities_h": 5.5,
+          "T2_cleanup_start_h": 7.3,
+          "T3_cleanup_done_h": 7.43,
+          "T4_absence_verified_h": 7.73,
+          "T5_costs_cease_h": 7.68
+        },
+        "deadlines_simultaneous_failures": {
+          "T1_stop_new_activities_h": 5.5,
+          "T2_cleanup_start_h": 8.3,
+          "T3_cleanup_done_h": 8.43,
+          "T4_absence_verified_h": 8.73,
+          "T5_costs_cease_h": 8.68
+        },
+        "forged_registry_or_lease_total": 4.9236,
+        "forged_margin_to_limit": 0.0764,
+        "simultaneous_failures_total": 5.5471,
+        "simultaneous_margin_to_limit": -0.5471,
+        "simultaneous_within_limit": false
       }
     },
     "control_plane_month_total": 1.62,

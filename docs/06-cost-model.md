@@ -156,3 +156,52 @@ authorization. Spend to date: **USD 0.00** (no GCP action). Any line overrun is 
 
 us-east1 (selector not extracted); Compute Engine E2 (G-A control); Artifact Analysis scanning (the
 design scans offline with Grype); Cloud SQL public IPv4 (not used); Cloud Healthcare API (not used).
+
+## C1 cap study: 4 h, 4.5 h, 5 h, 6 h (third brief §2, A-06)
+
+Produced by `tools/cost/estimate.py` (`summary.c1_cap_study`, inputs in `cost-model.json`
+`cap_study`). Every duration is a hypothesis [H]; every figure is an **estimate with 30 %
+contingency, not a financial guarantee**. Hours count from the deployment's creation.
+
+Timing hypotheses (same for every cap): provisioning 0.5 h; Scheduler every 1 h; invocation delay
+up to 0.25 h; discovery (inventory) 0.05 h; watchdog reaction = interval + delay + discovery =
+1.30 h; cleanup execution ≤ 480 s ≈ 0.13 h (3 batches of 10; more resources wait for the next run,
++1 h); asynchronous deletion 0.25 h (resources bill until done); verification 0.05 h; retries: the
+simultaneous-failure path adds one missed invocation (+1 h). A forged registry and an absent or
+tampered lease take the same path (rule 1 never fires; rule 2 does). Residue: soft-deleted data
+7 days. Billing *reporting* delay adds no cost but delays its visibility (doc 06 billing delay).
+
+The five deadlines (single failure → simultaneous failures):
+
+| Cap | T1 stop new activities | T2 cleanup starts | T3 cleanup done | T5 costs cease | T4 absence verified |
+|---|---|---|---|---|---|
+| 4 h | 3.5 | 5.30 → 6.30 | 5.43 → 6.43 | 5.68 → 6.68 | 5.73 → 6.73 |
+| 4.5 h | 4.0 | 5.80 → 6.80 | 5.93 → 6.93 | 6.18 → 7.18 | 6.23 → 7.23 |
+| 5 h | 4.5 | 6.30 → 7.30 | 6.43 → 7.43 | 6.68 → 7.68 | 6.73 → 7.73 |
+| 6 h | 5.5 | 7.30 → 8.30 | 7.43 → 8.43 | 7.68 → 8.68 | 7.73 → 8.73 |
+
+T1 = cap − 0.5 h reserved for the campaign's own cleanup (the workflow's timeout must enforce it).
+
+| Cap | Useful window after provisioning | Planned 3.5 h window fits | Doubled durations (5 h) fit | Forged registry / lease (USD, margin to 5.00) | Simultaneous failures (USD, margin) |
+|---|---|---|---|---|---|
+| 4 h | 3.0 h | yes, **no slack** | no | 3.74 (1.26) | 4.36 (0.64) |
+| 4.5 h | 3.5 h | yes, 0.5 h slack | no | 4.03 (0.97) | 4.66 (0.34) |
+| 5 h | 4.0 h | yes, 1.0 h slack | no | 4.33 (0.67) | 4.95 (**0.05**) |
+| 6 h | 5.0 h | yes | yes | 4.92 (0.08) | **5.55 (over by 0.55)** |
+
+**Findings.**
+
+1. With discovery and cleanup execution made explicit, the 5 h simultaneous-failure envelope is
+   **4.95**, not 4.85 (the earlier envelope folded those minutes into the start delay): margin
+   USD 0.05, effectively none.
+2. **4.5 h** keeps 0.5 h of slack over the planned 3.5 h window and USD 0.34 of margin on the
+   worst modelled path. **4 h** leaves no slack: any provisioning or step delay makes the cap cut
+   a healthy C1 (a wasted campaign costs about 2.44 again).
+3. No cap below 6 h fits the doubled-duration stress case; if the local benchmark (0.5-03) shows
+   longer steps, the C1 scope must shrink, not the cap grow.
+4. A needed cleanup is never stopped because a figure is reached (Q-08 note); the cap triggers
+   cleanup, it does not bound spend.
+
+**Proposal for the owner (not applied):** C1 cap **4.5 h**, conditional on the local benchmark
+confirming the 3.5 h window with ≥ 0.5 h slack. Until decided, the approved configuration stays
+C1 ≤ 5 h (`infra/terraform/profiles/guardrails/c1.tfvars`), global default 6 h.

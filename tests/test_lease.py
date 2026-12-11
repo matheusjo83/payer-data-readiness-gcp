@@ -519,6 +519,7 @@ class FakeTransport:
     def __init__(self):
         self.objects: dict[str, tuple[bytes, int]] = {}
         self.noncurrent: dict[str, list[tuple[bytes, int]]] = {}
+        self.soft_deleted: dict[str, list[tuple[bytes, int]]] = {}
         self.calls: list[tuple[str, str, dict]] = []
         self.gen = 1700000000000000
         self.next_status: int | None = None
@@ -533,6 +534,10 @@ class FakeTransport:
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if method == "GET" and u.path.endswith("/o"):
             key = q["prefix"]
+            if q.get("softDeleted") == "true":
+                items = [{"name": key, "generation": str(g), "softDeleteTime": "2026-12-11T00:00:00Z"}
+                         for _, g in self.soft_deleted.get(key, [])]
+                return 200, {}, json.dumps({"items": items}).encode()
             items = [{"name": key, "generation": str(g), "timeDeleted": "2026-12-11T00:00:00Z"}
                      for _, g in self.noncurrent.get(key, [])]
             if key in self.objects:
@@ -541,7 +546,8 @@ class FakeTransport:
         if method == "GET":
             key = unquote(u.path.rsplit("/o/", 1)[1])
             if "generation" in q:
-                for data, g in self.noncurrent.get(key, []):
+                pool = self.soft_deleted if q.get("softDeleted") == "true" else self.noncurrent
+                for data, g in pool.get(key, []):
                     if str(g) == q["generation"]:
                         return 200, {"X-Goog-Generation": str(g)}, data
                 return 404, {}, b"{}"
@@ -561,6 +567,40 @@ class FakeTransport:
 
 
 class GCSStoreTest(unittest.TestCase):
+    def purge_history(self, key):
+        """A compromised holder deletes the live object and every noncurrent generation: all of it
+        lands in soft delete, which holders cannot shorten."""
+        moved = self.t.noncurrent.pop(key, []) + ([self.t.objects.pop(key)] if key in self.t.objects else [])
+        self.t.soft_deleted.setdefault(key, []).extend(moved)
+
+    def test_purged_history_is_read_from_soft_delete(self):
+        c = Clock()
+        a = make(self.store, c, kind="campaign", runtime=21600)
+        a.acquire()
+        a.renew()
+        self.purge_history(L.key_for(DEP))
+        with self.assertRaisesRegex(L.LeaseBusy, "deleted lease"):
+            make(self.store, c, run="202").acquire()
+        c.advance(21600 + L.SKEW_S + 1)
+        rec = make(self.store, c, run="202").acquire()
+        self.assertEqual(rec["generation"], 2)
+        self.assertIn("after deletion", rec["history"][-1]["event"])
+
+    def test_unreadable_soft_delete_listing_fails_closed(self):
+        c = Clock()
+        make(self.store, c).acquire()
+        self.purge_history(L.key_for(DEP))
+        orig = self.t.__call__
+
+        def broken(method, url, headers, body):
+            if "softDeleted=true" in url and "/o?" in url:
+                return 403, {}, b"{}"
+            return orig(method, url, headers, body)
+
+        self.store.transport = broken
+        with self.assertRaises(L.LeaseMissing):
+            make(self.store, c, run="202").acquire()
+
     def setUp(self):
         self.t = FakeTransport()
         self.store = L.GCSStore("pdr-state-test", self.t, token=lambda: "test-token")

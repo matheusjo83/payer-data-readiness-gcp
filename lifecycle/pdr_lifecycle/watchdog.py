@@ -42,7 +42,11 @@ class Config:
     control_project: str
     campaign_project: str
     region: str = "us-central1"
-    hard_max_age_h: int = DEFAULT_HARD_MAX_AGE_H
+    hard_max_age_h: float = DEFAULT_HARD_MAX_AGE_H
+    # Per-campaign caps (A-06: C1 ≤ 5 h), keyed by the `pdr_campaign` label. Labels can be forged
+    # or missing, so the choice fails toward the shorter cap: a resource whose label is not a key
+    # gets the strictest configured cap; a key never extends beyond the global cap.
+    campaign_max_age_h: tuple[tuple[str, float], ...] = ()
     grace_s: int = DEFAULT_GRACE_S
     quiet_s: int = DEFAULT_QUIET_S
     mode: str = "dry-run"
@@ -53,6 +57,28 @@ class Config:
             raise ValueError("control and campaign projects must differ")
         if not 1 <= self.hard_max_age_h <= 24:
             raise ValueError("hard_max_age_h must be between 1 and 24 (same bound as Terraform)")
+        for name, cap in self.campaign_max_age_h:
+            if not 1 <= cap <= self.hard_max_age_h:
+                raise ValueError(f"campaign cap {name}: between 1 h and the global cap")
+
+    @classmethod
+    def from_env(cls, env: dict[str, str], control_project: str) -> "Config":
+        """The contract of the watchdog Terraform module (env names in modules/watchdog)."""
+        import json as _json
+        caps = _json.loads(env.get("PDR_CAMPAIGN_MAX_AGE_H") or "{}")
+        if not isinstance(caps, dict):
+            raise ValueError("PDR_CAMPAIGN_MAX_AGE_H must be a JSON object")
+        return cls(control_project, env["PDR_CAMPAIGN_PROJECT"], region=env.get("PDR_REGION", "us-central1"),
+                   hard_max_age_h=float(env.get("PDR_HARD_MAX_AGE_H", DEFAULT_HARD_MAX_AGE_H)),
+                   campaign_max_age_h=tuple(sorted((str(k), float(v)) for k, v in caps.items())),
+                   mode=env.get("PDR_WATCHDOG_MODE", "dry-run"),
+                   act_authorization=env.get("PDR_WATCHDOG_AUTHORIZATION") or None)
+
+    def cap_for(self, labels: dict[str, str]) -> float:
+        caps = dict(self.campaign_max_age_h)
+        if not caps:
+            return self.hard_max_age_h
+        return min(self.hard_max_age_h, caps.get(labels.get("pdr_campaign", ""), min(caps.values())))
 
     @property
     def acting(self) -> bool:
@@ -77,6 +103,8 @@ class Report:
 
     more_pending: bool = False  # selections deferred by the per-batch bound
     batches: int = 0
+    acted: list[str] = field(default_factory=list)  # delete requests accepted (async: not yet gone)
+    failed: dict[str, str] = field(default_factory=dict)  # key -> last error; retried next batch/run
 
     def selected(self) -> list[str]:
         return [d.key for d in self.decisions if d.action == "select"]
@@ -124,12 +152,12 @@ def decide(resources: list[Resource], registry: dict[str, dict], lease_records: 
         # Rule 2: hard age cap, independent of labels and registry.
         if r.created_at is None or r.created_at > t + leases.SKEW_S:
             rep.warnings.append(f"{r.key}: creation time unknown or in the future; age cap not applicable")
-        elif t - r.created_at > cfg.hard_max_age_h * 3600:
+        elif t - r.created_at > (cap := cfg.cap_for(r.label)) * 3600:
             age_h = (t - r.created_at) / 3600
             if lease_state == "held":
                 rep.decisions.append(Decision(r.key, "age-cap", "delay", f"age {age_h:.1f} h; lease held"))
             else:
-                rep.decisions.append(Decision(r.key, "age-cap", "select", f"age {age_h:.1f} h > {cfg.hard_max_age_h} h"))
+                rep.decisions.append(Decision(r.key, "age-cap", "select", f"age {age_h:.1f} h > {cap:g} h"))
             continue
 
         # Rule 1: registry, labels, location, lease and inactivity must all agree.
@@ -180,23 +208,55 @@ def decide(resources: list[Resource], registry: dict[str, dict], lease_records: 
 def run(resources, registry, lease_records, activity, cfg: Config, now: dt.datetime,
         actor: Callable[[Resource], None] | None = None, holder_inactive=lambda r: None,
         refresh: Callable[[], list[Resource]] | None = None,
-        elapsed: Callable[[], float] = lambda: 0.0) -> Report:
-    """Decide, and act only in authorized act mode (gate G-11; in v0.2.0 reachable in simulation
-    only). When a batch leaves selections pending, the next batch re-lists the inventory
-    (`refresh`) and decides again from scratch, up to MAX_BATCHES and RUN_BUDGET_S; what remains
-    goes to the next scheduled execution. Acting never widens the selection rules."""
+        elapsed: Callable[[], float] = lambda: 0.0, exclusive=None) -> Report:
+    """Decide, and act only in authorized act mode (gate G-11; reachable in simulation only).
+
+    `exclusive`: the watchdog's own lease (kind "watchdog", runtime bound = the job timeout).
+    Acting needs it: Cloud Scheduler retries a trigger whose response was lost, so two executions
+    can overlap; the second finds the lease busy and only reports. Each delete is preceded by an
+    intent write, a fencing write that stops the execution if the lease was lost. Without the
+    lease nothing is deleted (fail closed).
+
+    When a batch leaves selections pending, the next batch re-lists the inventory (`refresh`) and
+    decides again from scratch, up to MAX_BATCHES and RUN_BUDGET_S; what remains goes to the next
+    scheduled execution. A failed delete is recorded and does not stop the batch; the resource is
+    decided again after the re-listing (bounded retries). Acting never widens the selection rules."""
 
     rep = decide(resources, registry, lease_records, activity, cfg, now, holder_inactive)
     rep.batches = 1
     if not (cfg.acting and actor is not None):
         return rep
-    while True:
-        by_key = {r.key: r for r in resources}
-        for key in rep.selected():
-            actor(by_key[key])
-        if not rep.more_pending or refresh is None or rep.batches >= MAX_BATCHES or elapsed() >= RUN_BUDGET_S:
-            return rep
-        resources = refresh()
-        batches = rep.batches
-        rep = decide(resources, registry, lease_records, activity, cfg, now, holder_inactive)
-        rep.batches = batches + 1
+    if exclusive is None:
+        rep.warnings.append("act mode without the watchdog lease: nothing deleted")
+        return rep
+    try:
+        exclusive.acquire()
+    except leases.LeaseError as exc:
+        rep.warnings.append(f"watchdog lease not acquired ({type(exc).__name__}): another execution may be running; nothing deleted")
+        return rep
+    acted: list[str] = []
+    failed: dict[str, str] = {}
+    try:
+        while True:
+            by_key = {r.key: r for r in resources}
+            for key in rep.selected():
+                exclusive.intent(f"delete {key}")  # LeaseLost/LeaseUnavailable stop the execution
+                try:
+                    actor(by_key[key])
+                    acted.append(key)
+                    failed.pop(key, None)
+                except Exception as exc:  # noqa: BLE001 - an API failure must not stop the batch
+                    failed[key] = f"{type(exc).__name__}: {exc}"[:200]
+            if not rep.more_pending and not (failed and refresh is not None) or refresh is None \
+                    or rep.batches >= MAX_BATCHES or elapsed() >= RUN_BUDGET_S:
+                break
+            resources = refresh()
+            batches = rep.batches
+            rep = decide(resources, registry, lease_records, activity, cfg, now, holder_inactive)
+            rep.batches = batches + 1
+    except leases.LeaseError as exc:
+        rep.warnings.append(f"watchdog lease lost during the batch ({type(exc).__name__}): stopped")
+    else:
+        exclusive.release("watchdog run done")
+    rep.acted, rep.failed = acted, failed
+    return rep

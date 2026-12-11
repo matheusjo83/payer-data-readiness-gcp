@@ -5,6 +5,7 @@ Level: simulation (no GCP call; the actor is never reached without gate G-11).""
 from __future__ import annotations
 
 import datetime as dt
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -32,6 +33,12 @@ def reg(**kw):
 def sql(age_h=5.0, labels=None, project=CAMPAIGN, **kw):
     return res("sql-instance", f"{P}-legacy", project, labels=campaign_labels(DEP, EXP) if labels is None else labels,
                created_at=T - age_h * 3600, **kw)
+
+
+def wd_lock(store=None, clock=None, execution="exec-1"):
+    """The watchdog's own lease: runtime bound = the job timeout (600 s)."""
+    return L.Lease(store or MemoryStore(), "pdr-watchdog", L.Holder("watchdog", execution, 600), 600, 120,
+                   clock or Clock(), (clock or Clock()).monotonic)
 
 
 def quiet(_r):
@@ -135,6 +142,37 @@ class RuleTwoTest(unittest.TestCase):
                 W.Config(CONTROL, CAMPAIGN, hard_max_age_h=bad)
 
 
+    def test_c1_cap_fails_toward_the_shorter_cap(self):
+        """A-06: C1 ≤ 5 h while 6 h stays the global default. Forged or missing campaign labels
+        never earn the longer cap."""
+        cfg = W.Config(CONTROL, CAMPAIGN, campaign_max_age_h=(("c1", 5),))
+
+        def capped(rs, c):  # rule 2 only: rule 1 may select the same resource for other reasons
+            return [d.key for d in decide(rs, registry={}, cfg=c).decisions if d.rule == "age-cap" and d.action == "select"]
+
+        with_label = lambda c: sql(age_h=5.5, labels={**campaign_labels(DEP, EXP), **({"pdr_campaign": c} if c else {})})
+        for label in ("c1", "perf", "", None):
+            with self.subTest(label=label):
+                self.assertEqual(capped([with_label(label)], cfg), [with_label(label).key])
+        self.assertEqual(capped([with_label("c1")], CFG), [], "no map: the 6 h default")
+        cfg2 = W.Config(CONTROL, CAMPAIGN, campaign_max_age_h=(("c1", 5), ("perf", 6)))
+        self.assertEqual(capped([with_label("perf")], cfg2), [])
+        self.assertEqual(capped([with_label("forged")], cfg2), [with_label("forged").key])
+        self.assertEqual(W.Config(CONTROL, CAMPAIGN, campaign_max_age_h=(("c1", 4.5),)).cap_for({}), 4.5)
+        env = {"PDR_CAMPAIGN_PROJECT": CAMPAIGN, "PDR_HARD_MAX_AGE_H": "6", "PDR_CAMPAIGN_MAX_AGE_H": '{"c1":5}'}
+        self.assertEqual(W.Config.from_env(env, CONTROL).cap_for({"pdr_campaign": "c1"}), 5)
+        self.assertEqual(W.Config.from_env({**env, "PDR_CAMPAIGN_MAX_AGE_H": "{}"}, CONTROL).cap_for({}), 6)
+        self.assertEqual(W.Config.from_env(env, CONTROL).mode, "dry-run")
+        import inspect
+        import re as _re
+        module = (Path(__file__).resolve().parents[1] / "infra/terraform/modules/watchdog/main.tf").read_text()
+        read = set(_re.findall(r'"(PDR_[A-Z_]+)"', inspect.getsource(W.Config.from_env)))
+        declared = set(_re.findall(r'name\s*=\s*"(PDR_[A-Z_]+)"', module)) | {"PDR_CAMPAIGN_PROJECT", "PDR_REGION"}
+        self.assertLessEqual(read, declared, "every variable the watchdog reads is set by its module")
+        for bad in ((("c1", 7),), (("c1", 0.5),)):
+            with self.assertRaises(ValueError):
+                W.Config(CONTROL, CAMPAIGN, campaign_max_age_h=bad)
+
 class FalsePositiveTest(unittest.TestCase):
     def test_never_selected(self):
         cases = {
@@ -179,7 +217,8 @@ class FalsePositiveTest(unittest.TestCase):
             world.pop(r.key)
 
         cfg = W.Config(CONTROL, CAMPAIGN, mode="act", act_authorization="SIMULATION-ONLY")
-        rep = W.run(list(world.values()), {}, {}, quiet, cfg, NOW, actor=actor, refresh=lambda: list(world.values()))
+        rep = W.run(list(world.values()), {}, {}, quiet, cfg, NOW, actor=actor, refresh=lambda: list(world.values()),
+                    exclusive=wd_lock())
         self.assertEqual((len(acted), rep.batches, rep.more_pending), (25, 3, False))
 
     def test_continuation_stops_at_the_batch_limit_and_time_budget(self):
@@ -187,11 +226,12 @@ class FalsePositiveTest(unittest.TestCase):
         world = {r.key: r for r in [res("run-execution", f"{P}-x{i:02d}", CAMPAIGN, created_at=old) for i in range(45)]}
         cfg = W.Config(CONTROL, CAMPAIGN, mode="act", act_authorization="SIMULATION-ONLY")
         rep = W.run(list(world.values()), {}, {}, quiet, cfg, NOW, actor=lambda r: world.pop(r.key),
-                    refresh=lambda: list(world.values()))
+                    refresh=lambda: list(world.values()), exclusive=wd_lock())
         self.assertEqual((rep.batches, len(world), rep.more_pending), (3, 15, True))
         world2 = {r.key: r for r in [res("run-execution", f"{P}-y{i:02d}", CAMPAIGN, created_at=old) for i in range(25)]}
         rep = W.run(list(world2.values()), {}, {}, quiet, cfg, NOW, actor=lambda r: world2.pop(r.key),
-                    refresh=lambda: list(world2.values()), elapsed=lambda: W.RUN_BUDGET_S)
+                    refresh=lambda: list(world2.values()), elapsed=lambda: W.RUN_BUDGET_S,
+                    exclusive=wd_lock())
         self.assertEqual((rep.batches, len(world2)), (1, 15))
 
 
@@ -209,6 +249,88 @@ class ModeTest(unittest.TestCase):
             rep = W.run([sql()], reg(), {}, quiet, W.Config(CONTROL, CAMPAIGN, mode=mode), NOW, actor=called.append)
             self.assertEqual(rep.mode, "dry-run")
         self.assertEqual(called, [])
+
+
+
+class ExecutionSafetyTest(unittest.TestCase):
+    """Third brief §8: overlapping executions, API failures, lease loss."""
+
+    def setUp(self):
+        self.cfg = W.Config(CONTROL, CAMPAIGN, mode="act", act_authorization="SIMULATION-ONLY")
+        old = T - 10 * 3600
+        self.world = {r.key: r for r in [res("run-execution", f"{P}-x{i:02d}", CAMPAIGN, created_at=old) for i in range(5)]}
+
+    def go(self, actor, exclusive, refresh=True):
+        return W.run(list(self.world.values()), {}, {}, quiet, self.cfg, NOW, actor=actor,
+                     refresh=(lambda: list(self.world.values())) if refresh else None, exclusive=exclusive)
+
+    def test_acting_needs_the_watchdog_lease(self):
+        called = []
+        rep = W.run(list(self.world.values()), {}, {}, quiet, self.cfg, NOW, actor=called.append)
+        self.assertEqual(called, [])
+        self.assertIn("without the watchdog lease", rep.warnings[-1])
+
+    def test_overlapping_execution_only_reports(self):
+        store, clock = MemoryStore(), Clock()
+        first = wd_lock(store, clock, "exec-1")
+        first.acquire()  # the first execution is still running
+        called = []
+        rep = self.go(called.append, wd_lock(store, clock, "exec-2"))
+        self.assertEqual(called, [])
+        self.assertIn("another execution", rep.warnings[-1])
+        self.assertTrue(rep.selected(), "the overlapping execution still reports its decisions")
+
+    def test_lock_is_released_so_the_next_hourly_run_can_act(self):
+        store, clock = MemoryStore(), Clock()
+        self.go(lambda r: self.world.pop(r.key), wd_lock(store, clock, "exec-1"))
+        self.assertEqual(store.record("pdr-watchdog")["status"], "released")
+        self.assertEqual(self.world, {})
+
+    def test_an_api_failure_does_not_stop_the_batch_and_is_retried_after_relisting(self):
+        attempts = {}
+        bad = sorted(self.world)[0]
+
+        def actor(r):
+            attempts[r.key] = attempts.get(r.key, 0) + 1
+            if r.key == bad and attempts[r.key] == 1:
+                raise RuntimeError("HTTP 503")
+            self.world.pop(r.key)
+
+        rep = self.go(actor, wd_lock())
+        self.assertEqual(self.world, {})
+        self.assertEqual(attempts[bad], 2)
+        self.assertEqual(rep.failed, {})
+
+    def test_a_persistent_failure_is_bounded_and_reported(self):
+        bad = sorted(self.world)[0]
+
+        def actor(r):
+            if r.key == bad:
+                raise RuntimeError("HTTP 400 dependency")
+            self.world.pop(r.key)
+
+        rep = self.go(actor, wd_lock())
+        self.assertEqual(list(self.world), [bad])
+        self.assertEqual(rep.batches, W.MAX_BATCHES)
+        self.assertIn(bad, rep.failed)
+
+    def test_losing_the_lease_mid_batch_stops_before_the_next_delete(self):
+        store, clock = MemoryStore(), Clock()
+        lock = wd_lock(store, clock)
+        done = []
+
+        def actor(r):
+            done.append(r.key)
+            if len(done) == 2:  # another identity overwrites the watchdog lease
+                key = L.key_for("pdr-watchdog")
+                body, etag = store.objects[key]
+                forged = {**json.loads(body), "holder": {"kind": "watchdog", "run": "x", "owner_id": "x", "max_runtime_s": 600}}
+                store.put(key, json.dumps(forged).encode(), if_generation_match=etag)
+            self.world.pop(r.key)
+
+        rep = self.go(actor, lock)
+        self.assertEqual(len(done), 2)
+        self.assertIn("lease lost", rep.warnings[-1])
 
 
 if __name__ == "__main__":

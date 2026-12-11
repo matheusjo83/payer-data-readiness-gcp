@@ -143,6 +143,16 @@ variable "watchdog_hard_max_age_h" {
   }
 }
 
+variable "watchdog_campaign_max_age_h" {
+  description = "Per-campaign caps (A-06: C1 at most 5 h, profile guardrails-c1.tfvars). Unknown or missing campaign labels get the strictest configured cap. Empty: the global cap only."
+  type        = map(number)
+  default     = {}
+  validation {
+    condition     = alltrue([for k, v in var.watchdog_campaign_max_age_h : v >= 1 && v <= var.watchdog_hard_max_age_h])
+    error_message = "Each campaign cap between 1 h and the global cap."
+  }
+}
+
 module "watchdog" {
   source                    = "../../modules/watchdog"
   project_id                = var.control_project_id
@@ -153,6 +163,7 @@ module "watchdog" {
   mode                      = var.watchdog_mode
   act_authorization         = var.watchdog_act_authorization
   hard_max_age_h            = var.watchdog_hard_max_age_h
+  campaign_max_age_h        = var.watchdog_campaign_max_age_h
   labels                    = local.labels
   env = {
     PDR_STATE_BUCKET     = var.state_bucket

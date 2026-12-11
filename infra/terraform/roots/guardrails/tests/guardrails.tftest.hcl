@@ -84,8 +84,30 @@ run "watchdog_defaults_to_dry_run" {
   }
   assert {
     condition     = tonumber(module.watchdog.posture.hard_max_age_h) == 6
-    error_message = "Hard age cap defaults to 6 h (C1 forged-registry path within USD 5)."
+    error_message = "Hard age cap defaults to 6 h (global default, A-06)."
   }
+  assert {
+    condition     = length(module.watchdog.posture.campaign_max_age_h) == length(var.watchdog_campaign_max_age_h)
+    error_message = "Per-campaign caps come only from the configuration (empty by default; the C1 profile sets one)."
+  }
+}
+
+run "c1_profile_sets_the_c1_cap" {
+  variables {
+    watchdog_campaign_max_age_h = { c1 = 5 }
+  }
+  assert {
+    condition     = module.watchdog.posture.campaign_max_age_h["c1"] == 5 && tonumber(module.watchdog.posture.hard_max_age_h) == 6
+    error_message = "C1 at 5 h, global default kept at 6 h (A-06)."
+  }
+}
+
+run "campaign_cap_above_the_global_cap_is_refused" {
+  command = plan
+  variables {
+    watchdog_campaign_max_age_h = { c1 = 7 }
+  }
+  expect_failures = [var.watchdog_campaign_max_age_h]
 }
 
 run "act_mode_needs_an_authorization_record" {

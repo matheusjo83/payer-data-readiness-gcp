@@ -41,7 +41,7 @@ LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 # third-party pages checked by SHA-256, not by pattern.
 SELF = {"tools/checks/check_repo.py", "tests/test_check_repo.py", "tools/security/patterns.py",
         "tests/test_sanitize.py"}
-EXEMPT_PREFIXES = ("docs/evidence/v0.1.0/price-snapshots/",)
+EXEMPT_PREFIXES = ("docs/evidence/v0.1.0/price-snapshots/", "docs/evidence/v0.3.0/price-snapshots/")
 
 
 def repo_files() -> list[str]:

@@ -166,23 +166,33 @@ class GCSStore:
         raise self._classify(status)
 
     def previous(self, key: str) -> bytes | None:
-        """Newest noncurrent version through the versions listing (the state bucket is versioned).
-        Needs storage.objects.list (bucket level) and storage.objects.get on the prefix."""
+        """Newest earlier version of the key: noncurrent (versions listing) **or soft-deleted**.
+
+        A holder has storage.objects.delete (T-18), so it can also delete noncurrent generations;
+        those land in soft delete (retention 7 days, bucket policy that holders cannot change),
+        so both listings are read and the highest generation wins (doc 23 §6). Either listing
+        failing raises Unavailable: no evidence, no creation (fail closed). Needs
+        storage.objects.list and get on the prefix [H: soft-deleted listing and get permissions
+        and parameters to confirm at G-08]."""
         b = quote(self.bucket, safe="")
-        query = urlencode({"prefix": key, "versions": "true", "fields": "items(name,generation,timeDeleted)"})
-        status, _h, body = self._call("GET", f"{self.API}/b/{b}/o?{query}")
-        if status != 200:
-            raise Unavailable(f"versions listing HTTP {status}")
-        try:
-            items = [i for i in json.loads(body or b"{}").get("items", []) if i.get("name") == key and i.get("timeDeleted")]
-        except ValueError as exc:
-            raise Unavailable("versions listing is not JSON") from exc
-        if not items:
+        found: list[tuple[int, str]] = []
+        for flag, marker in (("versions", "timeDeleted"), ("softDeleted", "softDeleteTime")):
+            query = urlencode({"prefix": key, flag: "true", "fields": f"items(name,generation,{marker})"})
+            status, _h, body = self._call("GET", f"{self.API}/b/{b}/o?{query}")
+            if status != 200:
+                raise Unavailable(f"{flag} listing HTTP {status}")
+            try:
+                items = json.loads(body or b"{}").get("items", [])
+                found += [(int(i["generation"]), flag) for i in items if i.get("name") == key and i.get(marker)]
+            except (ValueError, KeyError, TypeError) as exc:
+                raise Unavailable(f"{flag} listing is not usable") from exc
+        if not found:
             return None
-        newest = max(items, key=lambda i: int(i["generation"]))
-        status, _h, data = self._call("GET", f"{self.API}/b/{b}/o/{quote(key, safe='')}?alt=media&generation={newest['generation']}")
+        gen, flag = max(found)
+        extra = "&softDeleted=true" if flag == "softDeleted" else ""
+        status, _h, data = self._call("GET", f"{self.API}/b/{b}/o/{quote(key, safe='')}?alt=media&generation={gen}{extra}")
         if status != 200:
-            raise Unavailable(f"noncurrent version read HTTP {status}")
+            raise Unavailable(f"earlier version read HTTP {status}")
         return data
 
     def put(self, key: str, body: bytes, *, if_generation_match: str) -> str:

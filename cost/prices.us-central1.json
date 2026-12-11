@@ -67,6 +67,30 @@
       "snapshot": "artifact-registry_pricing.txt", "status": "confirmed-official-page",
       "note": "Above the 0.5 GiB-month free allowance per billing account, which is NOT assumed here"
     },
+    "firestore_read_per_100k": {
+      "value": 0.03, "unit": "100,000 document reads",
+      "source": "https://cloud.google.com/firestore/pricing",
+      "snapshot": "firestore_pricing.txt", "status": "official-page-location-hypothesis",
+      "note": "Retrieved 2026-12-11 for the G-08 spike estimate (doc 24). The static page lists Iowa (us-central1) first in its location selector; that the default table is us-central1 is [H] (the selector needs JavaScript). Free quota NOT assumed."
+    },
+    "firestore_write_per_100k": {
+      "value": 0.09, "unit": "100,000 document writes",
+      "source": "https://cloud.google.com/firestore/pricing",
+      "snapshot": "firestore_pricing.txt", "status": "official-page-location-hypothesis",
+      "note": "Retrieved 2026-12-11 for the G-08 spike estimate (doc 24). The static page lists Iowa (us-central1) first in its location selector; that the default table is us-central1 is [H] (the selector needs JavaScript). Free quota NOT assumed."
+    },
+    "firestore_delete_per_100k": {
+      "value": 0.01, "unit": "100,000 document deletes",
+      "source": "https://cloud.google.com/firestore/pricing",
+      "snapshot": "firestore_pricing.txt", "status": "official-page-location-hypothesis",
+      "note": "Retrieved 2026-12-11 for the G-08 spike estimate (doc 24). The static page lists Iowa (us-central1) first in its location selector; that the default table is us-central1 is [H] (the selector needs JavaScript). Free quota NOT assumed."
+    },
+    "firestore_storage_gib_hour": {
+      "value": 0.000205479, "unit": "GiB-hour",
+      "source": "https://cloud.google.com/firestore/pricing",
+      "snapshot": "firestore_pricing.txt", "status": "official-page-location-hypothesis",
+      "note": "Retrieved 2026-12-11 for the G-08 spike estimate (doc 24). The static page lists Iowa (us-central1) first in its location selector; that the default table is us-central1 is [H] (the selector needs JavaScript). Free quota NOT assumed."
+    },
     "logging_ingest_gib": {
       "value": 0.50, "unit": "GiB",
       "source": "https://cloud.google.com/stackdriver/pricing",

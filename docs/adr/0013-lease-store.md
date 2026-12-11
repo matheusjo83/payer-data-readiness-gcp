@@ -1,6 +1,6 @@
 # ADR 0013: Lease store — GCS kept, Firestore evaluated
 
-Status: proposed, 2026-12-11 (owner's second approval brief §2). Decision needed before C1 (G-08).
+Status: proposed, 2026-12-11 (owner's second approval brief §2); kept proposed by A-06 (third brief §3). Decision after the G-08 spike (plan: doc 24) produces real evidence, before C1.
 
 ## Context
 
@@ -29,6 +29,15 @@ the documented preconditions, plus 8 Firestore-specific tests: every write is co
 DELETE is ever issued, a holder's delete is denied in the model, an overwrite by a holder identity
 is still detected as a lost lease. Level: simulation. Not shown: the real status codes of failed
 preconditions [H] and the real IAM denial of delete (G-08).
+
+## Third-brief review (offline)
+
+- GCS history manipulation found and fixed: a holder can delete noncurrent generations too; the
+  store now also reads soft-deleted versions and fails closed without them (doc 23 §6).
+- Firestore residuals shown by tests: generation numbers can repeat after a write-back of an old
+  body (fencing must add `updateTime`); deletion resistance is IAM only.
+- Scenario matrix and guarantees compared: doc 23 §7–§8. Spike plan and estimate (USD 0.65):
+  doc 24.
 
 ## Consequences
 
