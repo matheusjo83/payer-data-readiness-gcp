@@ -248,6 +248,44 @@ day) and is reconciled afterwards (ledger `pending`).
 useful window (no slack, doc 06 §C1 cap candidate). Decision stays with the owner; approved
 configuration unchanged (C1 ≤ 5 h, global default 6 h).
 
+## Sixth-brief review (A-09 §7): 4h30 mitigations and exposure scenarios
+
+4h30 stays a **candidate**. Approved: C1 ≤ 5 h; global default 6 h; C1 target 3.00 / planned
+2.00 / limit 5.00. Labels: **demonstrated** (a test or measurement in this repository),
+**estimated** (`estimate.py`, 30 % contingency, list prices), **pending** (needs GCP).
+
+### Mitigations
+
+| Mitigation | What it does | Label |
+|---|---|---|
+| Stop new activities at T1 = cap − 0.5 h | `pdr-step` refuses any step after T1, with or without the lease; an unreadable cut-off also refuses | demonstrated (`test_no_step_starts_after_the_stop_new_activities_deadline`) |
+| The block never stops recovery or cleanup | only `runtime/pdr_step` reads the cut-off; cleanup completes with an expired cut-off in its environment | demonstrated (`StopNewDoesNotBlockCleanup`, A-09) |
+| A campaign's own lease never defers its cap | only a cleanup lease defers the watchdog, by at most 1 h | demonstrated (`test_a_campaign_lease_never_defers_its_own_cap`) |
+| Expensive resources deleted first | watchdog priority order | demonstrated (watchdog tests) |
+| Cleanup is never interrupted by a budget figure | cleanup runs until the inventory is empty; the cap triggers cleanup, it does not bound spend | demonstrated in S-01 (cleanup started at T0+47 min with no budget condition) |
+| Pre-staged artifacts, Cloud SQL first, components stopped after their last consumer | shorter billable window | estimated (design) |
+| Real C1 durations on GCP | the 3.5 h window | **pending** (C1 not authorized) |
+
+### Exposure scenarios at the 4h30 cap
+
+| Scenario | USD | Margin to 5.00 | Label |
+|---|---:|---:|---|
+| nominal (3.5 h window) | 2.44 | 2.56 | estimated |
+| +25 % duration | 2.89 | 2.11 | estimated; the cap cuts the campaign before it ends (no slack) |
+| +50 % | 3.33 | 1.67 | estimated; cut by the cap |
+| +100 % | 4.22 | 0.78 | estimated; cut by the cap |
+| forged registry | 4.03 | 0.97 | estimated; cap and age rule demonstrated offline |
+| simultaneous failures | 4.66 | 0.34 | estimated |
+| held cleanup lease deferred 1 h | 4.63 | 0.37 | estimated; deferral rule demonstrated |
+| triple fault (simultaneous failures + hung cleanup lease) | **5.25** | **−0.25** | estimated; residual, recorded |
+| cleanup extension (cleanup only, no new work) | inside D3–D6 (6.23 h) | — | deadlines demonstrated offline; S-01 applied the same rule (T0+150 min cleanup-only extension, unused) |
+| billing delay | not a cost; reconciliation ≥ 24 h | — | demonstrated in G-08/S-01 (ledger pending) |
+
+**Conclusion.** 4h30 is financially viable on every single-fault path, and over the limit only on
+the triple-fault path. Operationally it has no slack until real GCP durations exist. The
+recommendation is unchanged: decide after the C1 durations are measured. Until then the approved
+5 h stands.
+
 ## C1 cap candidate 4h30 and extended durations (fourth brief §2, A-07)
 
 Profiles: `profiles/guardrails/c1.tfvars` (approved, `c1 = 5`) stays; the candidate

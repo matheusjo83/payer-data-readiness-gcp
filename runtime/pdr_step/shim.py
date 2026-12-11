@@ -101,6 +101,20 @@ class CloudSqlBackend:
             data = json.dumps(body).encode()
         return self.transport(method, url, headers, data)
 
+    def _observed(self, instance: str, policy: str | None) -> int:
+        """Post-condition (A-09 §9): read the instance; success only if it shows the requested
+        activation policy (stop/start) or RUNNABLE (restart). An unreadable answer is a failure."""
+        st, _h, body = self._call("GET", f"{self.API}/projects/{self.project}/instances/{instance}")
+        if st != 200:
+            return 1
+        try:
+            doc = json.loads(body or b"{}")
+        except ValueError:
+            return 1
+        if policy is not None:
+            return 0 if (doc.get("settings") or {}).get("activationPolicy") == policy else 1
+        return 0 if doc.get("state") == "RUNNABLE" else 1
+
     def _wait(self, status: int, resp: bytes) -> int:
         if not 200 <= status < 300:
             return 1
@@ -123,7 +137,8 @@ class CloudSqlBackend:
 
     def _activation(self, instance: str, policy: str) -> int:
         url = f"{self.API}/projects/{self.project}/instances/{instance}"
-        return self._wait(*self._call("PATCH", url, {"settings": {"activationPolicy": policy}})[::2])
+        rc = self._wait(*self._call("PATCH", url, {"settings": {"activationPolicy": policy}})[::2])
+        return rc or self._observed(instance, policy)
 
     def __call__(self, verb: str, name: str) -> int:
         inst = self.mapping[name]
@@ -132,7 +147,8 @@ class CloudSqlBackend:
         if verb == "start":
             return self._activation(inst, "ALWAYS")
         url = f"{self.API}/projects/{self.project}/instances/{inst}/restart"
-        return self._wait(*self._call("POST", url)[::2])
+        rc = self._wait(*self._call("POST", url)[::2])
+        return rc or self._observed(inst, None)
 
 
 class RoutingBackend:

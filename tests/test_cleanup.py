@@ -344,3 +344,21 @@ class VerifyTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StopNewDoesNotBlockCleanup(Harness):
+    """A-09 §7: the stop-new-activities block (T1, PDR_STOP_NEW_AFTER) must never prevent cleanup
+    or recovery. It is read only by pdr-step; cleanup, watchdog, controller and leases ignore it."""
+
+    def test_cleanup_completes_with_an_expired_cut_off_in_the_environment(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"PDR_STOP_NEW_AFTER": "2000-01-01T00:00:00Z"}):
+            self.run_once()
+            self.assertEqual(state_of(self.cloud.resources.values()) & self.state, set())
+
+    def test_only_pdr_step_reads_the_cut_off(self):
+        root = Path(__file__).resolve().parents[1]
+        readers = sorted(str(p.relative_to(root)) for d in ("lifecycle", "runtime", "tools")
+                         for p in (root / d).rglob("*.py") if "PDR_STOP_NEW_AFTER" in p.read_text())
+        self.assertTrue(readers and all(r.startswith("runtime/pdr_step/") for r in readers), readers)

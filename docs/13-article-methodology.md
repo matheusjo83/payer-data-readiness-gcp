@@ -53,6 +53,25 @@ equivalence results, performance results, real and estimated costs, limitations,
 recovery strategies, operational complexity, security and governance differences (doc 07 §6),
 sanitized raw evidence.
 
+**Methodology evidence from A-08/A-09 (A-09 §15).**
+
+- **Authenticated spikes.** G-08 and S-01 each ran within a fixed 2 h window with independent
+  watchers. Both were cleaned up in about 1 minute and are documented as pending cost until
+  billing data exists. Durations are in `effort.md`.
+- **Measured differences from mocks.** For G-08 the differences are listed in doc 24 §10. For S-01
+  (doc 28 §9):
+  - Cloud Storage accepts a just-expired token for tens of seconds;
+  - expired and invalid tokens get the same 401;
+  - impersonated tokens cannot be revoked through the OAuth endpoint;
+  - DuckDB leaves multipart uploads when a statement fails;
+  - DuckDB's HTTP log contains the bearer token.
+
+  These are findings the offline simulation could not show.
+- **Limits.** The latencies measured in G-08 come from one machine, one region and one time window.
+  The Firestore/GCS latency ratio (2.49×) is **not** generalized: it describes that spike only.
+  S-01 timings (for example the 58 s multipart upload) include local home-network egress and are
+  not GCP-internal figures.
+
 ## 3c. Effort records (Q-12, approved 2026-12-11)
 
 Kept in [docs/collaboration/effort.md](collaboration/effort.md), one row per session or activity:

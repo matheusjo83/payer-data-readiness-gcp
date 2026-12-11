@@ -226,3 +226,20 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - Ledger: G-08 entry `pending` (authorized 1.67, gross/net null until billed); tests adapted so a
   pending entry is never counted as spent nor as zero.
 - Tests 302 OK; check_repo, provenance, terraform, workflows 0 findings; estimate reproducible.
+
+## 2026-12-11 (third entry, sixth brief A-09) — Claude Code (Opus 5.5)
+
+- Decisions recorded (A-09 row, ADR 0013 accepted as direction, implementation validation pending).
+- Hybrid lease offline (`lease_hybrid.py`, 22 tests incl. the 15 cross-service scenarios; IAM G11;
+  Terraform leases database and genesis bucket; doc 26). Commit `33d54e5`.
+- Images (§6): runtime/generator split; Synthea dataset equivalence measured (same records in all
+  24 files, order varies run to run); inventory, triage, policy, gate, images CI; doc 27.
+- S-01 authenticated (§5): owner logged in to `~/.config/pdr-s01-gcloud`; pre-flight 10/10; T0
+  21:54:10Z; provisioned in 126 s; attempts 1–2 stopped early (IAM propagation; DuckDB 1.5.6
+  deprecated HTTP logging setting); main battery and a targeted supplement; cleanup 22:40:46–
+  22:41:45Z (48 incomplete multipart uploads aborted); project `DELETE_REQUESTED`, billing off;
+  credentials revoked. DuckDB HTTP debug logs held bearer tokens in clear: local only (mode 600),
+  summarized without tokens, deleted. Evidence redacted; leak grep clean.
+- §7 stop-new vs cleanup tests; 4h30 scenarios labelled (doc 06). §8–§11 doc 29: S-02 plan,
+  S-03 A vs B (recommendation A), Cloud SQL adapter post-condition, audited claim abandonment.
+- Ledger: S-01 entry pending; authorized exposure 2.17; nothing recorded as zero.

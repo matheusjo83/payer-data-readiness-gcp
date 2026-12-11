@@ -37,6 +37,12 @@ Times are local (UTC-03:00).
 | 2026-12-11 | **G-08 case battery** (35 results, 597 API calls) | 633 s | `cases-202715.json` |
 | 2026-12-11 | **G-08 cleanup** (SAs, roles, database, objects, bucket, budget, project delete request) | 75 s | `cleanup.log` |
 | 2026-12-11 | G-08 resources active (project create → delete requested; 15 % of the 2 h allowed) | 1108 s | `timeline.json` |
+| 2026-12-11 | Synthea in the generator image (`pdr-step run synthea`) | 36.3 s | `results/synthea.json` |
+| 2026-12-11 | **S-01 provisioning** (17 commands) | 126 s | journal timestamps (UTC) |
+| 2026-12-11 | **S-01 main battery** | 30.1 min | console log timestamps |
+| 2026-12-11 | **S-01 supplement** (exact expiry, killed multipart, orphans, negatives) | 9.6 min | console log timestamps |
+| 2026-12-11 | **S-01 cleanup** (48 multipart aborts, objects, bucket, SAs, roles, budget, project delete request) | 59 s | `cleanup.sh` output |
+| 2026-12-11 | S-01 T0 to verified final state (window 2 h) | 48.6 min | watcher and inventory timestamps |
 
 ## Components: reused versus GCP-specific
 

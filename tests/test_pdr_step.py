@@ -279,13 +279,22 @@ class ShimTest(unittest.TestCase):
 
     # --- Cloud SQL adapter for failure checks 6-7 (S-03, fifth brief §7), request shapes mocked ---
     class FakeSql:
-        def __init__(self, polls_until_done=2, final=None, first=200):
+        def __init__(self, polls_until_done=2, final=None, first=200, instance=None, transient=0):
             self.calls, self.polls, self.final, self.first = [], polls_until_done, final or {"status": "DONE"}, first
+            self.instance, self.transient, self.policy = instance, transient, None
 
         def __call__(self, method, url, headers, body):
             self.calls.append((method, url, json.loads(body) if body else None))
             if method in ("PATCH", "POST"):
+                if body:
+                    self.policy = json.loads(body)["settings"]["activationPolicy"]
                 return self.first, {}, json.dumps({"name": "op-1"}).encode()
+            if "/instances/" in url:  # post-condition read of the instance
+                doc = self.instance or {"state": "RUNNABLE", "settings": {"activationPolicy": self.policy or "ALWAYS"}}
+                return 200, {}, json.dumps(doc).encode()
+            if self.transient:
+                self.transient -= 1
+                return 503, {}, b""
             self.polls -= 1
             return 200, {}, json.dumps(self.final if self.polls <= 0 else {"status": "RUNNING"}).encode()
 
@@ -297,7 +306,8 @@ class ShimTest(unittest.TestCase):
         self.assertEqual(self.call(["stop", "payer-legacy-db"], self.sql(f))[0], 0)
         self.assertEqual(f.calls[0], ("PATCH", "https://sqladmin.googleapis.com/v1/projects/p/instances/pdr-legacy",
                                       {"settings": {"activationPolicy": "NEVER"}}))
-        self.assertEqual([c[0] for c in f.calls[1:]], ["GET", "GET"])  # polled until DONE
+        self.assertEqual([c[0] for c in f.calls[1:3]], ["GET", "GET"])  # polled until DONE
+        self.assertTrue(f.calls[3][1].endswith("/instances/pdr-legacy"))  # then the post-condition read
         f2 = self.FakeSql()
         self.call(["start", "payer-legacy-db"], self.sql(f2))
         self.assertEqual(f2.calls[0][2], {"settings": {"activationPolicy": "ALWAYS"}})
@@ -306,6 +316,21 @@ class ShimTest(unittest.TestCase):
         self.assertEqual(self.call(["stop", "payer-legacy-db"], self.sql(self.FakeSql(first=403)))[0], 1)
         self.assertEqual(self.call(["stop", "payer-legacy-db"], self.sql(self.FakeSql(final={"status": "DONE", "error": {"errors": [1]}})))[0], 1)
         self.assertEqual(self.call(["stop", "payer-legacy-db"], self.sql(self.FakeSql(polls_until_done=10**6), timeout_s=10, poll_s=5))[0], 1)
+
+    def test_cloud_sql_success_needs_the_observed_state(self):
+        """A-09 §9: DONE is not enough; the instance must show the requested policy (stop/start) or
+        RUNNABLE (restart). Transient 5xx while polling are retried; nothing here touches Cloud SQL."""
+        ok = self.FakeSql(transient=2)
+        self.assertEqual(self.call(["stop", "payer-legacy-db"], self.sql(ok))[0], 0)
+        wrong = self.FakeSql(instance={"state": "RUNNABLE", "settings": {"activationPolicy": "ALWAYS"}})
+        self.assertEqual(self.call(["stop", "payer-legacy-db"], self.sql(wrong))[0], 1)
+        bad_restart = self.FakeSql(instance={"state": "MAINTENANCE", "settings": {"activationPolicy": "ALWAYS"}})
+        self.assertEqual(self.call(["restart", "payer-legacy-db"], self.sql(bad_restart))[0], 1)
+        good_restart = self.FakeSql()
+        self.assertEqual(self.call(["restart", "payer-legacy-db"], self.sql(good_restart))[0], 0)
+        self.assertEqual(good_restart.calls[0][0:2], ("POST", "https://sqladmin.googleapis.com/v1/projects/p/instances/pdr-legacy/restart"))
+        unreadable = self.FakeSql(instance={"error": "x"})
+        self.assertEqual(self.call(["start", "payer-legacy-db"], self.sql(unreadable))[0], 1)
 
     def test_routing_sends_each_name_to_its_platform(self):
         seen = []
@@ -327,3 +352,57 @@ class ShimTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AbandonedClaims(unittest.TestCase):
+    """A-09 §10: explicit, audited release of a claim left running; never an automatic takeover."""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "tests"))
+        from test_lease import MemoryStore
+        from pdr_step.claim import StoreClaims
+        import datetime as dt
+        self.dt = dt
+        self.store = MemoryStore()
+        self.claims = StoreClaims(self.store)
+        self.t0 = dt.datetime(2026, 12, 11, 12, 0, tzinfo=dt.UTC)
+        self.claims.claim("c1-r1/seed", {"intent_id": "c1-r1/seed", "status": "running", "execution": "x1",
+                                         "claimed_at": "2026-12-11T12:00:00Z"})
+        self.gen = self.store.get(self.claims._key("c1-r1/seed"))[1]
+        self.ok = dict(observed_generation=self.gen, max_runtime_s=3600, operator="owner", reason="execution x1 dead",
+                       audit_ref="WORK_LOG 2026-12-11")
+
+    def later(self, h):
+        return self.t0 + self.dt.timedelta(hours=h)
+
+    def test_refusals(self):
+        from pdr_step.claim import ClaimRefused, abandon
+        for change in ({"operator": ""}, {"reason": " "}, {"audit_ref": None}, {"observed_generation": "999"}):
+            with self.subTest(change=change), self.assertRaises(ClaimRefused):
+                abandon(self.claims, "c1-r1/seed", now=self.later(2), **{**self.ok, **change})
+        with self.assertRaises(ClaimRefused):  # may still be alive
+            abandon(self.claims, "c1-r1/seed", now=self.later(0.5), **self.ok)
+        with self.assertRaises(ClaimRefused):
+            abandon(self.claims, "c1-r1/other", now=self.later(2), **self.ok)
+
+    def test_abandon_is_conditional_and_blocks_the_late_finish(self):
+        from pdr_lifecycle.lease import PreconditionFailed
+        from pdr_step.claim import ABANDONED, ClaimRefused, abandon
+        out = abandon(self.claims, "c1-r1/seed", now=self.later(2), **self.ok)
+        self.assertEqual(out["status"], ABANDONED)
+        self.assertEqual(out["retry_intent"], "c1-r1/seed/retry-1")
+        with self.assertRaises(PreconditionFailed):  # the original execution comes back late
+            self.claims.finish("c1-r1/seed", {"status": "succeeded"})
+        with self.assertRaises(ClaimRefused):  # second operator, same inspected generation
+            abandon(self.claims, "c1-r1/seed", now=self.later(2), **self.ok)
+        # the old intent stays closed: a new execution of it is a duplicate and runs nothing
+        from pdr_step.claim import DUPLICATE
+        self.assertEqual(self.claims.claim("c1-r1/seed", {"status": "running"})[0], DUPLICATE)
+
+    def test_a_finished_claim_cannot_be_abandoned(self):
+        from pdr_step.claim import ClaimRefused, abandon
+        self.claims.finish("c1-r1/seed", {"intent_id": "c1-r1/seed", "status": "succeeded",
+                                         "claimed_at": "2026-12-11T12:00:00Z"})
+        gen = self.store.get(self.claims._key("c1-r1/seed"))[1]
+        with self.assertRaises(ClaimRefused):
+            abandon(self.claims, "c1-r1/seed", now=self.later(2), **{**self.ok, "observed_generation": gen})

@@ -1,8 +1,10 @@
 # Handoff
 
-Last verified state: 2026-12-11T18:10-03:00 (Claude Code, Opus 5.5) — fifth brief (A-08): G-08
-lease spike **run and cleaned up** (temporary project in `DELETE_REQUESTED`, billing unlinked,
-credentials of the isolated gcloud configuration revoked); v0.3.0 offline continues on draft PR #1.
+Last verified state: 2026-12-11T20:00-03:00 (Claude Code, Opus 5.5) — sixth brief (A-09): hybrid
+lease offline (doc 26), images 0.3-06 done offline (doc 27), **authenticated S-01 run and cleaned
+up** (doc 28; project `DELETE_REQUESTED`, billing off, credentials of `~/.config/pdr-s01-gcloud`
+revoked), offline studies (doc 29). Next: push, CI, the 14-point checklist, PR #1 integration and
+tag v0.3.0; G-08 and S-01 cost reconciliation (read-only, from 2026-12-12T20:40Z and T22:42Z).
 **No GCP provisioning until a specific new authorization.**
 
 ## Where things are
@@ -22,6 +24,11 @@ credentials of the isolated gcloud configuration revoked); v0.3.0 offline contin
   against `upstream.lock`. The benchmark uses compose project `pdrbench` only.
 
 ## Authorizations
+
+- A-09 (sixth brief): S-01 authenticated — **used and closed** 2026-12-11 (doc 28 §9). Still in
+  force: the read-only billing query for G-08/S-01 reconciliation (≥ 24 h after each deletion; no
+  export, no BigQuery, no resources); PR #1 integration and the v0.3.0 tag after the 14-point
+  checklist. Everything else blocked (A-09 §18).
 
 - A-08 (fifth brief): G-04/G-08 for the lease spike only — **used and closed** 2026-12-11
   (doc 24 §10). The temporary project can be undeleted for 30 days [D]; nothing else to remove.

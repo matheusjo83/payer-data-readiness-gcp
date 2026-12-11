@@ -83,3 +83,53 @@ class StoreClaims:
     def finish(self, intent_id: str, record: dict) -> None:
         self.store.put(self._key(intent_id), json.dumps(record, sort_keys=True).encode(),
                        if_generation_match=self._gen[intent_id])
+
+
+ABANDONED = "abandoned"
+AUDIT_FIELDS = ("operator", "reason", "audit_ref")
+
+
+class ClaimRefused(RuntimeError):
+    pass
+
+
+def abandon(claims: "StoreClaims", intent_id: str, *, observed_generation: str, max_runtime_s: float,
+            now, operator: str, reason: str, audit_ref: str) -> dict:
+    """Explicit, audited procedure for a claim left `running` (A-09 §10). Never automatic.
+
+    The operator (or the workflow's reconcile step, with a human decision recorded) inspects the
+    claim and the data, then calls this with the generation it inspected. It refuses unless every
+    audit field is given, the claim is still `running`, older than the job's maximum runtime, and
+    unchanged since inspection. The write is conditional on that generation, so a late `finish`
+    by the original execution fails instead of overwriting the decision, and two operators cannot
+    both succeed. Nothing is re-run here: a retry is a **new** intent id chosen by the workflow
+    (e.g. `<intent>/retry-1`) and recorded in the abandoned claim; the old id stays closed.
+    """
+    import datetime as dt
+    from pdr_lifecycle.lease import PreconditionFailed
+    for f, v in (("operator", operator), ("reason", reason), ("audit_ref", audit_ref)):
+        if not (isinstance(v, str) and v.strip()):
+            raise ClaimRefused(f"missing audit field {f!r}")
+    key = claims._key(intent_id)
+    got = claims.store.get(key)
+    if got is None:
+        raise ClaimRefused("no claim for this intent")
+    body, gen = got
+    if str(gen) != str(observed_generation):
+        raise ClaimRefused("the claim changed since it was inspected")
+    rec = json.loads(body or b"{}")
+    if rec.get("status") != "running":
+        raise ClaimRefused(f"claim is {rec.get('status')!r}, not running")
+    try:
+        claimed = dt.datetime.fromisoformat(str(rec.get("claimed_at")).replace("Z", "+00:00"))
+    except ValueError:
+        raise ClaimRefused("claim has no readable claimed_at") from None
+    if claimed.tzinfo is None or (now - claimed).total_seconds() < max_runtime_s:
+        raise ClaimRefused("claim younger than the job's maximum runtime: the execution may still be alive")
+    out = dict(rec, status=ABANDONED, abandoned_at=now.isoformat().replace("+00:00", "Z"), abandoned_by=operator,
+               abandon_reason=reason, audit_ref=audit_ref, retry_intent=f"{intent_id}/retry-{int(rec.get('retries', 0)) + 1}")
+    try:
+        claims.store.put(key, json.dumps(out, sort_keys=True).encode(), if_generation_match=str(gen))
+    except PreconditionFailed:
+        raise ClaimRefused("the claim changed during the decision (lost the conditional write)") from None
+    return out
