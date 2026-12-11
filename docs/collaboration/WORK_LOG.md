@@ -82,7 +82,7 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 
 ## 2026-12-11 — Claude Code (Opus 5.5) — v0.2.0 review and integration (A-04)
 
-- Session: start 13:08-03:00 (this entry at about 13:40; the session continues with G-00 on
+- Session: start 13:08-03:00 (this entry at 13:22; the session continues with G-00 on
   GitHub and v0.3.0, next entries).
 - Pre-change checks: clean tree on `v0.2.0-offline`, one worktree, no stash, no concurrent work,
   agent memory empty.

@@ -1,6 +1,6 @@
 # Handoff
 
-Last verified state: 2026-12-11T13:40-03:00 (Claude Code, Opus 5.5) — v0.2.0 reviewed (A-04); integration and G-00 on GitHub in progress (A-05).
+Last verified state: 2026-12-11T13:22-03:00 (Claude Code, Opus 5.5) — v0.2.0 reviewed (A-04); integration and G-00 on GitHub in progress (A-05).
 
 ## Where things are
 

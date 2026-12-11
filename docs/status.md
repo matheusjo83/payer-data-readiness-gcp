@@ -1,6 +1,6 @@
 # Project status
 
-Status: updated 2026-12-11T13:40-03:00. **v0.2.0 approved conditionally (A-04), reviewed and
+Status: updated 2026-12-11T13:22-03:00. **v0.2.0 approved conditionally (A-04), reviewed and
 integrated into `main`; G-00 completion on GitHub authorized (A-05).** Nothing deployed; no GCP
 project created by this repository; no authenticated GCP call; **GCP spend USD 0.00**.
 
