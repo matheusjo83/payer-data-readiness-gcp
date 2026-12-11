@@ -22,8 +22,10 @@ No message produced by this module contains a secret or a fragment of one.
 
 from __future__ import annotations
 
+import base64
 import gzip
 import re
+import urllib.parse
 from pathlib import Path
 
 SHAPES = {
@@ -34,6 +36,16 @@ SHAPES = {
     "bearer-secret-sql": re.compile(r"(?i)\bBEARER_TOKEN\s+'[^']{8,}'"),
 }
 HTTP_LOG_SQL = re.compile(r"(?i)enable_logging\s*\(\s*(?:\[[^\]]*)?['\"]?http|enable_http_logging|http_logging_output")
+# A-11 §7: after removing comments, quotes and whitespace, any of these names refuses the SQL.
+# Broader than HTTP on purpose: `enable_logging()` without arguments, a lower `logging_level`, or a
+# change of `enabled_log_types`/`logging_storage` can also start recording HTTP requests.
+LOGGING_NAMES = ("enable_logging", "enable_http_logging", "http_logging_output", "logging_level",
+                 "enabled_log_types", "logging_storage", "logging_mode", "enable_http_metadata_cache_logging")
+_SQL_COMMENT = re.compile(r"/\*.*?\*/|--[^\n]*", re.S)
+
+
+def _normalize_sql(sql: str) -> str:
+    return re.sub(r"[\s\"`']+", "", _SQL_COMMENT.sub("", sql)).lower()
 PLACEHOLDER = "<credential-redacted>"
 
 
@@ -51,11 +63,26 @@ class Guard:
             self.add(s)
 
     def add(self, secret: str) -> None:
-        if secret and len(secret) >= self.min_fragment and secret not in self._secrets:
-            self._secrets.append(secret)
+        """Tracks the value and its common encodings (percent, base64 standard and URL-safe at the
+        three byte alignments), compared case-insensitively. Not universal: a value split into
+        pieces shorter than `min_fragment`, or encoded otherwise, is not recognised."""
+        if not secret or len(secret) < self.min_fragment:
+            return
+        variants = {secret, urllib.parse.quote(secret, safe="")}
+        raw = secret.encode()
+        for off in range(3):
+            for enc in (base64.b64encode, base64.urlsafe_b64encode):
+                v = enc(raw[off:]).decode().rstrip("=")
+                v = v[2:] if off else v  # the first characters depend on the preceding bytes
+                variants.add(v[: len(v) - 4])  # the last characters depend on the following bytes
+        for v in variants:
+            v = v.lower()
+            if len(v) >= self.min_fragment and v not in self._secrets:
+                self._secrets.append(v)
 
     # --- detection ---------------------------------------------------------------------------------
     def _secret_spans(self, text: str) -> list[tuple[int, int]]:
+        text = text.lower()  # ASCII-length-preserving for the token alphabets
         spans = []
         k = self.min_fragment
         for s in self._secrets:
@@ -77,8 +104,9 @@ class Guard:
     def findings(self, text: str) -> list[str]:
         """Kinds found ("secret", "secret-fragment", or a shape name). Never the values."""
         kinds = []
+        low = text.lower()
         for s in self._secrets:
-            if s in text:
+            if s in low:
                 kinds.append("secret")
                 break
         else:
@@ -130,8 +158,14 @@ class Guard:
     # --- SQL, files, processes --------------------------------------------------------------------
     @staticmethod
     def check_sql(sql: str, allow_http_log: bool = False) -> None:
-        if HTTP_LOG_SQL.search(sql) and not allow_http_log:
-            raise CredentialExposure("SQL enabling DuckDB HTTP logging refused: it records Authorization headers")
+        """Refuses SQL touching DuckDB logging (comments, quotes, case, whitespace and multiple
+        statements included). Fails closed: a string literal naming one of these settings is
+        refused too."""
+        if allow_http_log:
+            return
+        norm = _normalize_sql(sql)
+        if HTTP_LOG_SQL.search(sql) or any(n in norm for n in LOGGING_NAMES):
+            raise CredentialExposure("SQL changing DuckDB logging refused: HTTP logs record Authorization headers")
 
     def scan_paths(self, paths) -> list[tuple[str, list[str]]]:
         hits = []

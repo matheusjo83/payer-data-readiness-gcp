@@ -104,5 +104,17 @@ def main() -> int:
     return 0
 
 
+def _entry() -> int:
+    """A-11 §7: a failure before the guard exists, or outside a step, never prints a traceback or
+    a message that could hold a token: only the exception class."""
+    try:
+        return main()
+    except BaseException as exc:  # noqa: BLE001
+        if isinstance(exc, SystemExit):
+            raise
+        print(json.dumps({"error": f"client failed before or outside a step: {type(exc).__name__}"}))
+        return 4
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_entry())

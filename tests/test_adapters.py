@@ -95,6 +95,23 @@ class AdapterTest(unittest.TestCase):
         ops = {r.name: d(r) for r in inv.resources if r.name in ("a", "pdr-c1-sql")}
         self.assertEqual(ops, {"a": "op-1", "pdr-c1-sql": "op-2"})
 
+    def test_sql_backups_and_pending_operations(self):
+        http = FakeHttp({f"/{PRJ}/instances": [{"items": [{"name": "pdr-s02-pg", "region": "us-central1", "settings": {"userLabels": LAB}}]}],
+                         "/backupRuns": [{"items": [{"id": 17, "status": "SUCCESSFUL"}]}],
+                         "/operations": [{"items": [{"name": "op-a", "status": "DONE"}, {"name": "op-b", "status": "RUNNING"}]}]})
+        inv, _ = A.inventory(http, PRJ)
+        kinds = sorted((r.kind, r.name, r.state) for r in inv.resources if r.kind != "sql-instance")
+        self.assertEqual(kinds, [("sql-backup", "pdr-s02-pg/17", "SUCCESSFUL"), ("sql-operation", "pdr-s02-pg/op-b", "RUNNING")])
+        self.assertIn("sql.backups", inv.listed)
+        self.assertIn("sql.operations", inv.listed)
+        ops = [c for c in http.calls if c[1].endswith("/operations")]
+        self.assertEqual(ops[0][2], {"instance": "pdr-s02-pg"})
+
+    def test_sql_children_unknown_when_instances_unlisted(self):
+        inv, _ = A.inventory(FakeHttp(fail={"sqladmin"}), PRJ)
+        self.assertIn("sql.backups", inv.failed)
+        self.assertIn("sql.operations", inv.failed)
+
 
 if __name__ == "__main__":
     unittest.main()

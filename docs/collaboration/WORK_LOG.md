@@ -260,3 +260,32 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - ADR 0014 proposed; `CloudRunBackend(verify=True)` prototype. 0.4-01, 0.4-02, 0.4-04 offline.
   Doc 32 reviews. No GCP call; reconciliation waits for 2026-12-12T22:42Z.
 
+
+## 2026-12-11 23:30Z – 2026-12-12 — Claude Code (Opus 5.5), eighth brief (A-11)
+
+- State re-verified at the start: main `8f7a94e`, `v0.4.0-offline` = origin `f988a63`, clean
+  tree, PR #1 merged, 416 tests.
+- §6 tokens: skew was double-counted (fresh token covered 3 165 s while the refusal started at
+  3 225 s). Fixed: one cumulative budget of 3 225 s. Unknown durations are refused; overruns are
+  recorded. 10 new tests.
+- §7 guard: SQL normalization (case, comments, quoting, alternative settings), encoded and case
+  variants of tokens, failure before the guard. The 12-character limit is documented. 4 new tests.
+- §9 multipart: an explicit completion verdict; the bucket is kept unless complete. Storage
+  estimate is now parts × size × time; the USD 192 figure is the extreme scenario (doc 33 §3).
+- §10 multiset module and 10 tests, including XXY vs XYY. §11: sql.backups and sql.operations
+  adapters; coverage matrix (doc 33 §5).
+- §5 HAPI:
+  - rc1 (Tomcat 10.1.62) introduced CVE-2026-133325;
+  - rc2 (10.1.63, PGP and SHA-512 verified): Critical 11 → 2 (Spring MVC, no fix), no new
+    finding;
+  - Spring features not referenced (bytecode);
+  - OTel agent physically removed;
+  - local full regression, original vs rc2: through the docker-verb guard
+    (`tools/bench/regression_docker.py`), pdrbench only.
+- §4 ADR 0014 accepted as direction; `PDR_SHIM_PROFILE=s03`; S-03 plan (doc 33 §7, not
+  authorized).
+- §3 S-02 tooling offline (`tools/s02/`: spike, cases, deadline, cleanup; 5 tests); Cloud SQL Auth
+  Proxy v2.28.2 pinned by SHA-256. §2 `tools/cost/reconcile.py` (validation, 6 tests);
+  reconciliation not before 2026-12-12T22:42Z.
+- §15 SD-02 unchanged (Checkov 3.4.14 pins asteval 1.0.6). §8 doc 31 A-11 review.
+- No GCP call so far in A-11.

@@ -15,7 +15,9 @@ Safety rules:
   running statement and is **skipped** (reported as active), whatever else is known;
 - `require_campaign_inactive`: with a live campaign lease the caller passes False only for the
   step wrapper's own failed-statement prefix, never for the whole campaign;
-- budget: at most `max_aborts` per run; the rest is left for the next run (reported);
+- budget: at most `max_aborts` per run; the rest is left for the next run (reported, and the run
+  is not `complete`). Above the limit, cleanup runs again (each run re-lists); a bucket is deleted
+  only after a run reports `complete`;
 - an intent is journaled before each abort; 404 means already gone (done); 429/5xx are retried
   with bounded backoff; 403 and other errors are recorded and the run continues with the next;
 - reconciliation: after the aborts the prefix is listed again; anything left is reported.
@@ -57,8 +59,17 @@ class Report:
     remaining_after: int | None = None
     requests: int = 0
 
+    @property
+    def complete(self) -> bool:
+        """True only when nothing is left: no active, failed or deferred upload and an empty
+        reconciliation listing. Hitting `max_aborts` is never complete: the bucket stays and the
+        next run continues (A-11 §9)."""
+        return (not self.active and not self.failed and not self.deferred and self.remaining_after == 0)
+
     def as_dict(self) -> dict:
-        return {k: (len(v) if isinstance(v, list) else v) for k, v in self.__dict__.items()}
+        d = {k: (len(v) if isinstance(v, list) else v) for k, v in self.__dict__.items()}
+        d["complete"] = self.complete
+        return d
 
 
 def _tag(block: str, name: str) -> str:

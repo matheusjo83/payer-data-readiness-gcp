@@ -11,6 +11,8 @@ Configuration (environment):
   PDR_SHIM_MAP      JSON {"<upstream container name>": "<local container | Cloud Run service>"}
   PDR_SHIM_DOCKER   local backend: path of the real docker binary
   PDR_PROJECT, PDR_REGION   cloudrun backend
+  PDR_SHIM_PROFILE  default | s03 (ADR 0014: Cloud Run scaling waits for the operation and reads
+                    the service back; anything else is refused)
 Cloud Run mapping [H until an authenticated spike]: kill/stop -> manual scaling to 0 instances,
 start -> 1, restart -> 0 then 1, through `PATCH services/<name>?updateMask=scaling` (Admin API v2).
 Cloud SQL mapping (S-03 checks 6-7, fifth brief §7) [H until an authenticated spike]: a map value
@@ -231,9 +233,13 @@ def backend_from_env(env: dict):
             raise Refused("local backend without PDR_SHIM_DOCKER")
         return LocalBackend(mapping, real)
     if kind == "cloudrun":
+        profile = env.get("PDR_SHIM_PROFILE", "default")
+        if profile not in ("default", "s03"):
+            raise Refused(f"profile {profile!r}")
+        verify = profile == "s03"
         return RoutingBackend(
             mapping,
-            lambda m: CloudRunBackend(m, env["PDR_PROJECT"], env["PDR_REGION"], _http, _metadata_token),
+            lambda m: CloudRunBackend(m, env["PDR_PROJECT"], env["PDR_REGION"], _http, _metadata_token, verify=verify),
             lambda m: CloudSqlBackend(m, env["PDR_PROJECT"], _http, _metadata_token))
     raise Refused(f"backend {kind!r}")
 

@@ -72,6 +72,34 @@ class GuardTest(unittest.TestCase):
                 Guard.check_sql(sql)
         Guard.check_sql("SELECT 1")
 
+    def test_sql_bypass_attempts_are_refused(self):
+        """A-11 §7: case, comments, quoting, several statements, alternative settings."""
+        for sql in ("CaLl EnAbLe_LoGgInG('http')", "CALL enable_logging(/* x */ 'HTTP')",
+                    "CALL enable_/**/logging('HTTP')", 'CALL "enable_logging"(\'HTTP\')',
+                    "SELECT 1; CALL enable_logging()", "CALL enable_logging(level => 'DEBUG')",
+                    "SET logging_level = 'DEBUG'", "SET enabled_log_types = 'HTTP'",
+                    "SET logging_storage = 'file'", "CALL enable_logging -- comment\n ('HTTP')",
+                    "PRAGMA enable_logging"):
+            with self.subTest(sql=sql), self.assertRaises(CredentialExposure):
+                Guard.check_sql(sql)
+        Guard.check_sql("SELECT count(*) FROM read_parquet('gs://b/x.parquet')")
+        Guard.check_sql("CALL disable_logging()")
+
+    def test_encoded_and_case_variants_are_found(self):
+        import base64
+        import urllib.parse
+        enc = [urllib.parse.quote(TOK, safe=""), base64.b64encode(TOK.encode()).decode(),
+               base64.urlsafe_b64encode(("x" + TOK).encode()).decode(), TOK.upper()]
+        for e in enc:
+            with self.subTest(e=e[:6]):
+                self.assertTrue(self.g.findings(f"log: {e}"))
+                self.assertEqual(self.g.findings(self.g.redact(f"log: {e}")), [])
+
+    def test_known_limit_short_pieces_are_not_recognised(self):
+        """Documented limit: pieces shorter than min_fragment are not recognised (doc 31)."""
+        pieces = " ".join(TOK[i:i + 8] for i in range(20, 60, 8))
+        self.assertEqual(Guard([TOK]).findings(pieces), [])
+
     def test_files_dumps_and_gz_are_scanned(self):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d)
@@ -172,6 +200,13 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(steps["evil"]["error_class"], "CredentialExposure")
         if proc["cmdline"] is not None:
             self.assertEqual(proc, {"cmdline": [], "environ": []})
+
+    def test_failure_before_the_guard_prints_only_the_class(self):
+        p = subprocess.run([os.environ["PDR_S01_PYTHON"], "-I", str(ROOT / "tools/s01/client.py")],
+                           input='{"tokens": {"t": "' + TOK + '"}, "steps": [{"op": "nope"', capture_output=True, text=True)
+        self.assertNotIn(TOK[:16], p.stdout + p.stderr)
+        self.assertIn("JSONDecodeError", p.stdout)
+        self.assertEqual(p.returncode, 4)
 
     def test_http_log_is_off_by_default(self):
         url = f"http://127.0.0.1:{self.srv.server_port}/x.csv"

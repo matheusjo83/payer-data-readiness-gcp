@@ -227,8 +227,9 @@ class Executor:
         (recorded so a later holder waits instead of re-issuing) or None when done.
 
         `before_bucket` runs before a bucket's delete: the incomplete-multipart abort of
-        `pdr_lifecycle.multipart.clean` for the campaign prefix (A-10 §7). It returns the report;
-        uploads left behind (active, failed or deferred) keep the bucket for the next run."""
+        `pdr_lifecycle.multipart.clean` for the campaign prefix (A-10 §7). It returns the report
+        (`Report.as_dict()`); unless it says `complete: True`, the bucket is kept for the next run
+        (fail closed: an error or a missing verdict also keeps it)."""
 
         self.lease, self.deleter, self.journal, self.min_remaining_s = lease, deleter, journal, min_remaining_s
         self.before_bucket = before_bucket
@@ -267,8 +268,7 @@ class Executor:
                 except Exception as exc:  # noqa: BLE001
                     mp = {"error": f"{type(exc).__name__}"}
                 self.journal.add(event="multipart", key=r.key, report=mp)
-                left = mp.get("error") or sum(mp.get(k, 0) for k in ("active", "failed", "deferred"))
-                if left or mp.get("remaining_after"):
+                if mp.get("complete") is not True:
                     result["skipped"][r.key] = "incomplete multipart uploads remain; retried next run"
                     continue
             try:

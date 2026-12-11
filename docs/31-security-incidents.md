@@ -58,3 +58,27 @@ Corrective controls (`tools/security/credential_guard.py`, used by `tools/s01/cl
   never reaches the log, the output, the temporary directory, argv or the environment.
 - **Agent practice.** Never print raw HTTP debug logs. Inspect them only through a parser that
   hashes or redacts header values, which is how the S-01 log summary was produced.
+
+## A-11 review (2026-12-11)
+
+- **INC-01, current state.** `refs/pull/1/head` remains accessible on GitHub. Through it, and
+  through the remote branch `v0.3.0-offline` (kept, as the owner decided), the superseded commit
+  stays reachable. No unsupported procedure was attempted to remove the pull-request ref. Public
+  history is **not** clean of the incident and is not described as such.
+- **Distinctions kept.** For INC-01 the exposed value is infrastructure metadata (a project id),
+  not a credential. For INC-02 the exposed value was part of a short-lived access token. Four
+  events are separate:
+  - token expiry (natural end, ~1 h);
+  - revocation: does not apply to impersonated tokens (S-01, [M]);
+  - deletion of the identity: done with the project;
+  - removal of the permission.
+
+  Transcript persistence (the agent's own session record) is a separate exposure. It is not
+  closed by any of the four.
+- **Guard hardening.** Bypasses were evaluated: case, SQL comments, alternative settings and
+  encoded tokens. Fixes and the remaining limits are in doc 33 §2. Fragments shorter than
+  12 characters are still not recognised.
+- **Low-severity finding: old local paths.** Early commits on `main` (v0.1/v0.2) contain a local
+  home path that includes the OS user name. That name equals the public GitHub handle, so nothing
+  new is disclosed. It is absent from the current tree. History is not rewritten for it; it is
+  recorded here as a low-severity finding only.

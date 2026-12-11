@@ -90,6 +90,92 @@ class Renewal(unittest.TestCase):
         self.assertNotIn("abc", repr(C.Token("abc-secret", 1.0)))
 
 
+class Limits(unittest.TestCase):
+    """A-11 §6: margins are cumulative; the effective limit of a fresh 3600 s token is 3225 s."""
+
+    def test_effective_limit_is_3225(self):
+        self.assertEqual(C.Policy().max_statement_s, 3225)
+
+    def test_3224_and_3225_accepted_3226_refused(self):
+        for est in (3224, 3225):
+            with self.subTest(est=est):
+                e = Env()
+                e.mgr.ensure("c", estimate_s=est)
+                self.assertEqual(e.fetches, 1)
+        e = Env()
+        with self.assertRaises(C.StatementTooLong):
+            e.mgr.ensure("c", estimate_s=3226)
+        self.assertEqual(e.fetches, 0)
+
+    def test_retries_count_toward_the_limit(self):
+        with self.assertRaises(C.StatementTooLong):
+            Env().mgr.ensure("c", estimate_s=1700, attempts=2)
+
+    def test_unpredictable_duration_is_refused(self):
+        e = Env()
+        out, why = C.run_statement(e.mgr, "c", lambda c: 1, estimate_s=None, idempotent=True)
+        self.assertEqual(out, C.FAILED)
+        self.assertIn("no duration bound", why)
+
+    def test_token_issued_earlier_is_renewed(self):
+        e = Env()
+        e.mgr.current = C.Token("synthetic-old", e.clock() + 1000)  # issued 2600 s ago
+        e.mgr.ensure("c", estimate_s=900)  # needs 1215 > 1000 - 60
+        self.assertEqual(e.fetches, 1)
+
+    def test_token_with_shorter_life_than_expected(self):
+        e = Env(life=1800)
+        e.mgr.ensure("c", estimate_s=1425)  # 1800 - 60 - 315
+        with self.assertRaises(C.RenewalFailed):
+            Env(life=1800).mgr.ensure("c", estimate_s=1426)
+
+    def test_slow_renewal_is_judged_after_it_returns(self):
+        e = Env()
+        orig = e.fetch
+
+        def slow():
+            tok = orig()
+            e.clock.t += 400  # renewal took 400 s: the token aged meanwhile
+            return tok
+
+        e.mgr.fetch = slow
+        with self.assertRaises(C.RenewalFailed):
+            e.mgr.ensure("c", estimate_s=3000)  # 3600 - 400 - 60 = 3140 < 3315
+
+    def test_divergent_clock_inside_the_skew_bound(self):
+        e = Env()
+        e.mgr.ensure("c", estimate_s=100)
+        e.clock.t = e.mgr.current.expires_at - 60 - 415  # exactly the required life left
+        e.mgr.ensure("c", estimate_s=100)
+        self.assertEqual(e.fetches, 1)
+        e.clock.t += 1  # one second later: renew
+        e.mgr.ensure("c", estimate_s=100)
+        self.assertEqual(e.fetches, 2)
+
+    def test_overrun_is_recorded_not_hidden(self):
+        e = Env()
+
+        def long(c):
+            e.clock.t += 50
+            return "ok"
+
+        self.assertEqual(C.run_statement(e.mgr, "c", long, estimate_s=10, idempotent=True)[0], C.OK)
+        self.assertEqual(e.mgr.overruns, [40])
+
+    def test_overrun_into_expiry_fails_as_401_and_is_not_called_expiry(self):
+        e = Env()
+        calls = []
+
+        def stmt(c):
+            calls.append(1)
+            e.clock.t += 3700  # ran far past its estimate: the token expired mid-statement
+            raise C.AuthRejected()
+
+        out, why = C.run_statement(e.mgr, "c", stmt, estimate_s=600, idempotent=False)
+        self.assertEqual(out, C.FAILED)
+        self.assertIn("not idempotent", why)
+
+
 class Outcomes(unittest.TestCase):
     def test_401_renews_once_and_retries_only_idempotent(self):
         e = Env()

@@ -69,6 +69,7 @@ class MultipartTest(unittest.TestCase):
         self.assertEqual(len(rep.aborted), 5)
         self.assertEqual(rep.pages, 3 + 1)  # 3 pages to list, 1 to reconcile
         self.assertEqual(rep.remaining_after, 0)
+        self.assertTrue(rep.complete)
         self.assertEqual(len(journal), 5)
         # intent written before each abort
         deletes = [i for i, c in enumerate(fake.calls) if c[0] == "DELETE"]
@@ -104,6 +105,16 @@ class MultipartTest(unittest.TestCase):
         fake = FakeXml([(f"{P}{i}", f"u{i}", ago(3)) for i in range(10)], page=100)
         rep, _ = self.run_clean(fake, max_aborts=4)
         self.assertEqual((len(rep.aborted), len(rep.deferred), rep.remaining_after), (4, 6, 6))
+        self.assertFalse(rep.complete)
+        self.assertFalse(rep.as_dict()["complete"])
+        runs = 1
+        while not rep.complete:  # above the limit: repeated runs, each re-listing
+            rep, _ = self.run_clean(fake, max_aborts=4)
+            runs += 1
+        self.assertEqual(runs, 3)
+
+    def test_a_report_without_verdict_keeps_the_bucket(self):
+        self.assertFalse(M.Report().complete)  # remaining_after None: never listed again
 
     def test_listing_errors_stop_before_any_abort(self):
         rep_calls = []

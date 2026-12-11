@@ -1,8 +1,21 @@
 # ADR 0014: S-03 alternative A, HAPI FHIR as a separate Cloud Run service
 
-Status: **proposed** (A-10 §11: the ADR is authorized, not its approval). Nothing irreversible is
-done before the owner approves: no Terraform change to the campaign topology, no deployment.
-Amends ADR 0001 (one Cloud Run service with sidecars) if accepted.
+Status: **accepted as architectural direction** by the owner, 2026-12-11 (A-11 §4), with the
+conditions below. History: proposed 2026-12-11 (A-10 §11). **Not** proof of equivalence and
+**not** an authorization to run S-03 authenticated or to create any Cloud Run service. Amends
+ADR 0001 (one Cloud Run service with sidecars) for the S-03 evolution.
+
+## Owner decision and its conditions (A-11 §4)
+
+- Offline implementation authorized. Preserved: the 12 upstream failure checks unchanged; the
+  reversible prototype `CloudRunBackend(verify=True)`; a separate test profile; a safe default
+  (the default stays the current behaviour until a profile selects verification); the read-back
+  of the service's effective state.
+- Checks 10–12 keep their current class (**not shown on GCP**, refused with exit 2) until
+  authenticated evidence exists; never promoted automatically to equivalent.
+- Scale-to-zero unavailability is not a server crash; failures are classified as application,
+  dependency, infrastructure or network, and the fidelity differences are recorded (doc 33 §7).
+- The authenticated S-03 plan is in doc 33 §7; S-03 is not run in this stage.
 
 ## Context
 

@@ -278,7 +278,7 @@ class ExecuteTest(Harness):
 
         def mp(r):
             seen.append(r.key)
-            return {"aborted": 3, "active": 1, "failed": 0, "deferred": 0, "remaining_after": 1}
+            return {"aborted": 3, "active": 1, "failed": 0, "deferred": 0, "remaining_after": 1, "complete": False}
 
         out = C.Executor(self.lease, self.cloud.delete, self.journal, before_bucket=mp).execute(plan, e, cur, True)
         buckets = [k for k in seen]
@@ -287,7 +287,7 @@ class ExecuteTest(Harness):
             self.assertIn("multipart", out["skipped"][k])
             self.assertNotIn(k, out["deleted"])
         clean = C.Executor(self.lease, self.cloud.delete, self.journal,
-                           before_bucket=lambda r: {"aborted": 0, "remaining_after": 0})
+                           before_bucket=lambda r: {"aborted": 0, "remaining_after": 0, "complete": True})
         cur = C.assess(e, self.cloud.inventory(), self.state, CONTROL)
         out2 = clean.execute(C.plan_document(e, cur, T0), e, cur, True)
         self.assertTrue(set(buckets) <= set(out2["deleted"]) | {o["key"] for o in out2["operations"]})

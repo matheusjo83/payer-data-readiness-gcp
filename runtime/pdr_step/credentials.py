@@ -45,7 +45,14 @@ class Policy:
     max_token_life_s: float = 3600.0
 
     def required(self, estimate_s: float, attempts: int = 1) -> float:
-        return estimate_s * max(1, attempts) + self.margin_s + self.clock_skew_s + self.latency_s
+        """Life the token must still have, measured as `exp - clock_skew - now` (the skew is
+        applied once, on the token side). Margins are cumulative."""
+        return estimate_s * max(1, attempts) + self.margin_s + self.latency_s
+
+    @property
+    def max_statement_s(self) -> float:
+        """Longest estimate a freshly issued token can cover: 3600 - 60 - 300 - 15 = 3225 s."""
+        return self.max_token_life_s - self.clock_skew_s - self.margin_s - self.latency_s
 
 
 class RenewalFailed(RuntimeError):
@@ -91,6 +98,7 @@ class TokenManager:
         self.current: Token | None = None
         self.usable = True
         self.renewals = 0
+        self.overruns: list[float] = []  # seconds by which statements exceeded their estimate
         self._lock = threading.Lock()
 
     def remaining(self) -> float:
@@ -98,11 +106,16 @@ class TokenManager:
             return 0.0
         return self.current.expires_at - self.policy.clock_skew_s - self.clock()
 
-    def ensure(self, conn, estimate_s: float, attempts: int = 1) -> None:
+    def ensure(self, conn, estimate_s: float | None, attempts: int = 1) -> None:
+        """An estimate is a bound the caller commits to, not a guarantee: a statement that runs
+        longer can still meet an expired token (it then fails with 401 and is handled as such).
+        `None` (unpredictable duration) is refused: split the work into bounded parts."""
+        if estimate_s is None:
+            raise StatementTooLong("no duration bound: split into bounded, idempotent parts")
+        if estimate_s * max(1, attempts) > self.policy.max_statement_s:
+            raise StatementTooLong(f"estimate {estimate_s:.0f} s x {attempts} exceeds the "
+                                   f"{self.policy.max_statement_s:.0f} s a fresh token covers: split the statement")
         need = self.policy.required(estimate_s, attempts)
-        if need > self.policy.max_token_life_s:
-            raise StatementTooLong(f"needs {need:.0f} s of token life; a token lives at most "
-                                   f"{self.policy.max_token_life_s:.0f} s: split the statement")
         with self._lock:
             if not self.usable:
                 raise SecretUpdateFailed("connection marked unusable after a failed secret update: reconnect")
@@ -130,7 +143,7 @@ class TokenManager:
         self.renewals += 1
 
 
-def run_statement(mgr: TokenManager, conn, execute: Callable[[object], object], *, estimate_s: float,
+def run_statement(mgr: TokenManager, conn, execute: Callable[[object], object], *, estimate_s: float | None,
                   idempotent: bool, reconcile: Callable[[object], bool] | None = None,
                   on_failure: Callable[[str], None] | None = None) -> tuple[str, object]:
     """Run one statement under the renewal rules. Returns (outcome, result or reason).
@@ -151,8 +164,12 @@ def run_statement(mgr: TokenManager, conn, execute: Callable[[object], object], 
         mgr.ensure(conn, estimate_s)
     except (RenewalFailed, SecretUpdateFailed, StatementTooLong) as exc:
         return FAILED, f"not started: {exc}"
+    t0 = mgr.clock()
     try:
-        return OK, execute(conn)
+        out = execute(conn)
+        if mgr.clock() - t0 > estimate_s:
+            mgr.overruns.append(round(mgr.clock() - t0 - estimate_s, 1))  # the estimate was wrong: recorded
+        return OK, out
     except Forbidden:
         return fail("forbidden (403): permission, not credential age")
     except AuthRejected:

@@ -1,5 +1,33 @@
 # Handoff
 
+Last verified state: 2026-12-12 (Claude Code, Opus 5.5) — eighth brief (A-11), branch
+`v0.4.0-offline`. Offline work for A-11 is in doc 33:
+
+- token limit 3 225 s;
+- guard bypasses;
+- multipart verdict;
+- multiset tests;
+- inventory matrix;
+- HAPI rc2 with its regression;
+- ADR 0014 accepted as direction (`PDR_SHIM_PROFILE=s03`);
+- S-02 tooling `tools/s02/`;
+- reconciliation recorder `tools/cost/reconcile.py`.
+
+**Next:** read-only reconciliation **at or after 2026-12-12T22:42Z**, with figures read by the
+owner from Cloud Billing Reports (doc 33 §9). Then evaluate the S-02 release conditions (A-11
+§3.2). Run S-02 only if all are met; if the reconciliation is incomplete, ask the owner first.
+S-02 runs with `tools/s02/` (deadline watcher first, 2 h window including cleanup).
+
+Still blocked:
+
+- HAPI for deployment (2 Spring Criticals; individual exceptions are the owner's decision);
+- S-03 authenticated;
+- bootstrap;
+- real WIF;
+- C1.
+
+Previous state (A-10):
+
 Last verified state: 2026-12-11T23:25Z (Claude Code, Opus 5.5) — seventh brief (A-10), branch
 `v0.4.0-offline` (pushed; no PR; not integrated into main). Done offline: incident register
 (doc 31: published spike project id, partial token display), credential guard and S-01 client

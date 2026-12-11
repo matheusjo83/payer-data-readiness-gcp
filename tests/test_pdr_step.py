@@ -317,6 +317,13 @@ class ShimTest(unittest.TestCase):
                                        sleep=lambda s: None, timeout_s=9)
                 self.assertEqual(self.call(["stop", "hapi"], be)[0], 1)
 
+    def test_profile_selects_verification_and_unknown_is_refused(self):
+        env = {"PDR_SHIM_BACKEND": "cloudrun", "PDR_SHIM_MAP": '{"hapi": "pdr-hapi"}', "PDR_PROJECT": "p", "PDR_REGION": "r"}
+        self.assertFalse(S.backend_from_env(env).run.verify)
+        self.assertTrue(S.backend_from_env(dict(env, PDR_SHIM_PROFILE="s03")).run.verify)
+        with self.assertRaises(S.Refused):
+            S.backend_from_env(dict(env, PDR_SHIM_PROFILE="fast"))
+
     # --- Cloud SQL adapter for failure checks 6-7 (S-03, fifth brief §7), request shapes mocked ---
     class FakeSql:
         def __init__(self, polls_until_done=2, final=None, first=200, instance=None, transient=0):
