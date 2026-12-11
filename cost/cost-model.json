@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "estimate, for review (GCP v0.1.0, budget lines approved 2026-12-11). Nothing here is measured or billed.",
+  "status": "estimate, for review (GCP v0.2.0; budget lines approved 2026-12-11). Nothing here is measured or billed.",
   "prices_file": "prices.us-central1.json",
   "contingency": 0.3,
   "notes": [
@@ -316,11 +316,11 @@
         }
       ]
     },
-    "forgotten_30d": {
-      "title": "Forgotten resources: C1 infrastructure left for 30 days with no watchdog and no cleanup",
+    "c1_age_cap_path": {
+      "title": "Failure, forged registry: C1 infrastructure lives until the watchdog's hard age cap (rule 2) acts; extra hours = cap 6 h + one watchdog interval 1 h - C1 window 3.5 h",
       "allocation": null,
       "params": {
-        "extra_h": 720,
+        "extra_h": 3.5,
         "legacy_vcpu": 1,
         "legacy_gib": 3.75,
         "catalog_vcpu": 1,
@@ -362,6 +362,113 @@
           "name": "API service memory",
           "category": "compute",
           "class": "residual",
+          "price": "run_mem_gib_second",
+          "qty": "extra_h * 3600 * api_gib"
+        }
+      ],
+      "derivation": {
+        "hard_max_age_h": 6,
+        "watchdog_interval_h": 1,
+        "c1_window_h": 3.5
+      }
+    },
+    "billing_delay_24h": {
+      "title": "Billing delay: C1 infrastructure keeps running for the assumed budget-notification delay (24 h, hypothesis) with no watchdog action",
+      "allocation": null,
+      "params": {
+        "extra_h": 24,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "(legacy_vcpu + catalog_vcpu) * extra_h"
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "(legacy_gib + catalog_gib) * extra_h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "2 * sql_disk_gib * extra_h"
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_vcpu_second",
+          "qty": "extra_h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price": "run_mem_gib_second",
+          "qty": "extra_h * 3600 * api_gib"
+        }
+      ]
+    },
+    "forgotten_30d": {
+      "title": "Forgotten resources: C1 infrastructure left for 30 days with no watchdog and no cleanup",
+      "allocation": null,
+      "params": {
+        "extra_h": 720,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "forgotten",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "(legacy_vcpu + catalog_vcpu) * extra_h"
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "forgotten",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "(legacy_gib + catalog_gib) * extra_h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "forgotten",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "2 * sql_disk_gib * extra_h"
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "forgotten",
+          "price": "run_vcpu_second",
+          "qty": "extra_h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "forgotten",
           "price": "run_mem_gib_second",
           "qty": "extra_h * 3600 * api_gib"
         }
@@ -449,6 +556,202 @@
         "gcs_gib": 5,
         "secrets": 10,
         "wf_steps": 20000
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "sql_vcpu * h"
+        },
+        {
+          "name": "Cloud SQL memory",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "sql_gib * h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "temporary",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "sql_disk_gib * h"
+        },
+        {
+          "name": "Pipeline job CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_vcpu_second",
+          "qty": "pipeline_h * 3600 * pipeline_vcpu"
+        },
+        {
+          "name": "Pipeline job memory",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_mem_gib_second",
+          "qty": "pipeline_h * 3600 * pipeline_gib"
+        },
+        {
+          "name": "API service CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_vcpu_second",
+          "qty": "h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "temporary",
+          "price": "run_mem_gib_second",
+          "qty": "h * 3600 * api_gib"
+        },
+        {
+          "name": "Logging ingestion",
+          "category": "observability",
+          "class": "temporary",
+          "price": "logging_ingest_gib",
+          "qty": "log_gib"
+        },
+        {
+          "name": "GCS lakehouse",
+          "category": "storage",
+          "class": "temporary",
+          "price": "gcs_standard_gib_hour",
+          "qty": "gcs_gib * h"
+        },
+        {
+          "name": "Secret Manager versions",
+          "category": "security",
+          "class": "temporary",
+          "price": "secret_version_hour",
+          "qty": "secrets * h"
+        },
+        {
+          "name": "Workflows internal steps",
+          "category": "orchestration",
+          "class": "temporary",
+          "price": "workflows_internal_per_1000",
+          "qty": "wf_steps / 1000"
+        }
+      ]
+    },
+    "idle_day_1x": {
+      "title": "Idle day: campaign deployed 24 h with no pipeline run and no requests (databases and the single API instance still bill)",
+      "allocation": null,
+      "params": {
+        "h": 24,
+        "sql_vcpu": 2,
+        "sql_gib": 7.5,
+        "sql_disk_gib": 20,
+        "pipeline_h": 0,
+        "pipeline_vcpu": 4,
+        "pipeline_gib": 16,
+        "api_vcpu": 4,
+        "api_gib": 8,
+        "log_gib": 0.2,
+        "gcs_gib": 5,
+        "secrets": 10,
+        "wf_steps": 0
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU",
+          "category": "database",
+          "class": "idle",
+          "price": "cloudsql_ent_vcpu_hour",
+          "qty": "sql_vcpu * h"
+        },
+        {
+          "name": "Cloud SQL memory",
+          "category": "database",
+          "class": "idle",
+          "price": "cloudsql_ent_mem_gib_hour",
+          "qty": "sql_gib * h"
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "idle",
+          "price": "cloudsql_ssd_gib_hour",
+          "qty": "sql_disk_gib * h"
+        },
+        {
+          "name": "Pipeline job CPU",
+          "category": "compute",
+          "class": "idle",
+          "price": "run_vcpu_second",
+          "qty": "pipeline_h * 3600 * pipeline_vcpu"
+        },
+        {
+          "name": "Pipeline job memory",
+          "category": "compute",
+          "class": "idle",
+          "price": "run_mem_gib_second",
+          "qty": "pipeline_h * 3600 * pipeline_gib"
+        },
+        {
+          "name": "API service CPU",
+          "category": "compute",
+          "class": "idle",
+          "price": "run_vcpu_second",
+          "qty": "h * 3600 * api_vcpu"
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "idle",
+          "price": "run_mem_gib_second",
+          "qty": "h * 3600 * api_gib"
+        },
+        {
+          "name": "Logging ingestion",
+          "category": "observability",
+          "class": "idle",
+          "price": "logging_ingest_gib",
+          "qty": "log_gib"
+        },
+        {
+          "name": "GCS lakehouse",
+          "category": "storage",
+          "class": "idle",
+          "price": "gcs_standard_gib_hour",
+          "qty": "gcs_gib * h"
+        },
+        {
+          "name": "Secret Manager versions",
+          "category": "security",
+          "class": "idle",
+          "price": "secret_version_hour",
+          "qty": "secrets * h"
+        },
+        {
+          "name": "Workflows internal steps",
+          "category": "orchestration",
+          "class": "idle",
+          "price": "workflows_internal_per_1000",
+          "qty": "wf_steps / 1000"
+        }
+      ]
+    },
+    "duty_cycle_30d_4h": {
+      "title": "Duty cycle: 30 days, deployed 4 h per day (deploy, 2 h of pipeline, test, destroy), excluding the permanent control plane",
+      "allocation": null,
+      "params": {
+        "h": 120,
+        "sql_vcpu": 2,
+        "sql_gib": 7.5,
+        "sql_disk_gib": 20,
+        "pipeline_h": 60,
+        "pipeline_vcpu": 4,
+        "pipeline_gib": 16,
+        "api_vcpu": 4,
+        "api_gib": 8,
+        "log_gib": 9,
+        "gcs_gib": 5,
+        "secrets": 10,
+        "wf_steps": 600000
       },
       "lines": [
         {
@@ -644,5 +947,22 @@
         }
       ]
     }
+  },
+  "classes": {
+    "permanent": "control project, exists between campaigns",
+    "temporary": "campaign resources during a planned window",
+    "idle": "deployed but doing no work",
+    "residual": "left after a failure until the watchdog or cleanup acts",
+    "forgotten": "left with no watchdog and no cleanup"
+  },
+  "credits_reporting": {
+    "note": "Brief \u00a78 / Q-07: credits never make a scenario viable. When billing data exists, report these separately for every campaign; until then they are pending.",
+    "fields": [
+      "gross_cost",
+      "credit_eligible_cost",
+      "credits_consumed",
+      "net_cost",
+      "projection_without_credits"
+    ]
   }
 }

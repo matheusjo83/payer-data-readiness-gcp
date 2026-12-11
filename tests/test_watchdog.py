@@ -1,0 +1,169 @@
+"""Watchdog decision logic, dry-run (backlog 0.2-10, doc 11 §2): rule 1 (registry), rule 2 (hard age
+cap), false positives, forged registries and labels, the lease, activity and the act gate.
+Level: simulation (no GCP call; the actor is never reached without gate G-11)."""
+
+from __future__ import annotations
+
+import datetime as dt
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_lease import DEP, T0, Clock, MemoryStore, make  # noqa: E402
+
+from pdr_lifecycle import lease as L  # noqa: E402
+from pdr_lifecycle import watchdog as W  # noqa: E402
+from pdr_lifecycle.inventory import campaign_labels, res  # noqa: E402
+
+CONTROL, CAMPAIGN = "pdr-control-test", "pdr-campaign-test"
+NOW = T0 + dt.timedelta(hours=6)
+T = NOW.timestamp()
+EXP = int((T0 + dt.timedelta(hours=2)).timestamp())  # expired 4 h ago (> 2 h grace)
+CFG = W.Config(CONTROL, CAMPAIGN)
+P = f"pdr-{DEP}"
+
+
+def reg(**kw):
+    return {DEP: {"deployment_id": DEP, "campaign_project": CAMPAIGN, "region": "us-central1",
+                  "status": "active", "expires_at": EXP, **kw}}
+
+
+def sql(age_h=5.0, labels=None, project=CAMPAIGN, **kw):
+    return res("sql-instance", f"{P}-legacy", project, labels=campaign_labels(DEP, EXP) if labels is None else labels,
+               created_at=T - age_h * 3600, **kw)
+
+
+def quiet(_r):
+    return None
+
+
+def decide(resources, registry=None, leases=None, activity=quiet, cfg=CFG, holder_inactive=lambda r: None):
+    return W.decide(resources, reg() if registry is None else registry, leases or {}, activity, cfg, NOW,
+                    holder_inactive)
+
+
+class RuleOneTest(unittest.TestCase):
+    def test_expired_labelled_quiet_resource_is_selected(self):
+        rep = decide([sql()])
+        self.assertEqual(rep.selected(), [sql().key])
+        self.assertEqual(rep.decisions[0].rule, "registry")
+        self.assertEqual(rep.mode, "dry-run")
+
+    def test_each_condition_is_required(self):
+        cases = {
+            "not expired": (reg(expires_at=int(T) + 3600), sql(labels=campaign_labels(DEP, int(T) + 3600))),
+            "inside the grace": (reg(expires_at=int(T) - 3600), sql(labels=campaign_labels(DEP, int(T) - 3600))),
+            "registry not active": (reg(status="destroying"), sql()),
+            "registry project differs": (reg(campaign_project="elsewhere"), sql()),
+            "label expiry differs": (reg(), sql(labels=campaign_labels(DEP, EXP + 1))),
+            "no registry entry": ({}, sql()),
+            "no labels": (reg(), sql(labels={})),
+            "expires_at forged as text": (reg(expires_at=str(EXP)), sql()),
+        }
+        for why, (registry, r) in cases.items():
+            with self.subTest(why=why):
+                self.assertEqual(decide([r], registry).selected(), [])
+
+    def test_recent_activity_delays(self):
+        rep = decide([sql()], activity=lambda r: T - 600)
+        self.assertEqual((rep.selected(), rep.decisions[0].action), ([], "delay"))
+
+    def test_held_lease_delays_and_released_lease_allows(self):
+        store, clock = MemoryStore(), Clock(NOW)
+        lease = make(store, clock, kind="cleanup")
+        lease.acquire()
+        rep = decide([sql()], leases={DEP: L.read(store, DEP)})
+        self.assertEqual(rep.decisions[0].reason, "lease held")
+        lease.release("done")
+        self.assertEqual(decide([sql()], leases={DEP: L.read(store, DEP)}).selected(), [sql().key])
+
+    def test_expired_lease_needs_an_inactive_holder(self):
+        store, clock = MemoryStore(), Clock(NOW - dt.timedelta(minutes=30))
+        make(store, clock, kind="campaign", runtime=21600).acquire()  # ttl 600 s, runtime 6 h
+        rec = L.read(store, DEP)
+        self.assertEqual(decide([sql()], leases={DEP: rec}).decisions[0].reason, "lease unknown")
+        self.assertEqual(decide([sql()], leases={DEP: rec}, holder_inactive=lambda r: True).selected(), [sql().key])
+
+
+class RuleTwoTest(unittest.TestCase):
+    def test_age_cap_selects_whatever_labels_and_registry_say(self):
+        forged = {
+            "registry pushed far ahead": (reg(expires_at=int(T) + 10**8), sql(age_h=9, labels=campaign_labels(DEP, int(T) + 10**8))),
+            "labels removed": (reg(), sql(age_h=9, labels={})),
+            "labels of another deployment": (reg(), sql(age_h=9, labels=campaign_labels("other-dep", EXP))),
+            "registry deleted": ({}, sql(age_h=9)),
+            "registry says destroyed": (reg(status="destroyed"), sql(age_h=9)),
+        }
+        for why, (registry, r) in forged.items():
+            with self.subTest(why=why):
+                rep = decide([r], registry)
+                self.assertEqual(rep.selected(), [r.key])
+                self.assertEqual(rep.decisions[0].rule, "age-cap")
+
+    def test_age_cap_respects_a_live_lease_but_ignores_activity(self):
+        store, clock = MemoryStore(), Clock(NOW)
+        make(store, clock, kind="campaign").acquire()
+        rep = decide([sql(age_h=9)], leases={DEP: L.read(store, DEP)})
+        self.assertEqual(rep.decisions[0].action, "delay")
+        rep = decide([sql(age_h=9)], activity=lambda r: T - 60)
+        self.assertEqual(rep.selected(), [sql(age_h=9).key])
+
+    def test_unknown_or_future_creation_time_is_reported_not_acted_on(self):
+        for created in (None, T + 3600):
+            r = res("compute-instance", f"{P}-vm", CAMPAIGN, labels={}, created_at=created)
+            rep = decide([r], {})
+            self.assertEqual(rep.selected(), [])
+            self.assertTrue(rep.warnings)
+
+    def test_cap_is_configurable_within_bounds(self):
+        self.assertEqual(decide([sql(age_h=5, labels={})], {}, cfg=W.Config(CONTROL, CAMPAIGN, hard_max_age_h=4)).selected(),
+                         [sql(age_h=5, labels={}).key])
+        for bad in (0, 25):
+            with self.assertRaises(ValueError):
+                W.Config(CONTROL, CAMPAIGN, hard_max_age_h=bad)
+
+
+class FalsePositiveTest(unittest.TestCase):
+    def test_never_selected(self):
+        cases = {
+            "control project, very old": sql(age_h=500, project=CONTROL),
+            "another project": sql(age_h=500, project="unrelated"),
+            "not billable": res("storage-bucket", f"{P}-lakehouse", CAMPAIGN, labels=campaign_labels(DEP, EXP), created_at=T - 9 * 3600),
+            "already deleting": sql(age_h=9, state="DELETING"),
+            "young, not expired": sql(age_h=1, labels=campaign_labels(DEP, int(T) + 3600)),
+        }
+        for why, r in cases.items():
+            with self.subTest(why=why):
+                registry = reg(expires_at=int(T) + 3600) if why.startswith("young") else reg()
+                self.assertEqual(decide([r], registry).selected(), [])
+
+    def test_same_projects_refused(self):
+        with self.assertRaises(ValueError):
+            W.Config(CAMPAIGN, CAMPAIGN)
+
+    def test_actions_are_bounded_per_run(self):
+        many = [res("run-execution", f"{P}-x{i:02d}", CAMPAIGN, labels={}, created_at=T - 10 * 3600) for i in range(15)]
+        rep = decide(many, {})
+        self.assertEqual(len(rep.selected()), W.MAX_ACTIONS)
+        self.assertEqual(sum(1 for d in rep.decisions if d.action == "delay"), 5)
+
+
+class ModeTest(unittest.TestCase):
+    def test_act_without_authorization_is_a_dry_run_and_never_calls_the_actor(self):
+        called = []
+        cfg = W.Config(CONTROL, CAMPAIGN, mode="act")
+        rep = W.run([sql()], reg(), {}, quiet, cfg, NOW, actor=called.append)
+        self.assertEqual((rep.mode, called), ("dry-run", []))
+        self.assertIn("authorization", rep.warnings[0])
+
+    def test_any_other_mode_is_dry_run(self):
+        called = []
+        for mode in ("dry-run", "ACT", "", "act "):
+            rep = W.run([sql()], reg(), {}, quiet, W.Config(CONTROL, CAMPAIGN, mode=mode), NOW, actor=called.append)
+            self.assertEqual(rep.mode, "dry-run")
+        self.assertEqual(called, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

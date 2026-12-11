@@ -17,6 +17,9 @@ Copyright (c) 2026 Matheus Julio de Oliveira (notice kept in each file header).
 | 2026-12-11 | `tools/security/patterns.py` | `tools/security/patterns.py` @ `11c345adf06981a7af3a1e9c9f207067efbde64c` | `main`, merged | AWS shapes replaced by GCP shapes; e-mail rule added; DETECT/REPLACE pairing kept | the same disclosure policy, proven structure | patterns are heuristic; new GCP identifier shapes need new rules |
 | 2026-12-11 | `tools/checks/check_repo.py` | `tools/checks/check_repo.py` @ `11c345adf06981a7af3a1e9c9f207067efbde64c` | `main`, merged | untracked files included; ASL and AWS environment rules removed; GCP workflow guards and status-line rule added | same checks, already tested in AWS | guards are textual, not a workflow parser (see `check_workflows.py`) |
 | 2026-12-11 | `tools/terraform/install.sh` | `tools/terraform/install.sh` @ `11c345adf06981a7af3a1e9c9f207067efbde64c` | `main`, merged | comments only; pinned SHA-256 values re-verified against the official checksum files | same toolchain and versions as AWS, for comparability | checksum files' own signatures not verified (kept limitation) |
+| 2026-12-11 | `lifecycle/pdr_lifecycle/lease.py` | `lifecycle/pdr_lifecycle/lease.py` @ `11c345adf06981a7af3a1e9c9f207067efbde64c` | `main`, merged (PR #11) | S3 conditional writes replaced by GCS generation preconditions; `S3Store` replaced by `GCSStore` (JSON API, injected transport and token); docstring rewritten for GCS (overwrite needs `objects.delete`) | the protocol (fencing by generation, takeover only with expiry and proven inactivity, ambiguity handling) is cloud-neutral and already reviewed | holders can delete the lease object (GCS overwrite permission); a deletion is a forced release detected at the next write; resource APIs take no fencing token |
+| 2026-12-11 | `tests/test_lease.py` | `tests/test_lease.py` @ `11c345adf06981a7af3a1e9c9f207067efbde64c` | `main`, merged | fake store follows GCS preconditions; moto S3 test replaced by `GCSStore` tests over a fake transport; deletion and cleanup-vs-deploy tests added | same concurrency scenarios as AWS, for comparability | simulation only; a real conditional write is level A (G-08) |
+| 2026-12-11 | `tools/security/sanitize.py` | `tools/security/sanitize.py` @ `11c345adf06981a7af3a1e9c9f207067efbde64c` | `main`, merged | docstring only | identical behaviour; kinds come from `patterns.py` | heuristic patterns (see `patterns.py`) |
 
 ## 2. Ideas and methods reused (no code copied)
 
@@ -25,6 +28,7 @@ Copyright (c) 2026 Matheus Julio de Oliveira (notice kept in each file header).
 | 2026-12-11 | payer-data-readiness-aws | `docs/06-workload-contract.md` @ `1b8d7c1` | workload contract concept (`pdr-step`, interfaces table with a GCP column) | idea only |
 | 2026-12-11 | payer-data-readiness-aws | `cost/estimate.py` @ `1b8d7c1` | cost-model-with-snapshot idea and `--set` overrides | idea only; `tools/cost/estimate.py` written new |
 | 2026-12-11 | payer-data-readiness-aws | `docs/19`, `docs/20` @ `1b8d7c1` | lease requirements, validation levels S/P/M/A/C | method adapted to GCP |
+| 2026-12-11 | payer-data-readiness-aws | `lifecycle/pdr_lifecycle/cleanup.py`, `watchdog.py` @ `11c345a` | plan/execute/verify stages, ownership cross-check, intent before destructive call | idea only; `cleanup.py`, `watchdog.py`, `inventory.py` written new for GCP (no AWS code) |
 | 2026-12-11 | payer-data-readiness-aws | `AGENTS.md`, `docs/collaboration/*` @ `1b8d7c1` | collaboration protocol shape | adapted |
 
 ## 3. Licence review (2026-12-11)

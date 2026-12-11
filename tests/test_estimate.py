@@ -60,5 +60,116 @@ class ModelTests(unittest.TestCase):
             self.assertIn("c1_smoke", json.loads(out.read_text())["scenarios"])
 
 
+class BudgetAndFinOpsTests(unittest.TestCase):
+    """Brief §8, Q-07, Q-08 (docs/06-cost-model.md)."""
+
+    def setUp(self):
+        self.model = json.loads((ROOT / "cost" / "cost-model.json").read_text())
+        self.result = estimate.run(ROOT / "cost" / "cost-model.json", [])
+        self.s = self.result["summary"]
+
+    def test_budget_lines_sum_to_the_cumulative_limit(self):
+        self.assertEqual(estimate.check_budget(self.model), [])
+        self.assertEqual(sum(v["limit"] for v in self.model["budget"]["lines"].values()), 50.0)
+
+    def test_inconsistent_budget_is_a_model_error(self):
+        for mutate in (lambda b: b["lines"]["c1"].update(limit=6.0),
+                       lambda b: b["lines"]["reserve"].update(authorized=True),
+                       lambda b: b.update(cumulative_limit_usd=60.0)):
+            model = json.loads(json.dumps(self.model))
+            mutate(model["budget"])
+            with self.subTest(), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "m.json"
+                path.write_text(json.dumps(model))
+                (Path(tmp) / model["prices_file"]).write_text((ROOT / "cost" / model["prices_file"]).read_text())
+                with self.assertRaises(estimate.ModelError):
+                    estimate.run(path, [])
+
+    def test_c1_planned_within_target_and_failures_within_limit(self):
+        self.assertLessEqual(self.s["c1_planned_total"], self.s["c1_operational_target"])
+        self.assertLessEqual(self.s["c1_with_watchdog_rule1_failure"], self.s["c1_limit"])
+        self.assertLessEqual(self.s["c1_with_forged_registry_age_cap"], self.s["c1_limit"])
+
+    def test_budget_alerts_alone_do_not_protect_c1(self):
+        """Billing delay with no watchdog exceeds the limit: the watchdog is required (ADR 0012)."""
+        self.assertGreater(self.s["c1_with_billing_delay_only"], self.s["c1_limit"])
+
+    def test_age_cap_scenario_matches_the_watchdog_default_and_c1_window(self):
+        sys.path.insert(0, str(ROOT / "lifecycle"))
+        from pdr_lifecycle import watchdog
+
+        d = self.model["scenarios"]["c1_age_cap_path"]["derivation"]
+        self.assertEqual(d["hard_max_age_h"], watchdog.DEFAULT_HARD_MAX_AGE_H)
+        self.assertEqual(d["c1_window_h"], self.model["scenarios"]["c1_smoke"]["params"]["window_h"])
+        self.assertEqual(self.model["scenarios"]["c1_age_cap_path"]["params"]["extra_h"],
+                         d["hard_max_age_h"] + d["watchdog_interval_h"] - d["c1_window_h"])
+        tf = (ROOT / "infra" / "terraform" / "roots" / "guardrails" / "main.tf").read_text()
+        self.assertRegex(tf, r'variable "watchdog_hard_max_age_h" \{[^}]*default\s+=\s+6\b')
+
+    def test_hour_versus_day_decomposition(self):
+        """One hour with everything running is 1.08; one day is 16.16, not 24 x 1.08, because the
+        pipeline runs 2 of the 24 hours while databases and the API run all 24."""
+        h = self.s["hour_vs_day"]
+        self.assertAlmostEqual(self.result["scenarios"]["one_hour_running"]["total"], 1.08, places=2)
+        self.assertAlmostEqual(self.result["scenarios"]["one_day_1x"]["total"], 16.16, places=2)
+        self.assertAlmostEqual(h["day_subtotal_rebuilt"], h["day_subtotal"], places=2)
+        self.assertAlmostEqual(h["always_on_per_hour"] + h["pipeline_share_per_hour"], h["one_hour_subtotal"], places=3)
+        self.assertGreater(h["naive_24x_hour_total"], self.result["scenarios"]["one_day_1x"]["total"])
+
+    def test_breakdowns_add_up(self):
+        for name, sc in self.result["scenarios"].items():
+            with self.subTest(scenario=name):
+                self.assertAlmostEqual(sum(sc["by_category"].values()), sc["subtotal"], places=3)
+                self.assertAlmostEqual(sum(sc["by_class"].values()), sc["subtotal"], places=3)
+
+    def test_required_scenarios_exist_with_their_classes(self):
+        classes = {n: set(sc["by_class"]) for n, sc in self.result["scenarios"].items()}
+        self.assertEqual(classes["bootstrap_month"], {"permanent"})
+        self.assertEqual(classes["idle_day_1x"], {"idle"})
+        self.assertEqual(classes["forgotten_30d"], {"forgotten"})
+        self.assertIn("residual", classes["c1_failure_overrun"])
+        for name in ("one_hour_running", "one_day_1x", "month_30d_1x", "duty_cycle_30d_4h", "billing_delay_24h"):
+            self.assertIn(name, classes)
+
+    def test_unknown_class_is_rejected(self):
+        sc = {"title": "t", "params": {"h": 1}, "lines": [{"name": "x", "category": "c", "class": "free-tier",
+                                                         "price": "run_vcpu_second", "qty": "h"}]}
+        prices = json.loads((ROOT / "cost" / "prices.us-central1.json").read_text())["prices"]
+        with self.assertRaises(estimate.ModelError):
+            estimate.price_scenario("x", sc, prices, 0.3)
+
+    def test_control_plane_coverage_of_its_line(self):
+        self.assertGreater(self.s["control_plane_months_in_line"], 1.0)
+
+    def test_credits_fields_are_declared(self):
+        self.assertEqual(self.result["credits_reporting"]["fields"],
+                         ["gross_cost", "credit_eligible_cost", "credits_consumed", "net_cost", "projection_without_credits"])
+
+
+class LedgerTests(unittest.TestCase):
+    def setUp(self):
+        self.ledger = json.loads((ROOT / "cost" / "ledger.json").read_text())
+        self.model = json.loads((ROOT / "cost" / "cost-model.json").read_text())
+
+    def test_lines_match_the_budget(self):
+        self.assertEqual(set(self.ledger["spent_by_line"]), set(self.model["budget"]["lines"]))
+        self.assertEqual(self.ledger["cumulative_limit_usd"], self.model["budget"]["cumulative_limit_usd"])
+
+    def test_entries_sum_to_the_lines_and_respect_limits(self):
+        sums = {k: 0.0 for k in self.ledger["spent_by_line"]}
+        for e in self.ledger["entries"]:
+            self.assertEqual(e["label"], "measured")
+            sums[e["line"]] += e["gross_cost"]
+        for line, spent in self.ledger["spent_by_line"].items():
+            self.assertAlmostEqual(sums[line], spent, places=2)
+            self.assertLessEqual(spent, self.model["budget"]["lines"][line]["limit"])
+        self.assertEqual(self.ledger["spent_by_line"]["reserve"], 0.0)
+
+    def test_nothing_spent_so_far(self):
+        self.assertEqual(self.ledger["entries"], [])
+        self.assertEqual(sum(self.ledger["spent_by_line"].values()), 0.0)
+        self.assertEqual(set(self.ledger["credits"]), set(self.model["credits_reporting"]["fields"]))
+
+
 if __name__ == "__main__":
     unittest.main()

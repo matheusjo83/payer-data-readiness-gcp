@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "status": "measured: nothing spent. No GCP resource has been created, no billing account is linked to any project of this experiment (2026-12-11).",
+  "currency": "USD",
+  "cumulative_limit_usd": 50.0,
+  "entries": [],
+  "spent_by_line": {
+    "bootstrap_control_plane": 0.0,
+    "c1": 0.0,
+    "spikes_equivalence": 0.0,
+    "performance_scalability": 0.0,
+    "failure_recovery_cleanup": 0.0,
+    "reserve": 0.0
+  },
+  "credits": {
+    "gross_cost": 0.0,
+    "credit_eligible_cost": 0.0,
+    "credits_consumed": 0.0,
+    "net_cost": 0.0,
+    "projection_without_credits": 0.0
+  },
+  "incidents": [],
+  "entry_format": {
+    "date": "YYYY-MM-DD",
+    "line": "one of spent_by_line",
+    "campaign": "authorization id (docs/05-approvals.md)",
+    "gross_cost": "from the billing export or console, measured",
+    "credits_consumed": "measured",
+    "source": "how it was read",
+    "label": "measured"
+  }
+}

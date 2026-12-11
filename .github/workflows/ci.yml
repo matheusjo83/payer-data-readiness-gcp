@@ -1,0 +1,57 @@
+# Offline CI (brief §11; doc 09). No cloud identity, no backend, no credentials: this workflow
+# cannot reach GCP (no id-token permission; tools/checks/check_workflows.py enforces it).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Dependencies (pinned)
+        run: python -m pip install --disable-pip-version-check -r tools/requirements-dev.txt
+      - name: Unit tests (lease, cleanup, watchdog, IAM, WIF, cost, checks)
+        run: python -m unittest discover -s tests -v
+      - name: Repository, provenance, IAM, Terraform policy and workflow checks
+        run: |
+          python tools/checks/check_repo.py
+          python tools/checks/check_provenance.py
+          python tools/iam/check_policy.py
+          python tools/checks/check_terraform.py
+          python tools/checks/check_workflows.py
+      - name: Cost estimate is reproducible (committed output matches)
+        run: |
+          python tools/cost/estimate.py --json /tmp/estimate.json
+          diff <(python -m json.tool --sort-keys cost/estimate.json) <(python -m json.tool --sort-keys /tmp/estimate.json)
+
+  terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Pinned toolchain (checksums verified)
+        run: tools/terraform/install.sh
+      - name: fmt, validate without backend, tests with mock providers, TFLint, Checkov, mutations
+        run: tools/terraform/check.sh --mutations

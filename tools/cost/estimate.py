@@ -3,7 +3,10 @@
 
 Standard library only. Offline. Quantities are arithmetic expressions over the
 scenario's parameters; anything else is rejected. Exit code 1 if a scenario with
-an allocation exceeds it after contingency, 2 on a model error.
+an allocation exceeds it after contingency, 2 on a model error (including an
+inconsistent budget). Prints and writes per-category and per-class breakdowns and a
+summary: C1 failure envelopes, control-plane coverage and the hour-versus-day
+decomposition (docs/06-cost-model.md).
 
 Usage:
     python tools/cost/estimate.py [--model cost/cost-model.json] [--json OUT]
@@ -55,9 +58,67 @@ def evaluate(expr: str, params: dict[str, float]) -> float:
     return walk(ast.parse(expr, mode="eval"))
 
 
+CLASSES = {"permanent", "permanent-share", "temporary", "idle", "residual", "forgotten"}
+
+
+def check_budget(model: dict) -> list[str]:
+    """The approved budget (Q-07, Q-08) must stay internally consistent."""
+
+    b = model.get("budget") or {}
+    lines = b.get("lines") or {}
+    out = []
+    total = round(sum(v["limit"] for v in lines.values()), 6)
+    if total != b.get("cumulative_limit_usd"):
+        out.append(f"budget lines sum to {total}, not the cumulative limit {b.get('cumulative_limit_usd')}")
+    c1 = lines.get("c1") or {}
+    if round(c1.get("operational_target", 0) + c1.get("emergency_margin", 0), 6) != c1.get("limit"):
+        out.append("C1 target plus emergency margin differs from the C1 limit")
+    if (lines.get("reserve") or {}).get("authorized") is not False:
+        out.append("the reserve line must be marked not authorized")
+    return out
+
+
+def summarize(result: dict, model: dict) -> dict:
+    """Derived figures the brief asks for (§8): C1 failure envelopes, control-plane coverage,
+    and the hour-versus-day decomposition."""
+
+    sc = result["scenarios"]
+    c1 = model["budget"]["lines"]["c1"]
+    month = sc["bootstrap_month"]["total"]
+    hour, day = sc["one_hour_running"], sc["one_day_1x"]
+    pipe_h = sum(item["cost"] for item in hour["lines"] if item["name"].startswith("Pipeline"))
+    always_on_h = hour["subtotal"] - pipe_h
+    extras = sum(item["cost"] for item in day["lines"]
+                 if item["category"] in {"observability", "storage", "security", "orchestration"})
+    p = day["params"]
+    rebuilt = always_on_h * p["h"] + pipe_h * p["pipeline_h"] + extras
+    return {
+        "c1_operational_target": c1["operational_target"],
+        "c1_limit": c1["limit"],
+        "c1_planned_total": sc["c1_smoke"]["total"],
+        "c1_with_watchdog_rule1_failure": round(sc["c1_smoke"]["total"] + sc["c1_failure_overrun"]["total"], 4),
+        "c1_with_forged_registry_age_cap": round(sc["c1_smoke"]["total"] + sc["c1_age_cap_path"]["total"], 4),
+        "c1_with_billing_delay_only": round(sc["c1_smoke"]["total"] + sc["billing_delay_24h"]["total"], 4),
+        "control_plane_month_total": month,
+        "control_plane_months_in_line": round(model["budget"]["lines"]["bootstrap_control_plane"]["limit"] / month, 2),
+        "hour_vs_day": {
+            "one_hour_subtotal": hour["subtotal"],
+            "pipeline_share_per_hour": round(pipe_h, 4),
+            "always_on_per_hour": round(always_on_h, 4),
+            "day_hours": p["h"], "day_pipeline_hours": p["pipeline_h"],
+            "day_extras_subtotal": round(extras, 4),
+            "day_subtotal_rebuilt": round(rebuilt, 4),
+            "day_subtotal": day["subtotal"],
+            "naive_24x_hour_total": round(24 * hour["total"], 4),
+        },
+    }
+
+
 def price_scenario(name: str, scenario: dict, prices: dict, contingency: float) -> dict:
     lines = []
     for line in scenario["lines"]:
+        if line["class"] not in CLASSES:
+            raise ModelError(f"{name}: unknown cost class {line['class']!r}")
         key = line["price"]
         if key not in prices:
             raise ModelError(f"{name}: unknown price key {key!r}")
@@ -78,11 +139,18 @@ def price_scenario(name: str, scenario: dict, prices: dict, contingency: float) 
         })
     subtotal = sum(item["cost"] for item in lines)
     total = subtotal * (1 + contingency)
+    by_category: dict[str, float] = {}
+    by_class: dict[str, float] = {}
+    for item in lines:
+        by_category[item["category"]] = by_category.get(item["category"], 0.0) + item["cost"]
+        by_class[item["class"]] = by_class.get(item["class"], 0.0) + item["cost"]
     allocation = scenario.get("allocation")
     return {
         "title": scenario["title"],
         "params": scenario["params"],
         "lines": lines,
+        "by_category": {k: round(v, 4) for k, v in sorted(by_category.items())},
+        "by_class": {k: round(v, 4) for k, v in sorted(by_class.items())},
         "subtotal": round(subtotal, 4),
         "contingency": round(subtotal * contingency, 4),
         "total": round(total, 4),
@@ -110,8 +178,11 @@ def apply_overrides(model: dict, overrides: list[str]) -> None:
 def run(model_path: Path, overrides: list[str]) -> dict:
     model = json.loads(model_path.read_text())
     prices_doc = json.loads((model_path.parent / model["prices_file"]).read_text())
+    problems = check_budget(model)
+    if problems:
+        raise ModelError("; ".join(problems))
     apply_overrides(model, overrides)
-    return {
+    result = {
         "status": model["status"],
         "region": prices_doc["region"],
         "prices_retrieved_on": prices_doc["retrieved_on"],
@@ -122,7 +193,10 @@ def run(model_path: Path, overrides: list[str]) -> dict:
             name: price_scenario(name, sc, prices_doc["prices"], model["contingency"])
             for name, sc in model["scenarios"].items()
         },
+        "credits_reporting": model.get("credits_reporting"),
     }
+    result["summary"] = summarize(result, model)
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -145,6 +219,12 @@ def main(argv: list[str] | None = None) -> int:
             f"{'OK' if sc['within_allocation'] else 'OVER'} (margin {sc['margin']:.2f})")
         print(f"{name:20s} subtotal {sc['subtotal']:9.2f}  total {sc['total']:9.2f}{alloc}")
         over |= sc["within_allocation"] is False
+    s = result["summary"]
+    print(f"C1: planned {s['c1_planned_total']:.2f}; with rule-1 failure {s['c1_with_watchdog_rule1_failure']:.2f}; "
+          f"forged registry, age cap {s['c1_with_forged_registry_age_cap']:.2f}; billing delay only "
+          f"{s['c1_with_billing_delay_only']:.2f} (target {s['c1_operational_target']:.2f}, limit {s['c1_limit']:.2f})")
+    print(f"Control plane: {s['control_plane_month_total']:.2f}/month; the USD 3 line covers "
+          f"{s['control_plane_months_in_line']:.2f} months")
     if args.json:
         args.json.write_text(json.dumps(result, indent=2) + "\n")
     return 1 if over else 0

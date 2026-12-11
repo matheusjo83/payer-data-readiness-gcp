@@ -83,8 +83,8 @@ run "watchdog_defaults_to_dry_run" {
     error_message = "The watchdog is dry-run until gate G-11."
   }
   assert {
-    condition     = tonumber(module.watchdog.posture.hard_max_age_h) <= 24
-    error_message = "Hard age cap is bounded."
+    condition     = tonumber(module.watchdog.posture.hard_max_age_h) == 6
+    error_message = "Hard age cap defaults to 6 h (C1 forged-registry path within USD 5)."
   }
 }
 

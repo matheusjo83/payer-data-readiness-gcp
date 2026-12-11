@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""GitHub Actions workflow policy (backlog 0.2-12; brief §3, §11; doc 12).
+
+    python3 tools/checks/check_workflows.py
+
+Parses every workflow with PyYAML and applies two rule sets.
+
+Active workflows (`.github/workflows/`), which run on GitHub today:
+  W1  no `id-token` permission anywhere, no Google authentication, no terraform plan/apply/
+      destroy/import, no gcloud: CI is offline;
+  W2  top-level `permissions` is exactly `contents: read`;
+  W3  no `pull_request_target`, no `workflow_run`, no secrets referenced.
+
+Infrastructure templates (`infra/github/workflow-templates/`), inactive until a gate copies them:
+  T1  triggered only by `workflow_dispatch` (infrastructure never runs automatically);
+  T2  top-level `permissions` is `{}` or `contents: read`; `id-token: write` only at job level,
+      only on a job with an `environment`, and the (environment, workflow file) pair must be one the
+      WIF condition admits (infra/iam/policy.json `github.environments`);
+  T3  every job that can obtain a token runs only on `refs/heads/main` (an `if:` that tests it);
+  T4  Google authentication only through Workload Identity Federation from repository variables:
+      no `credentials_json`, no literal provider or service account;
+  T5  a top-level `concurrency` group without cancel-in-progress (a cancelled run would skip its
+      cleanup steps).
+
+Both:
+  P1  every `uses:` is pinned to a 40-hex commit SHA (local `./` actions excepted);
+  P2  every job has `timeout-minutes`.
+
+Exit 1 on any finding.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+ACTIVE = ROOT / ".github" / "workflows"
+TEMPLATES = ROOT / "infra" / "github" / "workflow-templates"
+POLICY = ROOT / "infra" / "iam" / "policy.json"
+
+SHA_PIN = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
+OFFLINE_FORBIDDEN = re.compile(r"google-github-actions/(auth|setup-gcloud)|\bgcloud\b|"
+                               r"\bterraform\s+(plan|apply|destroy|import)\b")
+MAIN_ONLY = re.compile(r"github\.ref\s*==\s*'refs/heads/main'")
+
+
+def triggers(doc: dict) -> dict:
+    # PyYAML (YAML 1.1) reads the key `on` as boolean True.
+    on = doc.get("on", doc.get(True))
+    if isinstance(on, str):
+        return {on: None}
+    if isinstance(on, list):
+        return {k: None for k in on}
+    return on or {}
+
+
+def allowed_pairs() -> set[tuple[str, str]]:
+    policy = json.loads(POLICY.read_text())
+    envs = policy["github"]["environments"]
+    pairs = set()
+    for name, env in envs.items():
+        for wf in env["workflows"]:
+            pairs.add((name, wf))
+    return pairs
+
+
+def _steps(job: dict) -> list[dict]:
+    return [s for s in job.get("steps") or [] if isinstance(s, dict)]
+
+
+def common(path: str, doc: dict) -> list[str]:
+    out = []
+    for jid, job in (doc.get("jobs") or {}).items():
+        if "timeout-minutes" not in job and "uses" not in job:
+            out.append(f"{path}: job {jid}: P2 no timeout-minutes")
+        uses = [job["uses"]] if "uses" in job else []
+        uses += [s["uses"] for s in _steps(job) if "uses" in s]
+        for u in uses:
+            if not u.startswith("./") and not SHA_PIN.match(u):
+                out.append(f"{path}: job {jid}: P1 action not pinned by SHA: {u}")
+    return out
+
+
+def check_active(path: str, text: str, doc: dict) -> list[str]:
+    out = common(path, doc)
+    code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    perms = [doc.get("permissions")] + [j.get("permissions") for j in (doc.get("jobs") or {}).values()]
+    if any(isinstance(x, dict) and "id-token" in x for x in perms) or doc.get("permissions") == "write-all":
+        out.append(f"{path}: W1 id-token permission in an active workflow")
+    if OFFLINE_FORBIDDEN.search(code):
+        out.append(f"{path}: W1 cloud authentication or terraform plan/apply in an active workflow")
+    if doc.get("permissions") != {"contents": "read"}:
+        out.append(f"{path}: W2 top-level permissions must be exactly contents: read")
+    for jid, job in (doc.get("jobs") or {}).items():
+        if "permissions" in job and job["permissions"] not in ({"contents": "read"}, {}):
+            out.append(f"{path}: job {jid}: W2 job widens permissions")
+    t = triggers(doc)
+    for bad in ("pull_request_target", "workflow_run"):
+        if bad in t:
+            out.append(f"{path}: W3 trigger {bad}")
+    if "secrets." in code:
+        out.append(f"{path}: W3 secrets referenced")
+    return out
+
+
+def check_template(path: str, name: str, text: str, doc: dict, pairs: set) -> list[str]:
+    out = common(path, doc)
+    t = triggers(doc)
+    if set(t) != {"workflow_dispatch"}:
+        out.append(f"{path}: T1 triggers {sorted(map(str, t))} (only workflow_dispatch)")
+    top = doc.get("permissions")
+    if top not in ({}, {"contents": "read"}):
+        out.append(f"{path}: T2 top-level permissions must be {{}} or contents: read")
+    for jid, job in (doc.get("jobs") or {}).items():
+        perms = job.get("permissions") or {}
+        env = job.get("environment")
+        env_name = env.get("name") if isinstance(env, dict) else env
+        if perms.get("id-token") == "write":
+            if not env_name:
+                out.append(f"{path}: job {jid}: T2 id-token without an environment")
+            elif (env_name, name) not in pairs:
+                out.append(f"{path}: job {jid}: T2 environment {env_name!r} is not admitted for {name} by the WIF condition")
+            if not MAIN_ONLY.search(str(job.get("if", ""))):
+                out.append(f"{path}: job {jid}: T3 token job not restricted to refs/heads/main")
+        elif "id-token" in perms:
+            out.append(f"{path}: job {jid}: T2 id-token must be write or absent")
+        for s in _steps(job):
+            if "google-github-actions/auth" in s.get("uses", ""):
+                w = s.get("with") or {}
+                if "credentials_json" in w:
+                    out.append(f"{path}: job {jid}: T4 credentials_json (a key) is forbidden")
+                for k in ("workload_identity_provider", "service_account"):
+                    v = str(w.get(k, ""))
+                    if not v.startswith("${{ vars."):
+                        out.append(f"{path}: job {jid}: T4 {k} must come from a repository variable")
+                if perms.get("id-token") != "write":
+                    out.append(f"{path}: job {jid}: T4 Google authentication in a job without id-token")
+    conc = doc.get("concurrency")
+    if not isinstance(conc, dict) or not conc.get("group") or conc.get("cancel-in-progress") is not False:
+        out.append(f"{path}: T5 top-level concurrency group with cancel-in-progress: false is required")
+    return out
+
+
+def check_file(p: Path, active: bool, pairs: set) -> list[str]:
+    rel = str(p.relative_to(ROOT))
+    text = p.read_text()
+    try:
+        doc = yaml.safe_load(text)
+    except yaml.YAMLError as exc:
+        return [f"{rel}: YAML error: {exc}"]
+    if not isinstance(doc, dict) or "jobs" not in doc:
+        return [f"{rel}: not a workflow"]
+    return check_active(rel, text, doc) if active else check_template(rel, p.name, text, doc, pairs)
+
+
+def main() -> int:
+    pairs = allowed_pairs()
+    out, n = [], 0
+    for folder, active in ((ACTIVE, True), (TEMPLATES, False)):
+        for p in sorted(folder.glob("*.y*ml")) if folder.exists() else []:
+            n += 1
+            out += check_file(p, active, pairs)
+    for f in out:
+        print(f, file=sys.stderr)
+    print(f"workflows: {n} file(s), {len(out)} finding(s)")
+    return 1 if out else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

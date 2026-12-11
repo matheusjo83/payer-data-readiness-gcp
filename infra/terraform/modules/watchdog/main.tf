@@ -55,7 +55,7 @@ variable "schedule" {
 variable "hard_max_age_h" {
   description = "Nothing billable may live in the campaign project longer than this (doc 11 §2)."
   type        = number
-  default     = 8
+  default     = 6
   validation {
     condition     = var.hard_max_age_h > 0 && var.hard_max_age_h <= 24
     error_message = "Hard age cap between 1 and 24 hours."

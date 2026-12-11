@@ -133,6 +133,16 @@ module "wif" {
   service_account_names = module.iam.service_account_names
 }
 
+variable "watchdog_hard_max_age_h" {
+  description = "Hard age cap for billable campaign resources (rule 2, doc 11 §2). 6 h keeps C1 within USD 5 on the forged-registry path (cost scenario c1_age_cap_path); a longer campaign needs the owner to raise it here first."
+  type        = number
+  default     = 6
+  validation {
+    condition     = var.watchdog_hard_max_age_h >= 1 && var.watchdog_hard_max_age_h <= 24
+    error_message = "Hard age cap between 1 and 24 hours."
+  }
+}
+
 module "watchdog" {
   source                    = "../../modules/watchdog"
   project_id                = var.control_project_id
@@ -142,6 +152,7 @@ module "watchdog" {
   scheduler_service_account = module.iam.service_account_emails["pdr-scheduler"]
   mode                      = var.watchdog_mode
   act_authorization         = var.watchdog_act_authorization
+  hard_max_age_h            = var.watchdog_hard_max_age_h
   labels                    = local.labels
   env = {
     PDR_STATE_BUCKET     = var.state_bucket

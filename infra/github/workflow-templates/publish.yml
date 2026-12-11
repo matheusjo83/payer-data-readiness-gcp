@@ -1,0 +1,38 @@
+# TEMPLATE, inactive (README.md here). Gate: G-07. Builds the images and publishes them to the
+# control project's Artifact Registry; Terraform consumes them by digest only.
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_tag:
+        description: Upstream tag from upstream.lock
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: gcp-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Gate interlock
+        run: test "${{ vars.PDR_GATE_G07 }}" = "approved"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093  # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.PDR_WIF_PROVIDER }}
+          service_account: ${{ vars.PDR_SA_PUBLISH }}
+      - name: Build, scan and push by digest
+        run: echo "v0.3.0 - image build; not implemented in v0.2.0" && exit 1

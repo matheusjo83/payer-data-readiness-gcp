@@ -67,7 +67,8 @@ REPLACE = {
     "github-token": (DETECT["GitHub token"], "GitHub token"),
     "token": (re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"
                          r"|(?i:(?<=bearer ))[A-Za-z0-9._~+/=-]{20,}"), None),
-    "project-path": (re.compile(r"(?<=projects/)[0-9]{6,}(?![0-9])"), "project number in a resource path"),
-    "project-number": (re.compile(r"(?<![0-9A-Za-z.])[0-9]{12}(?![0-9A-Za-z])"),
+    "project-path": (re.compile(r"(?<=projects/)(?!(\d)\1+(?![0-9]))[0-9]{6,}(?![0-9])"),
+                     "project number in a resource path"),
+    "project-number": (re.compile(r"(?<![0-9A-Za-z.])(?!(\d)\1{11}(?![0-9]))[0-9]{12}(?![0-9A-Za-z])"),
                        "12-digit number (possible project number)"),
 }

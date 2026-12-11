@@ -1,5 +1,5 @@
 {
-  "status": "estimate, for review (GCP v0.1.0). Nothing here is measured or billed.",
+  "status": "estimate, for review (GCP v0.2.0; budget lines approved 2026-12-11). Nothing here is measured or billed.",
   "region": "us-central1",
   "prices_retrieved_on": "2026-12-11",
   "basis": "Gross public on-demand list price, before free tier, credits, committed use discounts and taxes.",
@@ -110,6 +110,16 @@
           "cost": 0.1
         }
       ],
+      "by_category": {
+        "compute": 0.4104,
+        "observability": 0.1,
+        "orchestration": 0.0968,
+        "storage": 0.6332,
+        "storage-ops": 0.0058
+      },
+      "by_class": {
+        "permanent": 1.2461
+      },
       "subtotal": 1.2461,
       "contingency": 0.3738,
       "total": 1.62,
@@ -331,6 +341,20 @@
           "cost": 0.02
         }
       ],
+      "by_category": {
+        "compute": 0.8784,
+        "database": 0.4892,
+        "network": 0.06,
+        "observability": 0.15,
+        "orchestration": 0.02,
+        "security": 0.0029,
+        "storage": 0.1386,
+        "storage-ops": 0.14
+      },
+      "by_class": {
+        "permanent-share": 0.1381,
+        "temporary": 1.7409
+      },
       "subtotal": 1.879,
       "contingency": 0.5637,
       "total": 2.4427,
@@ -407,9 +431,182 @@
           "cost": 0.1728
         }
       ],
+      "by_category": {
+        "compute": 0.9504,
+        "database": 0.4193
+      },
+      "by_class": {
+        "residual": 1.3697
+      },
       "subtotal": 1.3697,
       "contingency": 0.4109,
       "total": 1.7806,
+      "allocation": null,
+      "within_allocation": null,
+      "margin": null
+    },
+    "c1_age_cap_path": {
+      "title": "Failure, forged registry: C1 infrastructure lives until the watchdog's hard age cap (rule 2) acts; extra hours = cap 6 h + one watchdog interval 1 h - C1 window 3.5 h",
+      "params": {
+        "extra_h": 3.5,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_vcpu_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 7.0,
+          "unit": "vCPU-hour",
+          "unit_price": 0.0413,
+          "cost": 0.2891
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_mem_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 26.25,
+          "unit": "GiB-hour",
+          "unit_price": 0.007,
+          "cost": 0.18375
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ssd_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 70.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.000232877,
+          "cost": 0.016301
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_vcpu_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 50400.0,
+          "unit": "vCPU-second",
+          "unit_price": 1.8e-05,
+          "cost": 0.9072
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_mem_gib_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 100800.0,
+          "unit": "GiB-second",
+          "unit_price": 2e-06,
+          "cost": 0.2016
+        }
+      ],
+      "by_category": {
+        "compute": 1.1088,
+        "database": 0.4892
+      },
+      "by_class": {
+        "residual": 1.598
+      },
+      "subtotal": 1.598,
+      "contingency": 0.4794,
+      "total": 2.0773,
+      "allocation": null,
+      "within_allocation": null,
+      "margin": null
+    },
+    "billing_delay_24h": {
+      "title": "Billing delay: C1 infrastructure keeps running for the assumed budget-notification delay (24 h, hypothesis) with no watchdog action",
+      "params": {
+        "extra_h": 24,
+        "legacy_vcpu": 1,
+        "legacy_gib": 3.75,
+        "catalog_vcpu": 1,
+        "catalog_gib": 3.75,
+        "sql_disk_gib": 10,
+        "api_vcpu": 4,
+        "api_gib": 8
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_vcpu_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 48.0,
+          "unit": "vCPU-hour",
+          "unit_price": 0.0413,
+          "cost": 1.9824
+        },
+        {
+          "name": "Cloud SQL memory, both",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ent_mem_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 180.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.007,
+          "cost": 1.26
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "residual",
+          "price_key": "cloudsql_ssd_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 480.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.000232877,
+          "cost": 0.111781
+        },
+        {
+          "name": "API service left with min-instances=1, CPU",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_vcpu_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 345600.0,
+          "unit": "vCPU-second",
+          "unit_price": 1.8e-05,
+          "cost": 6.2208
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "residual",
+          "price_key": "run_mem_gib_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 691200.0,
+          "unit": "GiB-second",
+          "unit_price": 2e-06,
+          "cost": 1.3824
+        }
+      ],
+      "by_category": {
+        "compute": 7.6032,
+        "database": 3.3542
+      },
+      "by_class": {
+        "residual": 10.9574
+      },
+      "subtotal": 10.9574,
+      "contingency": 3.2872,
+      "total": 14.2446,
       "allocation": null,
       "within_allocation": null,
       "margin": null
@@ -430,7 +627,7 @@
         {
           "name": "Cloud SQL vCPU, both",
           "category": "database",
-          "class": "residual",
+          "class": "forgotten",
           "price_key": "cloudsql_ent_vcpu_hour",
           "price_status": "confirmed-official-page",
           "quantity": 1440.0,
@@ -441,7 +638,7 @@
         {
           "name": "Cloud SQL memory, both",
           "category": "database",
-          "class": "residual",
+          "class": "forgotten",
           "price_key": "cloudsql_ent_mem_gib_hour",
           "price_status": "confirmed-official-page",
           "quantity": 5400.0,
@@ -452,7 +649,7 @@
         {
           "name": "Cloud SQL SSD",
           "category": "database",
-          "class": "residual",
+          "class": "forgotten",
           "price_key": "cloudsql_ssd_gib_hour",
           "price_status": "confirmed-official-page",
           "quantity": 14400.0,
@@ -463,7 +660,7 @@
         {
           "name": "API service left with min-instances=1, CPU",
           "category": "compute",
-          "class": "residual",
+          "class": "forgotten",
           "price_key": "run_vcpu_second",
           "price_status": "confirmed-official-page",
           "quantity": 10368000.0,
@@ -474,7 +671,7 @@
         {
           "name": "API service memory",
           "category": "compute",
-          "class": "residual",
+          "class": "forgotten",
           "price_key": "run_mem_gib_second",
           "price_status": "confirmed-official-page",
           "quantity": 20736000.0,
@@ -483,6 +680,13 @@
           "cost": 41.472
         }
       ],
+      "by_category": {
+        "compute": 228.096,
+        "database": 100.6254
+      },
+      "by_class": {
+        "forgotten": 328.7214
+      },
       "subtotal": 328.7214,
       "contingency": 98.6164,
       "total": 427.3379,
@@ -581,6 +785,13 @@
           "cost": 0.0576
         }
       ],
+      "by_category": {
+        "compute": 0.6912,
+        "database": 0.1398
+      },
+      "by_class": {
+        "temporary": 0.831
+      },
       "subtotal": 0.831,
       "contingency": 0.2493,
       "total": 1.0802,
@@ -728,9 +939,336 @@
           "cost": 0.2
         }
       ],
+      "by_category": {
+        "compute": 8.352,
+        "database": 3.3542,
+        "observability": 0.5,
+        "orchestration": 0.2,
+        "security": 0.0197,
+        "storage": 0.0033
+      },
+      "by_class": {
+        "temporary": 12.4292
+      },
       "subtotal": 12.4292,
       "contingency": 3.7288,
       "total": 16.158,
+      "allocation": null,
+      "within_allocation": null,
+      "margin": null
+    },
+    "idle_day_1x": {
+      "title": "Idle day: campaign deployed 24 h with no pipeline run and no requests (databases and the single API instance still bill)",
+      "params": {
+        "h": 24,
+        "sql_vcpu": 2,
+        "sql_gib": 7.5,
+        "sql_disk_gib": 20,
+        "pipeline_h": 0,
+        "pipeline_vcpu": 4,
+        "pipeline_gib": 16,
+        "api_vcpu": 4,
+        "api_gib": 8,
+        "log_gib": 0.2,
+        "gcs_gib": 5,
+        "secrets": 10,
+        "wf_steps": 0
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU",
+          "category": "database",
+          "class": "idle",
+          "price_key": "cloudsql_ent_vcpu_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 48.0,
+          "unit": "vCPU-hour",
+          "unit_price": 0.0413,
+          "cost": 1.9824
+        },
+        {
+          "name": "Cloud SQL memory",
+          "category": "database",
+          "class": "idle",
+          "price_key": "cloudsql_ent_mem_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 180.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.007,
+          "cost": 1.26
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "idle",
+          "price_key": "cloudsql_ssd_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 480.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.000232877,
+          "cost": 0.111781
+        },
+        {
+          "name": "Pipeline job CPU",
+          "category": "compute",
+          "class": "idle",
+          "price_key": "run_vcpu_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 0.0,
+          "unit": "vCPU-second",
+          "unit_price": 1.8e-05,
+          "cost": 0.0
+        },
+        {
+          "name": "Pipeline job memory",
+          "category": "compute",
+          "class": "idle",
+          "price_key": "run_mem_gib_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 0.0,
+          "unit": "GiB-second",
+          "unit_price": 2e-06,
+          "cost": 0.0
+        },
+        {
+          "name": "API service CPU",
+          "category": "compute",
+          "class": "idle",
+          "price_key": "run_vcpu_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 345600.0,
+          "unit": "vCPU-second",
+          "unit_price": 1.8e-05,
+          "cost": 6.2208
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "idle",
+          "price_key": "run_mem_gib_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 691200.0,
+          "unit": "GiB-second",
+          "unit_price": 2e-06,
+          "cost": 1.3824
+        },
+        {
+          "name": "Logging ingestion",
+          "category": "observability",
+          "class": "idle",
+          "price_key": "logging_ingest_gib",
+          "price_status": "confirmed-official-page",
+          "quantity": 0.2,
+          "unit": "GiB",
+          "unit_price": 0.5,
+          "cost": 0.1
+        },
+        {
+          "name": "GCS lakehouse",
+          "category": "storage",
+          "class": "idle",
+          "price_key": "gcs_standard_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 120.0,
+          "unit": "GiB-hour",
+          "unit_price": 2.7397e-05,
+          "cost": 0.003288
+        },
+        {
+          "name": "Secret Manager versions",
+          "category": "security",
+          "class": "idle",
+          "price_key": "secret_version_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 240.0,
+          "unit": "active version-hour",
+          "unit_price": 8.2192e-05,
+          "cost": 0.019726
+        },
+        {
+          "name": "Workflows internal steps",
+          "category": "orchestration",
+          "class": "idle",
+          "price_key": "workflows_internal_per_1000",
+          "price_status": "confirmed-official-page",
+          "quantity": 0.0,
+          "unit": "1,000 internal steps",
+          "unit_price": 0.01,
+          "cost": 0.0
+        }
+      ],
+      "by_category": {
+        "compute": 7.6032,
+        "database": 3.3542,
+        "observability": 0.1,
+        "orchestration": 0.0,
+        "security": 0.0197,
+        "storage": 0.0033
+      },
+      "by_class": {
+        "idle": 11.0804
+      },
+      "subtotal": 11.0804,
+      "contingency": 3.3241,
+      "total": 14.4045,
+      "allocation": null,
+      "within_allocation": null,
+      "margin": null
+    },
+    "duty_cycle_30d_4h": {
+      "title": "Duty cycle: 30 days, deployed 4 h per day (deploy, 2 h of pipeline, test, destroy), excluding the permanent control plane",
+      "params": {
+        "h": 120,
+        "sql_vcpu": 2,
+        "sql_gib": 7.5,
+        "sql_disk_gib": 20,
+        "pipeline_h": 60,
+        "pipeline_vcpu": 4,
+        "pipeline_gib": 16,
+        "api_vcpu": 4,
+        "api_gib": 8,
+        "log_gib": 9,
+        "gcs_gib": 5,
+        "secrets": 10,
+        "wf_steps": 600000
+      },
+      "lines": [
+        {
+          "name": "Cloud SQL vCPU",
+          "category": "database",
+          "class": "temporary",
+          "price_key": "cloudsql_ent_vcpu_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 240.0,
+          "unit": "vCPU-hour",
+          "unit_price": 0.0413,
+          "cost": 9.912
+        },
+        {
+          "name": "Cloud SQL memory",
+          "category": "database",
+          "class": "temporary",
+          "price_key": "cloudsql_ent_mem_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 900.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.007,
+          "cost": 6.3
+        },
+        {
+          "name": "Cloud SQL SSD",
+          "category": "database",
+          "class": "temporary",
+          "price_key": "cloudsql_ssd_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 2400.0,
+          "unit": "GiB-hour",
+          "unit_price": 0.000232877,
+          "cost": 0.558905
+        },
+        {
+          "name": "Pipeline job CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price_key": "run_vcpu_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 864000.0,
+          "unit": "vCPU-second",
+          "unit_price": 1.8e-05,
+          "cost": 15.552
+        },
+        {
+          "name": "Pipeline job memory",
+          "category": "compute",
+          "class": "temporary",
+          "price_key": "run_mem_gib_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 3456000.0,
+          "unit": "GiB-second",
+          "unit_price": 2e-06,
+          "cost": 6.912
+        },
+        {
+          "name": "API service CPU",
+          "category": "compute",
+          "class": "temporary",
+          "price_key": "run_vcpu_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 1728000.0,
+          "unit": "vCPU-second",
+          "unit_price": 1.8e-05,
+          "cost": 31.104
+        },
+        {
+          "name": "API service memory",
+          "category": "compute",
+          "class": "temporary",
+          "price_key": "run_mem_gib_second",
+          "price_status": "confirmed-official-page",
+          "quantity": 3456000.0,
+          "unit": "GiB-second",
+          "unit_price": 2e-06,
+          "cost": 6.912
+        },
+        {
+          "name": "Logging ingestion",
+          "category": "observability",
+          "class": "temporary",
+          "price_key": "logging_ingest_gib",
+          "price_status": "confirmed-official-page",
+          "quantity": 9.0,
+          "unit": "GiB",
+          "unit_price": 0.5,
+          "cost": 4.5
+        },
+        {
+          "name": "GCS lakehouse",
+          "category": "storage",
+          "class": "temporary",
+          "price_key": "gcs_standard_gib_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 600.0,
+          "unit": "GiB-hour",
+          "unit_price": 2.7397e-05,
+          "cost": 0.016438
+        },
+        {
+          "name": "Secret Manager versions",
+          "category": "security",
+          "class": "temporary",
+          "price_key": "secret_version_hour",
+          "price_status": "confirmed-official-page",
+          "quantity": 1200.0,
+          "unit": "active version-hour",
+          "unit_price": 8.2192e-05,
+          "cost": 0.09863
+        },
+        {
+          "name": "Workflows internal steps",
+          "category": "orchestration",
+          "class": "temporary",
+          "price_key": "workflows_internal_per_1000",
+          "price_status": "confirmed-official-page",
+          "quantity": 600.0,
+          "unit": "1,000 internal steps",
+          "unit_price": 0.01,
+          "cost": 6.0
+        }
+      ],
+      "by_category": {
+        "compute": 60.48,
+        "database": 16.7709,
+        "observability": 4.5,
+        "orchestration": 6.0,
+        "security": 0.0986,
+        "storage": 0.0164
+      },
+      "by_class": {
+        "temporary": 87.866
+      },
+      "subtotal": 87.866,
+      "contingency": 26.3598,
+      "total": 114.2258,
       "allocation": null,
       "within_allocation": null,
       "margin": null
@@ -899,12 +1437,55 @@
           "cost": 0.039452
         }
       ],
+      "by_category": {
+        "compute": 250.56,
+        "database": 100.6254,
+        "observability": 15.0,
+        "orchestration": 6.0,
+        "security": 0.5918,
+        "storage": 0.7299
+      },
+      "by_class": {
+        "permanent": 0.6312,
+        "temporary": 372.8758
+      },
       "subtotal": 373.5071,
       "contingency": 112.0521,
       "total": 485.5592,
       "allocation": null,
       "within_allocation": null,
       "margin": null
+    }
+  },
+  "credits_reporting": {
+    "note": "Brief \u00a78 / Q-07: credits never make a scenario viable. When billing data exists, report these separately for every campaign; until then they are pending.",
+    "fields": [
+      "gross_cost",
+      "credit_eligible_cost",
+      "credits_consumed",
+      "net_cost",
+      "projection_without_credits"
+    ]
+  },
+  "summary": {
+    "c1_operational_target": 3.0,
+    "c1_limit": 5.0,
+    "c1_planned_total": 2.4427,
+    "c1_with_watchdog_rule1_failure": 4.2233,
+    "c1_with_forged_registry_age_cap": 4.52,
+    "c1_with_billing_delay_only": 16.6873,
+    "control_plane_month_total": 1.62,
+    "control_plane_months_in_line": 1.85,
+    "hour_vs_day": {
+      "one_hour_subtotal": 0.831,
+      "pipeline_share_per_hour": 0.3744,
+      "always_on_per_hour": 0.4566,
+      "day_hours": 24,
+      "day_pipeline_hours": 2,
+      "day_extras_subtotal": 0.723,
+      "day_subtotal_rebuilt": 12.4302,
+      "day_subtotal": 12.4292,
+      "naive_24x_hour_total": 25.9248
     }
   }
 }
