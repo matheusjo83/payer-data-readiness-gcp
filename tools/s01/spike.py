@@ -416,7 +416,7 @@ def main(argv=None) -> int:
     sub.add_parser("preflight")
     sub.add_parser("provision")
     c = sub.add_parser("cases")
-    c.add_argument("--only", nargs="*")
+    c.add_argument("--supplement", metavar="TAG", help="targeted supplement on the main run's data (exact expiry, killed multipart, orphans, negatives)")
     inv = sub.add_parser("inventory")
     inv.add_argument("--label", required=True)
     a = ap.parse_args(argv)

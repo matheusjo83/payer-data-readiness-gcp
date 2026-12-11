@@ -30,9 +30,20 @@ def main() -> int:
         for s in prog.get("settings", []):
             c.execute(s)
         if log:
-            c.execute("SET enable_http_logging = true")
-            c.execute(f"SET http_logging_output = '{log}'")
+            c.execute("CALL enable_logging('HTTP')")
         return c
+
+    def dump_log(c):
+        """Append this connection's HTTP log (duckdb_logs) to the log file; the file is searched for tokens."""
+        if not log:
+            return
+        try:
+            rows = c.execute("SELECT timestamp, type, message FROM duckdb_logs()").fetchall()
+        except Exception:  # noqa: BLE001
+            return
+        with open(log, "a", encoding="utf-8") as f:
+            for r in rows:
+                f.write(" | ".join(str(x) for x in r) + "\n")
 
     def leaked(text: str) -> bool:
         return any(v and v in text for v in tokens.values())
@@ -52,6 +63,7 @@ def main() -> int:
                 time.sleep(max(0.0, st["epoch"] - time.time()))
                 rec["ok"] = True
             elif st["op"] == "reconnect":
+                dump_log(c)
                 c.close()
                 c = connect()
                 rec["ok"] = True
@@ -61,6 +73,7 @@ def main() -> int:
                        error=("<token value found in the message: withheld>" if leaked(msg) else msg[:400]))
         rec["s"] = round(time.time() - t0, 2)
         out.append(rec)
+    dump_log(c)
     c.close()
     log_leak = None
     if log:

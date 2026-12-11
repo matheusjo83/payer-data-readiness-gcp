@@ -1,0 +1,64 @@
+{
+  "at": "2026-12-11T21:54:13Z",
+  "checks": [
+    {
+      "check": "isolated gcloud configuration",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "authenticated account is the confirmed one",
+      "detail": "<owner-account>",
+      "ok": true
+    },
+    {
+      "check": "no default project",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "billing account open",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "billing currency BRL (budget in BRL)",
+      "detail": "BRL",
+      "ok": true
+    },
+    {
+      "check": "existing projects recorded, never touched",
+      "detail": "1 visible",
+      "ok": true
+    },
+    {
+      "check": "S-01 id unused",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "the G-08 project is not restored (stays DELETE_REQUESTED or gone)",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "DuckDB client Python configured",
+      "detail": "PDR_S01_PYTHON",
+      "ok": true
+    },
+    {
+      "check": "deadline watcher running (T0 file)",
+      "detail": "",
+      "ok": true
+    }
+  ],
+  "deadlines_s_from_t0": {
+    "cleanup_done_planned": 6300,
+    "cleanup_start": 5100,
+    "emergency_end": 9000,
+    "provision_by": 1200,
+    "stop_new_tests": 4800,
+    "watcher_cleanup": 5700,
+    "window": 7200
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "about": "DuckDB HTTP debug logs summarized: per log, per token (hash prefix only), first/last request time (UTC-3 local clock of the log) and status counts. The logs themselves held the Authorization header in clear and were deleted after this summary.",
+  "logs": {
+    "215820-sup-223045/http-negatives.log": {
+      "01270cde": {
+        "by_method_status": {
+          "GET Forbidden_403": 1,
+          "HEAD Forbidden_403": 1
+        },
+        "first": "2026-12-11 19:40:00",
+        "last": "2026-12-11 19:40:01"
+      },
+      "79d8163d": {
+        "by_method_status": {
+          "GET Unauthorized_401": 1,
+          "HEAD Unauthorized_401": 1
+        },
+        "first": "2026-12-11 19:40:01",
+        "last": "2026-12-11 19:40:01"
+      },
+      "ad57005d": {
+        "by_method_status": {
+          "GET PartialContent_206": 1,
+          "HEAD NotFound_404": 1,
+          "HEAD OK_200": 1,
+          "PUT Forbidden_403": 2
+        },
+        "first": "2026-12-11 19:39:58",
+        "last": "2026-12-11 19:40:00"
+      },
+      "cd39272c": {
+        "by_method_status": {
+          "GET PartialContent_206": 1,
+          "HEAD OK_200": 1
+        },
+        "first": "2026-12-11 19:40:02",
+        "last": "2026-12-11 19:40:03"
+      }
+    },
+    "215820-sup-223045/http-new-connection.log": {},
+    "215820-sup-223045/http-sup-expiry.log": {
+      "a517540c": {
+        "by_method_status": {
+          "GET PartialContent_206": 1,
+          "HEAD OK_200": 1
+        },
+        "first": "2026-12-11 19:39:50",
+        "last": "2026-12-11 19:39:50"
+      },
+      "b6f70afd": {
+        "by_method_status": {
+          "GET PartialContent_206": 58,
+          "GET Unauthorized_401": 4,
+          "HEAD OK_200": 1,
+          "HEAD Unauthorized_401": 3
+        },
+        "first": "2026-12-11 19:30:49",
+        "last": "2026-12-11 19:39:50"
+      }
+    },
+    "215820/http-conc-r.log": {
+      "4f06be55": {
+        "by_method_status": {
+          "GET PartialContent_206": 1,
+          "HEAD OK_200": 1
+        },
+        "first": "2026-12-11 19:07:44",
+        "last": "2026-12-11 19:07:45"
+      }
+    },
+    "215820/http-conc-w0.log": {
+      "c95ced67": {
+        "by_method_status": {
+          "PUT OK_200": 1
+        },
+        "first": "2026-12-11 19:07:45",
+        "last": "2026-12-11 19:07:45"
+      }
+    },
+    "215820/http-conc-w1.log": {
+      "41fc5162": {
+        "by_method_status": {
+          "PUT OK_200": 1
+        },
+        "first": "2026-12-11 19:07:45",
+        "last": "2026-12-11 19:07:45"
+      }
+    },
+    "215820/http-exp-commit.log": {
+      "7a904d4a": {
+        "by_method_status": {
+          "POST OK_200": 12,
+          "PUT OK_200": 289,
+          "PUT Unauthorized_401": 1
+        },
+        "first": "2026-12-11 19:07:55",
+        "last": "2026-12-11 19:13:58"
+      },
+      "dc65ee41": {
+        "by_method_status": {
+          "GET PartialContent_206": 1206,
+          "PUT OK_200": 300
+        },
+        "first": "2026-12-11 19:13:58",
+        "last": "2026-12-11 19:26:02"
+      }
+    },
+    "215820/http-exp-multipart.log": {
+      "8e548efe": {
+        "by_method_status": {
+          "POST OK_200": 2,
+          "PUT OK_200": 20
+        },
+        "first": "2026-12-11 19:12:15",
+        "last": "2026-12-11 19:13:16"
+      }
+    },
+    "215820/http-exp-read.log": {
+      "0c91b3b8": {
+        "by_method_status": {
+          "GET PartialContent_206": 300
+        },
+        "first": "2026-12-11 19:14:10",
+        "last": "2026-12-11 19:16:37"
+      },
+      "620aacfb": {
+        "by_method_status": {
+          "GET PartialContent_206": 303,
+          "HEAD OK_200": 3
+        },
+        "first": "2026-12-11 19:07:56",
+        "last": "2026-12-11 19:14:08"
+      }
+    },
+    "215820/http-exp-write.log": {
+      "6cf6cc61": {
+        "by_method_status": {
+          "POST OK_200": 36,
+          "POST Unauthorized_401": 16,
+          "PUT OK_200": 248,
+          "PUT Unauthorized_401": 1
+        },
+        "first": "2026-12-11 19:10:55",
+        "last": "2026-12-11 19:13:42"
+      },
+      "f1926eb5": {
+        "by_method_status": {
+          "GET PartialContent_206": 300,
+          "PUT OK_200": 300
+        },
+        "first": "2026-12-11 19:13:42",
+        "last": "2026-12-11 19:18:49"
+      }
+    },
+    "215820/http-new-connection.log": {
+      "515a72dd": {
+        "by_method_status": {
+          "GET PartialContent_206": 602
+        },
+        "first": "2026-12-11 19:26:05",
+        "last": "2026-12-11 19:26:23"
+      }
+    },
+    "215820/http-phase-a.log": {
+      "cf3e7f3a": {
+        "by_method_status": {
+          "GET PartialContent_206": 303,
+          "HEAD OK_200": 1,
+          "POST OK_200": 2,
+          "PUT OK_200": 622
+        },
+        "first": "2026-12-11 18:58:29",
+        "last": "2026-12-11 19:07:38"
+      }
+    }
+  }
+}

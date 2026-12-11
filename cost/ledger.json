@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "G-08 lease spike run 2026-12-11 (A-08), project deleted; cost pending reconciliation (read-only query authorized from 2026-12-12T20:40Z, A-09 \u00a74). S-01 authenticated authorized (A-09 \u00a75, envelope USD 0.50); entry added before execution, pending. Authorized exposure 2.17 is not spending.",
+  "status": "G-08 (A-08) and S-01 (A-09) spikes ran 2026-12-11 in temporary projects, both deleted (DELETE_REQUESTED, billing off). Costs pending reconciliation (read-only, >= 24 h after deletion: G-08 from 2026-12-12T20:40Z, S-01 from 2026-12-12T22:42Z). Authorized exposure 2.17 is not spending; nothing is recorded as zero.",
   "currency": "USD",
   "cumulative_limit_usd": 50.0,
   "entries": [
@@ -45,8 +45,9 @@
       "credits_consumed": null,
       "discounts": null,
       "net_cost": null,
-      "source": "pending: billing data for the spike project, read-only, >= 24 h after deletion",
-      "label": "pending"
+      "source": "pending: billing data for the spike project, read-only, >= 24 h after deletion (from 2026-12-12T22:42Z)",
+      "label": "pending",
+      "executed": "2026-12-11 21:54-22:42Z (T0 to verified deletion 48.6 min); project deleted 22:41Z"
     }
   ],
   "spent_by_line": {

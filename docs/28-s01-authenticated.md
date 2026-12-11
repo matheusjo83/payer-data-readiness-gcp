@@ -1,7 +1,7 @@
 # 28. S-01 authenticated: DuckDB/DuckLake against real Cloud Storage (A-09 §5)
 
-Status: 2026-12-11. Plan and tooling ready (`tools/s01/`). Execution needs the owner's login to the
-isolated gcloud configuration; results go to §9 and `docs/evidence/v0.3.0/s01/`. Authorization:
+Status: 2026-12-11. **Executed 2026-12-11 21:54–22:42Z, project deleted (DELETE_REQUESTED, billing
+off).** Results in §9; evidence in `docs/evidence/v0.3.0/s01/`. Cost pending (ledger). Authorization:
 A-09 §5 + §18 (G-04 for one temporary project, S-01 execution, cleanup of its resources). It does
 not authorize anything else (hybrid lease validation, S-02, S-03, bootstrap and the rest stay blocked).
 
@@ -154,6 +154,98 @@ or agent then runs, by hand:
 
 That is the last-resort stop of charges. Nothing else is touched.
 
-## 9. Results
+## 9. Results (measured, 2026-12-11; class A: real Cloud Storage, local DuckDB 1.5.6, synthetic data)
 
-Pending execution.
+### 9.1 Timeline (T0 = watcher start)
+
+| Phase | UTC | From T0 | Deadline |
+|---|---|---|---|
+| T0, pre-flight (10/10 OK) | 21:54:10 | 0 | |
+| provisioning (17 commands, all rc 0) | 21:54:28–21:56:34 | 2.4 min | 20 min |
+| attempts 1–2 stopped early (§9.4) | 21:57–21:58 | | |
+| main battery | 21:58:20–22:28:28 | to 34 min | |
+| supplement | 22:30:36–22:40:10 | to 46 min | stop new tests 80 min |
+| cleanup | 22:40:46–22:41:45 | 47.6 min | start 85, planned end 105 |
+| verified final state, credentials revoked | 22:42:47 | 48.6 min | window 120 |
+
+The watcher exited at 22:42:13 after seeing the cleanup marker and a non-ACTIVE project. No
+deadline was reached and no emergency step was needed.
+
+### 9.2 Cases
+
+| # | Result | Observed |
+|---|---|---|
+| 1 read | pass | 100 000 rows, 1.2 s |
+| 2 write | pass | object listed by the owner |
+| 3 catalog creation | pass | attach and create |
+| 4 commit | pass | 20 000 rows, snapshot 3 |
+| 5 read after commit | pass | 20 000 rows |
+| 6 expiry during read | **pass** (supplement) | statement started 30 s before exp; failed with HTTP 401 once Cloud Storage rejected the token. In the main run the read finished inside the acceptance window (below) |
+| 7 expiry during write | pass | 401 part-way through 300 files; 284 requests accepted, 17 refused; retry after renewal exact |
+| 8 expiry during commit | pass | 401 on a data file; snapshots 4 → 4 (no commit) |
+| 9 renewal | pass | new token, same connection |
+| 10 secret update on the same connection | pass | `CREATE OR REPLACE SECRET`, no reconnect |
+| 11 new connection | pass | 50 000 rows (main run) |
+| 12 catalog integrity | pass | snapshots 4 → 4 after failure, → 5 after retry; 31 000 rows, all distinct |
+| 13 persisted objects | pass | 301 catalog files, all present with their sizes |
+| 14 idempotent retry | pass | rows exactly once (31 000 / 31 000) |
+| 15 concurrency | pass | 2 writers + 1 reader |
+| 16 interrupted multipart | pass (supplement) | writer killed after 35 s: 1 incomplete upload with 12 parts, no object. In the main run the expiring upload completed inside the acceptance window |
+| 17 orphan identification | pass, with a finding | 288 DuckLake orphan files (dry run); incomplete uploads listed by prefix. **Finding:** cleanup found **48** incomplete uploads that the failed write (36) and the failed commit (12) had left. DuckDB starts a multipart upload even for small files and does not abort it when the statement fails. Case 17 had searched only the multipart prefix |
+| 18 safe removal | pass (supplement), with a finding | `ducklake_delete_orphaned_files` **fails on GCS** with HTTP 400 (its bulk-delete POST is not supported). The 288 orphans were removed one object at a time through the JSON API (288 × 204); none left, and the table was intact. Incomplete upload aborted (204); the completed object was untouched |
+| 19 cache-served read | recorded | after rejection DuckDB still contacted storage and got 401; no read was served from cache. A cache success is never counted as authentication |
+| 20 read that must reach storage | **pass** (supplement) | 401 for the same file and for an unread file. In the main run (expiry + 15 s) it succeeded: acceptance window |
+| 21 no credentials in logs | pass for outputs, **finding** | no token value in client outputs, error messages, the gcloud journal or the evidence. **DuckDB 1.5.6 HTTP logging (`enable_logging('HTTP')`) writes the `Authorization: Bearer` header in clear.** The local debug logs were mode 600, summarized without tokens (`http-log-summary.json`) and deleted. HTTP logging must never be enabled in campaigns |
+| 22 negatives | pass | reader: read OK, write 403; identity without a role: 403; invalid token: 401; **revocation:** the OAuth revoke endpoint returned 400 for an impersonated service-account token, which kept working |
+
+### 9.3 Real expiry and renewal behaviour
+
+- **Exact acceptance (supplement, `exp` from tokeninfo).** Requests were accepted up to exp + 20.6 s
+  and refused (401 "Invalid Credentials") from exp + 25.9 s.
+- **Main run, against nominal expiry.** The issue time is used as the bound. The first 401 came at
+  about +29 s (write) and +63 s (commit), and a read token was still accepted at about +80 s. The
+  acceptance after expiry varies, from tens of seconds to more than a minute. It is measured here
+  and not documented.
+- **Expired versus invalid.** Cloud Storage returns the same 401 "Invalid Credentials" for both. The
+  client must track `exp` itself (tokeninfo or the issue response) to tell them apart. Revoked
+  could not be produced: impersonated access tokens are not revocable this way and stay valid
+  until expiry. Deleting or disabling the service account, or removing its role, is the way to cut
+  access.
+- **Renewal.** `CREATE OR REPLACE SECRET` on the same connection works between statements. A
+  statement that outlives its token fails. The retry is exact, both for the DuckLake commit and for
+  the partitioned write.
+
+Design consequences (inputs to the pdr-step wrapper, not changes to upstream):
+
+1. Renew when the remaining life is below the longest statement plus a margin. Never rely on the
+   acceptance window.
+2. After a failed statement, abort the run's incomplete uploads by prefix and initiation time,
+   and remove DuckLake orphans one object at a time. The upstream function cannot do it on GCS.
+3. Keep DuckDB HTTP logging off.
+4. Keep the bucket lifecycle `AbortIncompleteMultipartUpload` (1 day) as the backstop.
+
+### 9.4 Attempts and resources
+
+Two earlier attempts stopped before any case ran:
+
+1. The token-creator grant had not propagated yet, about 1 minute after it was set. The runner now
+   waits for it.
+2. DuckDB 1.5.6 rejected the deprecated `http_logging_output` setting. The client now uses
+   `enable_logging`. The reader grant had also not propagated yet.
+
+Resources created:
+
+- 1 project, 1 billing link and 5 APIs;
+- 1 bucket;
+- 3 service accounts (no user-managed keys; inventory checked) and 2 custom roles;
+- 2 bucket bindings and 3 impersonation grants;
+- 1 budget.
+
+All of them were deleted. The project is DELETE_REQUESTED with billing disabled, and was
+recoverable for about 30 days [D]. It was not restored.
+
+### 9.5 Cost
+
+Pending: read-only billing data at least 24 h after deletion (A-09 §4 rule), never recorded as zero.
+The estimate stays below USD 0.10 [E]. The traffic was about 300 MB of uploads (free ingress) and
+a similar volume of reads.

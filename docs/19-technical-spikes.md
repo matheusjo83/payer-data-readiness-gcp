@@ -26,7 +26,7 @@ Offline status: gcsfuse path **analysed** (doc 21, semantics matrix and G-14 tes
 experiment); bearer-token path **probed offline** (A-07 §8.1, `tools/spikes/s01_bearer_probe.py`,
 evidence `docs/evidence/v0.3.0/s01-bearer-probe.json`; level: simulation of request shapes against
 a local recording stand-in of the XML API, chosen over a third-party emulator image so the
-recorder sees every header; **not** real Cloud Storage). GCP status: GCP PENDING AUTHORIZATION.
+recorder sees every header; **not** real Cloud Storage). GCP status: object-store side DONE (A-09, doc 28); catalog side with S-02/S-03.
 Fallback order if S2 fails: S3 (gcsfuse); an HMAC key is **not authorized** (Q-06).
 
 | Question | Offline result (DuckDB 1.5.6 + DuckLake, upstream pins) | Still open |
@@ -38,6 +38,20 @@ Fallback order if S2 fails: S3 (gcsfuse); an HMAC key is **not authorized** (Q-0
 | Integrity, concurrency, persistence, recovery, memory | not shown by a stand-in | G-14 test plan (doc 21 §4) |
 
 No compatibility with real Cloud Storage is claimed from this probe.
+
+### S-01 authenticated (A-09 §5): executed 2026-12-11
+
+Ran against real Cloud Storage in a temporary project, deleted afterwards. Full results are in doc 28 §9; the cost is pending.
+
+- **Passed:** 21 of the 22 cases; case 19 is recorded by design.
+- **Key measurements:** Cloud Storage accepted an expired token for about 20–80 s after expiry.
+  Expired and invalid tokens get the same 401. Impersonated tokens cannot be revoked.
+- **DuckLake and multipart:** the orphan-deletion function fails on GCS (HTTP 400). Failed
+  statements leave incomplete multipart uploads.
+- **Logging:** DuckDB HTTP logging writes the bearer token in clear.
+
+The rows "Authentication without permanent keys", "Temporary credentials" and "Transactional
+integrity" are answered for the object-store side. The catalog on Cloud SQL stays S-02/S-03 scope.
 
 ### S-01 token expiry: fifth-brief evaluation (A-08 §5), offline
 

@@ -41,7 +41,7 @@ Note: the local `git init` (no remote) predates A-02; A-02 keeps it.
 | G-01 | Architecture (ADR 0001–0009) | this package | **conditionally approved** (Q-04): spikes S-01..S-03 still required |
 | G-02 | Region | availability check (doc 16) | **approved: us-central1** (Q-02); quota check still at G-04 |
 | G-03 | Budget and its split | doc 06 | **approved as planning figures** (Q-07); no spend authorized |
-| G-04 | GCP project creation (control + campaign) and billing link | G-01..G-03, Q-03 answered | **spike scope only**: A-08 lease spike (used, project deleted); A-09 S-01 temporary project; control and campaign projects pending |
+| G-04 | GCP project creation (control + campaign) and billing link | G-01..G-03, Q-03 answered | **spike scope only**: A-08 lease spike (used, project deleted); A-09 S-01 temporary project (used 2026-12-11, deleted; doc 28); control and campaign projects pending |
 | G-05 | Bootstrap apply | G-04, reviewed plan | pending |
 | G-06 | State backend creation / migration | G-05 | pending |
 | G-07 | WIF pool, provider and the isolated authentication test | G-05, test identity lifecycle written | pending |

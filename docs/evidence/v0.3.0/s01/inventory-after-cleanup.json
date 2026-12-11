@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-11T22:42:45Z",
+  "billing": {
+    "billingEnabled": false
+  },
+  "label": "after-cleanup",
+  "project": {
+    "labels": {
+      "pdr-spike": "s01",
+      "purpose": "duckdb-gcs-spike",
+      "temporary": "true"
+    },
+    "lifecycleState": "DELETE_REQUESTED"
+  }
+}

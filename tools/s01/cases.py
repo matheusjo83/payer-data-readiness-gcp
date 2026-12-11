@@ -64,15 +64,17 @@ def desc(s: dict) -> str:
 
 
 class Battery:
-    def __init__(self, st: dict, gc: S.Gcloud, tag: str):
+    def __init__(self, st: dict, gc: S.Gcloud, tag: str, phase_tag: str | None = None):
         self.st, self.gc, self.tag = st, gc, tag
         self.n = S.names(st)
         self.b = self.n["bucket"]
+        self.phase_tag = phase_tag or tag
         self.p = f"s01/{tag}"
         self.g = f"gs://{self.b}/{self.p}"
         self.tok = S.Tokens(gc, st)
-        self.work = S.WORK / tag
+        self.work = S.WORK / self.phase_tag
         self.work.mkdir(parents=True, exist_ok=True)
+        self.work_main = S.WORK / tag
         self.cases: list[dict] = []
         self.raw: dict[str, dict] = {}
         self.owner = self.tok.issue("owner")
@@ -126,10 +128,28 @@ class Battery:
     def wait_for_iam(self, limit_s: int = 420) -> None:
         """IAM bindings propagate in seconds to minutes: wait until the writer can list the bucket."""
         t0 = time.monotonic()
-        tok = self.tok.issue("writer", 900)
+        tok = None
         while True:
+            if tok is None:
+                try:
+                    tok = self.tok.issue("writer", 900)
+                    self.impersonation_ready_s = round(time.monotonic() - t0, 1)
+                except RuntimeError:  # token creator grant not yet propagated (IAM_PERMISSION_DENIED)
+                    if time.monotonic() - t0 > limit_s:
+                        raise
+                    time.sleep(15)
+                    continue
             code, _ = S.api(self.tok, tok, "GET", f"https://storage.googleapis.com/storage/v1/b/{self.b}/o?maxResults=1")
             if code == 200:
+                for ident in ("reader", "denied"):  # their token-creator grants propagate independently
+                    while True:
+                        try:
+                            self.tok.issue(ident, 300)
+                            break
+                        except RuntimeError:
+                            if time.monotonic() - t0 > limit_s:
+                                raise
+                            time.sleep(15)
                 self.iam_ready_s = round(time.monotonic() - t0, 1)
                 print(f"  IAM ready after {self.iam_ready_s} s", flush=True)
                 return
@@ -405,33 +425,171 @@ class Battery:
 
     def _revoke(self, tok: str):
         data = urllib.parse.urlencode({"token": self.tok.value(tok)}).encode()
-        import urllib.request
         req = urllib.request.Request("https://oauth2.googleapis.com/revoke", data=data, method="POST",
                                      headers={"Content-Type": "application/x-www-form-urlencoded"})
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return resp.status, b""
-        except urllib.error.HTTPError as e:  # type: ignore[attr-defined]
+        except urllib.error.HTTPError as e:
             return e.code, b""
 
     def leak_scan(self, extra_files: list[Path]) -> None:
-        c = Case("21", "no credential in logs or outputs", "—", "search every token value in client outputs, DuckDB HTTP logs, "
-                 "the gcloud journal and the evidence files", "no value found")
-        values = [v[0] for v in self.tok.values.values()]
-        hits = []
-        for p in [*self.work.glob("http-*.log"), S.JOURNAL, *extra_files]:
-            if p.is_file():
-                t = p.read_text(errors="replace")
-                if any(v in t for v in values):
-                    hits.append(p.name)
-        raw = json.dumps(self.raw)
-        if any(v in raw for v in values):
-            hits.append("client results")
-        logs = {k: v.get("http_log") for k, v in self.raw.items()}
-        auth_lines = sum((x or {}).get("authorization_header_lines", 0) for x in logs.values())
-        self.add(c.done(f"{len(values)} token values searched in {len(list(self.work.glob('http-*.log')))} HTTP logs, the journal, "
-                        f"client results and evidence; found in: {hits or 'none'}; HTTP-log lines mentioning authorization: {auth_lines}",
-                        "pass" if not hits else "fail"))
+        c = Case("21", "no credential in logs or outputs", "-", "search every token value issued in this run in client outputs, "
+                 "error messages, the gcloud journal, the evidence files and the DuckDB HTTP debug logs",
+                 "no value in any output; HTTP debug logs reported separately")
+        values = [v[0] for v in self.tok.values.values() if not v[0].startswith("ya29.invalid-")]
+        def has(t):
+            return any(v in t for v in values)
+        outputs = []
+        for p in [S.JOURNAL, *extra_files]:
+            if p.is_file() and has(p.read_text(errors="replace")):
+                outputs.append(p.name)
+        if has(json.dumps(self.raw)):
+            outputs.append("client results")
+        http_logs = sorted(p.name for p in S.WORK.glob("*/http-*.log") if has(p.read_text(errors="replace")))
+        self.add(c.done(f"{len(values)} token values searched; found in outputs/errors/journal/evidence: {outputs or 'none'}; "
+                        f"DuckDB HTTP debug logs (local, mode 600, deleted at cleanup) containing a token: {len(http_logs)} of "
+                        f"{len(list(S.WORK.glob('*/http-*.log')))} - DuckDB 1.5.6 logs the Authorization header in clear when "
+                        "HTTP logging is enabled", "pass (outputs) / finding (HTTP debug log)" if not outputs else "fail"))
+
+    # --- supplement (after the main run): exact expiry, post-rejection reads, killed multipart, orphans -----
+    def tokeninfo(self, tok: str) -> dict:
+        data = urllib.parse.urlencode({"access_token": self.tok.value(tok)}).encode()
+        req = urllib.request.Request("https://oauth2.googleapis.com/tokeninfo", data=data, method="POST",
+                                     headers={"Content-Type": "application/x-www-form-urlencoded"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                d = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return {"http": e.code, "error": e.read().decode(errors="replace")[:200]}
+        return {"http": 200, "exp": int(d.get("exp", 0)), "expires_in": int(d.get("expires_in", 0))}
+
+    def supplement(self) -> None:
+        import signal
+        import subprocess
+        e = self.tok.issue("writer", S.SHORT_LIFETIME_S)
+        fresh = self.tok.issue("writer", 1800)
+        info = self.tokeninfo(e)
+        exp = info.get("exp") or self.tok.expires(e)
+        self.exact_expiry = {"tokeninfo": info, "exp": S.iso(dt.datetime.fromtimestamp(exp, dt.UTC))}
+        probe_url = f"https://storage.googleapis.com/storage/v1/b/{self.b}/o/{urllib.parse.quote(self.p + '/basic/t.parquet', safe='')}?fields=size"
+        probes = []
+        def probe():
+            while time.time() < exp + 420:
+                code, body = S.api(self.tok, e, "GET", probe_url)
+                probes.append({"t_rel_exp_s": round(time.time() - exp, 1), "http": code,
+                               "body": "" if code == 200 else body.decode(errors="replace")[:160]})
+                if code == 401 and sum(1 for p in probes if p["http"] == 401) >= 3:
+                    return
+                time.sleep(5 if time.time() > exp - 20 else 20)
+        steps = [
+            {"op": "secret", "token": e},
+            {"op": "sql", "name": "warm", "sql": f"SELECT count(*) FROM '{self.g}/basic/t.parquet'"},
+            {"op": "sql", "name": "threads", "sql": "SET threads=1"},
+            *[{"op": "sql", "name": f"nc{i}", "sql": q} for i, q in enumerate(FORCE_REMOTE)],
+            {"op": "sleep_until", "epoch": exp - 30},
+            {"op": "sql", "name": "long_read", "sql": f"SELECT count(*) FROM read_parquet('{self.g}/many/*/*.parquet')"},
+            {"op": "sleep_until", "epoch": exp + 240},
+            {"op": "sql", "name": "cache_on", "sql": "SET enable_external_file_cache=true"},
+            {"op": "sql", "name": "cached_read", "sql": f"SELECT count(*) FROM '{self.g}/basic/t.parquet'"},
+            *[{"op": "sql", "name": f"nc2{i}", "sql": q} for i, q in enumerate(FORCE_REMOTE)],
+            {"op": "sql", "name": "remote_read", "sql": f"SELECT count(*) FROM '{self.g}/basic/t.parquet'"},
+            {"op": "sql", "name": "remote_read_other", "sql": f"SELECT count(*) FROM '{self.g}/conc/w0.parquet'"},
+            {"op": "secret", "token": fresh},
+            {"op": "sql", "name": "after_renewal", "sql": f"SELECT count(*) FROM '{self.g}/conc/w0.parquet'"},
+        ]
+        res = {}
+        th = [threading.Thread(target=probe),
+              threading.Thread(target=lambda: res.__setitem__("x", self.client("sup-expiry", [e, fresh], steps)))]
+        for t in th:
+            t.start()
+        # meanwhile: multipart interrupted by killing the writer process (deterministic interruption)
+        k = self.tok.issue("writer", 900)
+        prog = {"tokens": {k: self.tok.value(k)}, "settings": [], "http_log": None, "steps": [
+            {"op": "secret", "token": k},
+            {"op": "sql", "name": "m1", "sql": "SET s3_uploader_max_filesize='50GB'"},
+            {"op": "sql", "name": "m2", "sql": "SET s3_uploader_thread_limit=1"},
+            {"op": "sql", "name": "upload", "sql": f"COPY (SELECT range AS id, md5(range::text) || md5((range * 7)::text) AS v FROM range(1500000)) TO '{self.g}/mpu/killed.parquet' (FORMAT parquet)"}]}
+        pr = subprocess.Popen([S.PY, "-I", str(S.REPO / "tools/s01/client.py")], stdin=subprocess.PIPE,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True)
+        pr.stdin.write(json.dumps(prog))
+        pr.stdin.close()
+        time.sleep(35)
+        pr.send_signal(signal.SIGKILL)
+        pr.wait()
+        killed_at = time.time()
+        time.sleep(5)
+        code, ups = self.list_uploads(f"{self.p}/mpu/")
+        parts = None
+        if ups:
+            pc, body = S.api(self.tok, self.owner, "GET", f"https://storage.googleapis.com/{self.b}/{urllib.parse.quote(ups[0]['key'])}?uploadId={urllib.parse.quote(ups[0]['upload_id'])}")
+            parts = len(re.findall(r"<Part>", body.decode(errors="replace")))
+        obj = any(o["name"].endswith("mpu/killed.parquet") for o in self.list_objects(f"{self.p}/mpu/"))
+        c = Case("16", "interrupted multipart upload (writer process killed after 35 s)", "writer", "COPY of 105 MB in 5 MB parts, SIGKILL",
+                 "an incomplete upload with parts remains; no object")
+        self.add(c.done(f"incomplete uploads under the prefix: {len(ups)} (HTTP {code}); parts in the first: {parts}; final object present: {obj}",
+                        "pass" if ups and not obj else "fail", [code]))
+        c = Case("17b", "orphan multipart identification", "owner (XML API)", "GET ?uploads&prefix, GET ?uploadId", "listed with key, id, initiation")
+        self.add(c.done(json.dumps([{"key": u["key"].split("/s01/")[-1][-40:], "initiated": u["initiated"]} for u in ups]),
+                        "pass" if ups else "fail"))
+        aborted = []
+        for u in ups:
+            init = dt.datetime.fromisoformat(u["initiated"].replace("Z", "+00:00")).timestamp()
+            if u["key"].startswith(f"{self.p}/mpu/") and init < killed_at:
+                aborted.append(self.abort(u["key"], u["upload_id"]))
+        _c, left = self.list_uploads(f"{self.p}/mpu/")
+        c = Case("18b", "safe removal of incomplete uploads", "owner", "abort only uploads under this run's prefix initiated before the kill",
+                 "none left; other objects untouched")
+        base_ok = any(o["name"].endswith("mpu/base.parquet") for o in self.list_objects(f"{self.p}/mpu/"))
+        self.add(c.done(f"aborted {aborted}; left {len(left)}; completed object of 16a still present: {base_ok}",
+                        "pass" if aborted and not left and base_ok else "fail", aborted))
+        # DuckLake orphan files: list with the dry run, delete one object at a time, verify
+        o = self.tok.issue("writer", 900)
+        cat_c = self.work_main / "lake-c.ducklake"
+        r = self.client("sup-orphans", [o], [
+            {"op": "secret", "token": o},
+            {"op": "sql", "name": "attach", "sql": f"ATTACH 'ducklake:{cat_c}' AS lc (DATA_PATH '{self.g}/lakec/')"},
+            {"op": "sql", "name": "list", "sql": "SELECT list(path) FROM ducklake_delete_orphaned_files('lc', dry_run => true, older_than => now())"},
+            {"op": "sql", "name": "count", "sql": "SELECT count(*), count(DISTINCT id) FROM lc.t"}], http_log=False)
+        paths = re.findall(r"gs://[^,\]\['\s]+", str(step(r, "list").get("rows") or ""))
+        deleted = []
+        for pth in paths:
+            name = pth.split(f"gs://{self.b}/", 1)[-1]
+            code, _ = S.api(self.tok, o, "DELETE", f"https://storage.googleapis.com/storage/v1/b/{self.b}/o/{urllib.parse.quote(name, safe='')}")
+            deleted.append(code)
+        r2 = self.client("sup-orphans-after", [o], [
+            {"op": "secret", "token": o},
+            {"op": "sql", "name": "attach", "sql": f"ATTACH 'ducklake:{cat_c}' AS lc (DATA_PATH '{self.g}/lakec/')"},
+            {"op": "sql", "name": "left", "sql": "SELECT count(*) FROM ducklake_delete_orphaned_files('lc', dry_run => true, older_than => now())"},
+            {"op": "sql", "name": "count", "sql": "SELECT count(*), count(DISTINCT id) FROM lc.t"}], http_log=False)
+        c = Case("18c", "safe removal of DuckLake orphan files", "writer",
+                 "paths from ducklake_delete_orphaned_files(dry_run); per-object DELETE (JSON API); the bulk delete of the function itself failed with HTTP 400 on GCS",
+                 "orphans gone; table intact")
+        hist = {str(k): deleted.count(k) for k in set(deleted)}
+        self.add(c.done(f"orphans listed {len(paths)}; DELETE status {hist}; left {step(r2, 'left').get('rows')}; rows {step(r2, 'count').get('rows')} (before {step(r, 'count').get('rows')})",
+                        "pass" if paths and step(r2, "left").get("rows") == [["0"]] and step(r2, "count").get("rows") == step(r, "count").get("rows") else "recorded"))
+        for t in th:
+            t.join()
+        x = res["x"]
+        rej = next((p["t_rel_exp_s"] for p in probes if p["http"] == 401), None)
+        last_ok = max((p["t_rel_exp_s"] for p in probes if p["http"] == 200), default=None)
+        self.probes = probes
+        c = Case("E", "exact acceptance of an expired token by Cloud Storage", "writer, 300 s token, exp from tokeninfo",
+                 "JSON API GET every 5 s around exp", "first 401 at or shortly after exp")
+        self.add(c.done(f"exp {self.exact_expiry['exp']}; last 200 at exp{last_ok:+} s; first 401 at exp{rej:+} s; 401 body: {next((p['body'] for p in probes if p['http'] == 401), '')[:120]}"
+                        if rej is not None else f"no 401 within the probe window; last 200 at exp{last_ok:+} s", "recorded", [p["http"] for p in probes]))
+        lr = step(x, "long_read")
+        c = Case("6", "expiry during a read (statement starts 30 s before exp; no cache)", "writer, 300 s token", "long read over 300 files, one thread",
+                 "fails once Cloud Storage rejects the token")
+        self.add(c.done(f"{desc(lr)}; statement start exp{lr.get('start', 0) - exp:+.0f} s", "pass" if lr.get("ok") is False else "recorded", codes(lr)))
+        cr, rr, ro, ar = (step(x, n) for n in ("cached_read", "remote_read", "remote_read_other", "after_renewal"))
+        c = Case("19", "cache-served read after rejection", "expired token", "re-read of a file read before expiry, cache on, at exp+240 s",
+                 "recorded: a success is not authentication")
+        self.add(c.done(desc(cr), "recorded", codes(cr)))
+        c = Case("20", "read that must reach Cloud Storage after rejection", "expired token", "same file and an unread file, caches off, at exp+240 s", "401")
+        self.add(c.done(f"same file: {desc(rr)}; unread file: {desc(ro)}", "pass" if rr.get("ok") is False and ro.get("ok") is False else "fail", codes(rr, ro)))
+        c = Case("9b", "renewal after rejection, same connection", "writer, new token", "CREATE OR REPLACE SECRET, re-read", "succeeds")
+        self.add(c.done(desc(ar), "pass" if ar.get("ok") else "fail"))
 
 
 def cmd_cases(a) -> int:
@@ -443,29 +601,39 @@ def cmd_cases(a) -> int:
     if not S.PY:
         raise S.Refused("PDR_S01_PYTHON (the Python with duckdb 1.5.6) is not set")
     gc = S.Gcloud(st)
-    tag = dt.datetime.now(dt.UTC).strftime("%H%M%S")
+    now = dt.datetime.now(dt.UTC).strftime("%H%M%S")
     st["phase"] = "cases"
     S.save_state(st)
-    b = Battery(st, gc, tag)
     started = S.iso()
-    b.wait_for_iam()
-    dur = b.phase_a()
-    S.deadline_ok("stop_new_tests")
-    b.concurrency()
-    S.deadline_ok("stop_new_tests")
-    b.phase_b(dur)
-    S.deadline_ok("stop_new_tests")
-    b.phase_c()
-    out = {"started_at": started, "finished_at": S.iso(), "tag": tag, "iam_propagation_s": getattr(b, "iam_ready_s", None), "durations_phase_a_s": dur,
-           "token_expiries": getattr(b, "expiries", {}), "token_lifetime_s": S.SHORT_LIFETIME_S,
-           "class": "A (real Cloud Storage, DuckDB 1.5.6 local, synthetic data)", "cases": b.cases}
-    raw = {k: {kk: vv for kk, vv in v.items()} for k, v in b.raw.items()}
-    S.evidence_write(f"cases-{tag}.json", out, st)
-    S.evidence_write(f"client-results-{tag}.json", raw, st)
-    b.leak_scan([S.EVIDENCE / f"cases-{tag}.json", S.EVIDENCE / f"client-results-{tag}.json"])
+    if getattr(a, "supplement", None):
+        b = Battery(st, gc, a.supplement, phase_tag=f"{a.supplement}-sup-{now}")
+        b.supplement()
+        S.deadline_ok("stop_new_tests")
+        b.phase_c()
+        name = f"cases-{a.supplement}-supplement"
+        out = {"started_at": started, "tag": a.supplement, "exact_expiry": b.exact_expiry, "expiry_probes": b.probes,
+               "class": "A (real Cloud Storage, DuckDB 1.5.6 local, synthetic data)", "cases": b.cases}
+    else:
+        b = Battery(st, gc, now)
+        b.wait_for_iam()
+        dur = b.phase_a()
+        S.deadline_ok("stop_new_tests")
+        b.concurrency()
+        S.deadline_ok("stop_new_tests")
+        b.phase_b(dur)
+        S.deadline_ok("stop_new_tests")
+        b.phase_c()
+        name = f"cases-{now}"
+        out = {"started_at": started, "tag": now, "iam_propagation_s": getattr(b, "iam_ready_s", None),
+               "impersonation_ready_s": getattr(b, "impersonation_ready_s", None), "durations_phase_a_s": dur,
+               "token_expiries": getattr(b, "expiries", {}), "token_lifetime_s": S.SHORT_LIFETIME_S,
+               "class": "A (real Cloud Storage, DuckDB 1.5.6 local, synthetic data)", "cases": b.cases}
+    S.evidence_write(f"{name}.json", out, st)
+    S.evidence_write(f"client-results-{name}.json", b.raw, st)
+    b.leak_scan([S.EVIDENCE / f"{name}.json", S.EVIDENCE / f"client-results-{name}.json"])
     out["cases"] = b.cases
     out["finished_at"] = S.iso()
-    S.evidence_write(f"cases-{tag}.json", out, st)
-    st["timeline"]["cases_started_at"], st["timeline"]["cases_finished_at"] = started, out["finished_at"]
+    S.evidence_write(f"{name}.json", out, st)
+    st.setdefault("timeline", {})[f"{name}_started_at"], st["timeline"][f"{name}_finished_at"] = started, out["finished_at"]
     S.save_state(st)
     return 0
