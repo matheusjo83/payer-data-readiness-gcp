@@ -51,3 +51,5 @@ Reused with provenance (doc 17 §1): `tools/security/patterns.py`, `tools/checks
 `tools/security/sanitize.py`. Written for GCP: Terraform roots and modules, IAM policy model and
 checker, WIF generator, cleanup, watchdog, inventory, Terraform and workflow checks, cost model
 revisions. Adaptation time per reused component: not recorded separately (records start now).
+
+A-10 (2026-12-11, about 3 h agent time): security controls and incident register; renewal and multipart modules; 0.4-01/02/04 offline; ADR 0014; doc 32. Adaptation of reused components: none new.

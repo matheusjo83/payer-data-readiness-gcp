@@ -277,6 +277,46 @@ class ShimTest(unittest.TestCase):
         be = S.CloudRunBackend({"payer-fhir-gateway": "s"}, "p", "r", lambda *a: (403, {}, b""), lambda: "t")
         self.assertEqual(self.call(["start", "payer-fhir-gateway"], be)[0], 1)
 
+    def test_cloud_run_verify_waits_for_the_operation_and_reads_back(self):
+        """ADR 0014 prototype (proposed): verify=True."""
+        state = {"count": 1, "polls": 0}
+
+        def transport(method, url, headers, body):
+            if method == "PATCH":
+                state["want"] = json.loads(body)["scaling"]["manualInstanceCount"]
+                return 200, {}, json.dumps({"name": "projects/p/locations/r/operations/op1"}).encode()
+            if "/operations/" in url:
+                state["polls"] += 1
+                done = state["polls"] % 2 == 0
+                if done:
+                    state["count"] = state["want"]
+                return 200, {}, json.dumps({"done": done}).encode()
+            return 200, {}, json.dumps({"scaling": {"manualInstanceCount": state["count"]}}).encode()
+
+        be = S.CloudRunBackend({"hapi": "pdr-hapi"}, "p", "r", transport, lambda: "t", verify=True, sleep=lambda s: None)
+        self.assertEqual(self.call(["stop", "hapi"], be)[0], 0)
+        self.assertEqual(state["count"], 0)
+
+    def test_cloud_run_verify_fails_on_mismatch_missing_operation_or_timeout(self):
+        def mismatch(method, url, headers, body):
+            if method == "PATCH":
+                return 200, {}, b'{"name": "op"}'
+            if url.endswith("/op"):
+                return 200, {}, b'{"done": true}'
+            return 200, {}, b'{"scaling": {"manualInstanceCount": 1}}'
+
+        def no_op(method, url, headers, body):
+            return 200, {}, b"{}"
+
+        def never_done(method, url, headers, body):
+            return 200, {}, b'{"name": "op", "done": false}'
+
+        for t in (mismatch, no_op, never_done):
+            with self.subTest(t=t.__name__):
+                be = S.CloudRunBackend({"hapi": "pdr-hapi"}, "p", "r", t, lambda: "t", verify=True,
+                                       sleep=lambda s: None, timeout_s=9)
+                self.assertEqual(self.call(["stop", "hapi"], be)[0], 1)
+
     # --- Cloud SQL adapter for failure checks 6-7 (S-03, fifth brief §7), request shapes mocked ---
     class FakeSql:
         def __init__(self, polls_until_done=2, final=None, first=200, instance=None, transient=0):

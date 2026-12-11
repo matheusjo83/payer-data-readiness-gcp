@@ -243,3 +243,20 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - §7 stop-new vs cleanup tests; 4h30 scenarios labelled (doc 06). §8–§11 doc 29: S-02 plan,
   S-03 A vs B (recommendation A), Cloud SQL adapter post-condition, audited claim abandonment.
 - Ledger: S-01 entry pending; authorized exposure 2.17; nothing recorded as zero.
+
+## 2026-12-11 23:04–23:30Z — Claude Code (Opus 5.5), seventh brief (A-10)
+
+- State re-verified (main `8f7a94e`, v0.4.0-offline `3936ceb`, clean tree). Pre-push review: full
+  history scan (all branches, tags, 23 historical `.gz` blobs): only the known spike id in
+  `65b4eaa`; low-severity home path in two early main commits. `v0.4.0-offline` pushed; CI trigger
+  extended to `v*-offline`.
+- Incidents registered (doc 31) without repeating the id or any token fragment. Credential guard
+  (`tools/security/credential_guard.py`) and S-01 client: HTTP log off by default, redacted before
+  disk, output/exception sanitizing, argv/env/temp scans; local-server regression test.
+- §6 token renewal module + 13 tests; §7 multipart cleanup + 8 tests, cleanup integration test,
+  watchdog report-only; bulk-delete probe (simulation) and H1 for the 400.
+- HAPI: v9.0.0-1 rejected (19 Critical); derived image prototype removes the KEV only; OTel agent
+  not loaded. Synthea Counter multiset check (0 duplicates; method preserves multiplicity).
+- ADR 0014 proposed; `CloudRunBackend(verify=True)` prototype. 0.4-01, 0.4-02, 0.4-04 offline.
+  Doc 32 reviews. No GCP call; reconciliation waits for 2026-12-12T22:42Z.
+

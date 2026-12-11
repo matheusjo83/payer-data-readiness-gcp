@@ -271,6 +271,27 @@ class ExecuteTest(Harness):
         self.assertEqual(sorted(k.split("/")[0] for k in out["skipped"]), ["sql-instance", "storage-bucket"])
         self.assertEqual(C.verify(entry(), self.cloud.inventory(), CONTROL)["status"], "residual")
 
+    def test_bucket_waits_while_multipart_uploads_remain(self):
+        e, a, plan = self.plan()
+        cur = C.assess(e, self.cloud.inventory(), self.state, CONTROL)
+        seen = []
+
+        def mp(r):
+            seen.append(r.key)
+            return {"aborted": 3, "active": 1, "failed": 0, "deferred": 0, "remaining_after": 1}
+
+        out = C.Executor(self.lease, self.cloud.delete, self.journal, before_bucket=mp).execute(plan, e, cur, True)
+        buckets = [k for k in seen]
+        self.assertTrue(buckets)
+        for k in buckets:
+            self.assertIn("multipart", out["skipped"][k])
+            self.assertNotIn(k, out["deleted"])
+        clean = C.Executor(self.lease, self.cloud.delete, self.journal,
+                           before_bucket=lambda r: {"aborted": 0, "remaining_after": 0})
+        cur = C.assess(e, self.cloud.inventory(), self.state, CONTROL)
+        out2 = clean.execute(C.plan_document(e, cur, T0), e, cur, True)
+        self.assertTrue(set(buckets) <= set(out2["deleted"]) | {o["key"] for o in out2["operations"]})
+
     def test_pending_long_running_operation_is_not_reissued(self):
         sql = next(k for k in self.cloud.resources if "sql-instance" in k)
         self.cloud.long_running.add(sql)

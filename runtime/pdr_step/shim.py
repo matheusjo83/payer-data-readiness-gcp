@@ -60,18 +60,58 @@ class LocalBackend:
 
 
 class CloudRunBackend:
+    """`verify=True` (ADR 0014 prototype, proposed, off by default): wait for the PATCH's
+    long-running operation to be done and read the service back; success only if the requested
+    `manualInstanceCount` is shown. Without it, a 2xx PATCH is taken as success (previous
+    behaviour, kept until ADR 0014 is decided)."""
+
     API = "https://run.googleapis.com/v2"
 
-    def __init__(self, mapping: dict, project: str, region: str, transport: Transport, token: Callable[[], str]):
+    def __init__(self, mapping: dict, project: str, region: str, transport: Transport, token: Callable[[], str],
+                 verify: bool = False, sleep: Callable[[float], None] = None, timeout_s: float = 300,
+                 poll_s: float = 3):
+        import time
         self.mapping, self.project, self.region, self.transport, self.token = mapping, project, region, transport, token
+        self.verify, self.sleep, self.timeout_s, self.poll_s = verify, sleep or time.sleep, timeout_s, poll_s
+
+    def _get(self, url: str):
+        st, _h, body = self.transport("GET", url, {"Authorization": f"Bearer {self.token()}"}, None)
+        if st != 200:
+            return st, None
+        try:
+            return st, json.loads(body or b"{}")
+        except ValueError:
+            return st, None
 
     def _scale(self, service: str, count: int) -> int:
-        url = (f"{self.API}/projects/{self.project}/locations/{self.region}/services/{service}"
-               "?updateMask=scaling")
+        svc_url = f"{self.API}/projects/{self.project}/locations/{self.region}/services/{service}"
         body = json.dumps({"scaling": {"scalingMode": "MANUAL", "manualInstanceCount": count}}).encode()
-        status, _, _ = self.transport("PATCH", url, {"Authorization": f"Bearer {self.token()}",
-                                                      "Content-Type": "application/json"}, body)
-        return 0 if 200 <= status < 300 else 1
+        status, _, resp = self.transport("PATCH", svc_url + "?updateMask=scaling",
+                                         {"Authorization": f"Bearer {self.token()}",
+                                          "Content-Type": "application/json"}, body)
+        if not 200 <= status < 300:
+            return 1
+        if not self.verify:
+            return 0
+        try:
+            op = json.loads(resp or b"{}")["name"]
+        except (ValueError, KeyError):
+            return 1  # no operation to follow: outcome unknown, never reported as done
+        waited = 0.0
+        while True:
+            st, doc = self._get(f"{self.API}/{op}")
+            if st == 200 and doc is not None and doc.get("done"):
+                if doc.get("error"):
+                    return 1
+                break
+            if st not in (200, 429, 500, 502, 503, 504) or waited >= self.timeout_s:
+                return 1
+            self.sleep(self.poll_s)
+            waited += self.poll_s
+        st, doc = self._get(svc_url)
+        if st != 200 or doc is None:
+            return 1
+        return 0 if (doc.get("scaling") or {}).get("manualInstanceCount", 0) == count else 1
 
     def __call__(self, verb: str, name: str) -> int:
         if name not in self.mapping:

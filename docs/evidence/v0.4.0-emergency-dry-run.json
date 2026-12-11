@@ -1,0 +1,76 @@
+{
+ "mode": "dry-run (nothing executed)",
+ "steps": [
+  {
+   "step": 1,
+   "why": "leave the watchdog running",
+   "command": null,
+   "manual": "no command",
+   "planned": false
+  },
+  {
+   "step": 2,
+   "why": "Cloud Run service bills while an instance lives",
+   "command": "gcloud run services delete pdr-c1-api --region=us-central1 --project=pdr-c1-000000",
+   "manual": null,
+   "planned": false
+  },
+  {
+   "step": 3,
+   "why": "export evidence first if possible",
+   "command": "gcloud sql export sql pdr-c1-sql gs://pdr-evidence-c1-smoke-20261211/emergency/pdr-c1-sql.sql.gz --database=pdr --project=pdr-c1-000000",
+   "manual": null,
+   "planned": false
+  },
+  {
+   "step": 3,
+   "why": "Cloud SQL instance bills while it exists",
+   "command": "gcloud sql instances delete pdr-c1-sql --project=pdr-c1-000000",
+   "manual": null,
+   "planned": false
+  },
+  {
+   "step": 4,
+   "why": "cleanup plan, then execute (GitHub)",
+   "command": "gh workflow run cleanup.yml -f deployment_id=c1-smoke-20261211 -f mode=plan",
+   "manual": null,
+   "planned": true
+  },
+  {
+   "step": 4,
+   "why": "after reading the plan",
+   "command": "gh workflow run cleanup.yml -f deployment_id=c1-smoke-20261211 -f mode=execute",
+   "manual": null,
+   "planned": true
+  },
+  {
+   "step": 4,
+   "why": "if GitHub is unavailable: the same tool locally, owner login (gcloud auth login), no key file",
+   "command": null,
+   "manual": "python3 -m pdr_lifecycle.cleanup --deployment c1-smoke-20261211 --plan, then --execute",
+   "planned": true
+  },
+  {
+   "step": 5,
+   "why": "audit",
+   "command": "gh workflow run cleanup.yml -f deployment_id=c1-smoke-20261211 -f mode=audit",
+   "manual": null,
+   "planned": true
+  },
+  {
+   "step": 6,
+   "why": "record",
+   "command": null,
+   "manual": "WORK_LOG and campaign evidence: times, commands, outcomes",
+   "planned": false
+  },
+  {
+   "step": 7,
+   "why": "last resort, cost still accruing: unlink billing of the campaign project only",
+   "command": "gcloud billing projects unlink pdr-c1-000000",
+   "manual": null,
+   "planned": false
+  }
+ ],
+ "problems": []
+}
