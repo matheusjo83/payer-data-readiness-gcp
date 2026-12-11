@@ -97,6 +97,14 @@ class GuardrailsProfileTest(unittest.TestCase):
         self.assertLessEqual(float(caps[campaign]), 5.0, "A-06: C1 at most 5 h")
         self.assertNotIn("watchdog_hard_max_age_h", text, "the 6 h global default is not changed here")
 
+    def test_candidate_4h30_is_separate_and_shorter(self):
+        """A-07: 4.5 h is a candidate; the approved 5 h file stays as it is until confirmed."""
+        approved = (PROFILES / "guardrails" / "c1.tfvars").read_text()
+        cand = (PROFILES / "guardrails" / "c1-candidate-4h30.tfvars").read_text()
+        self.assertRegex(approved, r"c1\s*=\s*5\b")
+        self.assertRegex(cand, r"c1\s*=\s*4\.5\b")
+        self.assertIn("CANDIDATE", cand)
+
 
 if __name__ == "__main__":
     unittest.main()

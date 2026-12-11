@@ -122,8 +122,8 @@ class RuleTwoTest(unittest.TestCase):
     def test_age_cap_respects_a_live_lease_but_ignores_activity(self):
         store, clock = MemoryStore(), Clock(NOW)
         make(store, clock, kind="campaign").acquire()
-        rep = decide([sql(age_h=9)], leases={DEP: L.read(store, DEP)})
-        self.assertEqual(rep.decisions[0].action, "delay")
+        rep = decide([sql(age_h=6.5)], leases={DEP: L.read(store, DEP)})
+        self.assertEqual(rep.decisions[0].action, "delay")  # within cap + LEASE_DEFERRAL_H
         rep = decide([sql(age_h=9)], activity=lambda r: T - 60)
         self.assertEqual(rep.selected(), [sql(age_h=9).key])
 
@@ -332,6 +332,88 @@ class ExecutionSafetyTest(unittest.TestCase):
         self.assertEqual(len(done), 2)
         self.assertIn("lease lost", rep.warnings[-1])
 
+
+    def test_own_lease_store_unavailable_nothing_deleted(self):
+        store = MemoryStore()
+        store.read_fails = True
+        called = []
+        rep = self.go(called.append, wd_lock(store))
+        self.assertEqual(called, [])
+        self.assertIn("not acquired", rep.warnings[-1])
+
+    def test_lease_expiring_during_the_run(self):
+        """Expired but not taken over: the next intent is a conditional write, so it proves nobody
+        else holds the lease and renews it. Expired and taken over: the run stops."""
+        store, clock = MemoryStore(), Clock()
+        done = []
+
+        def slow(r):
+            done.append(r.key)
+            clock.advance(600)
+            self.world.pop(r.key)
+
+        self.go(slow, wd_lock(store, clock))
+        self.assertEqual(len(done), 5)
+        self.setUp()
+        store, clock = MemoryStore(), Clock()
+        done = []
+
+        def taken_over(r):
+            done.append(r.key)
+            clock.advance(600 + L.SKEW_S + 1)
+            wd_lock(store, clock, f"exec-{len(done) + 1}").acquire()  # runtime bound elapsed
+            self.world.pop(r.key)
+
+        rep = self.go(taken_over, wd_lock(store, clock))
+        self.assertEqual(len(done), 1)
+        self.assertIn("lease lost", rep.warnings[-1])
+
+    def test_failure_of_the_intent_write_means_no_delete(self):
+        store, clock = MemoryStore(), Clock()
+        lock = wd_lock(store, clock)
+        lock.acquire()
+        lock.release("x")
+        called = []
+        orig_intent = lock.intent
+
+        def failing_intent(op, **kw):
+            store.fail_next = 1
+            return orig_intent(op, **kw)
+
+        lock.intent = failing_intent
+        rep = self.go(called.append, lock)
+        self.assertEqual(called, [])
+        self.assertIn("lease lost", rep.warnings[-1])
+
+    def test_failure_after_the_delete_was_sent_is_not_resent_once_deleting(self):
+        sent = []
+
+        def actor(r):
+            sent.append(r.key)
+            self.world[r.key] = res(r.kind, r.name, r.project, created_at=r.created_at, state="DELETING")
+            raise TimeoutError("response lost after send")
+
+        rep = self.go(actor, wd_lock())
+        self.assertEqual(len(sent), 5, "each sent once; re-listing shows DELETING and skips them")
+        self.assertEqual(len(rep.failed), 5)
+
+    def test_every_batch_failing_then_the_next_execution_continues(self):
+        def broken(r):
+            raise RuntimeError("HTTP 503")
+
+        rep = self.go(broken, wd_lock())
+        self.assertEqual((rep.batches, len(rep.failed), len(self.world)), (W.MAX_BATCHES, 5, 5))
+        rep2 = self.go(lambda r: self.world.pop(r.key), wd_lock(execution="exec-2"))
+        self.assertEqual((self.world, rep2.failed), ({}, {}))
+
+    def test_a_lease_held_for_ever_cannot_block_the_cap_indefinitely(self):
+        """Fourth brief §7: fail-closed must not keep billing resources alive without end."""
+        rec = {"status": "held", "expires_at": "2099-01-01T00:00:00Z", "holder": {"kind": "campaign"}}
+        young = sql(age_h=W.DEFAULT_HARD_MAX_AGE_H + 0.5)
+        old = sql(age_h=W.DEFAULT_HARD_MAX_AGE_H + W.LEASE_DEFERRAL_H + 0.5)
+        self.assertEqual(decide([young], registry={}, leases={DEP: rec}).decisions[0].action, "delay")
+        d = decide([old], registry={}, leases={DEP: rec}).decisions[0]
+        self.assertEqual((d.rule, d.action), ("age-cap", "select"))
 
 if __name__ == "__main__":
     unittest.main()

@@ -73,6 +73,13 @@ def key_for(deployment_id: str) -> str:
     return f"leases/{deployment_id}.json"
 
 
+def genesis_key_for(deployment_id: str) -> str:
+    """Existence marker, written once before the first lease (doc 23 §9). Lease writers may create
+    and read it but never delete it (custom role pdrLeaseGenesisCreator, prefix `lease-genesis/`;
+    creating an absent object needs no delete permission [D])."""
+    return f"lease-genesis/{deployment_id}.json"
+
+
 class LeaseError(RuntimeError):
     pass
 
@@ -296,6 +303,14 @@ class Lease:
         """What a later job of the same holder needs to release it (no secret)."""
         return {"deployment_id": self.deployment_id, "owner_id": self.holder.owner_id, "generation": self.generation}
 
+    def fence(self) -> tuple[int | None, str | None]:
+        """Fencing token for writes this project controls: (lease generation, store token).
+        The store token is the object generation (GCS) or `updateTime` (Firestore), both strictly
+        increasing per key [D]. The lease generation alone can repeat on Firestore after a
+        write-back of an old body (doc 23 §8); the pair cannot. A consumer keeps the highest pair it
+        has seen per deployment and refuses lower ones. External GCP APIs cannot check it."""
+        return self.generation, self._etag
+
     # --- helpers ------------------------------------------------------------------------------
     def _read(self) -> tuple[dict, str] | None:
         try:
@@ -348,6 +363,10 @@ class Lease:
                     if cur is None:
                         prev = self._previous()
                         if prev is None:
+                            # No lease and no history: a first acquisition only if this deployment
+                            # never had a lease. An absent history is not evidence of that; the
+                            # protected genesis marker is (doc 23 §9).
+                            self._genesis(now)
                             self._write(self._record_for(None, 1, "acquired", now), create=True)
                             return dict(self._record)
                         # The lease was deleted (T-18). Deletion is never a release: the deleted
@@ -378,6 +397,37 @@ class Lease:
                 except (PreconditionFailed, NotFound):
                     continue  # another writer won the race: read again and decide again
             raise LeaseBusy("lost every acquisition race")
+
+    def _genesis(self, now: dt.datetime) -> None:
+        """Create the marker, or accept it only if this very holder created it (a crash between
+        marker and lease). A marker of anyone else with no lease and no history means the lease and
+        its history were lost: refuse (fail closed); recovery is the break-glass procedure."""
+        gkey = genesis_key_for(self.deployment_id)
+        body = json.dumps({"deployment_id": self.deployment_id, "owner_id": self.holder.owner_id,
+                           "created_at": _iso(now)}, sort_keys=True).encode()
+        try:
+            self.store.put(gkey, body, if_generation_match="0")
+            return
+        except PreconditionFailed:
+            pass
+        except Unavailable:
+            pass  # may have landed: decided below from what is stored, never assumed
+        try:
+            got = self.store.get(gkey)
+        except Unavailable as exc:
+            raise LeaseMissing(f"genesis marker unreadable ({exc}): refusing to create the lease") from exc
+        if got is None:
+            raise LeaseUnavailable("genesis marker write outcome unknown and not stored: retry later")
+        mark = None
+        if got is not None:
+            try:
+                mark = json.loads(got[0])
+            except (ValueError, UnicodeDecodeError):
+                mark = None
+        if isinstance(mark, dict) and mark.get("owner_id") == self.holder.owner_id:
+            return
+        raise LeaseMissing("lease and its history are gone but the deployment had a lease (genesis marker): "
+                           "recreation refused; break-glass procedure (doc 11)")
 
     def _previous(self) -> dict | None:
         try:

@@ -64,7 +64,7 @@ FORBIDDEN_PERMISSIONS = (
     "artifactregistry.repositories.delete", "artifactregistry.repositories.deleteArtifacts",
 )
 CAMPAIGN_IDENTITIES = ("pdr-deploy", "pdr-run", "pdr-cleanup")
-ALLOWED_CONTROL_PREFIXES = {"state": {"campaigns/", "registry/", "leases/"}, "evidence": {"campaigns/"}}
+ALLOWED_CONTROL_PREFIXES = {"state": {"campaigns/", "registry/", "leases/", "lease-genesis/"}, "evidence": {"campaigns/"}}
 PROTECTED_PREFIXES = ("bootstrap/", "guardrails/")
 CONTROL_SAS = ("pdr-watchdog", "pdr-scheduler")
 WRITE_OBJECT_PERMS = {"storage.objects.create", "storage.objects.delete", "storage.objects.update"}

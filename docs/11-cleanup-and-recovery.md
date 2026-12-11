@@ -115,3 +115,38 @@ Exact commands are written and dry-run tested before C1 (backlog 0.7-06).
 | C1 cap (A-06) | per-campaign caps from configuration, never from labels alone: an unknown or missing `pdr_campaign` label gets the strictest configured cap | new; 6 h global default unchanged |
 | Mode | dry-run; act needs the G-11 authorization record and the lease | unchanged; real act mode blocked |
 | Residual | `now` is not advanced between batches (ages slightly understated, conservative); retries within a run are bounded to 3 | documented |
+
+## Watchdog review, fourth brief (§7)
+
+New tests (`ExecutionSafetyTest`, `RuleTwoTest`): own lease store unavailable → nothing deleted;
+lease expired during the run but not taken over → the next intent (a conditional write) proves
+exclusivity and continues; taken over → the run stops; failed intent write → no delete; failure
+after the delete was sent → not re-sent once the resource shows DELETING; every batch failing →
+reported, the next execution continues; a held lease defers rule 2 at most `LEASE_DEFERRAL_H`
+(1 h) past the cap, then the resource is selected. Each delete needs ≥ 60 s of lease validity.
+
+**Finding fixed:** before, a lease that stayed "held" (a compromised holder renewing without end)
+deferred the age cap indefinitely: fail-closed could keep billing resources alive for ever.
+
+**Fail-closed limits that remain:** if the watchdog's own lease store is unavailable, or the
+inventory is incomplete, the watchdog deletes nothing (by design). Costs then continue until a
+human acts: the break-glass procedure below.
+
+## Break-glass procedure (manual, never automatic)
+
+Trigger: billable campaign resources older than the cap + 2 h, and the watchdog reporting that it
+cannot act (lease unavailable, `LeaseMissing` from a genesis marker, inventory incomplete).
+
+1. The owner records an authorization in the work log: time, reason, resources (by inventory key).
+2. The owner, with their own authenticated account, runs the cleanup tool in plan mode against
+   the **campaign project only**; reviews the plan (protected resources and the control project
+   are excluded by the tool, not by the operator's care).
+3. Execute only the reviewed plan; verify with a fresh inventory; reconcile asynchronous deletes.
+4. Export the evidence (plan, execution log, inventory before/after) and add a ledger entry.
+5. Repair the cause (lease store, marker, inventory permissions) before the watchdog is trusted
+   again; a lease refused by its genesis marker is re-created only after this review, by the
+   owner, and recorded.
+
+Scope: no new standing identity, no permission added to automation, no cross-project path; the
+control plane is never touched by break-glass. Status: documented procedure; a dry-run rehearsal
+belongs to G-11/G-13 preparation (authenticated, blocked).

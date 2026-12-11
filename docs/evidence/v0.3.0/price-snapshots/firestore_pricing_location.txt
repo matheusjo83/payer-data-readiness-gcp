@@ -1,0 +1,21 @@
+Firestore pricing: location evidence for us-central1
+Source: https://cloud.google.com/firestore/pricing
+Retrieved: 2026-12-11T17:24Z (anonymous HTTPS GET); page bytes sha256 3fb4eba65dc396296a55d46a6743ae599ea5010193e4f62f44cbb4978b7eba74
+
+1. The location selector's selected option (the table rendered without JavaScript):
+    e:uOgbud;" tabindex="-1" role="option" aria-selected="true" data-value="Iowa (us-central1)"
+
+2. Embedded per-location price data keyed by location name (first 8 USD values after the key):
+    Iowa (us-central1)",[3] ['$0.03', '$0.09', '$0.01', '$0.01', '$0.15', '$0.15', '$0.03', '$0.20']
+    Iowa (us-central1)",[2] ['$0.03', '$0.024', '$0.018', '$0.09', '$0.072', '$0.054', '$0.01', '$0.008']
+    Iowa (us-central1)",[3] ['$0.03', '$0.024', '$0.018', '$0.09', '$0.072', '$0.054', '$0.01', '$0.008']
+    Iowa (us-central1)",[2] ['$0.06', '$0.18', '$0.02', '$0.02', '$0.000246575', '$0.000205479', '$0.000041096', '$0.40']
+    South Carolina (us-east1)",[3] ['$0.06', '$0.18', '$0.02', '$0.02', '$0.18', '$0.15', '$0.03', '$0.40']
+    South Carolina (us-east1)",[2] ['$0.06', '$0.048', '$0.036', '$0.18', '$0.144', '$0.108', '$0.02', '$0.016']
+    South Carolina (us-east1)",[3] ['$0.06', '$0.048', '$0.036', '$0.18', '$0.144', '$0.108', '$0.02', '$0.016']
+    South Carolina (us-east1)",[2] ['$0.046', '$0.139', '$0.015', '$0.015', '$0.000316438', '$0.000316438', '$0.000063014', '$0.308']
+
+Reading: the Standard edition entries for us-central1 give reads 0.03, writes 0.09, deletes 0.01
+USD per 100,000 documents (default, 1-year and 3-year CUD columns follow each); us-east1 differs
+(0.06/0.18/0.02), so the data is per location. The page also states: 'No free quota for named
+databases' and 'Firestore allows exactly one free database per project'. Free quota is NOT assumed.

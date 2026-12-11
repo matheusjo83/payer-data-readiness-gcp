@@ -1,6 +1,6 @@
 # ADR 0013: Lease store — GCS kept, Firestore evaluated
 
-Status: proposed, 2026-12-11 (owner's second approval brief §2); kept proposed by A-06 (third brief §3). Decision after the G-08 spike (plan: doc 24) produces real evidence, before C1.
+Status: proposed, 2026-12-11 (owner's second approval brief §2); kept proposed by A-06 (third brief §3) and A-07 (fourth brief §4). Decision after the G-08 spike (plan: doc 24) produces real evidence, before C1.
 
 ## Context
 
@@ -38,6 +38,28 @@ preconditions [H] and the real IAM denial of delete (G-08).
   body (fencing must add `updateTime`); deletion resistance is IAM only.
 - Scenario matrix and guarantees compared: doc 23 §7–§8. Spike plan and estimate (USD 0.65):
   doc 24.
+
+## Fourth-brief review (offline): criteria table (§4.3)
+
+Both implementations and the shared suite are kept. Scores are not counts of passing tests: each
+cell says what decides it and at which level it is known (mock, inspection, documentation,
+hypothesis). No choice is made before the G-08 spike.
+
+| Criterion | GCS (generation preconditions) | Firestore (updateTime preconditions) | Known at |
+|---|---|---|---|
+| Exclusivity | conditional create/replace; one winner (8 threads) | same | mock; real G-08 |
+| Deletion resistance | none by IAM (overwrite needs delete); compensated: history + soft delete + **genesis marker** (refuses recreation after full history loss) | holder has no delete: denied by IAM; marker also present | mock + IAM model; real G-08 |
+| Overwrite resistance | holders can overwrite (detected: generation precondition, they lose the lease) | same | mock |
+| Fencing | object generation strictly increasing; lease generation continues after restore | lease generation can repeat after a write-back; pair (generation, updateTime) unique and ordered | mock (`fence()`); real G-08 |
+| Least privilege | custom role with create/get/list/delete on `leases/` + create/get on `lease-genesis/` | entities create/update/get; no delete | IAM model; real G-08 |
+| Project isolation | state bucket in the control project | database in the control project (or spike project) | design |
+| Fail-closed | unreadable history, unreadable marker → refuse | unreadable marker → refuse; no history to read | mock |
+| Recovery | soft delete restore (7 d), break-glass (doc 11) | PITR not enabled (cost); break-glass | design |
+| Audit | Data Access logs for objects | Data Access logs for documents | G-08 case 10 |
+| Operational complexity | one service already needed (state bucket) | one more service, database lifecycle, location immutable | documentation |
+| Dependencies | none added | Firestore API in the control project | documentation |
+| Cost | class A/B operations (G-08 estimate) | document operations (confirmed prices, us-central1) | estimate |
+| Authenticated spike results | pending | pending | G-08 |
 
 ## Consequences
 

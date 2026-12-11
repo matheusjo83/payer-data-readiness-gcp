@@ -13,7 +13,20 @@
   "slots_left": "0",
   "control_without_replication": "permission denied to use replication slots",
   "switch_wal_with_grant": "true",
-  "checkpoint_with_pg_checkpoint": "ok"
+  "checkpoint_with_pg_checkpoint": "ok",
+  "plugin_outside_allowlist": "refused: library \"test_decoding\" may not be used as an output plugin",
+  "retention_cap": "48MB",
+  "retention_slot_created": "true",
+  "retention_status_start": "reserved",
+  "retention_status_after": "lost",
+  "retention_read_after_loss": "refused: can no longer get changes from replication slot \"pdr_ret\"",
+  "recovery_lost_slot_dropped": "true",
+  "recovery_recreate": "true",
+  "recovery_reads_new_changes": "3",
+  "restart_slot_kept": "true",
+  "restart_position_kept": "true",
+  "after_revoke_switch_wal": "permission denied for function pg_switch_wal",
+  "after_revoke_checkpoint": "permission denied to execute CHECKPOINT command"
  },
  "errors": [
   "permission denied for function pg_switch_wal",

@@ -64,6 +64,8 @@ jobs:
   checkov:
     # SD-02: Checkov's pinned asteval has advisories. Own job: no token in the step environment,
     # read-only contents, no secrets, no id-token; hash-locked install; scan without network.
+    # The job token has no scope at all (the repository is public: checkout needs none).
+    permissions: {}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

@@ -9,4 +9,5 @@ Status: in progress, 2026-12-11. Level S; no GCP activity.
 | 0.3-08 reproducible install | `tools/requirements/*.txt`, `lock.sh` | `--require-hashes --no-deps` installs on Python 3.13 (container) and 3.14 (local); `pip check` clean |
 | SD-02 probe | `supply-chain/sd02-probe.json` | advisory payloads rejected by Checkov's asteval configuration (probe, not proof; doc 25) |
 | Firestore prices | `price-snapshots/firestore_pricing.txt` + `SHA256SUMS` | official page text, location of the default table [H]; prices only the G-08 plan |
-| 0.3-04 S-02 slot drill | `s02-slot-drill.json` | non-superuser create/peek/advance/drop pass; WAL switch and checkpoint need delegation (level L) |
+| 0.3-02 S-01 bearer probe | `s01-bearer-probe.json` | request shapes DuckDB 1.5.6/DuckLake send with a GCS bearer token, against a local XML-API stand-in (simulation; not real GCS) |
+| 0.3-04 S-02 slot drill | `s02-slot-drill.json` | non-superuser create/peek/advance/drop pass; WAL switch and checkpoint need delegation; A-07 extension: allowlist refusal, slot lost past a 48 MB cap and reads refused, non-superuser recovery, restart keeps the slot, revoked delegation denied (level L) |

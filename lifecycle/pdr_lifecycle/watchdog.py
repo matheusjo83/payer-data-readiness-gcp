@@ -35,6 +35,7 @@ DEFAULT_QUIET_S = 30 * 60
 MAX_ACTIONS = 10  # per batch: bounds the blast radius of a wrong decision (doc 11 §2)
 MAX_BATCHES = 3  # batches per execution, each re-listing the inventory and deciding again
 RUN_BUDGET_S = 480  # stop starting batches after 8 of the job's 10 minutes
+LEASE_DEFERRAL_H = 1  # how long past the cap a held campaign lease may defer rule 2
 
 
 @dataclass(frozen=True)
@@ -154,8 +155,13 @@ def decide(resources: list[Resource], registry: dict[str, dict], lease_records: 
             rep.warnings.append(f"{r.key}: creation time unknown or in the future; age cap not applicable")
         elif t - r.created_at > (cap := cfg.cap_for(r.label)) * 3600:
             age_h = (t - r.created_at) / 3600
-            if lease_state == "held":
+            if lease_state == "held" and age_h <= cap + LEASE_DEFERRAL_H:
                 rep.decisions.append(Decision(r.key, "age-cap", "delay", f"age {age_h:.1f} h; lease held"))
+            elif lease_state == "held":
+                # A held lease defers the cap once (a cleanup may be finishing); a lease still held
+                # past cap + LEASE_DEFERRAL_H cannot block shutdown for ever (fourth brief §7).
+                rep.decisions.append(Decision(r.key, "age-cap", "select",
+                                              f"age {age_h:.1f} h > {cap:g} h + {LEASE_DEFERRAL_H:g} h; lease still held: not deferred again"))
             else:
                 rep.decisions.append(Decision(r.key, "age-cap", "select", f"age {age_h:.1f} h > {cap:g} h"))
             continue
@@ -240,7 +246,7 @@ def run(resources, registry, lease_records, activity, cfg: Config, now: dt.datet
         while True:
             by_key = {r.key: r for r in resources}
             for key in rep.selected():
-                exclusive.intent(f"delete {key}")  # LeaseLost/LeaseUnavailable stop the execution
+                exclusive.intent(f"delete {key}", min_remaining_s=60)  # LeaseLost/Unavailable stop the run
                 try:
                     actor(by_key[key])
                     acted.append(key)

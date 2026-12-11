@@ -126,7 +126,8 @@ class FirestoreLeaseTest(unittest.TestCase):
         for u in writes:
             self.assertRegex(u, r"currentDocument\.(exists=false|updateTime=)")
         self.assertNotIn("DELETE", {m for m, _ in self.fs.calls})
-        self.assertIn(f"/documents/leases/{DEP}.json", writes[0])
+        self.assertIn(f"/documents/lease-genesis/{DEP}.json", writes[0])
+        self.assertIn(f"/documents/leases/{DEP}.json", writes[1])
 
     def test_status_mapping(self):
         self.assertIsInstance(FirestoreStore._classify(409, b""), L.PreconditionFailed)
@@ -172,6 +173,48 @@ class FirestoreLeaseTest(unittest.TestCase):
         rec = make(self.store, self.c, run="303").acquire(holder_inactive=lambda r: True)
         self.assertEqual(rec["generation"], 2, "generation 2 issued twice: the documented residual")
 
+    def test_fence_pair_never_repeats_after_a_rollback(self):
+        """Fourth brief §4.2: (generation, updateTime) is unique and ordered even when the
+        generation alone repeats."""
+        path = f"leases/{DEP}.json"
+        a = make(self.store, self.c)
+        a.acquire()
+        old_body = self.fs.docs[path][0]
+        a.release("done")
+        b = make(self.store, self.c, run="202")
+        b.acquire()
+        fence_b = b.fence()
+        self.store.put(L.key_for(DEP), old_body.encode(), if_generation_match=self.fs.docs[path][1])
+        self.c.advance(600 + L.SKEW_S + 1)
+        c = make(self.store, self.c, run="303")
+        c.acquire(holder_inactive=lambda r: True)
+        fence_c = c.fence()
+        self.assertEqual(fence_b[0], fence_c[0], "generation repeats (the residual)")
+        self.assertNotEqual(fence_b, fence_c)
+        self.assertGreater(fence_c[1], fence_b[1], "updateTime orders them")
+
+    def test_concurrent_updates_one_wins_the_other_is_refused(self):
+        a = make(self.store, self.c)
+        a.acquire()
+        path = f"leases/{DEP}.json"
+        body, ut = self.fs.docs[path]
+        self.store.put(L.key_for(DEP), body.encode(), if_generation_match=ut)
+        with self.assertRaises(L.PreconditionFailed):
+            self.store.put(L.key_for(DEP), body.encode(), if_generation_match=ut)
+
+    def test_delete_without_permission_leaves_lease_and_marker(self):
+        """§4.2: a holder identity without delete permission (the planned IAM) cannot remove either
+        the lease or the genesis marker; both stay readable and the lease keeps its holder."""
+        fs = FakeFirestore()
+        store = FirestoreStore("pdr-control-test", "pdr-leases", fs, token=lambda: "t")
+        a = make(store, self.c, kind="campaign", runtime=21600)
+        a.acquire()
+        for key in (L.key_for(DEP), L.genesis_key_for(DEP)):
+            self.assertEqual(fs("DELETE", store._url(key), {}, None)[0], 403)
+            self.assertIsNotNone(store.get(key))
+        a.renew()
+        self.assertTrue(a.held)
+
     def test_residual_if_iam_lets_a_holder_delete_the_guarantee_is_gone(self):
         """Firestore's deletion resistance is IAM only: with delete granted, a deleted lease looks
         never-created and is re-created at generation 1 without proof (the pre-v0.2.0 GCS defect).
@@ -180,6 +223,11 @@ class FirestoreLeaseTest(unittest.TestCase):
         store = FirestoreStore("pdr-control-test", "pdr-leases", fs, token=lambda: "t")
         make(store, self.c, kind="campaign", runtime=21600).acquire()
         self.assertEqual(fs("DELETE", store._url(L.key_for(DEP)), {}, None)[0], 200)
+        # the genesis marker still refuses a recreation without history (doc 23 §9)
+        with self.assertRaises(L.LeaseMissing):
+            make(store, self.c, run="202").acquire()
+        # but an identity allowed to delete the marker too removes the last evidence
+        self.assertEqual(fs("DELETE", store._url(L.genesis_key_for(DEP)), {}, None)[0], 200)
         self.assertEqual(make(store, self.c, run="202").acquire()["generation"], 1)
 
 

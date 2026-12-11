@@ -43,6 +43,50 @@ needs registry + state + labels to agree (document 07).
 | Partial destroy | Registry stays `destroying`; next cleanup run resumes idempotently |
 | Audit fails | Status `audit-incomplete`; never `audited-clean` |
 
+### 2.1 Pipeline step retries and ambiguous outcomes (fourth brief §6)
+
+Documentary facts [D] (pages read 2026-12-11; Workflows connectors overview, `jobs.run` connector
+reference, `http.default_retry_predicate_non_idempotent`, Cloud Run v2 `jobs.run` and
+`jobs.executions.list` references, AIP-194):
+
+- Connectors apply a non-idempotent retry policy to POST: they retry 429, 503 and
+  `ConnectionFailedError` themselves; the `jobs.run` connector raises `HttpError` for ≥ 400
+  "excluding 429 and 503". The idempotent default (`http.default_retry_predicate`) also retries
+  502, 504, `ConnectionError` and `TimeoutError`.
+- `RunJobRequest` has `validateOnly`, `etag` (the job's fingerprint, not a request id) and
+  `overrides`: **no idempotency key or request id**. `executions.list` has `pageSize`,
+  `pageToken`, `showDeleted`: **no filter**.
+- AIP-194: `RESOURCE_EXHAUSTED` (429) "should not be automatically retried"; it says nothing about
+  whether a side effect happened. **No page found states that a 429 or 503 from `jobs.run` means no
+  execution was created**; that the connector retries them suggests Google treats them as safe,
+  which is an inference [H], not a guarantee.
+- Residual outside this project's control: the connector's own retry of a 503 that had in fact
+  been accepted would create a second execution that the workflow never sees as an error.
+
+Design (`infra/workflows/pipeline.yaml`):
+
+| Element | Behaviour |
+|---|---|
+| Intent id | `PDR_INTENT_ID = <campaign run>/<job>` in `overrides.containerOverrides[].env` (the runtime SA already has `run.jobs.runWithOverrides`) |
+| Before each step | list the job's executions; one with the intent that succeeded → adopted, not re-run; any other match (running, failed, several) or more than one page → stop `needs_reconciliation` |
+| Workflow-level retry | **none**; the step is invoked at most once per workflow execution |
+| Ran and failed (`OperationError`) | `failed` |
+| Refused before start (400, 401, 403, 404) | `rejected` [H: a 4xx creates nothing] |
+| 429, 5xx, `ConnectionError`, `TimeoutError`, response without name | reconcile from the listing: exactly one succeeded execution → continue; none, running, failed, several → stop `needs_reconciliation` |
+| After each step | the same listing: anything but exactly one succeeded execution (a duplicate from the connector's retry included) stops the sequence |
+| Listing unavailable | the workflow fails; nothing is started |
+| Orchestrator restart (new workflow execution, same campaign run) | finished steps adopted, a running one stops the sequence |
+
+`needs_reconciliation` is never followed by an automatic re-run: the controller (or the owner)
+decides from the listing (wait, cancel the extra execution, or re-run with a new campaign run id).
+Absence in the listing is not proof that nothing was created (eventual consistency [H]); a 429 or
+any ambiguous outcome with nothing listed still stops.
+
+| Case | Shown by | Level |
+|---|---|---|
+| 400/403/404, 429, 500/502/503/504 after start, 500 with nothing created, connection lost before/after start, timeout, accepted and still running, no id returned, duplicate, orchestrator restart (finished and running), other campaign run, listing unavailable, second page | `tests/test_workflows_harness.py` (19 tests) | simulation of documented semantics |
+| Real error shapes (`tags`, `code`), `Execution.template` carrying the overrides, `succeededCount`/`taskCount` semantics, listing consistency, connector internals | — | **hypothesis until an authenticated spike (G-10/G-13)** |
+
 ## 3. Lease (mutual exclusion of campaign, cleanup and watchdog)
 
 Object `leases/<deployment_id>.json` in the control project's state bucket.

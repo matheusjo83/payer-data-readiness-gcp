@@ -506,6 +506,14 @@
         "run.jobs.get",
         "run.jobs.run"
       ]
+    },
+    "pdrLeaseGenesisCreator": {
+      "project": "control",
+      "title": "PDR lease genesis markers: create once and read, never delete (doc 23 §9)",
+      "permissions": [
+        "storage.objects.create",
+        "storage.objects.get"
+      ]
     }
   },
   "predefined_roles": {
@@ -838,6 +846,39 @@
         "type": "artifact_repository",
         "repository": "images"
       }
+    },
+    {
+      "member": "pdr-deploy",
+      "role": "custom:pdrLeaseGenesisCreator",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      },
+      "prefixes": [
+        "lease-genesis/"
+      ]
+    },
+    {
+      "member": "pdr-cleanup",
+      "role": "custom:pdrLeaseGenesisCreator",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      },
+      "prefixes": [
+        "lease-genesis/"
+      ]
+    },
+    {
+      "member": "pdr-watchdog",
+      "role": "custom:pdrLeaseGenesisCreator",
+      "scope": {
+        "type": "bucket",
+        "bucket": "state"
+      },
+      "prefixes": [
+        "lease-genesis/"
+      ]
     }
   ],
   "expectations": {
@@ -1193,6 +1234,46 @@
           "type": "run_job",
           "name": "watchdog"
         }
+      ],
+      [
+        "pdr-deploy",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-run",
+        "storage.objects.delete",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "lease-genesis/c1.json"
+        }
       ]
     ],
     "allow": [
@@ -1356,6 +1437,36 @@
         {
           "project": "campaign",
           "type": "project"
+        }
+      ],
+      [
+        "pdr-deploy",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-cleanup",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "lease-genesis/c1.json"
+        }
+      ],
+      [
+        "pdr-watchdog",
+        "storage.objects.create",
+        {
+          "project": "control",
+          "type": "object",
+          "bucket": "state",
+          "name": "lease-genesis/c1.json"
         }
       ]
     ]

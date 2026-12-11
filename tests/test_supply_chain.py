@@ -73,7 +73,7 @@ class CheckovIsolationTest(unittest.TestCase):
         ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
         self.assertEqual(ci["permissions"], {"contents": "read"})
         job = ci["jobs"]["checkov"]
-        self.assertNotIn("permissions", job)
+        self.assertEqual(job.get("permissions"), {}, "the Checkov job token has no scope (A-07 §5)")
         text = json.dumps(job)
         for forbidden in ("secrets.", "github.token", "GITHUB_TOKEN", "id-token", "env"):
             self.assertNotIn(forbidden, text)

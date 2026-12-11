@@ -295,12 +295,17 @@ class HolderTest(StoreAgnostic):
     def test_ambiguous_create_is_adopted_on_retry(self):
         s, c = self.new_store(), Clock()
         x = make(s, c)
-        s.ambiguous_next = 1
-        with self.assertRaises(L.LeaseUnavailable):
-            x.acquire()
+        s.ambiguous_next = 1  # the genesis marker lands, its response is lost: adopted as ours
         rec = x.acquire()
-        self.assertEqual(rec["holder"]["owner_id"], x.holder.owner_id)
-        self.assertEqual(len(s.writes), 1)
+        self.assertEqual(rec["generation"], 1)
+        y_store = self.new_store()
+        z = make(y_store, c, run="103")
+        y_store.ambiguous_next = 2  # marker and lease both land, both responses lost
+        with self.assertRaises(L.LeaseUnavailable):
+            z.acquire()
+        rec = z.acquire()
+        self.assertEqual(rec["holder"]["owner_id"], z.holder.owner_id)
+        self.assertEqual(len([w for w in y_store.writes if "lease-genesis" not in str(w[0])]), 1)
 
     def test_release_only_by_the_owner_and_never_a_delete(self):
         own = self.a.ownership()
@@ -508,6 +513,36 @@ class DeletionThreatTest(unittest.TestCase):
             make(self.s, self.c, kind="cleanup", run="202").acquire()
         self.assertNotIn(L.key_for(DEP), self.s.objects)
 
+    def test_10_history_entirely_gone_is_not_a_first_acquisition(self):
+        """Fourth brief §4.1: live object, noncurrent versions and soft delete all gone (purge, then
+        7 days). The genesis marker, which holders cannot delete, refuses the recreation."""
+        key = L.key_for(DEP)
+        self.s.objects.pop(key)
+        self.s.noncurrent.pop(key, None)
+        self.c.advance(30 * 86400)
+        with self.assertRaisesRegex(L.LeaseMissing, "genesis marker"):
+            make(self.s, self.c, run="202").acquire(holder_inactive=lambda r: True)
+
+    def test_10b_crash_between_marker_and_lease_is_recovered_by_the_same_holder_only(self):
+        s = MemoryStore()
+        a = make(s, self.c, run="301")
+        s.put(L.genesis_key_for(DEP), json.dumps({"deployment_id": DEP, "owner_id": a.holder.owner_id}).encode(),
+              if_generation_match="0")
+        with self.assertRaises(L.LeaseMissing):
+            make(s, self.c, run="302").acquire()
+        self.assertEqual(a.acquire()["generation"], 1)
+
+    def test_10c_unreadable_or_foreign_marker_fails_closed(self):
+        s = MemoryStore()
+        s.put(L.genesis_key_for(DEP), b"not json", if_generation_match="0")
+        with self.assertRaises(L.LeaseMissing):
+            make(s, self.c, run="303").acquire()
+        s2 = MemoryStore()
+        s2.put(L.genesis_key_for(DEP), b"{}", if_generation_match="0")
+        s2.read_fails = True
+        with self.assertRaises(L.LeaseUnavailable):
+            make(s2, self.c, run="304").acquire()
+
     def test_first_ever_acquisition_still_starts_at_one(self):
         s = MemoryStore()
         self.assertEqual(make(s, Clock()).acquire()["generation"], 1)
@@ -627,9 +662,9 @@ class GCSStoreTest(unittest.TestCase):
         for _, url, headers in self.t.calls:
             self.assertEqual(headers["Authorization"], "Bearer test-token")
         for _, url, _ in posts:
-            self.assertIn("ifGenerationMatch=", url)
-            self.assertIn("name=leases%2F" + DEP + ".json", url)
-        self.assertIn("ifGenerationMatch=0", posts[0][1])
+            self.assertIn("ifGenerationMatch=0", url)  # marker and first lease: create-only
+        self.assertIn("name=lease-genesis%2F" + DEP + ".json", posts[0][1])
+        self.assertIn("name=leases%2F" + DEP + ".json", posts[1][1])
 
     def test_deleted_lease_is_judged_from_the_versions_listing(self):
         c = Clock()

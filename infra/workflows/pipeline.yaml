@@ -3,6 +3,13 @@
 # returned for the controller, which proceeds to export and destroy (doc 10 §2).
 # Job names come from user environment variables set by Terraform (STEPS, PROJECT, REGION).
 # The dbt mutual exclusion is the GCS lease held by the controller, not this definition.
+#
+# Retries and ambiguity (fourth brief §6, doc 10 §2.1). jobs.run has no idempotency key [D], and
+# its connector already retries 429, 503 and ConnectionFailedError itself [D]. So this definition
+# never re-invokes jobs.run: every execution carries PDR_INTENT_ID = <campaign run>/<job>, the
+# executions of the job are listed before the run (orchestrator restart: adopt, do not repeat) and
+# after it (duplicates), and any outcome that does not prove "not started" or "ran and failed" is
+# reconciled from that listing; when it cannot be resolved the workflow stops for the controller.
 main:
   params: [args]
   steps:
@@ -11,55 +18,168 @@ main:
           - project: ${sys.get_env("PDR_PROJECT")}
           - region: ${sys.get_env("PDR_REGION")}
           - steps: ${text.split(sys.get_env("PDR_STEPS"), ",")}
+          - campaign_run: ${args.campaign_run}
           - results: []
     - run_steps:
         for:
           value: job
           in: ${steps}
           steps:
+            - name_step:
+                assign:
+                  - job_name: ${"projects/" + project + "/locations/" + region + "/jobs/" + job}
+                  - intent: ${campaign_run + "/" + job}
+            - before:
+                call: reconcile
+                args:
+                  job_name: ${job_name}
+                  intent: ${intent}
+                result: seen
+            - adopt_or_stop:
+                switch:
+                  - condition: ${seen.outcome == "succeeded"}
+                    assign:
+                      - results: '${list.concat(results, {"job": job, "status": "succeeded", "adopted": seen.executions})}'
+                    next: continue
+                  - condition: ${seen.outcome != "none"}
+                    return:
+                      status: needs_reconciliation
+                      step: ${job}
+                      found: ${seen}
+                      results: ${results}
             - run_job:
                 try:
                   call: googleapis.run.v2.projects.locations.jobs.run
                   args:
-                    name: ${"projects/" + project + "/locations/" + region + "/jobs/" + job}
+                    name: ${job_name}
+                    body:
+                      overrides:
+                        containerOverrides:
+                          - env:
+                              - name: PDR_INTENT_ID
+                                value: ${intent}
                     connector_params:
                       timeout: 14400
                   result: execution
-                # Retry only a request rejected before any execution exists (HTTP 429). The default
-                # predicate also retries ConnectionError/TimeoutError while the connector waits,
-                # which re-invokes jobs.run and can start the step a second time (0.3-07 finding).
-                retry:
-                  predicate: ${rejected_before_start}
-                  max_retries: 1
-                  backoff:
-                    initial_delay: 10
-                    max_delay: 60
-                    multiplier: 2
                 except:
                   as: e
                   steps:
-                    - record_failure:
-                        assign:
-                          - results: '${list.concat(results, {"job": job, "status": "failed"})}'
-                    - stop:
-                        return:
-                          status: failed
-                          failed_step: ${job}
-                          results: ${results}
+                    - classify:
+                        call: classify
+                        args:
+                          e: ${e}
+                        result: kind
+                    - stop_if_clear:
+                        switch:
+                          - condition: ${kind == "failed"}
+                            return:
+                              status: failed
+                              failed_step: ${job}
+                              results: '${list.concat(results, {"job": job, "status": "failed"})}'
+                          - condition: ${kind == "rejected"}
+                            return:
+                              status: rejected
+                              failed_step: ${job}
+                              error: ${e}
+                              results: ${results}
+            - after:
+                call: reconcile
+                args:
+                  job_name: ${job_name}
+                  intent: ${intent}
+                result: seen
+            - accept_only_one_success:
+                switch:
+                  - condition: ${seen.outcome != "succeeded"}
+                    return:
+                      status: needs_reconciliation
+                      step: ${job}
+                      found: ${seen}
+                      results: ${results}
             - record_success:
                 assign:
-                  - results: '${list.concat(results, {"job": job, "status": "succeeded"})}'
+                  - results: '${list.concat(results, {"job": job, "status": "succeeded", "executions": seen.executions})}'
     - done:
         return:
           status: succeeded
           results: ${results}
 
-rejected_before_start:
+# "failed": the execution ran and failed (the long-running operation finished with an error).
+# "rejected": refused before anything ran (400, 401, 403, 404). Anything else is "ambiguous":
+# 429 and 503 included (they reach us only after the connector's own retries, and no document
+# guarantees that an execution was not created), 5xx, ConnectionError, TimeoutError.
+classify:
   params: [e]
   steps:
     - check:
         switch:
-          - condition: ${"code" in e and e.code == 429}
-            return: true
-    - other:
-        return: false
+          - condition: ${"OperationError" in default(map.get(e, "tags"), [])}
+            return: failed
+          - condition: ${default(map.get(e, "code"), 0) in [400, 401, 403, 404]}
+            return: rejected
+    - otherwise:
+        return: ambiguous
+
+# Executions of the job that carry this intent. outcome: "none", "succeeded" (exactly one, all
+# its tasks succeeded), "incomplete" (exactly one, running or failed), "duplicate" (more than one),
+# "unknown" (more executions than one page: not searched further, never assumed absent).
+reconcile:
+  params: [job_name, intent]
+  steps:
+    - list:
+        call: googleapis.run.v2.projects.locations.jobs.executions.list
+        args:
+          parent: ${job_name}
+          pageSize: 100
+        result: page
+    - init:
+        assign:
+          - found: []
+          - done_ok: 0
+    - scan:
+        for:
+          value: ex
+          in: ${default(map.get(page, "executions"), [])}
+          steps:
+            - scan_containers:
+                for:
+                  value: c
+                  in: ${default(map.get(ex, ["template", "containers"]), [])}
+                  steps:
+                    - scan_env:
+                        for:
+                          value: v
+                          in: ${default(map.get(c, "env"), [])}
+                          steps:
+                            - match:
+                                switch:
+                                  - condition: ${map.get(v, "name") == "PDR_INTENT_ID" and map.get(v, "value") == intent}
+                                    assign:
+                                      - found: ${list.concat(found, ex.name)}
+                            - count_success:
+                                switch:
+                                  - condition: ${map.get(v, "name") == "PDR_INTENT_ID" and map.get(v, "value") == intent and default(map.get(ex, "succeededCount"), 0) == map.get(ex, "taskCount")}
+                                    assign:
+                                      - done_ok: ${done_ok + 1}
+    - decide:
+        switch:
+          - condition: ${len(found) == 0 and map.get(page, "nextPageToken") != null}
+            return:
+              outcome: unknown
+              executions: ${found}
+          - condition: ${len(found) == 0}
+            return:
+              outcome: none
+              executions: ${found}
+          - condition: ${len(found) > 1}
+            return:
+              outcome: duplicate
+              executions: ${found}
+          - condition: ${done_ok == 1}
+            return:
+              outcome: succeeded
+              executions: ${found}
+    - incomplete:
+        return:
+          outcome: incomplete
+          executions: ${found}

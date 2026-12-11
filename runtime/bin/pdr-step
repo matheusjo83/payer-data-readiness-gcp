@@ -1,0 +1,3 @@
+#!/bin/sh
+# Workload contract entry point (runtime/pdr_step/contract.py).
+PYTHONPATH="$(dirname "$0")/..${PYTHONPATH:+:$PYTHONPATH}" exec "${PDR_SHIM_PYTHON:-python3}" -m pdr_step.contract "$@"

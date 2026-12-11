@@ -77,6 +77,94 @@ CHECKPOINT;
 SELECT 'checkpoint_with_pg_checkpoint|ok';
 SQL
 )"
+# --- A-07 §8.2 extension (local PostgreSQL only; Cloud SQL behaviour is not inferred) ---------
+# Server settings given with -c override ALTER SYSTEM, so the cases that need other settings run
+# in a second container of the same image: a 48 MB WAL cap and an allowlist without test_decoding.
+NAME2=pdr-s02-drill2-$$
+cleanup() { docker rm -f "$NAME" "$NAME2" >/dev/null 2>&1 || true; }
+docker run -d --name "$NAME2" --network none -e POSTGRES_DB=payer_legacy -e POSTGRES_USER=legacy \
+  -e POSTGRES_PASSWORD=drill-local-only "$IMG" postgres -c wal_level=logical -c max_replication_slots=4 \
+  -c max_slot_wal_keep_size=48MB -c output_plugin_libraries=pgoutput,wal2json >/dev/null
+for _ in $(seq 60); do docker exec "$NAME2" pg_isready -U legacy -d payer_legacy -q 2>/dev/null && break; sleep 1; done
+sleep 2
+psql2() { docker exec -i "$NAME2" psql -v ON_ERROR_STOP=0 -X -qAt -U "$1" -d payer_legacy; }
+psql2 legacy >/dev/null <<'SQL'
+CREATE TABLE public.pln (pln_id int PRIMARY KEY, nm text);
+CREATE TABLE public.filler (id bigserial PRIMARY KEY, pad text);
+CREATE ROLE pdr_cdc LOGIN REPLICATION NOSUPERUSER NOCREATEDB NOCREATEROLE;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO pdr_cdc;
+GRANT EXECUTE ON FUNCTION pg_switch_wal() TO pdr_cdc;
+GRANT pg_checkpoint TO pdr_cdc;
+SQL
+# 1. The plugin allowlist is enforced: a plugin outside output_plugin_libraries is refused.
+result+=$'\n'"$(psql2 pdr_cdc <<'SQL' 2>&1 | sed 's/^.*ERROR: */plugin_outside_allowlist|refused: /'
+SELECT 'allowlist_setting|' || current_setting('output_plugin_libraries', true);
+SELECT 'plugin_outside_allowlist|created ' || (lsn IS NOT NULL) FROM pg_create_logical_replication_slot('pdr_td', 'test_decoding');
+SQL
+)"
+# 2. WAL retention cap: a slot that falls behind more than max_slot_wal_keep_size is invalidated
+#    (wal_status lost) and refuses further reads; WAL generated with the delegated switch/checkpoint.
+result+=$'\n'"$(psql2 pdr_cdc <<'SQL' 2>&1
+SELECT 'retention_cap|' || current_setting('max_slot_wal_keep_size');
+SELECT 'retention_slot_created|' || (lsn IS NOT NULL) FROM pg_create_logical_replication_slot('pdr_ret', 'wal2json');
+SELECT 'retention_status_start|' || wal_status FROM pg_replication_slots WHERE slot_name = 'pdr_ret';
+SQL
+)"
+for _ in 1 2 3 4 5 6 7 8; do
+  psql2 legacy >/dev/null <<'SQL'
+INSERT INTO public.filler (pad) SELECT repeat(md5(g::text), 32) FROM generate_series(1, 20000) g;
+SQL
+  psql2 pdr_cdc >/dev/null <<'SQL'
+SELECT pg_switch_wal();
+CHECKPOINT;
+SQL
+done
+result+=$'\n'"$(psql2 pdr_cdc <<'SQL' 2>&1 | sed 's/^.*ERROR: */retention_read_after_loss|refused: /'
+SELECT 'retention_status_after|' || wal_status FROM pg_replication_slots WHERE slot_name = 'pdr_ret';
+SELECT 'retention_read_after_loss|read ' || count(*) FROM pg_logical_slot_peek_changes('pdr_ret', NULL, NULL, 'format-version', '2');
+SQL
+)"
+# 3. Recovery after loss, as the non-superuser: drop the invalidated slot, create a new one, read.
+result+=$'\n'"$(psql2 pdr_cdc <<'SQL' 2>&1
+SELECT pg_drop_replication_slot('pdr_ret');
+SELECT 'recovery_lost_slot_dropped|' || (count(*) = 0) FROM pg_replication_slots WHERE slot_name = 'pdr_ret';
+SELECT 'recovery_recreate|' || (lsn IS NOT NULL) FROM pg_create_logical_replication_slot('pdr_ret', 'wal2json');
+SQL
+)"
+psql2 legacy >/dev/null <<'SQL'
+INSERT INTO public.pln VALUES (10, 'after-recovery');
+SQL
+result+=$'\n'"$(psql2 pdr_cdc <<'SQL' 2>&1
+SELECT 'recovery_reads_new_changes|' || count(*) FROM pg_logical_slot_peek_changes('pdr_ret', NULL, NULL,
+  'format-version', '2', 'add-tables', 'public.pln');
+SQL
+)"
+# 4. A slot survives a server restart, and its position with it.
+pos() { psql2 legacy <<'SQL'
+SELECT coalesce(confirmed_flush_lsn::text, 'none') FROM pg_replication_slots WHERE slot_name = 'pdr_ret';
+SQL
+}
+before="$(pos)"
+docker restart "$NAME2" >/dev/null
+for _ in $(seq 60); do docker exec "$NAME2" pg_isready -U legacy -d payer_legacy -q 2>/dev/null && break; sleep 1; done
+sleep 2
+after="$(pos)"
+result+=$'\n'"restart_slot_kept|$([[ -n "$after" ]] && echo true || echo false)"
+result+=$'\n'"restart_position_kept|$([[ -n "$after" && "$before" == "$after" ]] && echo true || echo false)"
+# 5. Revoking the delegation takes it away again (a grant, not a role property).
+psql2 legacy >/dev/null <<'SQL'
+REVOKE EXECUTE ON FUNCTION pg_switch_wal() FROM pdr_cdc;
+REVOKE pg_checkpoint FROM pdr_cdc;
+SQL
+result+=$'\n'"$(psql2 pdr_cdc <<'SQL' 2>&1 | sed 's/^.*ERROR: */after_revoke_switch_wal|/'
+SELECT pg_switch_wal();
+SQL
+)"
+result+=$'\n'"$(psql2 pdr_cdc <<'SQL' 2>&1 | sed 's/^.*ERROR: */after_revoke_checkpoint|/'
+CHECKPOINT;
+SQL
+)"
+
 version="$(docker exec "$NAME" psql -qAt -U legacy -d payer_legacy -c 'SHOW server_version')"
 wal2json="$(docker exec "$NAME" sh -c "dpkg-query -W -f='\${Version}' postgresql-16-wal2json")"
 python3 - "$version" "$wal2json" "$OUT" <<PY

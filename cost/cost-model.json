@@ -1283,6 +1283,81 @@
           "qty": "log_gib"
         }
       ]
+    },
+    "g08_lease_spike_failure": {
+      "title": "G-08 lease spike, failure case (doc 24 §8): cleanup fails and every spike resource stays 30 days (720 h) until found; data-access logs 1 GiB; same operations. Not a plan: the bound the interruption criteria must keep below.",
+      "allocation": 7.0,
+      "params": {
+        "h": 720,
+        "residue_h": 168,
+        "state_gib": 0.01,
+        "fs_gib": 0.01,
+        "gcs_ops_a": 20000,
+        "gcs_ops_b": 20000,
+        "fs_reads": 20000,
+        "fs_writes": 20000,
+        "fs_deletes": 500,
+        "log_gib": 1.0,
+        "runs": 3
+      },
+      "lines": [
+        {
+          "name": "GCS test bucket storage (versions + soft delete)",
+          "category": "storage",
+          "class": "temporary",
+          "price": "gcs_standard_gib_hour",
+          "qty": "state_gib * (h + residue_h)"
+        },
+        {
+          "name": "GCS class A (conditional writes, version and soft-delete listings)",
+          "category": "storage-ops",
+          "class": "temporary",
+          "price": "gcs_class_a_per_1000",
+          "qty": "runs * gcs_ops_a / 1000"
+        },
+        {
+          "name": "GCS class B (reads of current and earlier versions)",
+          "category": "storage-ops",
+          "class": "temporary",
+          "price": "gcs_class_b_per_1000",
+          "qty": "runs * gcs_ops_b / 1000"
+        },
+        {
+          "name": "Firestore document reads",
+          "category": "database",
+          "class": "temporary",
+          "price": "firestore_read_per_100k",
+          "qty": "runs * fs_reads / 100000"
+        },
+        {
+          "name": "Firestore document writes",
+          "category": "database",
+          "class": "temporary",
+          "price": "firestore_write_per_100k",
+          "qty": "runs * fs_writes / 100000"
+        },
+        {
+          "name": "Firestore document deletes (denied attempts counted as if billed)",
+          "category": "database",
+          "class": "temporary",
+          "price": "firestore_delete_per_100k",
+          "qty": "runs * fs_deletes / 100000"
+        },
+        {
+          "name": "Firestore storage until the database is deleted",
+          "category": "database",
+          "class": "temporary",
+          "price": "firestore_storage_gib_hour",
+          "qty": "fs_gib * h"
+        },
+        {
+          "name": "Audit logs (data access for GCS and Firestore, enabled for the spike)",
+          "category": "observability",
+          "class": "temporary",
+          "price": "logging_ingest_gib",
+          "qty": "log_gib"
+        }
+      ]
     }
   },
   "classes": {
@@ -1311,13 +1386,37 @@
     "missed_invocations": 1
   },
   "stress": {
-    "note": "Scenarios that can exceed the 30% contingency, shown separately (owner's brief §4): the C1 durations are hypotheses until measured.",
+    "note": "Scenarios that can exceed the 30% contingency, shown separately (owner's brief §4): the C1 durations are hypotheses until measured. Duration sensitivity (fourth brief §2.2): +25 %, +50 %, +100 % scale the window, pipeline and API hours of c1_smoke together; c1_durations_doubled is the earlier stress, its window held at 5 h by the cap.",
     "c1_durations_doubled": {
       "scenario": "c1_smoke",
       "set": {
         "pipeline_h": 3,
         "api_h": 2,
         "window_h": 5
+      }
+    },
+    "c1_durations_plus25": {
+      "scenario": "c1_smoke",
+      "set": {
+        "window_h": 4.375,
+        "pipeline_h": 1.875,
+        "api_h": 1.25
+      }
+    },
+    "c1_durations_plus50": {
+      "scenario": "c1_smoke",
+      "set": {
+        "window_h": 5.25,
+        "pipeline_h": 2.25,
+        "api_h": 1.5
+      }
+    },
+    "c1_durations_plus100": {
+      "scenario": "c1_smoke",
+      "set": {
+        "window_h": 7.0,
+        "pipeline_h": 3.0,
+        "api_h": 2
       }
     }
   },

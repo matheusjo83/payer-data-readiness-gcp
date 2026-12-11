@@ -35,7 +35,7 @@ class ModelTests(unittest.TestCase):
         # is a hypothesis) may only price the G-08 spike plan, never a campaign (doc 24 §6).
         for name, sc in self.result["scenarios"].items():
             for line in sc["lines"]:
-                allowed = {"confirmed-official-page"} | ({"official-page-location-hypothesis"} if name == "g08_lease_spike" else set())
+                allowed = {"confirmed-official-page"}
                 self.assertIn(line["price_status"], allowed, f"{name}: {line['name']}")
 
     def test_c1_fits_its_allocation_with_contingency(self):

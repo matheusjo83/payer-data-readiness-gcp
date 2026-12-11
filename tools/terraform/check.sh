@@ -37,7 +37,9 @@ echo "modules: valid"
 step "terraform test (mock providers)"
 (cd "$TF/roots/bootstrap" && terraform test -no-color)
 (cd "$TF/roots/guardrails" && terraform test -no-color)
-(cd "$TF/roots/guardrails" && terraform test -no-color -var-file="$TF/profiles/guardrails/c1.tfvars")
+for gp in "$TF"/profiles/guardrails/*.tfvars; do
+  (cd "$TF/roots/guardrails" && terraform test -no-color -var-file="$gp")
+done
 for profile in "$TF"/profiles/*.tfvars; do
   echo "-- campaign with $(basename "$profile")"
   (cd "$TF/roots/campaign" && terraform test -no-color -var-file="$profile")

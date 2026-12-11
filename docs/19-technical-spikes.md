@@ -23,9 +23,21 @@ OFFLINE IN PROGRESS, OFFLINE DONE, GCP PENDING AUTHORIZATION, DONE.
 | Baseline compatibility | same pins (`upstream.lock`) | no upstream code change beyond a listed adapter |
 
 Offline status: gcsfuse path **analysed** (doc 21, semantics matrix and G-14 test plan; no
-experiment); bearer-token path **NOT STARTED** (backlog 0.3-02, fake-gcs-server [H: precondition
-and auth fidelity to check]). GCP status: GCP PENDING AUTHORIZATION. Fallback order if S2 fails: S3
-(gcsfuse); an HMAC key is **not authorized** (Q-06).
+experiment); bearer-token path **probed offline** (A-07 §8.1, `tools/spikes/s01_bearer_probe.py`,
+evidence `docs/evidence/v0.3.0/s01-bearer-probe.json`; level: simulation of request shapes against
+a local recording stand-in of the XML API, chosen over a third-party emulator image so the
+recorder sees every header; **not** real Cloud Storage). GCP status: GCP PENDING AUTHORIZATION.
+Fallback order if S2 fails: S3 (gcsfuse); an HMAC key is **not authorized** (Q-06).
+
+| Question | Offline result (DuckDB 1.5.6 + DuckLake, upstream pins) | Still open |
+|---|---|---|
+| Bearer token without HMAC | `CREATE SECRET (TYPE gcs, BEARER_TOKEN …)` accepted; **every** request carried `Authorization: Bearer` (10/10) | real GCS acceptance of these XML-API requests with an OAuth token [D says OAuth is supported; shapes not yet tried] |
+| Request shapes | single `PUT` per file (no multipart at these sizes), `HEAD`, ranged `GET` (206), list with `list-type=2&prefix` | multipart for large files [P]; GCS support of `list-type=2` [H] |
+| DuckLake write/read | attach with `DATA_PATH gs://…`, create, insert, read and snapshots succeeded; 2 data files written | catalog on Cloud SQL (here a local file catalog) |
+| **Temporary credentials** | the secret holds a static token; nothing in DuckDB refreshes it. OAuth access tokens last 1 h [D] | **finding**: a step longer than the token lifetime fails mid-write unless the token is refreshed; upstream code must stay unchanged, so the options are a wrapper that re-creates the secret between statements [H], step splitting, or gcsfuse (S3). Measured step durations: doc 06 local benchmark |
+| Integrity, concurrency, persistence, recovery, memory | not shown by a stand-in | G-14 test plan (doc 21 §4) |
+
+No compatibility with real Cloud Storage is claimed from this probe.
 
 ## S-02 — Cloud SQL and CDC
 
@@ -57,6 +69,19 @@ offline: initial load, incremental capture with upstream `cdc-check`, interrupti
 abandoned-slot growth (need the full upstream stack: 0.3-03). GCP status: GCP PENDING
 AUTHORIZATION.
 
+Extension (A-07 §8.2, same script and evidence file, level L — local PostgreSQL 16.16 only; a second
+container of the same image, because `-c` settings override `ALTER SYSTEM`):
+
+| Case | Result (local) | What it does **not** show |
+|---|---|---|
+| Plugin outside `output_plugin_libraries` (`test_decoding` with `pgoutput,wal2json`) | refused: "may not be used as an output plugin" | the Cloud SQL equivalent of the allowlist [H] |
+| WAL cap 48 MB, slot left behind ~8 switched segments of writes | `wal_status` reserved → **lost**; reading refused: "can no longer get changes" | Cloud SQL's flag and its storage auto-increase interaction [H] |
+| Recovery as the non-superuser | lost slot dropped, new slot created, new changes read (3 records) | upstream's re-snapshot after loss (`slot-drill` recovery path) — needs the full stack |
+| Server restart | slot and `confirmed_flush_lsn` kept | Cloud SQL maintenance or failover behaviour [H] |
+| Delegation revoked | `pg_switch_wal` and `CHECKPOINT` denied again | whether `cloudsqlsuperuser` can grant `pg_checkpoint` [H] |
+
+The delegation shown here is local PostgreSQL behaviour; **it is not assumed to work on Cloud SQL**.
+
 ## S-03 — Cloud Run
 
 | Question | Method | Pass criterion |
@@ -80,6 +105,29 @@ one-service option (gateway, two HAPI containers and the auth container as sidec
 ingress, a single instance (min = max = 1) and private egress, and a mutation test detects
 scale-out and public ingress (level S, v0.2.0). The separate-services option is not written yet
 (v0.3.0, item 0.3-05). Nothing about runtime behaviour is known until the GCP part.
+
+Failure-check adapter classification (A-07 §8.3, 0.3-05; inspection of upstream
+`fhir/failure_check.py` at the pinned commit; level: inspection, nothing run on GCP):
+
+| # | Upstream check (group) | Platform call | Through the shim (0.3-03) | Class |
+|---|---|---|---|---|
+| 1 | 5-second token expires, refused, new one accepted | none | — | portable as is |
+| 2 | six exports at once: two accepted, four 429 | none | — | portable as is |
+| 3 | the accepted ones complete | none | — | portable as is |
+| 4 | same export twice: two jobs, same resources | none | — | portable as is |
+| 5 | job cancelled twice: 202 then 404 | none | — | portable as is |
+| 6 | legacy DB down: 503 with Retry-After | `docker stop payer-legacy-db` | refused today; a Cloud SQL backend (activation policy NEVER) is possible [H] | adapter needed; minutes-long stop and restart, billed while it runs |
+| 7 | the database started again | `docker start payer-legacy-db` | as 6 (activation policy ALWAYS) [H] | adapter needed |
+| 8 | once back: the export completes in the same run | none (after 6–7) | — | depends on 6–7 |
+| 9 | once back: a new export completes | none | — | depends on 6–7 |
+| 10 | FHIR server unreachable: 503 | `docker inspect` + `docker network disconnect` | **refused**: sidecars share localhost in one Cloud Run instance; no network partition between them exists | not reproducible in the one-service option; separate-services option could use ingress or scaling [H] |
+| 11 | FHIR server reachable again | `docker network connect` | refused | as 10 |
+| 12 | once back: an export completes | none (after 10–11) | — | depends on 10–11 |
+
+Result: 5 checks portable unchanged, 4 depend on a Cloud SQL stop/start adapter, 3 not
+reproducible in the one-service option. The refused calls make the step `refused` (exit 2), never
+a silent pass; the equivalence matrix will show those checks as not shown on GCP. Decision on
+the adapter for 6–7 and on the service split belongs to G-14 evidence.
 
 ## Recording
 

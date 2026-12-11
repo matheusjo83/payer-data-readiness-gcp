@@ -37,3 +37,34 @@ Kept as temporary debt (doc 15 SD-02). Review: every Checkov release and before 
 condition: a Checkov release that allows asteval ≥ 1.0.9, hash-locked and re-audited. Forced
 override: not done (needs a specific authorization and compatibility tests). Replacement: only
 after a coverage comparison and an ADR.
+
+## Fourth brief review (§5): what the isolation does and does not cover
+
+Status: **exposure reduction, not a fix.** `use_numpy=False` and `minimal=True` in Checkov's
+calls are not proof that the asteval advisories are unreachable; the job is treated as if Checkov
+could run arbitrary code as the runner user.
+
+| Concern | Finding (2026-12-11) | Level |
+|---|---|---|
+| `GITHUB_TOKEN` effective permissions | workflow `contents: read`; the Checkov job now `permissions: {}` (no scope); repository default workflow permissions `read`; Actions cannot approve PRs | inspection (`ci.yml`, `GET …/actions/permissions/workflow`) |
+| Token in the step environment | none: no `env:` passes it; `checkov-isolated.sh` runs Checkov under `env -i` with only `PATH` and `HOME` | inspection |
+| Checkout credential persistence | `persist-credentials: false` in every job: no token in `.git/config` | inspection |
+| Runner files and variables | Checkov runs as the runner user and can read the workspace and runner temp files (the repository is public; no secrets exist: 0 repository secrets, 0 variables). The runner's job token lives in the worker process, not in files; reading it would need ptrace of an ancestor, refused under Ubuntu's default Yama scope [H] | inspection + hypothesis |
+| Network | none inside the scan (network namespace, verified in CI logs): nothing read could be sent out | CI evidence (run 48831208952) |
+| Artifacts shared between jobs | none (no upload/download steps) | inspection |
+| Caches | none configured (`setup-python` without `cache:`); repository cache count 0 | inspection (`GET …/actions/caches`) |
+| Fork code execution | `pull_request` (not `pull_request_target`): fork runs get a read-only token and no secrets; first-time contributors need approval | inspection (`…/fork-pr-contributor-approval`) |
+| Lateral movement to privileged jobs | each job runs on a fresh hosted VM; no job in this repository holds cloud identity (`id-token` absent, enforced by `check_workflows.py`); no artifact or cache channel to poison | inspection |
+| Required checks | `checkov` remains a required check of `protect-main`; not removed | ruleset (id 29295674) |
+
+Recommendations for the owner (GitHub settings, not changed by this session): set Actions to
+require SHA pinning (`sha_pinning_required`, every action is already pinned) and require approval
+for all outside collaborators' fork runs.
+
+Tracking: re-check Checkov and asteval releases for a fixed pin before any authenticated workflow
+exists (G-10); this review is repeated then. Until a fixed release is pinned, SD-02 stays a
+temporarily accepted exception (A-07 §5).
+
+Check of 2026-12-11 (PyPI JSON API): the latest Checkov, 3.4.14 (the pinned version), still
+requires `asteval==1.0.6`; asteval 1.0.10 exists. No official Checkov fix yet; overriding the pin
+would run Checkov with a dependency it does not declare, so it is not done.

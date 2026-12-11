@@ -153,3 +153,47 @@ suite of `tests/test_lease.py` (classes `AcquisitionTest`, `HolderTest`, `Concur
 Neither store guarantees exclusivity over operations in other GCP APIs; neither turns the
 last-moment check into a race-free operation. The choice stays open (ADR 0013, proposed) until the
 G-08 spike (doc 24).
+
+## 9. T-18 revisited: absent history is not evidence of a first acquisition (fourth brief §4.1)
+
+| Threat | Behaviour now | Evidence level |
+|---|---|---|
+| Live object deleted | judged from the newest earlier version | mock (`test_1`, `test_2`) |
+| Noncurrent versions deleted | soft-deleted versions read too | mock (§6 tests) |
+| Whole accessible history gone (purge + 7-day soft delete expired) | **genesis marker** `lease-genesis/<id>.json` exists → `LeaseMissing`; recreation refused | mock (`test_10`) |
+| Crash between marker and first lease | the same holder (same owner id) continues; anyone else is refused | mock (`test_10b`) |
+| Marker unreadable, corrupt or foreign | refused (fail closed) | mock (`test_10c`) |
+| History or marker store unavailable | refused | mock |
+| Old version restored | numbering continues; holders lose the lease | mock (`test_6`) |
+| Recreation after a long absence | same as "history gone": the marker refuses it | mock |
+| Lifecycle policy changed to purge faster, soft delete shortened | needs `storage.buckets.update`, held by no lease writer | IAM model (static) + [H] until G-08 |
+| Permissions changed to let writers delete markers | needs `setIamPolicy` on the bucket, held by no lease writer; if it happens, the marker can be deleted and the protection is gone (shown for Firestore: `test_residual_if_iam_lets…`) | mock + IAM model |
+| Compromised writer identity | can overwrite the live lease (detected), delete live/noncurrent versions (recovered from history), **cannot** delete the marker | IAM model expectations (`lease-genesis/` deny delete) + [H] |
+| Old process still running | stops at its next write (generation precondition) | mock |
+
+Design: the marker uses the existing `put`/`get` protocol (create-only write, `ifGenerationMatch=0`),
+no new service. Writers get a separate custom role `pdrLeaseGenesisCreator` (create + get, **no
+delete**) on the prefix `lease-genesis/`; creating an absent object needs no delete permission [D].
+Recovery when the marker refuses: the break-glass procedure (doc 11), never automatic. Soft delete
+is recovery, not exclusivity; the marker is detection of loss, not prevention of deletion of the
+lease itself.
+
+## 10. Firestore fencing (fourth brief §4.2)
+
+`Lease.fence()` returns (lease generation, store token): on Firestore the token is `updateTime`,
+strictly increasing per document [D]. The generation alone can repeat after a write-back of an old
+body; the pair cannot.
+
+| Behaviour | Status |
+|---|---|
+| Generation repeats after a rollback; the pair stays unique and ordered | mock (`test_fence_pair_never_repeats_after_a_rollback`) |
+| Restoring old values, improper overwrite | mock: holders lose the lease |
+| Concurrent update: one wins, the other gets a failed precondition | mock (`test_concurrent_updates…`, protocol threads) |
+| Timeout, ambiguous response, automatic retry, connectivity loss | mock (protocol suite through the Firestore harness) |
+| Old process resumes | mock (protocol) |
+| IAM wrongly granting delete | mock: marker refuses a plain recreation; deleting the marker too removes the protection |
+| Delete without permission | mock (`403`) |
+| Interrupted transaction | not applicable: the store uses single preconditioned writes, not multi-document transactions |
+| Real status codes of failed preconditions; real IAM denial; `updateTime` monotonicity under load | **hypothesis** until G-08 |
+| Protection of operations in other GCP APIs | **none**: neither store fences Cloud SQL, Compute or Cloud Run calls |
+| Owner identity and operation id in intents | intents carry owner, run and operation; handed to the successor (shared code) |
