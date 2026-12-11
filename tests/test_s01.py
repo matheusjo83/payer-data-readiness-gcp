@@ -19,7 +19,7 @@ BA = "-".join(["000000", "111111", "222222"])  # built at run time: no literal i
 PN = "1234567" + "89012"
 SA_DOMAIN = "iam.gservice" + "account.com"
 ST = {"project": "pdr-s01-abc123", "billing_account": BA, "account": "owner@example.test",
-      "existing_projects": ["my-first-project-1", "pdr-g08-4aae16"]}
+      "existing_projects": ["my-first-project-1", "pdr-g08-0f0f0f"]}
 
 
 class Guard(unittest.TestCase):
@@ -34,7 +34,7 @@ class Guard(unittest.TestCase):
 
     def test_other_projects_and_forbidden_operations_are_refused(self):
         bad = [
-            ["storage", "buckets", "list", "--project=pdr-g08-4aae16"],
+            ["storage", "buckets", "list", "--project=pdr-g08-0f0f0f"],
             ["projects", "delete", "my-first-project-1", "--project=pdr-s01-abc123"],
             ["iam", "service-accounts", "keys", "create", "k.json"],
             ["storage", "hmac", "create", "x"],
@@ -42,7 +42,7 @@ class Guard(unittest.TestCase):
             ["run", "deploy", "x"], ["sql", "instances", "list"], ["compute", "instances", "list"],
             ["artifacts", "repositories", "list"],
             ["storage", "ls", "--project", "pdr-s01-abc123"],
-            ["projects", "describe", "pdr-g08-4aae16"],
+            ["projects", "describe", "pdr-g08-0f0f0f"],
         ]
         for args in bad:
             with self.subTest(args=args), self.assertRaises(S.Refused):

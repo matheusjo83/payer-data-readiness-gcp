@@ -107,7 +107,19 @@ def check_sensitive(files: list[str]) -> list[str]:
         except (UnicodeDecodeError, OSError):
             continue  # binary files
         errors += sensitive_findings(f, text)
+        errors += spike_id_findings(f, text)
     return errors
+
+
+# Temporary spike projects get random ids (pdr-<spike>-<6 hex>); a real one must never be published,
+# even after deletion. Only these illustrative suffixes are allowed in public files.
+SPIKE_ID = re.compile(r"\bpdr-(?:g08|s01|s02|s03)-([0-9a-f]{6})\b")
+SPIKE_ID_PLACEHOLDERS = {"000000", "0f0f0f", "a1b2c3", "abc123", "ffffff"}
+
+
+def spike_id_findings(path: str, text: str) -> list[str]:
+    return [f"{path}:{n}: real-looking spike project id" for n, line in enumerate(text.splitlines(), 1)
+            for m in SPIKE_ID.finditer(line) if m.group(1) not in SPIKE_ID_PLACEHOLDERS]
 
 
 WORKFLOW_FORBIDDEN = {
