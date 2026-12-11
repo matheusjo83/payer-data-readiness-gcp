@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "APPROVED by the owner on 2026-12-11 (decision Q-01, docs/05-approvals.md). Container image digests still to be resolved (backlog 0.3-01).",
+  "status": "APPROVED by the owner on 2026-12-11 (decision Q-01, docs/05-approvals.md). Image digests resolved on 2026-12-11 (backlog 0.3-01).",
   "repository": "https://github.com/matheusjo83/payer-data-readiness",
   "policy": [
     "Read-only: nothing in the upstream repository is changed from this project.",
@@ -14,9 +14,9 @@
     "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa",
     "release_published_at": "2026-12-11T02:09:41Z",
     "verified_on": "2026-12-11",
-    "verified_how": "gh release list (v3.10.0 Latest); git rev-parse v3.10.0^{commit} in an independent read-only clone; tag type lightweight (git cat-file -t v3.10.0 = commit)",
+    "verified_how": "gh release list (v3.10.0 Latest); git rev-parse v3.10.0^{commit} in an independent read-only clone; tag type: see tag_object",
     "container_images": {
-      "status": "not resolved here yet (backlog 0.3-01). Upstream pins postgres:16 by digest in legacy_db/Dockerfile and fhir-db; k6 by digest in the Makefile; HAPI, python:3.12-slim and the lakehouse-catalog postgres by tag only.",
+      "status": "resolved 2026-12-11 (0.3-01): upstream digest pins confirmed to exist; tag-only images resolved to the digest served on that date by `docker buildx imagetools inspect` (anonymous). A tag resolved today may differ from what upstream pulled when v3.10.0 was released: these digests pin the GCP implementation, they do not prove identity with upstream's runs.",
       "upstream_pinned": {
         "postgres:16": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
         "grafana/k6:2.4.0": "sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276"
@@ -25,7 +25,15 @@
         "hapiproject/hapi:v8.12.0-2",
         "python:3.12-slim",
         "postgres:16 (lakehouse-catalog, airflow-db)"
-      ]
+      ],
+      "resolved_2026_12_11": {
+        "postgres:16": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+        "hapiproject/hapi:v8.12.0-2": "sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e",
+        "python:3.12-slim": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+        "apache/airflow:3.3.2-python3.12": "sha256:9df9c8be4096b9cc626bd7cb1f2b8c712eef66c59c615f8c7e6200871ca10bd1",
+        "grafana/k6:2.4.0": "sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276"
+      },
+      "observation": "postgres:16 by tag currently resolves to the same digest upstream pins (ce811508...), so the lakehouse-catalog and airflow-db images match the pinned one on this date."
     },
     "tool_versions_from_requirements_txt": {
       "duckdb": "1.5.6",
@@ -38,7 +46,14 @@
       "cryptography": "50.0.2"
     },
     "approved_on": "2026-12-11",
-    "approved_by": "owner (approval brief, Q-01)"
+    "approved_by": "owner (approval brief, Q-01)",
+    "tag_object": {
+      "sha": "c1abc16304d99135127c2113d10b878e57f179b9",
+      "type": "annotated tag, peels to the pinned commit",
+      "verified_on": "2026-12-11",
+      "verified_how": "git ls-remote (refs/tags/v3.10.0 and ^{}); git cat-file -p v3.10.0 in a read-only shallow clone",
+      "correction": "the first record said 'lightweight'; the remote tag is annotated. The commit is unchanged (659ffa0), so the pin and the baseline are unaffected."
+    }
   },
   "previous_release": {
     "version": "v3.9.0",

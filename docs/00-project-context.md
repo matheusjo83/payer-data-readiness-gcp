@@ -7,7 +7,7 @@ Status: discovery, GCP v0.1.0, 2026-12-11. Labels as in document 03. Sources and
 
 `matheusjo83/payer-data-readiness`, MIT, latest release **v3.10.0** (Phase 12, FHIR referential
 integrity), commit `659ffa0de138ac3d9293a1387317a6646c96acaa`, published 2026-12-11T02:09:41Z,
-lightweight tag, `main` at the same commit. Upstream's own handoff says the planned evolution ended
+annotated tag (first recorded as lightweight; corrected 2026-12-11, doc 02), `main` at the same commit. Upstream's own handoff says the planned evolution ended
 with Phase 12 and the next phase needs a new decision.
 
 What it is: a local, Docker-based payer lakehouse that migrates a legacy warehouse (bronze, silver,

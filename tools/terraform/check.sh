@@ -37,6 +37,7 @@ echo "modules: valid"
 step "terraform test (mock providers)"
 (cd "$TF/roots/bootstrap" && terraform test -no-color)
 (cd "$TF/roots/guardrails" && terraform test -no-color)
+(cd "$TF/roots/guardrails" && terraform test -no-color -var-file="$TF/profiles/guardrails/c1.tfvars")
 for profile in "$TF"/profiles/*.tfvars; do
   echo "-- campaign with $(basename "$profile")"
   (cd "$TF/roots/campaign" && terraform test -no-color -var-file="$profile")
@@ -46,8 +47,12 @@ step "tflint"
 tflint --init --config "$TF/.tflint.hcl" >/dev/null
 tflint --recursive --chdir "$TF" --config "$TF/.tflint.hcl" --format compact
 
-step "checkov (every skip carries a reason inline; triage in docs/09-test-strategy.md §4)"
-checkov -d "$TF" --framework terraform --compact --quiet --skip-download
+if [[ "${PDR_CHECKOV:-inline}" == "separate" ]]; then
+  step "checkov: skipped here, runs in its own isolated job (SD-02; tools/terraform/checkov-isolated.sh)"
+else
+  step "checkov (every skip carries a reason inline; triage in docs/09-test-strategy.md §4)"
+  checkov -d "$TF" --framework terraform --compact --quiet --skip-download
+fi
 
 if [[ "${1:-}" == "--mutations" ]]; then
   step "mutations: each must make the campaign test fail"

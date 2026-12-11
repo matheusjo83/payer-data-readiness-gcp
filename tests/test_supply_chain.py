@@ -4,6 +4,7 @@ version. Level S."""
 
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -61,6 +62,28 @@ class LockTest(unittest.TestCase):
         ev = ROOT / "docs/evidence/v0.3.0/supply-chain"
         self.assertTrue((ev / "pip-audit-checkov.json").exists())
         self.assertTrue((ev / "pip-audit-pyyaml.json").exists())
+
+
+class CheckovIsolationTest(unittest.TestCase):
+    """SD-02: Checkov runs only in its own job, without token, secrets or network."""
+
+    def test_checkov_job_is_isolated(self):
+        import yaml  # PyYAML, hash-locked dev dependency
+
+        ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+        self.assertEqual(ci["permissions"], {"contents": "read"})
+        job = ci["jobs"]["checkov"]
+        self.assertNotIn("permissions", job)
+        text = json.dumps(job)
+        for forbidden in ("secrets.", "github.token", "GITHUB_TOKEN", "id-token", "env"):
+            self.assertNotIn(forbidden, text)
+        self.assertIn("tools/terraform/checkov-isolated.sh", text)
+        tf = json.dumps(ci["jobs"]["terraform"])
+        self.assertIn('"PDR_CHECKOV": "separate"', tf)
+        script = (ROOT / "tools/terraform/checkov-isolated.sh").read_text()
+        self.assertIn("--require-hashes --no-deps", script)
+        self.assertIn("env -i", script)
+        self.assertIn("unshare", script)
 
 
 if __name__ == "__main__":

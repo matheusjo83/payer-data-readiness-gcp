@@ -1,0 +1,21 @@
+{
+ "GHSA-9w56 numpy ctypes primitive": {
+  "raised": "ValueError",
+  "process_survived": true
+ },
+ "GHSA-89v8 raise SystemExit": {
+  "raised": "ValueError",
+  "process_survived": true
+ },
+ "GHSA-89v8 BaseException via lambda": {
+  "raised": "ValueError",
+  "process_survived": true
+ },
+ "dunder access": {
+  "raised": "ValueError",
+  "process_survived": true
+ },
+ "config": {
+  "numpy_symbols": []
+ }
+}

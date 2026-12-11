@@ -82,15 +82,15 @@ if [[ "$("$BIN/tflint" --version 2>/dev/null | sed -n 1p)" != "TFLint version $T
     "$(tflint_sha256 "$PLATFORM")" tflint
 fi
 
-if [[ "$("$TOOLS/venv/bin/checkov" --version 2>/dev/null)" != "$CHECKOV_VERSION" ]]; then
+if [[ "${PDR_CHECKOV:-inline}" != "separate" && "$("$TOOLS/venv/bin/checkov" --version 2>/dev/null)" != "$CHECKOV_VERSION" ]]; then
   python3 -m venv "$TOOLS/venv"
   # SD-01 (Q-18): hash-locked, every transitive dependency pinned; --no-deps so nothing unlocked
   # can be pulled in. The lock pins checkov==$CHECKOV_VERSION (tests/test_supply_chain.py).
   "$TOOLS/venv/bin/pip" install --quiet --disable-pip-version-check --require-hashes --no-deps \
     -r "$ROOT/tools/requirements/checkov.txt"
 fi
-ln -sf ../venv/bin/checkov "$BIN/checkov"
+[[ "${PDR_CHECKOV:-inline}" == "separate" ]] || ln -sf ../venv/bin/checkov "$BIN/checkov"
 
 "$BIN/terraform" version | sed -n 1p
 "$BIN/tflint" --version | sed -n 1p
-echo "Checkov $("$BIN/checkov" --version)"
+[[ "${PDR_CHECKOV:-inline}" == "separate" ]] || echo "Checkov $("$BIN/checkov" --version)"
