@@ -31,21 +31,27 @@ the minimal real cleanup validation (brief §5) precedes any experimental load.
 
 ## v0.2.0 — Infrastructure as Code and control components (offline)
 
-| ID | Item | Acceptance | Auth |
-|---|---|---|---|
-| 0.2-01 | Pinned toolchain installer (Terraform, TFLint) with SHA-256 checksums into `.tools/` | `tools/terraform/install.sh`; mismatch aborts | — |
-| 0.2-02 | Modules network, cloudsql, run-job, run-service, gcs-bucket, registry, secrets, workflows, watchdog, wif, iam, compute-vm; roots bootstrap, guardrails, campaign | `terraform fmt -check`, `validate` without backend, `terraform test` with mock providers | — |
-| 0.2-03 | Profiles `c1-smoke`, `c2-benchmark`, `control-g-a` mapped to cost-model parameters | profile ↔ cost parameter test | — |
-| 0.2-04 | IAM policy model `infra/iam/policy.json` + static checker + mutation tests + simulated negative permission tests | ≥ 1 mutation per guardrail detected; every negative case denied | — |
-| 0.2-05 | Terraform security policy check (no keys, no public IP, no public members, explicit runtime SA, labels, region) | `tools/checks/check_terraform.py` + tests | — |
-| 0.2-06 | WIF attribute condition and bindings generated from the policy model; offline claim-evaluation tests | positive and negative claim sets | — |
-| 0.2-07 | FinOps revision: cumulative ledger, budget lines summing to 50, hour/day/30-day/duty-cycle/idle/forgotten/failure scenarios, credits reporting, cost categories | estimator tests | — |
-| 0.2-08 | Lease on GCS generation preconditions (copied from AWS with provenance, `GCSStore`) | concurrency, renewal, expiry, release, abandoned recovery, races, stale holder | — |
-| 0.2-09 | Cleanup plan/execute/verify on a fake inventory | idempotence, partial provisioning, interrupted campaign, ownership divergence, protected resources | — |
-| 0.2-10 | Watchdog decision logic, dry-run default, hard age cap | false-positive and forged-registry tests | — |
-| 0.2-11 | Sanitizer with GCP patterns (adapted from AWS) | every detected kind replaced | — |
-| 0.2-12 | CI workflow (offline checks only) and infrastructure workflow **templates** outside `.github/workflows/` | workflow checker: no OIDC in CI, templates `workflow_dispatch` only, environments, actions by SHA | — |
-| 0.2-13 | Licence, secrets and provenance checks in CI | `tools/checks/` | — |
+| ID | Item | Acceptance | Auth | Status |
+|---|---|---|---|---|
+| 0.2-01 | Pinned toolchain installer (Terraform, TFLint) with SHA-256 checksums into `.tools/` | `tools/terraform/install.sh`; mismatch aborts | — | done (offline, 2026-12-11) |
+| 0.2-02 | Modules network, cloudsql, run-job, run-service, gcs-bucket, registry, secrets, workflows, watchdog, wif, iam, compute-vm; roots bootstrap, guardrails, campaign | `terraform fmt -check`, `validate` without backend, `terraform test` with mock providers | — | done (offline, 2026-12-11) |
+| 0.2-03 | Profiles `c1-smoke`, `c2-benchmark`, `control-g-a` mapped to cost-model parameters | profile ↔ cost parameter test | — | done (offline, 2026-12-11) |
+| 0.2-04 | IAM policy model `infra/iam/policy.json` + static checker + mutation tests + simulated negative permission tests | ≥ 1 mutation per guardrail detected; every negative case denied | — | done (offline, 2026-12-11) |
+| 0.2-05 | Terraform security policy check (no keys, no public IP, no public members, explicit runtime SA, labels, region) | `tools/checks/check_terraform.py` + tests | — | done (offline, 2026-12-11) |
+| 0.2-06 | WIF attribute condition and bindings generated from the policy model; offline claim-evaluation tests | positive and negative claim sets | — | done (offline, 2026-12-11) |
+| 0.2-07 | FinOps revision: cumulative ledger, budget lines summing to 50, hour/day/30-day/duty-cycle/idle/forgotten/failure scenarios, credits reporting, cost categories | estimator tests | — | done (offline, 2026-12-11) |
+| 0.2-08 | Lease on GCS generation preconditions (copied from AWS with provenance, `GCSStore`) | concurrency, renewal, expiry, release, abandoned recovery, races, stale holder | — | done (offline, 2026-12-11) |
+| 0.2-09 | Cleanup plan/execute/verify on a fake inventory | idempotence, partial provisioning, interrupted campaign, ownership divergence, protected resources | — | done (offline, 2026-12-11) |
+| 0.2-10 | Watchdog decision logic, dry-run default, hard age cap | false-positive and forged-registry tests | — | done (offline, 2026-12-11) |
+| 0.2-11 | Sanitizer with GCP patterns (adapted from AWS) | every detected kind replaced | — | done (offline, 2026-12-11) |
+| 0.2-12 | CI workflow (offline checks only) and infrastructure workflow **templates** outside `.github/workflows/` | workflow checker: no OIDC in CI, templates `workflow_dispatch` only, environments, actions by SHA | — | done (offline, 2026-12-11) |
+| 0.2-13 | Licence, secrets and provenance checks in CI | `tools/checks/` | — | done (offline, 2026-12-11) |
+
+v0.2.0 evidence: [docs/evidence/v0.2.0](evidence/v0.2.0/README.md); test inventory in doc 09 §3.
+Changes made while implementing (each justified in the doc named): the WIF binding uses
+`attribute.environment` with the workflow pairs in the provider condition (doc 12 §2); the lease
+cannot be made undeletable on GCS (doc 10 §3, T-18); the watchdog cap defaults to 6 h (doc 11 §2,
+Q-17); Cloud SQL modules carry a low-volume logging baseline (doc 09 §4).
 
 ## v0.3.0 — Application and data adapters, offline parts of the spikes
 

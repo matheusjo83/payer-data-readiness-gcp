@@ -63,8 +63,11 @@ non-superuser role). GCP status: GCP PENDING AUTHORIZATION.
 | One service vs separate services | same checks with HAPI and gateways split into services | decision with measured evidence brought to the owner |
 
 Offline status: **OFFLINE IN PROGRESS** — the Terraform module `run-service` expresses the
-sidecar topology, start-up dependencies and probes, and its tests run with a mock provider (level
-S, v0.2.0). Nothing about runtime behaviour is known until the GCP part.
+one-service option (gateway, two HAPI containers and the auth container as sidecars, 4 vCPU and
+8 GiB in total for C1), start-up dependencies and probes; the campaign tests assert internal-only
+ingress, a single instance (min = max = 1) and private egress, and a mutation test detects
+scale-out and public ingress (level S, v0.2.0). The separate-services option is not written yet
+(v0.3.0, item 0.3-05). Nothing about runtime behaviour is known until the GCP part.
 
 ## Recording
 

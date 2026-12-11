@@ -26,18 +26,27 @@ attribute.repository_id   = assertion.repository_id
 attribute.owner_id        = assertion.repository_owner_id
 attribute.ref             = assertion.ref
 attribute.environment     = assertion.environment
-attribute.job_workflow    = assertion.job_workflow_ref
-attribute.env_workflow    = assertion.environment + "|" + assertion.job_workflow_ref.split("@")[0]
+attribute.job_workflow_ref = assertion.job_workflow_ref
 ```
 
-Provider attribute condition (rejects everything else at token exchange):
+Provider attribute condition (rejects everything else at token exchange), **generated** from
+`infra/iam/policy.json` by `tools/iam/wif.py` and rendered identically by the `wif` Terraform module
+(the guardrails test compares both through `tests/fixtures/wif_condition.json`):
 
 ```
 assertion.repository_owner_id == "<OWNER_ID>" &&
 assertion.repository_id       == "<REPO_ID>"  &&
 assertion.ref                 == "refs/heads/main" &&
-has(assertion.environment)
+( (assertion.environment == "gcp-audit" &&
+   assertion.job_workflow_ref == "<owner>/<repo>/.github/workflows/audit.yml@refs/heads/main")
+  || ... one term per admitted (environment, workflow file) pair ... )
 ```
+
+Admitted pairs (v0.2.0): `gcp-campaign` ← `campaign.yml`; `gcp-campaign-run` ← `campaign.yml`;
+`gcp-campaign-cleanup` ← `campaign.yml`, `cleanup.yml`; `gcp-audit` ← `campaign.yml`,
+`cleanup.yml`, `audit.yml`; `gcp-publish` ← `publish.yml`. A token whose environment is used from
+any other workflow file, branch, repository or owner is refused at exchange. The condition is about
+1.4 kB with the placeholder names [the provider's length limit is to be confirmed at G-07, H].
 
 `<OWNER_ID>` and `<REPO_ID>` are read from the GitHub API when the repository exists (it does not
 yet) and kept out of public evidence. `assertion.ref` is present in environment-scoped tokens even
@@ -46,12 +55,22 @@ job never receives a branch **subject** [I]; the separate `ref` claim must be ve
 authentication test].
 
 **Binding per service account** (impersonation, `roles/iam.workloadIdentityUser`), each bound to
-exactly one environment and workflow file:
+exactly one environment; the workflow file is already constrained by the provider condition:
 
 ```
 principalSet://iam.googleapis.com/projects/<N>/locations/global/workloadIdentityPools/pdr-github/
-  attribute.env_workflow/gcp-campaign-cleanup|<owner>/<repo>/.github/workflows/cleanup.yml
+  attribute.environment/gcp-campaign-cleanup
 ```
+
+Revision (2026-12-11, v0.2.0): the v0.1.0 draft bound each SA to a composite
+`environment|workflow` attribute built with a CEL expression in the mapping. The pairs moved into
+the provider condition instead: the binding stays a plain attribute value (no mapping expression to
+get wrong), the whole trust rule is in one generated, tested string, and a mutation of either the
+policy model or the Terraform rendering fails `terraform test`. The security property is the same:
+an environment's SA can be obtained only from the workflow files admitted for that environment.
+Offline evidence: `tests/test_wif.py` (14 negative claim sets: other owner, repository, branch, tag,
+pull request ref, missing environment, environment from a non-admitted workflow, names instead of
+IDs, missing claims), level S. The real exchange is level A, gate G-07.
 
 Impersonation (rather than direct resource access) is chosen so every role lands on a named SA
 that the audit and the watchdog's deny-lists can reason about, and so access tokens are short-lived

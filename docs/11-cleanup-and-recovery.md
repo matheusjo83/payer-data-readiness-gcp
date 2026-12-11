@@ -32,12 +32,29 @@ cleanup to `cleanup.yml`. Retries are bounded (3), executions time-limited (10 m
 
 **Rule 2 (hard age cap, no organization, ADR 0003).** Nothing billable may live in the campaign
 project longer than `hard_max_age_h` (configured in the watchdog's own deployment, which campaign
-identities cannot change). A billable resource older than the cap is selected even if its labels
+identities cannot change; guardrails variable `watchdog_hard_max_age_h`, **default 6 h**, bounded
+1–24 h). The default was 8 h in v0.1.0; the FinOps revision showed that with 8 h the
+forged-registry path of C1 reaches about USD 5.71, over the C1 limit, while 6 h gives USD 4.52
+(scenario `c1_age_cap_path`, doc 06). A campaign that needs more than 6 h of infrastructure needs
+the owner to raise the cap first, in the guardrails root (decision Q-17). A billable resource older than the cap is selected even if its labels
 or registry entry say otherwise, because labels and registry are writable by the deploy identity
 and nothing permanent belongs in the campaign project. The lease is still respected: an active,
 unexpired holder delays the action, never cancels it.
 
-Modes: `dry-run` (default, built first), `act` (separate authorization, gate G-11).
+Modes: `dry-run` (default, built first), `act` (separate authorization, gate G-11). Any mode
+value other than exactly `act`, or `act` without an authorization record, runs as dry-run.
+
+Offline implementation (v0.2.0): `lifecycle/pdr_lifecycle/watchdog.py` (`decide`, `run`) and
+`tests/test_watchdog.py` (14 tests: each rule-1 condition required, recent activity and held leases
+delay, age cap selects whatever labels or registry say, unknown or future creation times are
+reported but not acted on, control project and non-billable kinds never selected, at most 10
+actions per run, act mode without authorization is a dry run). Cleanup:
+`lifecycle/pdr_lifecycle/cleanup.py` and `tests/test_cleanup.py` (19 tests: idempotence, partial
+provisioning, interrupted campaign recovered after lease takeover, six kinds of ownership
+divergence each blocking every destructive call, protected names and the control project, intent
+write before each call, lease loss stopping the run, evidence holders waiting for verified export,
+pending long-running operations not re-issued, tampered plans refused, listing gaps giving
+`audit-incomplete`). All level S (simulation); GCP adapters and the minimal real test are v0.7.0.
 Emergency disable: pause the scheduler job (owner) — documented, and tested in dry-run.
 
 ## 3. Budget alerts

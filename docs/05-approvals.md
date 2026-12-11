@@ -1,6 +1,7 @@
 # 05. Approvals, gates and open decisions
 
-Status: register, updated 2026-12-11 with the owner's approval brief (A-02, A-03, Q-01…Q-10).
+Status: register, updated 2026-12-11 with the owner's approval brief (A-02, A-03, Q-01…Q-10);
+v0.2.0 offline work done under A-03 (new open decisions Q-17, Q-18).
 
 No implicit authorization replaces a gate. An authorization covers only what it names, in the
 session or campaign it names. GCP spend to date: **USD 0.00** (no GCP account action at all).
@@ -74,3 +75,5 @@ performance method §7, FinOps §8, multi-agent rules §9, CI §11, article evid
 | Q-14 | Egress for the G-A control VM (upstream Compose pulls images and calls tx.fhir.org): an exception to "no NAT, no public IP" is likely needed | ephemeral external IP with deny-all ingress, only during the 1x control run, documented as the single exception (ADR 0006) |
 | Q-15 | Integration of the v0.2.0 work branch into `main` (local) | fast-forward after the owner's review |
 | Q-16 | Terraform CLI (BUSL 1.1) vs OpenTofu (MPL 2.0) | Terraform, as the AWS project, for comparability; recorded in the licence review (doc 17 §3) |
+| Q-17 | Watchdog hard age cap default **6 h** (was 8 h in v0.1.0): with 8 h the forged-registry path of C1 is estimated at USD 5.71, over the 5.00 limit; with 6 h, 4.52. A campaign needing more than 6 h of infrastructure requires the owner to raise the cap in the guardrails root first | approve 6 h as the default (implemented in v0.2.0, doc 11 §2, doc 06) |
+| Q-18 | PyYAML (CI) and Checkov are pinned by version, not by hash (Terraform and TFLint by SHA-256) | accept for v0.2.0 offline CI; add a hashed requirements file before any workflow gets cloud access (G-07) |

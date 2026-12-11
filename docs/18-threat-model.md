@@ -32,9 +32,9 @@ is validated beyond level S; every "A" is pending its gate.
 | ID | Threat | Actor | Control (mechanism actually supported) | Residual | Validation |
 |---|---|---|---|---|---|
 | T-01 | Token minted from a branch, fork or other repository | A1 | provider condition on numeric owner and repository IDs, `ref == refs/heads/main`, environment present (doc 12) | claim presence in environment jobs [H] | S (policy test); A at G-07 (negative exchanges) |
-| T-02 | One workflow's token used for another SA | A2 | per-SA binding on `environment|workflow` composite attribute | — | S; A at G-07 |
+| T-02 | One workflow's token used for another SA | A2 | per-SA binding on `attribute.environment`; the provider condition admits each environment only from its listed workflow files (doc 12 §2) | GitHub environment protection is configured outside Terraform (G-07) | S (`tests/test_wif.py`, guardrails test); A at G-07 |
 | T-03 | Deploy or run SA disables the watchdog (scheduler pause, job edit, IAM edit) | A2 | they hold no role in the control project except conditioned object access in the state/evidence buckets; no `setIamPolicy`, no Service Usage admin anywhere | conditions on object names [P] | S (policy checker + mutations); A at G-08 |
-| T-04 | Deploy SA forges registry `expires_at` so the watchdog never acts | A2 | watchdog hard age cap independent of registry and labels | delayed action up to the cap | S (watchdog tests) |
+| T-04 | Deploy SA forges registry `expires_at` or labels so the watchdog never acts | A2 | watchdog hard age cap (default 6 h, guardrails variable) independent of registry and labels | delayed action up to the cap plus one interval; C1 on this path estimated at USD 4.52 ≤ 5.00 | S (`tests/test_watchdog.py`, `tests/test_estimate.py`) |
 | T-05 | Cleanup deletes a permanent or foreign resource | A2, A5 | roles only in the campaign project; nothing permanent there; protected names; registry ∩ state ∩ labels cross-check; refusal on divergence | resource APIs accept no fencing token | S (cleanup tests); A at G-11 |
 | T-06 | Two destructive actors at once (campaign destroy, cleanup, watchdog) | A2, A3, A4 | GCS lease with `ifGenerationMatch`; intent write before each destructive call; expiry never sufficient for takeover | pause between intent and call (bounded by `safety_s`) | S (lease tests); A at G-08 (real precondition) |
 | T-07 | Service account key or HMAC key created | A2, A5 | no key admin permission anywhere; Terraform tests forbid key resources; audit lists keys | owner can create keys (no organization policy) | S; A at G-08 |
@@ -48,6 +48,7 @@ is validated beyond level S; every "A" is pending its gate.
 | T-15 | Data exfiltration from the campaign project | A2 | synthetic data only; private IP; least privilege | **no VPC Service Controls** (needs an organization) | none: accepted residual |
 | T-16 | Supply chain (images, actions, providers) | A5 | digests, actions by SHA, provider lock file with hashes, toolchain checksums, SBOM + scan | upstream images pinned by tag upstream | S |
 | T-17 | Lost access to the account / projects without an organization | A6 | owner's account recovery; no organization-level recovery exists | yes | none |
+| T-18 | A lease holder deletes the lease object to take over (GCS overwrite requires `storage.objects.delete`, so every holder has it) | A2, A3, A4 | versioning and soft delete keep the deleted lease; the previous holder's next conditional write fails and it stops; the deletion is visible in Data Access logs and in noncurrent versions | a forced takeover is possible for an identity that already holds lease write access; resource APIs take no fencing token | S (`tests/test_lease.py` deletion test); A at G-08 |
 
 ## 4. Assumptions to falsify
 

@@ -50,7 +50,15 @@ Object `leases/<deployment_id>.json` in the control project's state bucket.
 - **Acquire:** write with `ifGenerationMatch=0` (only if absent) [D: 412 if a live version exists].
 - **Renew / take over / release:** read the object and its generation, write with
   `ifGenerationMatch=<generation>` [D: strongly consistent read-after-write]. Release is an
-  overwrite to `released`, never a delete (no SA gets `objects.delete` on `leases/`).
+  overwrite to `released`, never a delete. **Correction (v0.2.0):** replacing an object requires
+  `storage.objects.delete` as well as `storage.objects.create` [D: Cloud Storage IAM permissions,
+  "In order to replace existing objects, both storage.objects.create and storage.objects.delete
+  permissions are required", read 2026-12-11], so every lease holder necessarily has delete on
+  `leases/`; the v0.1.0 statement "no SA gets `objects.delete` on `leases/`" was wrong. Mitigation:
+  the lease code never deletes; versioning and soft delete keep a deleted lease; a deletion acts as
+  a forced release that the previous holder detects at its next conditional write (threat T-18,
+  `tests/test_lease.py`). This is a difference from AWS, where a deny on `s3:DeleteObject` makes the
+  lease undeletable.
 - **Content:** holder kind (campaign / cleanup / watchdog), deployment ID, GitHub run ID or
   execution ID, holder nonce, generation observed, `acquired_at`, `heartbeat_at`, `expires_at`.
 - **Heartbeat:** every 60 s by conditional write; a lost precondition means the lease was taken:
@@ -66,7 +74,10 @@ Object `leases/<deployment_id>.json` in the control project's state bucket.
   allows it.
 - **Tests (offline, fake GCS implementing the documented precondition semantics):** concurrent
   acquire, stale renew, takeover of a dead holder, refused takeover of a live one, lost connectivity
-  during heartbeat, resumed old process, abrupt kill. A real conditional-write test is level A
+  during heartbeat, resumed old process, abrupt kill, ambiguous writes, deletion as forced release,
+  cleanup versus deploy, and the `GCSStore` request shapes (every write carries `ifGenerationMatch`).
+  Implemented in v0.2.0: `lifecycle/pdr_lifecycle/lease.py` (adapted from AWS with provenance,
+  doc 17) and `tests/test_lease.py` (28 tests). A real conditional-write test is level A
   (authorization G-08).
 
 ## 4. Residual audit inventory (per service, filtered by project and label)

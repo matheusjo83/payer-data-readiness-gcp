@@ -48,3 +48,35 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - Tests: 19/19 unit tests; repository check 0 findings; provenance check 0 findings;
   price-snapshot SHA-256 verified.
 - No GCP call, no remote, no push.
+
+## 2026-12-11 — Claude Code (Opus 5.5) — v0.2.0 offline (authorization A-03)
+
+- Session: continues the G-00 session; v0.2.0 work from about 12:28-03:00 to 13:05-03:00 on branch
+  `v0.2.0-offline` (context was compacted once in between; no work lost).
+- Read-only: AWS repository scratch clone `11c345a` (lease, tests, sanitizer, installer copied with
+  provenance; cleanup/watchdog design read only). Action tags resolved with `git ls-remote`
+  (public, read-only). The owner's local AWS checkout was not touched.
+- Terraform: 12 modules, 3 roots, 3 profiles, lock files; 42 mock-provider test runs; 8 scripted
+  mutations; TFLint clean; Checkov triaged (logging baseline added to Cloud SQL, 23 justified
+  skips). `check_terraform.py` (T1–T8) with tests.
+- IAM: `infra/iam/policy.json`, simulator and checker (G1–G10), 29 mutations; WIF condition
+  generator, evaluator, 14 negative claim sets; Terraform rendering equals the generator.
+- Lifecycle: lease adapted to GCS generation preconditions with `GCSStore`; cleanup
+  plan/execute/verify; watchdog dry-run with rule 1 and the hard age cap; sanitizer.
+- FinOps: idle, duty-cycle, billing-delay and forged-registry scenarios; budget consistency
+  check; category/class breakdowns; hour-versus-day decomposition; `cost/ledger.json`.
+- CI: `.github/workflows/ci.yml` (offline, contents: read, SHA pins) and inactive templates in
+  `infra/github/workflow-templates/`; `check_workflows.py` with mutation tests.
+- finding: GCS object overwrite requires `storage.objects.delete`, so a lease cannot be made
+  undeletable as on AWS (doc 10 §3 corrected; threat T-18).
+- finding: with an 8 h watchdog cap the C1 forged-registry path is about USD 5.71 (> 5.00); the
+  default is now 6 h (USD 4.52) — decision Q-17 for the owner.
+- finding: `retention_period` is a string in google provider 8.12.0 (module fixed).
+- finding: the e-mail rule flagged RFC 2606 test domains; `.invalid`, `.test`, `.example` are now
+  allowed, anchored at the end of the domain (a test caught a first version that allowed
+  `example-isp.com`).
+- finding: the sanitizer replaced the all-same-digit placeholders that the check allows; aligned.
+- Tests: 128 unit tests; all checks 0 findings; estimator reproducible.
+- No GCP call, login, plan or apply against GCP; no remote; no push; spend USD 0.00.
+- Pending: owner review and merge (Q-15); Q-17, Q-18 new; v0.3.0.
+

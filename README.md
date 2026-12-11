@@ -5,7 +5,8 @@ Google Cloud implementation, in planning, of
 independently of the [AWS implementation](https://github.com/matheusjo83/payer-data-readiness-aws)
 and reuses its lessons where they apply.
 
-> **Status: GCP v0.1.0 approved conditionally (2026-12-11); v0.2.0 in offline development.**
+> **Status: GCP v0.1.0 approved conditionally (2026-12-11); v0.2.0 offline work complete on branch
+> `v0.2.0-offline`, awaiting the owner's review (Q-15).**
 > Nothing is deployed. No GCP project exists for this work. GCP spend: USD 0.00.
 > All data is synthetic. This project makes no HIPAA, CMS or production-readiness claim.
 
@@ -15,9 +16,13 @@ Start with [docs/status.md](docs/status.md), then [docs/05-approvals.md](docs/05
 
 - `python3 tools/cost/estimate.py [--json cost/estimate.json] [--set SCENARIO.PARAM=VALUE]` — cost
   scenarios from snapshot list prices; exit 1 if a scenario exceeds its allocation.
-- `python3 -m unittest discover -s tests` — unit tests (standard library only).
+- `python3 -m unittest discover -s tests` — unit tests (standard library; PyYAML for the workflow tests).
 - `python3 tools/checks/check_repo.py` — JSON, links, identifiers and secrets, workflow guards, status lines.
 - `python3 tools/checks/check_provenance.py` — reuse ledger, upstream pin, price snapshots, licences.
+- `python3 tools/checks/check_terraform.py`, `python3 tools/checks/check_workflows.py`,
+  `python3 tools/iam/check_policy.py` — Terraform, workflow and IAM policies.
+- `tools/terraform/install.sh` then `tools/terraform/check.sh [--mutations]` — pinned toolchain;
+  fmt, validate without backend, `terraform test` with mock providers, TFLint, Checkov.
 
 ## Documents
 
