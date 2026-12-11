@@ -68,13 +68,13 @@ v0.2.0 security and operations review (owner's second brief §2–§4, done offl
 
 | ID | Item | Acceptance | Auth |
 |---|---|---|---|
-| 0.3-01 | Fetch pinned upstream read-only; resolve image digests | lock completed | — |
-| 0.3-02 | **S-01 offline:** DuckLake data path (bearer token vs gcsfuse) against fake-gcs-server | decision record; HMAC only with Q-06 | — |
-| 0.3-03 | `pdr-step` and docker shim with a GCP backend (Cloud Run Admin API mocked) | upstream steps run unchanged locally | — |
-| 0.3-04 | **S-02 offline:** Cloud SQL adaptations, non-superuser slot drill on PostgreSQL 16 + wal2json | drill passes with a non-superuser role | — |
-| 0.3-05 | **S-03 offline:** API stack as a multi-container definition; failure-check adapter | local run of API checks | — |
-| 0.3-06 | Images (pipeline, api, legacy-db stand-in) with SBOM and scan | images CI green, offline | — |
-| 0.3-07 | Workflows definition + local harness | steps, retries, exclusion simulated | — |
+| 0.3-01 | Fetch pinned upstream read-only; resolve image digests | lock completed | — · done offline: commit and annotated tag verified, digests resolved (upstream.lock) |
+| 0.3-02 | **S-01 offline:** DuckLake data path (bearer token vs gcsfuse) against fake-gcs-server | decision record; HMAC only with Q-06 | — · pending |
+| 0.3-03 | `pdr-step` and docker shim with a GCP backend (Cloud Run Admin API mocked) | upstream steps run unchanged locally | — · pending |
+| 0.3-04 | **S-02 offline:** Cloud SQL adaptations, non-superuser slot drill on PostgreSQL 16 + wal2json | drill passes with a non-superuser role | — · partial offline: slot create/peek/advance/drop as non-superuser passes (doc 19 S-02); load, cdc-check and recovery wait for 0.3-03 |
+| 0.3-05 | **S-03 offline:** API stack as a multi-container definition; failure-check adapter | local run of API checks | — · pending |
+| 0.3-06 | Images (pipeline, api, legacy-db stand-in) with SBOM and scan | images CI green, offline | — · pending |
+| 0.3-07 | Workflows definition + local harness | steps, retries, exclusion simulated | — · partial offline: harness (tools/workflows), steps and retries simulated; two findings fixed (invalid YAML, double start on retry); exclusion = controller lease, controller not yet written |
 | 0.3-08 | **Supply-chain debt SD-01 (Q-18):** hash-pinned Python requirements (PyYAML, Checkov and transitive dependencies), dependency review, reproducible install, vulnerability scan | `pip install --require-hashes` in CI; report in evidence | before G-07 or any authenticated workflow · done offline (SD-01 integrity; SD-02 advisories open) |
 | 0.3-09 | **S-01 gcsfuse offline (Q-06):** semantics matrix (atomic rename, concurrent writers, consistency, cache, memory, recovery, operation costs) for DuckDB/DuckLake files; test plan for G-14 | doc 21; no equivalence claim | — · done offline (doc 21) |
 | 0.3-10 | **S-04 offline (ADR 0013):** Firestore `Store` implementation behind the lease protocol, request shapes tested against a fake | same lease test suite passes on the Firestore fake | — · done offline (30 tests) |

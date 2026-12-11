@@ -117,3 +117,21 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   public gcsfuse documentation). 0.3-11 doc 22. 0.3-12 effort format test. 192 tests OK.
 - No GCP call; spend USD 0.00; AWS checkout and other repositories untouched; nothing pushed after
   the tag and release.
+
+## 2026-12-11 — Claude Code (Opus 5.5) — third brief (A-06), v0.3.0 offline continued
+
+- Session about 13:46–14:05 (start approximate: arrival of the brief). Pre-change checks: clean tree, remote equal to the report, no
+  concurrent work, memory empty; AWS checkout on `watchdog-lease-offline` (9 changes), untouched.
+- Security review of `a21997d` (new blobs scanned: 0); branch pushed; draft PR #1.
+- Findings fixed: (1) GCS lease history purge by a holder (soft-deleted versions now read; fail
+  closed); (2) overlapping watchdog executions after a Scheduler retry (watchdog lease, intent
+  before delete); (3) one API failure aborted the watchdog batch; (4) `pipeline.yaml` was invalid
+  YAML; (5) its retry predicate could start a step twice.
+- Firestore residuals recorded by tests; doc 23 §6–§8; G-08 plan doc 24 (USD 0.65 estimate).
+- C1 cap study 4/4.5/5/6 h (doc 06): 5 h margin USD 0.05; 4.5 h proposed. C1 ≤ 5 h profile
+  (fail-safe per-campaign caps), 6 h global default kept.
+- SD-02 (doc 25): not applicable per inspection and probe; Checkov isolated (own job, no token,
+  no network verified); `checkov` added to required checks.
+- 0.3-01 digests resolved; upstream tag is annotated (record corrected). 0.3-04 slot drill
+  (non-superuser) passes locally. 0.3-07 harness.
+- No GCP call; spend USD 0.00; other repositories untouched.

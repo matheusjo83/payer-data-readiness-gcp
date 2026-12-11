@@ -1,37 +1,39 @@
 # Handoff
 
-Last verified state: 2026-12-11T13:45-03:00 (Claude Code, Opus 5.5) — v0.2.0 integrated, published
-(G-00 complete on GitHub, A-05); v0.3.0 offline items 0.3-08…0.3-12 done on a local branch.
+Last verified state: 2026-12-11T14:05-03:00 (Claude Code, Opus 5.5) — third brief (A-06): v0.3.0
+offline in progress on draft PR #1.
 
 ## Where things are
 
-- Remote: `origin` = github.com/matheusjo83/payer-data-readiness-gcp (public, MIT). `main` at
-  `bbbe43a` (= `v0.2.0-offline`, fast-forward, history preserved), tag `v0.2.0`, release
-  "v0.2.0 — offline infrastructure and controls (no cloud validation)". CI run 48824365300 green.
-- `main` protected by ruleset `protect-main`: no deletion, no force push, pull request required,
-  required checks `python` and `terraform` (strict). Free features only.
-- Branch `v0.3.0-offline` (local only, **not pushed**): hash locks (SD-01), Firestore lease store
-  spike S-04, docs 21 (gcsfuse) and 22 (control-VM egress), effort format test. Pushing it or
-  opening a PR is outside A-05 unless the owner extends it.
-- Branch `v0.2.0-offline` kept (identical to `main`).
-- Next activity: owner review of the closing report; v0.3.0 items 0.3-01…0.3-07 (upstream fetch,
-  adapters, local spikes) are offline and next in order.
+- Remote `origin` = github.com/matheusjo83/payer-data-readiness-gcp (public, MIT). `main` at
+  `bbbe43a`, tag `v0.2.0` + release. Ruleset `protect-main`: no deletion, no force push, PR
+  required, required checks `python`, `terraform`, `checkov` (strict).
+- Branch `v0.3.0-offline` pushed; **draft PR #1** to `main` (stays draft until 0.3-01…0.3-07 meet
+  their offline acceptance). CI on the PR: python, terraform, checkov (isolated, no network).
+- v0.3.0 status per item: doc 04 (done 0.3-01, 0.3-08…0.3-12; partial 0.3-04, 0.3-07; pending
+  0.3-02, 0.3-03, 0.3-05, 0.3-06 — offline, next in order).
+- Open decisions for the owner: C1 cap 4.5 h proposal (doc 06), ADR 0013 after G-08 (plan doc 24,
+  USD 0.65), SD-02 (doc 25).
+- Upstream read-only clone: only in a session scratch directory (never committed); recreate with
+  `git clone --depth 1 --branch v3.10.0` and check the commit against `upstream.lock`.
 
 ## Authorizations
 
-- Granted: A-01 (planning), A-02 (G-00 local), A-03 (v0.2.0 offline), A-04 (review and
-  integration), A-05 (G-00 on GitHub only; offline backlog continues).
+- Granted: A-01…A-05; A-06 (third brief): C1 cap ≤ 5 h offline only; ADR 0013 stays proposed;
+  SD-02 no forced override; GitHub activity in this repository (branches, pushes, PRs, offline CI,
+  integration of PRs meeting acceptance, tags/releases of completed offline versions).
 - Not granted: any GCP login or call (G-04…G-15), real WIF, APIs, billing, apply, authenticated
-  plan, watchdog act mode, campaigns, spend; infrastructure secrets or workflows on GitHub; paid
-  GitHub features; changes to the original, AWS or Azure repositories; "My First Project".
+  plan, watchdog or cleanup real runs, authenticated spikes, campaigns, spend; paid GitHub
+  features; changes to the original, AWS or Azure repositories; "My First Project".
 
 ## Tests run (2026-12-11, branch `v0.3.0-offline`)
 
-- `python3 -m unittest discover -s tests` → 192 tests OK (14 modules).
-- `tools/terraform/install.sh` from a removed venv → Checkov reinstalled from the hash lock;
-  `pip check` clean. `tools/terraform/check.sh --mutations` → OK in 125 s (Checkov 95/0/23).
-- `check_repo`, `check_provenance`, `check_terraform`, `check_workflows`, `iam/check_policy` → 0
-  findings; estimate reproducible (unchanged).
+- `python3 -m unittest discover -s tests` → 214 tests OK (15 modules).
+- `PDR_CHECKOV=separate tools/terraform/check.sh --mutations` → OK (8/8 mutations; guardrails also
+  with `profiles/guardrails/c1.tfvars`); `tools/terraform/checkov-isolated.sh` → 95/0/23, network
+  isolation verified locally and on GitHub runners.
+- `check_repo`, `check_provenance`, `check_terraform`, `check_workflows`, `iam/check_policy` → 0.
+- `tools/spikes/s02_slot_drill.sh` (local Docker) → evidence `docs/evidence/v0.3.0/s02-slot-drill.json`.
 
 ## Toolchain
 

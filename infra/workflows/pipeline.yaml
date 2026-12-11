@@ -25,8 +25,11 @@ main:
                     connector_params:
                       timeout: 14400
                   result: execution
+                # Retry only a request rejected before any execution exists (HTTP 429). The default
+                # predicate also retries ConnectionError/TimeoutError while the connector waits,
+                # which re-invokes jobs.run and can start the step a second time (0.3-07 finding).
                 retry:
-                  predicate: ${http.default_retry_predicate}
+                  predicate: ${rejected_before_start}
                   max_retries: 1
                   backoff:
                     initial_delay: 10
@@ -37,7 +40,7 @@ main:
                   steps:
                     - record_failure:
                         assign:
-                          - results: ${list.concat(results, {"job": job, "status": "failed"})}
+                          - results: '${list.concat(results, {"job": job, "status": "failed"})}'
                     - stop:
                         return:
                           status: failed
@@ -45,8 +48,18 @@ main:
                           results: ${results}
             - record_success:
                 assign:
-                  - results: ${list.concat(results, {"job": job, "status": "succeeded"})}
+                  - results: '${list.concat(results, {"job": job, "status": "succeeded"})}'
     - done:
         return:
           status: succeeded
           results: ${results}
+
+rejected_before_start:
+  params: [e]
+  steps:
+    - check:
+        switch:
+          - condition: ${"code" in e and e.code == 429}
+            return: true
+    - other:
+        return: false

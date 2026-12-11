@@ -1,9 +1,8 @@
 # Project status
 
-Status: updated 2026-12-11T13:45-03:00. **v0.2.0 integrated into `main`, published on GitHub
-(public repository, tag and technical release, offline CI green; G-00 complete). v0.3.0 offline in
-progress on a local branch.** Nothing deployed; no GCP project created by this repository; no
-authenticated GCP call; **GCP spend USD 0.00**. No claim of real cloud validation.
+Status: updated 2026-12-11T14:05-03:00. **v0.2.0 published (tag, release). v0.3.0 offline in
+progress on draft PR #1 (A-06).** Nothing deployed; no authenticated GCP call; **GCP spend USD
+0.00**. No claim of real cloud validation.
 
 - Decisions recorded (docs/05-approvals.md §3): baseline v3.10.0 `659ffa0` (Q-01); region
   us-central1 (Q-02); **no organization** (Q-03); serverless hybrid architecture, conditional on
@@ -18,6 +17,8 @@ authenticated GCP call; **GCP spend USD 0.00**. No claim of real cloud validatio
   batches), doc 06 (shutdown timing; the 6 h cap does not cover combined C1 failures, 5 h
   recommended for C1).
 - Mandatory spikes S-01..S-03: doc 19 (offline parts in v0.3.0; GCP parts need gates).
-- v0.3.0 offline: 0.3-08 (hash locks; advisories in Checkov's dependencies recorded as SD-02),
-  0.3-09 (doc 21), 0.3-10 (Firestore lease store, 30 tests), 0.3-11 (doc 22), 0.3-12 (effort
-  format test) done. Next: 0.3-01…0.3-07.
+- v0.3.0 offline (doc 04): done 0.3-01, 0.3-08…0.3-12; partial 0.3-04 (slot drill), 0.3-07
+  (workflow harness); pending 0.3-02, 0.3-03, 0.3-05, 0.3-06. Third-brief findings fixed: lease
+  history purge, watchdog overlap and batch abort, invalid workflow YAML, double-start retry.
+- Open for the owner: C1 cap 4.5 h proposal (doc 06), ADR 0013 after the G-08 spike (doc 24),
+  SD-02 (doc 25).

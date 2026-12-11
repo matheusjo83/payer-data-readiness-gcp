@@ -43,8 +43,19 @@ and auth fidelity to check]). GCP status: GCP PENDING AUTHORIZATION. Fallback or
 | GCP-specific adapters | list every difference | each one in the reuse ledger or the adapter list |
 
 The CDC semantics of upstream are preserved: the spike measures, it does not redesign.
-Offline status: **NOT STARTED** (v0.3.0, 0.3-04: PostgreSQL 16 + wal2json container with a
-non-superuser role). GCP status: GCP PENDING AUTHORIZATION.
+Offline status (0.3-04, 2026-12-11, `tools/spikes/s02_slot_drill.sh`, evidence
+`docs/evidence/v0.3.0/s02-slot-drill.json`, level L — local container, not Cloud SQL): upstream's own
+legacy image (PostgreSQL 16.16, wal2json 2.7-2.pgdg13+1) with upstream's server settings; a role
+`LOGIN REPLICATION NOSUPERUSER` **creates, peeks (upstream's wal2json options: 10 records
+B,I,I,C,B,U,C,B,D,C), advances and drops** a slot; negative control without REPLICATION is refused.
+Findings: (1) the image refuses wal2json unless `output_plugin_libraries` allowlists it (upstream
+sets it; Cloud SQL's equivalent is unknown [H]); (2) upstream's WAL-retention drill
+(`scripts/slot_drill.py`) needs `pg_switch_wal` and `CHECKPOINT`: denied to the role, but delegable
+in PostgreSQL 16 (`GRANT EXECUTE ON FUNCTION pg_switch_wal()`, predefined role `pg_checkpoint`),
+both verified locally; whether Cloud SQL lets `cloudsqlsuperuser` grant them is [H]. Not yet done
+offline: initial load, incremental capture with upstream `cdc-check`, interruption recovery,
+abandoned-slot growth (need the full upstream stack: 0.3-03). GCP status: GCP PENDING
+AUTHORIZATION.
 
 ## S-03 — Cloud Run
 

@@ -1,0 +1,22 @@
+{
+ "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+ "wal2json_package": "2.7-2.pgdg13+1",
+ "role": "pdr_cdc LOGIN REPLICATION NOSUPERUSER",
+ "steps": {
+  "is_superuser": "off",
+  "create": "true",
+  "peek_changes": "10",
+  "peek_actions": "B,I,I,C,B,U,C,B,D,C",
+  "advance": "true",
+  "after_advance_pending": "0",
+  "slot_status": "reserved,true",
+  "slots_left": "0",
+  "control_without_replication": "permission denied to use replication slots",
+  "switch_wal_with_grant": "true",
+  "checkpoint_with_pg_checkpoint": "ok"
+ },
+ "errors": [
+  "permission denied for function pg_switch_wal",
+  "permission denied to execute CHECKPOINT command"
+ ]
+}
