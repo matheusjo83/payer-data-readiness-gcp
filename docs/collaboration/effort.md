@@ -32,7 +32,11 @@ Times are local (UTC-03:00).
 | 2026-12-11 | C1 local benchmark, median of 3 runs (768.9, 760.7, 777.0; doc 06) | 768.9 s | harness monotonic clock |
 | 2026-12-11 | Python environment for the benchmark (pip install of upstream requirements) | 34.7 s | `/usr/bin/time` |
 | 2026-12-11 | Synthea jar download (pre-staging) | 29.2 s | `/usr/bin/time` |
-| — | Provisioning | none (no GCP activity) | — |
+| 2026-12-11 | `python3 -m unittest discover -s tests` (302 tests) | 7.8 s | unittest summary |
+| 2026-12-11 | **G-08 provisioning** (project creation → inventory complete; budget +18 s) | 221 s | journal timestamps (UTC) |
+| 2026-12-11 | **G-08 case battery** (35 results, 597 API calls) | 633 s | `cases-202715.json` |
+| 2026-12-11 | **G-08 cleanup** (SAs, roles, database, objects, bucket, budget, project delete request) | 75 s | `cleanup.log` |
+| 2026-12-11 | G-08 resources active (project create → delete requested; 15 % of the 2 h allowed) | 1108 s | `timeline.json` |
 
 ## Components: reused versus GCP-specific
 

@@ -39,6 +39,65 @@ Fallback order if S2 fails: S3 (gcsfuse); an HMAC key is **not authorized** (Q-0
 
 No compatibility with real Cloud Storage is claimed from this probe.
 
+### S-01 token expiry: fifth-brief evaluation (A-08 §5), offline
+
+Treated as a priority risk. New probe `tools/spikes/s01_token_rotation.py` (evidence
+`docs/evidence/v0.3.0/s01-token-rotation.json`) runs DuckDB 1.5.6 + DuckLake (upstream pins) against
+the local XML-API stand-in; a token "expires" when the stand-in stops accepting it (401). Level:
+**simulation**. Nothing ran against GCP; authenticated S-01 is not covered by the G-08 authorization
+and was not run.
+
+Probe results (measured locally):
+
+| Scenario | Observed |
+|---|---|
+| A. expired before a DuckLake insert | `HTTPException ... 401` on the data-file `PUT`; snapshots unchanged (2 → 2); catalog readable; after `CREATE OR REPLACE SECRET` with a new token the **same connection** inserted; counts exact (21 000 distinct) |
+| B. expired in the middle of a multipart write (3 M rows; parts accepted, completion `POST ?uploadId` refused) | statement failed ("multipart upload finalization: 401"); **no snapshot committed** (4 → 4), table empty; retry after replacing the secret succeeded; 3 000 000 rows, all distinct, one snapshot added; the uploaded parts of the failed upload stayed in the store (orphan parts) |
+| C. expired before a read | the read **succeeded from DuckDB's cache** without reaching the server: an expired token is not always noticed; failure on an uncached read is the A case on `GET` [H] |
+| Exposure | token values appeared in no error message and no client output (checked for each of 4 tokens) |
+
+Evaluation of the 15 points:
+
+| # | Point | Evaluation | Level |
+|---|---|---|---|
+| 1 | Temporary credential renewal | DuckDB never refreshes a `BEARER_TOKEN` secret. Renewal = `CREATE OR REPLACE SECRET` in the same connection; works between statements (A, B) | simulation |
+| 2 | Token from the workload identity | Cloud Run jobs get an access token from the metadata server (`/computeMetadata/v1/instance/service-accounts/default/token`, `expires_in` ≤ 3 600 s, refreshed by Google ahead of expiry [D]); no key, no HMAC. Not exercised | documentation |
+| 3 | Renewal between steps | each `pdr-step` invocation is a new process/task: reading a fresh token at step start is natural; a step's whole duration must stay within the token's **remaining** life, not 1 h | design |
+| 4 | Controlled DuckDB reconnection | not needed for renewal: replacing the secret suffices on the open connection (A, B). Reconnection only after a crash; the catalog survives (B) | simulation |
+| 5 | Updating secrets in memory | `CREATE OR REPLACE SECRET` is in-memory (no persistent secret); the token never written to disk by DuckDB [D for `CREATE SECRET` without `PERSISTENT`] | simulation + documentation |
+| 6 | Operations longer than 1 h | **one statement cannot be renewed mid-flight**: if a single statement outlives the token it fails (B). Upstream steps measured locally: longest 371 s (doc 06); real GCS durations unknown [P]. Splitting a step below 1 h does not cover a statement that starts with a nearly expired token: the wrapper must refresh when the remaining life is below a margin (e.g. 15 min) before each statement | simulation + design |
+| 7 | Expiry during read | fails with 401 on uncached data [H], or is masked by the cache (C) | simulation |
+| 8 | Expiry during write | fails the statement; nothing committed (A) | simulation |
+| 9 | Expiry during commit | the multipart completion is the data commit point: refused → no DuckLake snapshot (B). The catalog commit itself is a database transaction (Cloud SQL in the target), not authenticated with this token; a failure after the data files are complete but before the catalog commit leaves orphan files, not a corrupt table [H, DuckLake design] | simulation + hypothesis |
+| 10 | Transactional recovery | the failed statement rolled back in the catalog; retry produced exact data (B) | simulation |
+| 11 | Idempotency | a retried **statement** is idempotent only if the statement is (an `INSERT` retried after a failure seen by the client but committed by the server would duplicate) — upstream steps are re-runnable by design (`pdr-step` claims make a duplicate execution exit 4; doc 10 §2.2) | design |
+| 12 | Concurrency | tokens are per process; concurrent steps each hold their own. DuckLake commit conflicts are upstream's behaviour (recorded, not hidden). Not exercised under expiry | hypothesis |
+| 13 | DuckLake catalog integrity | intact in A and B (snapshots, counts, distinct ids); orphan parts/files possible — need `ducklake_cleanup_old_files` / a lifecycle rule aborting incomplete multipart uploads (GCS XML multipart uploads are billed until aborted [D]) | simulation |
+| 14 | Safe retries | retry the **statement** after replacing the secret, only on 401/403 classes; never blind retries of non-idempotent upstream steps (rerun the step through `pdr-step`) | design |
+| 15 | No token in logs | not in error text or output (measured); the wrapper must never log the secret SQL; Cloud Logging captures stdout/stderr, so DuckDB query logging must stay off for the `CREATE SECRET` statement | simulation + design |
+
+**Cloud Run jobs lifecycle:** a task runs up to 24 h (timeout configurable [D]) and can read the
+metadata server at any time, so a fresh token per step is available. Two designs, neither
+implemented (upstream code unchanged):
+(a) **step-level**: `pdr-step` fetches a token, exports it, and the step creates its secret at start;
+fails for a single statement longer than the remaining token life;
+(b) **statement-level wrapper**: a DuckDB connection wrapper (in the adapter layer, not upstream)
+that refreshes the secret before each statement when the remaining life is below a margin; still
+fails for one statement longer than ~45 min.
+Alternative paths: gcsfuse (S3, Google's own token refresh; doc 21) — recommended fallback for
+long statements. HMAC keys not introduced (Q-06).
+
+**Real validation plan (separate, needs its own authorization; not under G-08):** in a temporary
+project as G-08, one bucket, one SA without keys, impersonated tokens with short
+`--lifetime` (e.g. 300 s, needs `iam.allowServiceAccountCredentialLifetimeExtension` only for
+longer, not for shorter [D]):
+(1) the bearer probe's 10 request shapes against real GCS (XML API, `list-type=2`, multipart);
+(2) A/B/C above with a real expiring token (token lifetime 5 min, statements over 5 min);
+(3) orphan multipart parts listed and aborted; lifecycle rule `AbortIncompleteMultipartUpload`;
+(4) audit logs: no token, statuses; (5) cost: a few hundred class A/B operations and < 1 GB-hour,
+estimate below USD 0.30 [E, to price at the time]. Cloud Run and Cloud SQL not needed for (1)–(4);
+the metadata-server path (point 2) needs Cloud Run (blocked, §17).
+
 ## S-02 — Cloud SQL and CDC
 
 | Question | Method | Pass criterion |

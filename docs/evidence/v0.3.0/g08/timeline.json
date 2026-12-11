@@ -1,0 +1,38 @@
+{
+  "class": "measured (local clock, UTC)",
+  "t0_watcher_started": "2026-12-11T20:21:42Z",
+  "project_created": "2026-12-11T20:21:52Z",
+  "provisioned": "2026-12-11T20:25:33Z",
+  "budget_created": "2026-12-11T20:25:51Z",
+  "cases_started": "2026-12-11T20:26:45Z (smoke) / 20:27:15Z (battery)",
+  "cases_finished": "2026-12-11T20:37:48Z",
+  "audit_read": "2026-12-11T20:38:29Z",
+  "cleanup_intent": "2026-12-11T20:39:02Z",
+  "cleanup_started": "2026-12-11T20:39:14Z",
+  "service_accounts_deleted": "2026-12-11T20:39:17Z",
+  "custom_roles_deleted": "2026-12-11T20:39:42Z",
+  "firestore_deleted": "2026-12-11T20:39:45Z",
+  "bucket_and_objects_deleted": "2026-12-11T20:39:48Z..20:40:01Z (bucket 404 afterwards)",
+  "budget_deleted": "2026-12-11T20:40:16Z",
+  "project_delete_requested": "2026-12-11T20:40:20Z",
+  "cleanup_finished": "2026-12-11T20:40:29Z",
+  "verified": "2026-12-11T20:41:09Z: project DELETE_REQUESTED, billingEnabled false, bucket 404",
+  "credentials_revoked": "2026-12-11T20:4xZ (gcloud auth revoke --all)",
+  "watcher_exited": "2026-12-11T20:40:43Z",
+  "durations_s": {
+    "provisioning": 221,
+    "provisioning_incl_budget": 239,
+    "cases_battery": 633,
+    "cleanup": 75,
+    "resources_active_project_create_to_delete_request": 1108
+  },
+  "limits": {
+    "planned_max_active_s": 7200,
+    "used_fraction": 0.154
+  },
+  "config_failures_during_provisioning": [
+    "unconditional bucket binding needs --condition=None when the policy has conditions (fixed, resumed)",
+    "audit config: firestore.googleapis.com refused; Firestore audit logs are datastore.googleapis.com (fixed)",
+    "budget in USD refused: the billing account currency is BRL; created as BRL 12.00"
+  ]
+}

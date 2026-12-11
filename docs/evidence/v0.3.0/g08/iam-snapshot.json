@@ -1,0 +1,215 @@
+{
+  "bucket": {
+    "policy_yaml": "bindings:\n- members:\n  - serviceAccount:<auditor-sa>\n  role: projects/<spike-project>/roles/pdrG08AuditorGcs\n- condition:\n    expression: resource.name.startsWith(\"projects/_/buckets/<spike-bucket>/objects/lease-genesis/\")\n    title: lease-genesis-prefix\n  members:\n  - serviceAccount:<holder-sa>\n  role: projects/<spike-project>/roles/pdrG08Genesis\n- condition:\n    expression: resource.name.startsWith(\"projects/_/buckets/<spike-bucket>/objects/leases/\")\n    title: leases-prefix\n  members:\n  - serviceAccount:<holder-sa>\n  role: projects/<spike-project>/roles/pdrG08Holder\n- members:\n  - serviceAccount:<holder-sa>\n  role: projects/<spike-project>/roles/pdrG08Lister\n- members:\n  - projectEditor:<spike-project>\n  - projectOwner:<spike-project>\n  role: roles/storage.legacyBucketOwner\n- members:\n  - projectViewer:<spike-project>\n  role: roles/storage.legacyBucketReader\n- members:\n  - projectEditor:<spike-project>\n  - projectOwner:<spike-project>\n  role: roles/storage.legacyObjectOwner\n- members:\n  - projectViewer:<spike-project>\n  role: roles/storage.legacyObjectReader\netag: CAY=\nkind: storage#policy\nresourceId: projects/_/buckets/<spike-bucket>\nversion: 3\n",
+    "source": "gcloud journal: output of the last bucket add-iam-policy-binding (20:24-20:25Z); the snapshot's own bucket read was lost to a script defect (a duplicate dict key set it to null), fixed after the run"
+  },
+  "bucket_config": {
+    "creation_time": "2026-12-11T20:22:10+0000",
+    "default_storage_class": "STANDARD",
+    "generation": 1797020530598063164,
+    "lifecycle_config": {
+      "rule": [
+        {
+          "action": {
+            "type": "Delete"
+          },
+          "condition": {
+            "daysSinceNoncurrentTime": 30,
+            "numNewerVersions": 20
+          }
+        }
+      ]
+    },
+    "location": "US-CENTRAL1",
+    "location_type": "region",
+    "metageneration": 6,
+    "name": "<spike-bucket>",
+    "public_access_prevention": "enforced",
+    "soft_delete_policy": {
+      "effectiveTime": "2026-12-11T20:22:10.803000+00:00",
+      "retentionDurationSeconds": "604800"
+    },
+    "storage_url": "gs://<spike-bucket>/",
+    "uniform_bucket_level_access": true,
+    "update_time": "2026-12-11T20:25:10+0000",
+    "versioning_enabled": true
+  },
+  "database": {
+    "appEngineIntegrationMode": "DISABLED",
+    "concurrencyMode": "PESSIMISTIC",
+    "createTime": "2026-12-11T20:22:19.883938Z",
+    "databaseEdition": "STANDARD",
+    "deleteProtectionState": "DELETE_PROTECTION_DISABLED",
+    "earliestVersionTime": "2026-12-11T20:22:19.883938Z",
+    "etag": "IKTwyJSYzJgDMPPHxJqXzJgD",
+    "freeTier": true,
+    "locationId": "us-central1",
+    "name": "projects/<spike-project>/databases/pdr-g08-leases",
+    "pointInTimeRecoveryEnablement": "POINT_IN_TIME_RECOVERY_DISABLED",
+    "realtimeUpdatesMode": "REALTIME_UPDATES_MODE_ENABLED",
+    "type": "FIRESTORE_NATIVE",
+    "uid": "cedf49d6-6e9b-490a-b0ff-5d1241d06b43",
+    "updateTime": "2026-12-11T20:22:19.883938Z",
+    "versionRetentionPeriod": "3600s"
+  },
+  "keys": {
+    "auditor": [],
+    "holder": []
+  },
+  "project": {
+    "auditConfigs": [
+      {
+        "auditLogConfigs": [
+          {
+            "logType": "DATA_READ"
+          },
+          {
+            "logType": "DATA_WRITE"
+          }
+        ],
+        "service": "storage.googleapis.com"
+      },
+      {
+        "auditLogConfigs": [
+          {
+            "logType": "DATA_READ"
+          },
+          {
+            "logType": "DATA_WRITE"
+          }
+        ],
+        "service": "datastore.googleapis.com"
+      }
+    ],
+    "bindings": [
+      {
+        "condition": {
+          "expression": "resource.name.startsWith(\"projects/<spike-project>/databases/pdr-g08-leases\")",
+          "title": "g08-database"
+        },
+        "members": [
+          "serviceAccount:<auditor-sa>"
+        ],
+        "role": "projects/<spike-project>/roles/pdrG08AuditorFs"
+      },
+      {
+        "condition": {
+          "expression": "resource.name.startsWith(\"projects/<spike-project>/databases/pdr-g08-leases\")",
+          "title": "g08-database"
+        },
+        "members": [
+          "serviceAccount:<holder-sa>"
+        ],
+        "role": "projects/<spike-project>/roles/pdrG08FsHolder"
+      },
+      {
+        "members": [
+          "serviceAccount:service-<spike-project-number>@firebase-rules.iam.gserviceaccount.com"
+        ],
+        "role": "roles/firebaserules.system"
+      },
+      {
+        "members": [
+          "serviceAccount:service-<spike-project-number>@gcp-sa-firestore.iam.gserviceaccount.com"
+        ],
+        "role": "roles/firestore.serviceAgent"
+      },
+      {
+        "members": [
+          "user:<owner-account>"
+        ],
+        "role": "roles/owner"
+      }
+    ],
+    "version": 3
+  },
+  "roles": {
+    "pdrG08AuditorFs": {
+      "etag": "BwZiYXkGDDI=",
+      "includedPermissions": [
+        "datastore.entities.get",
+        "datastore.entities.list"
+      ],
+      "name": "projects/<spike-project>/roles/pdrG08AuditorFs",
+      "stage": "GA",
+      "title": "pdrG08AuditorFs (g08 spike)"
+    },
+    "pdrG08AuditorGcs": {
+      "etag": "BwZiYXcqC_Q=",
+      "includedPermissions": [
+        "storage.objects.get",
+        "storage.objects.list"
+      ],
+      "name": "projects/<spike-project>/roles/pdrG08AuditorGcs",
+      "stage": "GA",
+      "title": "pdrG08AuditorGcs (g08 spike)"
+    },
+    "pdrG08FsHolder": {
+      "etag": "BwZiYXgYXAk=",
+      "includedPermissions": [
+        "datastore.entities.create",
+        "datastore.entities.get",
+        "datastore.entities.update"
+      ],
+      "name": "projects/<spike-project>/roles/pdrG08FsHolder",
+      "stage": "GA",
+      "title": "pdrG08FsHolder (g08 spike)"
+    },
+    "pdrG08Genesis": {
+      "etag": "BwZiYXVEkYc=",
+      "includedPermissions": [
+        "storage.objects.create",
+        "storage.objects.get"
+      ],
+      "name": "projects/<spike-project>/roles/pdrG08Genesis",
+      "stage": "GA",
+      "title": "pdrG08Genesis (g08 spike)"
+    },
+    "pdrG08Holder": {
+      "etag": "BwZiYXRPOgM=",
+      "includedPermissions": [
+        "storage.objects.create",
+        "storage.objects.delete",
+        "storage.objects.get"
+      ],
+      "name": "projects/<spike-project>/roles/pdrG08Holder",
+      "stage": "GA",
+      "title": "pdrG08Holder (g08 spike)"
+    },
+    "pdrG08Lister": {
+      "etag": "BwZiYXZBmh0=",
+      "includedPermissions": [
+        "storage.objects.list"
+      ],
+      "name": "projects/<spike-project>/roles/pdrG08Lister",
+      "stage": "GA",
+      "title": "pdrG08Lister (g08 spike)"
+    }
+  },
+  "service_account_policies": {
+    "auditor": {
+      "bindings": [
+        {
+          "members": [
+            "user:<owner-account>"
+          ],
+          "role": "roles/iam.serviceAccountTokenCreator"
+        }
+      ],
+      "etag": "BwZiYX29fxQ=",
+      "version": 1
+    },
+    "holder": {
+      "bindings": [
+        {
+          "members": [
+            "user:<owner-account>"
+          ],
+          "role": "roles/iam.serviceAccountTokenCreator"
+        }
+      ],
+      "etag": "BwZiYX2UyZM=",
+      "version": 1
+    }
+  }
+}

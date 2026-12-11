@@ -235,3 +235,71 @@ inventory), `tools/g08/cleanup.sh` (independent cleanup, project id only), `tool
 Gates G-05, G-06, G-07, G-09 and G-10 are **not prerequisites** of this spike (§8.1): it has no
 bootstrap root, no remote state, no WIF and no Terraform against GCP; the exception does not
 apply to any later campaign (A-08).
+
+## 10. Run report (A-08, 2026-12-11) — **executed; resources deleted**
+
+Class A for everything in this section unless marked. Evidence: `docs/evidence/v0.3.0/g08/`
+(`preflight.json`, `inventory-{after-provision,before-cleanup,after-cleanup}.json`,
+`iam-snapshot.json`, `cases-202645.json` (smoke), `cases-202715.json` (battery),
+`requests-*.jsonl`, `audit-summary.json`, `gcloud-journal.jsonl`, `cleanup.log`,
+`deadline-watcher.log`, `timeline.json`), all redacted (project, bucket, accounts, billing
+account, project numbers, the existing project's id).
+
+**Identities (sanitized):** the owner's user account `<owner-account>` (create, the simulated loss of
+case 12, cleanup); `<holder-sa>` and `<auditor-sa>` by impersonation (short-lived tokens, never
+written); no keys (`keys list --managed-by=user` empty for both).
+
+**Resources actually created:** exactly the inventory of §9 point 9: 1 project (label
+`pdr-spike=g08`, no parent), billing link, budget BRL 12.00 (see below), APIs `billingbudgets`,
+`cloudbilling`, `storage`, `firestore`, `iam`, `iamcredentials`, `logging` (+ Google's automatic
+dependencies, in the inventory), 1 bucket (versioning, soft delete 7 d, lifecycle 30 d/20 newer,
+uniform access, public access prevention), 1 named Firestore database `pdr-g08-leases`
+(us-central1, delete protection disabled), 2 service accounts, 6 custom roles, 4 bucket bindings,
+2 conditional project bindings, 2 impersonation bindings, Data Access audit configuration.
+
+**Configuration failures during provisioning (not service limitations), fixed and resumed:**
+(1) an unconditional bucket binding on a policy with conditions needs `--condition=None`;
+(2) the audit configuration refuses `firestore.googleapis.com` (Firestore's audit service is
+`datastore.googleapis.com`); (3) the budget in USD was refused: **the billing account's currency is
+BRL**; created as BRL 12.00 (≈ USD 2 [H: exchange rate not read]).
+
+**Times (measured):** project created 20:21:52Z; provisioned 20:25:33Z (221 s; 239 s with the
+budget); case battery 20:27:15–20:37:48Z (633 s); audit read 20:38:29Z; cleanup 20:39:14–20:40:29Z
+(75 s); project `DELETE_REQUESTED` 20:40:20Z; verification 20:41:09Z. Resources active ≈ 18.5 min
+of the 2 h allowed (15 %). The independent watcher (`deadline.sh`) ran from 20:21:42Z and exited
+when the cleanup marker appeared (20:40:43Z); credentials revoked after verification.
+
+**Cases (doc 24 §4, plus the fifth brief's):**
+
+| # | Store | Identity | Expected | Observed | Codes | Class. |
+|---|---|---|---|---|---|---|
+| 1 ×3 | GCS, Firestore | holder | offline outcomes | acquire g1, renew, intent, release, acquire after release g2, adopt held | 200, 404 | pass |
+| 1b | both | holder | takeover only after expiry + proof; old process lost; ambiguous writes adopted | before expiry `LeaseBusy`; after expiry + runtime bound takeover; resumed holder `LeaseLost`; lost create/renew responses → `LeaseUnavailable` then adopted | 412 / 400 | pass |
+| 2 ×3 | both | holder ×8 | one winner | 1 won, 7 `LeaseBusy` every round | GCS 412; FS 409 | pass |
+| 3 ×3 | both | holder | refused | GCS 412 (stale, create-over-existing, missing); FS 400 stale, 409 existing, **400** missing (hypothesis 404) | | pass |
+| 3b | Firestore | holder | transaction refused on conflict | `beginTransaction` **403** (role lacks the permission; not added) | 403 | recorded |
+| 4 ×3 | both | holder | GCS 204 + history judged; FS 403 | GCS 204, other acquirer `LeaseBusy`, legitimate holder `LeaseLost`; FS 403, holder unaffected | | pass |
+| 5 | GCS | holder | purge allowed, fail closed | noncurrent deletes 204; 3 soft-deleted visible; acquisition `LeaseMissing` (soft-deleted content read 400) | 204, 400 | pass (fail closed) |
+| 6 | GCS | holder, auditor | record | soft-deleted metadata 200; content 400 (both identities); holder restore 403 | | recorded |
+| 7 | both | holder | lose the lease; GCS numbering continues; FS pair increases | GCS g3 > g2; FS g2 = g2 with the pair increasing | | pass |
+| 8 | both | holder | 403 everywhere | soft delete, lifecycle, versioning, bucket IAM, bucket delete, database patch, database delete, project IAM read: all 403 | 403 | pass |
+| 9 | both | holder | 403 outside scope | create/read/delete outside `leases/` 403; **list 200** (bucket-level); FS list 403; `(default)` 404 | | pass (list gap recorded) |
+| 10 | both | auditor (logs read by the owner) | events visible | 604 holder entries with principal and status (denials code 7 included) | | pass |
+| 11 | both | holder | record latency | GCS p50 512 / p95 1 300 ms; FS p50 1 277 / p95 1 383 ms | | recorded |
+| 12 | both | holder; owner | delete 403; recreation refused | GCS delete/overwrite 403, after owner purge `LeaseMissing`; FS delete 403, **overwrite 200**, after owner deletion `LeaseMissing` | | pass |
+
+**Differences from the mocks and documentation (hypotheses revised, evidence kept):**
+soft-deleted object content is not readable (the GCS history read after a purge fails: fail closed
+instead of judged); Firestore `updateTime` precondition on a missing document returns 400, not 404;
+Firestore holders can overwrite the genesis marker; Firestore transactions need a permission
+beyond create/update/get; GCS listing cannot be confined to a prefix; Firestore's audit service
+name; budgets must use the billing account's currency.
+
+**Final state:** project `DELETE_REQUESTED` (recoverable 30 days [D], then removed by Google),
+`billingEnabled: false`, bucket 404, budget deleted, service accounts and roles deleted before the
+project; the owner's existing project listed `ACTIVE`, never named by any command. No residual
+resource visible; soft-deleted objects of a deleted bucket and project: billing effect [H]
+(priced in the failure case). **Cost: pending reconciliation** (billing data delay; BRL account);
+usage was ≈ 600 API calls and a few MB of audit logs, estimated in the cents [E]; the ledger keeps
+the envelope (USD 1.67) as authorized, not spent. No new GCP provisioning until a specific
+authorization (A-08).

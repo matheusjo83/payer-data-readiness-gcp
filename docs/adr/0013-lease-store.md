@@ -1,6 +1,6 @@
 # ADR 0013: Lease store — GCS kept, Firestore evaluated
 
-Status: proposed, 2026-12-11 (owner's second approval brief §2); kept proposed by A-06 (third brief §3) and A-07 (fourth brief §4). Decision after the G-08 spike (plan: doc 24) produces real evidence, before C1.
+Status: proposed, 2026-12-11 (owner's second approval brief §2); kept proposed by A-06, A-07 and A-08 (fifth brief §3). **G-08 spike run 2026-12-11 (doc 24 §10): recommendation below, for the owner's decision; no migration done.**
 
 ## Context
 
@@ -59,7 +59,46 @@ hypothesis). No choice is made before the G-08 spike.
 | Operational complexity | one service already needed (state bucket) | one more service, database lifecycle, location immutable | documentation |
 | Dependencies | none added | Firestore API in the control project | documentation |
 | Cost | class A/B operations (G-08 estimate) | document operations (confirmed prices, us-central1) | estimate |
-| Authenticated spike results | pending | pending | G-08 |
+| Authenticated spike results | **measured, G-08 (below)** | **measured, G-08 (below)** | G-08 2026-12-11 |
+
+## G-08 results (authenticated, 2026-12-11, A-08; evidence `docs/evidence/v0.3.0/g08/`)
+
+Class **A** (real API, temporary spike project, synthetic data). 35 case results, 597 API calls.
+
+| Criterion | GCS (measured) | Firestore (measured) |
+|---|---|---|
+| Exclusivity | 8 concurrent acquirers × 3 rounds: 1 winner, 7 `LeaseBusy`; failed preconditions **412** (stale, create-over-existing, missing object) | same outcome; **409** create-over-existing, **400 FAILED_PRECONDITION** stale `updateTime` and `updateTime` on a missing document (hypothesis said 404 for the last: contradicted, mapping still correct) |
+| Holder deletes the live lease | **204 allowed**; another acquirer judged it from the noncurrent version (`LeaseBusy`); the legitimate holder's next renew → `LeaseLost` (a holder can force a peer to stop) | **403 denied**; the legitimate holder renewed normally |
+| Purge of history | noncurrent deletes 204; soft-deleted objects visible as **metadata (200) but their content is unreadable (`alt=media&softDeleted=true` → 400)**: the store's history read fails, acquisition → `LeaseMissing` (fail closed, break-glass). The mock assumed readable soft-deleted content: **contradicted**; holder restore of a soft-deleted generation → 403 | n/a (no versions; delete denied) |
+| Write-back of an old state | holder lost the lease (`LeaseLost`); numbering continued (3 > 2) | holder lost the lease; lease generation **repeated** (2 = 2); the (generation, `updateTime`) pair increased: the fencing pair is required and works |
+| Genesis marker | holder: read 200, delete **403**, overwrite **403** | holder: read 200, delete **403**, overwrite **200** (update permission is database-wide: the marker can be rewritten, not removed) |
+| Protections | soft delete, lifecycle, versioning, bucket IAM, bucket delete: **403** | database delete-protection patch and database delete: **403** |
+| Least privilege | object-name conditions enforced for create/get/delete (403 outside `leases/`); **list is bucket-wide** (200 outside the prefix; testIamPermissions shows only `storage.objects.list` unconditional) | database-level condition; list denied (403 without the permission); `beginTransaction` **403** with this role (transactions would need more permissions; not granted); write to `(default)` → 404 (database absent: says nothing about the condition) |
+| Ambiguous responses, old process resuming, takeover with runtime proof | all as offline (`LeaseUnavailable` then adoption of its own write; `LeaseLost` for the resumed process; `LeaseBusy` before expiry) | same |
+| Audit (case 10) | every data access and denial logged with principal and status code (Data Access + Admin Activity) | same (service `datastore`/`firestore`; audit config must name `datastore.googleapis.com`) |
+| Conditional-write latency (holder, from this workstation) | p50 512 ms, p95 1 300 ms (94 writes) | p50 1 277 ms, p95 1 383 ms (95 writes) |
+| Cost | operations in the cents [E]; billed amount pending (BRL account) | same; named database, no free quota assumed |
+
+## Recommendation (for the owner's decision; not applied)
+
+**Firestore, with additional controls**, over GCS:
+
+1. It is the only store where a lease identity **cannot delete** the lease (403), so a compromised
+   or faulty holder cannot stop a peer or force the break-glass path; on GCS it can (204), and a
+   purge drives every later acquisition to `LeaseMissing` because soft-deleted content is not
+   readable.
+2. Required controls: the (generation, `updateTime`) fencing pair (implemented, now shown real);
+   no transactions (none needed; keeps the role at create/update/get); the genesis marker
+   overwrite residual handled either by accepting it (the lease itself cannot be deleted by
+   holders, so the marker only matters after an owner-level deletion) or by keeping the marker in
+   a GCS create-only prefix (403 on overwrite and delete, measured) — option to decide.
+3. Costs: one more API and a named database in the control project (location immutable, removal
+   at the definitive shutdown, 0.8-08); latency ≈ 1.3 s per write is acceptable for a lease
+   (TTL minutes).
+
+Alternative if the owner prefers no new service: **GCS with complementary investigation** — store
+the lease fields as object **custom metadata** so a purged history can still be judged from
+soft-deleted metadata (readable, 200), and accept the delete-to-stop-a-peer residual. Not tested.
 
 ## Consequences
 

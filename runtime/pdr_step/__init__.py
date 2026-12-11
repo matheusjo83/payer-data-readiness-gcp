@@ -4,7 +4,8 @@
 writes `results/<step>.json`. Exit codes: 0 the step succeeded; 1 the step ran and failed; 2 the
 step was refused (unknown step, a `docker` call the backend cannot map); 3 contract error
 (configuration missing); 4 duplicate (another execution holds this intent's claim, nothing was
-run; `pdr_step.claim`). A refusal is never a silent skip.
+run; `pdr_step.claim`); 5 past cut-off (`PDR_STOP_NEW_AFTER`, the campaign cap's T1, reached or
+unreadable: nothing was run, lease or not). A refusal is never a silent skip.
 
 The `docker` shim (`pdr_step.shim`) is placed first on PATH inside the image: upstream's few
 `docker` calls are mapped by a backend (local: the real docker; Cloud Run: the Admin API) or refused

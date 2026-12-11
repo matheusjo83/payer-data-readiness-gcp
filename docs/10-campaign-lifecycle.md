@@ -102,6 +102,7 @@ at the application level is the **step claim** (`runtime/pdr_step/claim.py`, off
 | Completion state | the winner writes `succeeded`/`failed`/`refused` into the claim, conditional on its own generation |
 | Interrupted execution | a claim left `running` is never taken over: a later execution exits `duplicate` with `needs_reconciliation` (no automatic re-run, A-07) |
 | Side effects and partial completion | upstream steps are not transactional; an execution that dies after its effects and before recording the outcome leaves `running` → reconciliation inspects the data (upstream's own checks: `cdc-reconcile`, API checks) |
+| Cap reached (T1, doc 06) | `PDR_STOP_NEW_AFTER` (UTC, set by the workflow to cap − 0.5 h): after it no step starts, exit **5 (past cut-off)**, whether or not the campaign holds its lease; an unreadable value refuses too (fifth brief §4) |
 | Two executions starting simultaneously | tested: two threads, one runs (`make` called once), the other exits 4 (`tests/test_pdr_step.py`); over the lease store protocol as well |
 
 Limits: the claim prevents duplicates only among executions sharing the claim store and the intent

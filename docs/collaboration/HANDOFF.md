@@ -1,7 +1,9 @@
 # Handoff
 
-Last verified state: 2026-12-11T15:30-03:00 (Claude Code, Opus 5.5) — fourth brief (A-07): v0.3.0
-offline in progress on draft PR #1.
+Last verified state: 2026-12-11T18:10-03:00 (Claude Code, Opus 5.5) — fifth brief (A-08): G-08
+lease spike **run and cleaned up** (temporary project in `DELETE_REQUESTED`, billing unlinked,
+credentials of the isolated gcloud configuration revoked); v0.3.0 offline continues on draft PR #1.
+**No GCP provisioning until a specific new authorization.**
 
 ## Where things are
 
@@ -12,14 +14,20 @@ offline in progress on draft PR #1.
   scan) pending; 0.3-02, 0.3-04, 0.3-05 partial (their GCP-dependent parts cannot be done offline).
 - v0.3.0 status per item: doc 04 (done 0.3-01, 0.3-03, 0.3-07, 0.3-08…0.3-12; partial 0.3-02,
   0.3-04, 0.3-05; pending 0.3-06).
-- Open for the owner: C1 cap 4h30 (candidate profile; no duration margin, doc 06), ADR 0013 (after
-  G-08), G-08 request (doc 24 §8: dedicated spike project recommended, envelope USD 1.67), SD-02
-  (exposure reduction, doc 25), Actions settings recommendations (doc 25).
+- Open for the owner: ADR 0013 decision (recommendation: Firestore with controls; doc 24 §10),
+  C1 cap 4h30 (candidate; triple-fault path 5.25 > 5.00, doc 06), SD-02 (doc 25), G-08 cost
+  reconciliation, the S-01 real-validation plan (doc 19; separate authorization).
 - Upstream read-only clone and the benchmark environment: only in a session scratch directory
   (never committed); recreate with `git clone --depth 1 --branch v3.10.0`, check the commit
   against `upstream.lock`. The benchmark uses compose project `pdrbench` only.
 
 ## Authorizations
+
+- A-08 (fifth brief): G-04/G-08 for the lease spike only — **used and closed** 2026-12-11
+  (doc 24 §10). The temporary project can be undeleted for 30 days [D]; nothing else to remove.
+  Pending: cost reconciliation (ledger entry `pending`; billing account in BRL) ≥ 24 h after.
+  Isolated gcloud config `~/.config/pdr-g08-gcloud` has no credentials; its journal and logs
+  stay local (redacted copies in `docs/evidence/v0.3.0/g08/`).
 
 - Granted: A-01…A-06; A-07 (fourth brief): 4h30 as a C1 candidate (5 h stays traceable, 6 h
   default), G-08 plan approved as a basis **without execution**, SD-02 accepted temporarily,

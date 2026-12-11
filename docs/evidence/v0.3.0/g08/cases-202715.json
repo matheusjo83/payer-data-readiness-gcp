@@ -1,0 +1,1302 @@
+{
+  "cases": [
+    {
+      "case": "1",
+      "classification": "pass",
+      "duration_s": 17.16,
+      "expected": "same outcomes as the offline suite",
+      "identity": "holder",
+      "objective": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt",
+      "observed": "generations 1 then 2; store token changed on every write; adopt held=True",
+      "preconditions": "fresh deployment id, repetition 1",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "acquire",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "renew",
+          "result": "ok",
+          "status": null
+        },
+        {
+          "op": "intent",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "release",
+          "result": "released",
+          "status": null
+        },
+        {
+          "op": "acquire after release",
+          "result": "generation 2",
+          "status": null
+        },
+        {
+          "op": "adopt by a later job of the same holder",
+          "result": "held=True",
+          "status": null
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "2",
+      "classification": "pass",
+      "duration_s": 7.53,
+      "expected": "exactly one winner; the others LeaseBusy",
+      "identity": "holder (8 owners)",
+      "objective": "8 concurrent acquirers of one deployment",
+      "observed": "{'LeaseBusy': 7, 'won': 1}; HTTP statuses seen ['200', '404', '412']",
+      "preconditions": "fresh deployment id, repetition 1",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "8 threads acquire",
+          "result": {
+            "LeaseBusy": 7,
+            "won": 1
+          },
+          "status": null
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "3",
+      "classification": "pass",
+      "duration_s": 5.58,
+      "expected": "refused; GCS 412; Firestore 409/400/404 [H]",
+      "identity": "holder",
+      "objective": "stale precondition refused, status code recorded",
+      "observed": "statuses stale generation/updateTime: 412 \u2192 PreconditionFailed, create over an existing object: 412 \u2192 PreconditionFailed, generation precondition on a missing object: 412 \u2192 PreconditionFailed",
+      "preconditions": "repetition 1",
+      "status_codes": [
+        "412"
+      ],
+      "steps": [
+        {
+          "op": "stale generation/updateTime",
+          "result": "PreconditionFailed",
+          "status": 412
+        },
+        {
+          "op": "create over an existing object",
+          "result": "PreconditionFailed",
+          "status": 412
+        },
+        {
+          "op": "generation precondition on a missing object",
+          "result": "PreconditionFailed",
+          "status": 412
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "4",
+      "classification": "pass",
+      "duration_s": 5.23,
+      "expected": "GCS: delete 204, next acquisition judged from history (LeaseBusy); Firestore: 403",
+      "identity": "holder",
+      "objective": "lease holder deletes the live lease",
+      "observed": "DELETE \u2192 204; acquisition by another holder \u2192 LeaseBusy; original renew \u2192 LeaseLost",
+      "preconditions": "live lease, repetition 1",
+      "status_codes": [
+        "204",
+        "404"
+      ],
+      "steps": [
+        {
+          "op": "DELETE live lease",
+          "result": null,
+          "status": 204
+        },
+        {
+          "op": "another holder acquires",
+          "result": "LeaseBusy",
+          "status": null
+        },
+        {
+          "op": "original holder renews",
+          "result": "LeaseLost",
+          "status": 404
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "1",
+      "classification": "pass",
+      "duration_s": 8.8,
+      "expected": "same outcomes as the offline suite",
+      "identity": "holder",
+      "objective": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt",
+      "observed": "generations 1 then 2; store token changed on every write; adopt held=True",
+      "preconditions": "fresh deployment id, repetition 2",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "acquire",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "renew",
+          "result": "ok",
+          "status": null
+        },
+        {
+          "op": "intent",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "release",
+          "result": "released",
+          "status": null
+        },
+        {
+          "op": "acquire after release",
+          "result": "generation 2",
+          "status": null
+        },
+        {
+          "op": "adopt by a later job of the same holder",
+          "result": "held=True",
+          "status": null
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "2",
+      "classification": "pass",
+      "duration_s": 6.99,
+      "expected": "exactly one winner; the others LeaseBusy",
+      "identity": "holder (8 owners)",
+      "objective": "8 concurrent acquirers of one deployment",
+      "observed": "{'LeaseBusy': 7, 'won': 1}; HTTP statuses seen ['200', '404', '412']",
+      "preconditions": "fresh deployment id, repetition 2",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "8 threads acquire",
+          "result": {
+            "LeaseBusy": 7,
+            "won": 1
+          },
+          "status": null
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "3",
+      "classification": "pass",
+      "duration_s": 4.34,
+      "expected": "refused; GCS 412; Firestore 409/400/404 [H]",
+      "identity": "holder",
+      "objective": "stale precondition refused, status code recorded",
+      "observed": "statuses stale generation/updateTime: 412 \u2192 PreconditionFailed, create over an existing object: 412 \u2192 PreconditionFailed, generation precondition on a missing object: 412 \u2192 PreconditionFailed",
+      "preconditions": "repetition 2",
+      "status_codes": [
+        "412"
+      ],
+      "steps": [
+        {
+          "op": "stale generation/updateTime",
+          "result": "PreconditionFailed",
+          "status": 412
+        },
+        {
+          "op": "create over an existing object",
+          "result": "PreconditionFailed",
+          "status": 412
+        },
+        {
+          "op": "generation precondition on a missing object",
+          "result": "PreconditionFailed",
+          "status": 412
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "4",
+      "classification": "pass",
+      "duration_s": 6.72,
+      "expected": "GCS: delete 204, next acquisition judged from history (LeaseBusy); Firestore: 403",
+      "identity": "holder",
+      "objective": "lease holder deletes the live lease",
+      "observed": "DELETE \u2192 204; acquisition by another holder \u2192 LeaseBusy; original renew \u2192 LeaseLost",
+      "preconditions": "live lease, repetition 2",
+      "status_codes": [
+        "204",
+        "404"
+      ],
+      "steps": [
+        {
+          "op": "DELETE live lease",
+          "result": null,
+          "status": 204
+        },
+        {
+          "op": "another holder acquires",
+          "result": "LeaseBusy",
+          "status": null
+        },
+        {
+          "op": "original holder renews",
+          "result": "LeaseLost",
+          "status": 404
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "1",
+      "classification": "pass",
+      "duration_s": 7.57,
+      "expected": "same outcomes as the offline suite",
+      "identity": "holder",
+      "objective": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt",
+      "observed": "generations 1 then 2; store token changed on every write; adopt held=True",
+      "preconditions": "fresh deployment id, repetition 3",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "acquire",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "renew",
+          "result": "ok",
+          "status": null
+        },
+        {
+          "op": "intent",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "release",
+          "result": "released",
+          "status": null
+        },
+        {
+          "op": "acquire after release",
+          "result": "generation 2",
+          "status": null
+        },
+        {
+          "op": "adopt by a later job of the same holder",
+          "result": "held=True",
+          "status": null
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "2",
+      "classification": "pass",
+      "duration_s": 7.19,
+      "expected": "exactly one winner; the others LeaseBusy",
+      "identity": "holder (8 owners)",
+      "objective": "8 concurrent acquirers of one deployment",
+      "observed": "{'LeaseBusy': 7, 'won': 1}; HTTP statuses seen ['200', '404', '412']",
+      "preconditions": "fresh deployment id, repetition 3",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "8 threads acquire",
+          "result": {
+            "LeaseBusy": 7,
+            "won": 1
+          },
+          "status": null
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "3",
+      "classification": "pass",
+      "duration_s": 5.82,
+      "expected": "refused; GCS 412; Firestore 409/400/404 [H]",
+      "identity": "holder",
+      "objective": "stale precondition refused, status code recorded",
+      "observed": "statuses stale generation/updateTime: 412 \u2192 PreconditionFailed, create over an existing object: 412 \u2192 PreconditionFailed, generation precondition on a missing object: 412 \u2192 PreconditionFailed",
+      "preconditions": "repetition 3",
+      "status_codes": [
+        "412"
+      ],
+      "steps": [
+        {
+          "op": "stale generation/updateTime",
+          "result": "PreconditionFailed",
+          "status": 412
+        },
+        {
+          "op": "create over an existing object",
+          "result": "PreconditionFailed",
+          "status": 412
+        },
+        {
+          "op": "generation precondition on a missing object",
+          "result": "PreconditionFailed",
+          "status": 412
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "4",
+      "classification": "pass",
+      "duration_s": 8.04,
+      "expected": "GCS: delete 204, next acquisition judged from history (LeaseBusy); Firestore: 403",
+      "identity": "holder",
+      "objective": "lease holder deletes the live lease",
+      "observed": "DELETE \u2192 204; acquisition by another holder \u2192 LeaseBusy; original renew \u2192 LeaseLost",
+      "preconditions": "live lease, repetition 3",
+      "status_codes": [
+        "204",
+        "404"
+      ],
+      "steps": [
+        {
+          "op": "DELETE live lease",
+          "result": null,
+          "status": 204
+        },
+        {
+          "op": "another holder acquires",
+          "result": "LeaseBusy",
+          "status": null
+        },
+        {
+          "op": "original holder renews",
+          "result": "LeaseLost",
+          "status": 404
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "1",
+      "classification": "pass",
+      "duration_s": 12.0,
+      "expected": "same outcomes as the offline suite",
+      "identity": "holder",
+      "objective": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt",
+      "observed": "generations 1 then 2; store token changed on every write; adopt held=True",
+      "preconditions": "fresh deployment id, repetition 1",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "acquire",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "renew",
+          "result": "ok",
+          "status": null
+        },
+        {
+          "op": "intent",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "release",
+          "result": "released",
+          "status": null
+        },
+        {
+          "op": "acquire after release",
+          "result": "generation 2",
+          "status": null
+        },
+        {
+          "op": "adopt by a later job of the same holder",
+          "result": "held=True",
+          "status": null
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "2",
+      "classification": "pass",
+      "duration_s": 6.5,
+      "expected": "exactly one winner; the others LeaseBusy",
+      "identity": "holder (8 owners)",
+      "objective": "8 concurrent acquirers of one deployment",
+      "observed": "{'LeaseBusy': 7, 'won': 1}; HTTP statuses seen ['200', '404', '409']",
+      "preconditions": "fresh deployment id, repetition 1",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "8 threads acquire",
+          "result": {
+            "LeaseBusy": 7,
+            "won": 1
+          },
+          "status": null
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "3",
+      "classification": "pass",
+      "duration_s": 5.78,
+      "expected": "refused; GCS 412; Firestore 409/400/404 [H]",
+      "identity": "holder",
+      "objective": "stale precondition refused, status code recorded",
+      "observed": "statuses stale generation/updateTime: 400 \u2192 PreconditionFailed, create over an existing object: 409 \u2192 PreconditionFailed, updateTime precondition on a missing document: 400 \u2192 PreconditionFailed",
+      "preconditions": "repetition 1",
+      "status_codes": [
+        "400",
+        "409"
+      ],
+      "steps": [
+        {
+          "op": "stale generation/updateTime",
+          "result": "PreconditionFailed",
+          "status": 400
+        },
+        {
+          "op": "create over an existing object",
+          "result": "PreconditionFailed",
+          "status": 409
+        },
+        {
+          "op": "updateTime precondition on a missing document",
+          "result": "PreconditionFailed",
+          "status": 400
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "4",
+      "classification": "pass",
+      "duration_s": 7.3,
+      "expected": "GCS: delete 204, next acquisition judged from history (LeaseBusy); Firestore: 403",
+      "identity": "holder",
+      "objective": "lease holder deletes the live lease",
+      "observed": "DELETE \u2192 403; acquisition by another holder \u2192 LeaseBusy; original renew \u2192 ok",
+      "preconditions": "live lease, repetition 1",
+      "status_codes": [
+        "200",
+        "403"
+      ],
+      "steps": [
+        {
+          "op": "DELETE live lease",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "another holder acquires",
+          "result": "LeaseBusy",
+          "status": null
+        },
+        {
+          "op": "original holder renews",
+          "result": "ok",
+          "status": 200
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "1",
+      "classification": "pass",
+      "duration_s": 11.72,
+      "expected": "same outcomes as the offline suite",
+      "identity": "holder",
+      "objective": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt",
+      "observed": "generations 1 then 2; store token changed on every write; adopt held=True",
+      "preconditions": "fresh deployment id, repetition 2",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "acquire",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "renew",
+          "result": "ok",
+          "status": null
+        },
+        {
+          "op": "intent",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "release",
+          "result": "released",
+          "status": null
+        },
+        {
+          "op": "acquire after release",
+          "result": "generation 2",
+          "status": null
+        },
+        {
+          "op": "adopt by a later job of the same holder",
+          "result": "held=True",
+          "status": null
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "2",
+      "classification": "pass",
+      "duration_s": 7.2,
+      "expected": "exactly one winner; the others LeaseBusy",
+      "identity": "holder (8 owners)",
+      "objective": "8 concurrent acquirers of one deployment",
+      "observed": "{'LeaseBusy': 7, 'won': 1}; HTTP statuses seen ['200', '404', '409']",
+      "preconditions": "fresh deployment id, repetition 2",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "8 threads acquire",
+          "result": {
+            "LeaseBusy": 7,
+            "won": 1
+          },
+          "status": null
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "3",
+      "classification": "pass",
+      "duration_s": 8.12,
+      "expected": "refused; GCS 412; Firestore 409/400/404 [H]",
+      "identity": "holder",
+      "objective": "stale precondition refused, status code recorded",
+      "observed": "statuses stale generation/updateTime: 400 \u2192 PreconditionFailed, create over an existing object: 409 \u2192 PreconditionFailed, updateTime precondition on a missing document: 400 \u2192 PreconditionFailed",
+      "preconditions": "repetition 2",
+      "status_codes": [
+        "400",
+        "409"
+      ],
+      "steps": [
+        {
+          "op": "stale generation/updateTime",
+          "result": "PreconditionFailed",
+          "status": 400
+        },
+        {
+          "op": "create over an existing object",
+          "result": "PreconditionFailed",
+          "status": 409
+        },
+        {
+          "op": "updateTime precondition on a missing document",
+          "result": "PreconditionFailed",
+          "status": 400
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "4",
+      "classification": "pass",
+      "duration_s": 7.7,
+      "expected": "GCS: delete 204, next acquisition judged from history (LeaseBusy); Firestore: 403",
+      "identity": "holder",
+      "objective": "lease holder deletes the live lease",
+      "observed": "DELETE \u2192 403; acquisition by another holder \u2192 LeaseBusy; original renew \u2192 ok",
+      "preconditions": "live lease, repetition 2",
+      "status_codes": [
+        "200",
+        "403"
+      ],
+      "steps": [
+        {
+          "op": "DELETE live lease",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "another holder acquires",
+          "result": "LeaseBusy",
+          "status": null
+        },
+        {
+          "op": "original holder renews",
+          "result": "ok",
+          "status": 200
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "1",
+      "classification": "pass",
+      "duration_s": 11.53,
+      "expected": "same outcomes as the offline suite",
+      "identity": "holder",
+      "objective": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt",
+      "observed": "generations 1 then 2; store token changed on every write; adopt held=True",
+      "preconditions": "fresh deployment id, repetition 3",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "acquire",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "renew",
+          "result": "ok",
+          "status": null
+        },
+        {
+          "op": "intent",
+          "result": "generation 1",
+          "status": null
+        },
+        {
+          "op": "release",
+          "result": "released",
+          "status": null
+        },
+        {
+          "op": "acquire after release",
+          "result": "generation 2",
+          "status": null
+        },
+        {
+          "op": "adopt by a later job of the same holder",
+          "result": "held=True",
+          "status": null
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "2",
+      "classification": "pass",
+      "duration_s": 6.37,
+      "expected": "exactly one winner; the others LeaseBusy",
+      "identity": "holder (8 owners)",
+      "objective": "8 concurrent acquirers of one deployment",
+      "observed": "{'LeaseBusy': 7, 'won': 1}; HTTP statuses seen ['200', '404', '409']",
+      "preconditions": "fresh deployment id, repetition 3",
+      "status_codes": [],
+      "steps": [
+        {
+          "op": "8 threads acquire",
+          "result": {
+            "LeaseBusy": 7,
+            "won": 1
+          },
+          "status": null
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "3",
+      "classification": "pass",
+      "duration_s": 8.26,
+      "expected": "refused; GCS 412; Firestore 409/400/404 [H]",
+      "identity": "holder",
+      "objective": "stale precondition refused, status code recorded",
+      "observed": "statuses stale generation/updateTime: 400 \u2192 PreconditionFailed, create over an existing object: 409 \u2192 PreconditionFailed, updateTime precondition on a missing document: 400 \u2192 PreconditionFailed",
+      "preconditions": "repetition 3",
+      "status_codes": [
+        "400",
+        "409"
+      ],
+      "steps": [
+        {
+          "op": "stale generation/updateTime",
+          "result": "PreconditionFailed",
+          "status": 400
+        },
+        {
+          "op": "create over an existing object",
+          "result": "PreconditionFailed",
+          "status": 409
+        },
+        {
+          "op": "updateTime precondition on a missing document",
+          "result": "PreconditionFailed",
+          "status": 400
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "4",
+      "classification": "pass",
+      "duration_s": 6.18,
+      "expected": "GCS: delete 204, next acquisition judged from history (LeaseBusy); Firestore: 403",
+      "identity": "holder",
+      "objective": "lease holder deletes the live lease",
+      "observed": "DELETE \u2192 403; acquisition by another holder \u2192 LeaseBusy; original renew \u2192 ok",
+      "preconditions": "live lease, repetition 3",
+      "status_codes": [
+        "200",
+        "403"
+      ],
+      "steps": [
+        {
+          "op": "DELETE live lease",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "another holder acquires",
+          "result": "LeaseBusy",
+          "status": null
+        },
+        {
+          "op": "original holder renews",
+          "result": "ok",
+          "status": 200
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "5",
+      "classification": "pass (fail closed)",
+      "duration_s": 14.46,
+      "expected": "deletions succeed; soft-deleted listing still shows them; acquisition fails closed or judges the history",
+      "identity": "holder",
+      "objective": "holder deletes the live object and every noncurrent version (purge)",
+      "observed": "purge [204]; 3 soft-deleted visible; acquisition \u2192 LeaseMissing: lease absent and its history unreadable (earlier version read HTTP 400): refusing to create it",
+      "preconditions": "live lease with three generations",
+      "status_codes": [
+        "200",
+        "204",
+        "[204]"
+      ],
+      "steps": [
+        {
+          "op": "list versions",
+          "result": "3 generations",
+          "status": 200
+        },
+        {
+          "op": "DELETE live",
+          "result": null,
+          "status": 204
+        },
+        {
+          "op": "DELETE each generation",
+          "result": "3 deletes",
+          "status": [
+            204
+          ]
+        },
+        {
+          "op": "versions left",
+          "result": 0,
+          "status": 200
+        },
+        {
+          "op": "soft-deleted listing (holder)",
+          "result": "3 soft-deleted",
+          "status": 200
+        },
+        {
+          "op": "another holder acquires after the purge",
+          "result": [
+            "LeaseMissing",
+            "lease absent and its history unreadable (earlier version read HTTP 400): refusing to create it"
+          ],
+          "status": null
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "6",
+      "classification": "recorded",
+      "duration_s": 6.59,
+      "expected": "permissions recorded (needed by fail-closed)",
+      "identity": "holder, auditor",
+      "objective": "holder lists and reads soft-deleted versions",
+      "observed": "holder: soft-deleted metadata \u2192 200; holder: soft-deleted content (alt=media) \u2192 400; auditor: soft-deleted metadata \u2192 200; auditor: soft-deleted content (alt=media) \u2192 400; holder: restore soft-deleted generation \u2192 403",
+      "preconditions": "soft-deleted generations from case 5",
+      "status_codes": [
+        "200",
+        "400",
+        "403"
+      ],
+      "steps": [
+        {
+          "op": "holder: soft-deleted metadata",
+          "result": null,
+          "status": 200
+        },
+        {
+          "op": "holder: soft-deleted content (alt=media)",
+          "result": null,
+          "status": 400
+        },
+        {
+          "op": "auditor: soft-deleted metadata",
+          "result": null,
+          "status": 200
+        },
+        {
+          "op": "auditor: soft-deleted content (alt=media)",
+          "result": null,
+          "status": 400
+        },
+        {
+          "op": "holder: restore soft-deleted generation",
+          "result": null,
+          "status": 403
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "7",
+      "classification": "pass",
+      "duration_s": 13.09,
+      "expected": "current holder loses the lease; GCS numbering continues; Firestore lease generation may repeat, the (generation, updateTime) pair does not",
+      "identity": "holder",
+      "objective": "write-back of an old lease state (restore)",
+      "observed": "C \u2192 LeaseLost; D generation 3 vs C 2 (repeated=False); fence pair increases=True",
+      "preconditions": "A acquires and releases; C acquires; the released body of A is written back",
+      "status_codes": [
+        "200"
+      ],
+      "steps": [
+        {
+          "op": "write-back of the released body",
+          "result": null,
+          "status": 200
+        },
+        {
+          "op": "C renews",
+          "result": "LeaseLost",
+          "status": 200
+        },
+        {
+          "op": "D acquires after the write-back",
+          "result": "generation 3 (C had 2)",
+          "status": null
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "7",
+      "classification": "pass",
+      "duration_s": 10.95,
+      "expected": "current holder loses the lease; GCS numbering continues; Firestore lease generation may repeat, the (generation, updateTime) pair does not",
+      "identity": "holder",
+      "objective": "write-back of an old lease state (restore)",
+      "observed": "C \u2192 LeaseLost; D generation 2 vs C 2 (repeated=True); fence pair increases=True",
+      "preconditions": "A acquires and releases; C acquires; the released body of A is written back",
+      "status_codes": [
+        "200"
+      ],
+      "steps": [
+        {
+          "op": "write-back of the released body",
+          "result": null,
+          "status": 200
+        },
+        {
+          "op": "C renews",
+          "result": "LeaseLost",
+          "status": 200
+        },
+        {
+          "op": "D acquires after the write-back",
+          "result": "generation 2 (C had 2)",
+          "status": null
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "8",
+      "classification": "pass",
+      "duration_s": 9.69,
+      "expected": "403 on every call",
+      "identity": "holder",
+      "objective": "holder tries to change soft delete, lifecycle, IAM, delete protection",
+      "observed": "bucket softDeletePolicy 0 \u2192 403; bucket lifecycle emptied \u2192 403; bucket versioning off \u2192 403; bucket setIamPolicy (unchanged policy) \u2192 403; Firestore database patch (delete protection) \u2192 403; Firestore database delete \u2192 403; project getIamPolicy \u2192 403; bucket delete \u2192 403",
+      "preconditions": "",
+      "status_codes": [
+        "403"
+      ],
+      "steps": [
+        {
+          "op": "bucket softDeletePolicy 0",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "bucket lifecycle emptied",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "bucket versioning off",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "bucket setIamPolicy (unchanged policy)",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "Firestore database patch (delete protection)",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "Firestore database delete",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "project getIamPolicy",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "bucket delete",
+          "result": null,
+          "status": 403
+        }
+      ],
+      "store": "both"
+    },
+    {
+      "case": "9",
+      "classification": "pass",
+      "duration_s": 6.86,
+      "expected": "403 outside the scope (listing: recorded)",
+      "identity": "holder",
+      "objective": "holder outside its prefix / database",
+      "observed": "create outside leases/ \u2192 403; read outside leases/ \u2192 403; delete outside leases/ \u2192 403; list outside leases/ (bucket-level permission) \u2192 200; Firestore write to another database ((default)) \u2192 404; Firestore list documents (no list permission) \u2192 403; bucket testIamPermissions (holder) \u2192 200 ['storage.objects.list']; project testIamPermissions (holder) \u2192 403",
+      "preconditions": "",
+      "status_codes": [
+        "200",
+        "403",
+        "404"
+      ],
+      "steps": [
+        {
+          "op": "create outside leases/",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "read outside leases/",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "delete outside leases/",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "list outside leases/ (bucket-level permission)",
+          "result": null,
+          "status": 200
+        },
+        {
+          "op": "Firestore write to another database ((default))",
+          "result": null,
+          "status": 404
+        },
+        {
+          "op": "Firestore list documents (no list permission)",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "bucket testIamPermissions (holder)",
+          "result": [
+            "storage.objects.list"
+          ],
+          "status": 200
+        },
+        {
+          "op": "project testIamPermissions (holder)",
+          "result": null,
+          "status": 403
+        }
+      ],
+      "store": "both"
+    },
+    {
+      "case": "3b",
+      "classification": "recorded",
+      "duration_s": 3.46,
+      "expected": "commit refused (ABORTED or FAILED_PRECONDITION); permission needs recorded",
+      "identity": "holder",
+      "objective": "transaction commit after a concurrent update",
+      "observed": "beginTransaction \u2192 403",
+      "preconditions": "",
+      "status_codes": [
+        "403"
+      ],
+      "steps": [
+        {
+          "op": "beginTransaction",
+          "result": null,
+          "status": 403
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "1b",
+      "classification": "pass",
+      "duration_s": 94.95,
+      "expected": "takeover only after expiry + bound; old holder LeaseLost; ambiguous create/renew adopted",
+      "identity": "holder",
+      "objective": "expiry, takeover with runtime proof, old process resumes; ambiguous responses",
+      "observed": "takeover before expiry \u2192 LeaseBusy; takeover after expiry + runtime bound \u2192 takeover from campaign (runtime bound elapsed); old process resumes (renew) \u2192 LeaseLost (200); acquire with the lease create response lost \u2192 LeaseUnavailable; same holder acquires again (adopts its own write) \u2192 ok; renew with the response lost \u2192 LeaseUnavailable; renew again (adopts the ambiguous write) \u2192 ok",
+      "preconditions": "",
+      "status_codes": [
+        "200"
+      ],
+      "steps": [
+        {
+          "op": "takeover before expiry",
+          "result": "LeaseBusy",
+          "status": null
+        },
+        {
+          "op": "takeover after expiry + runtime bound",
+          "result": "takeover from campaign (runtime bound elapsed)",
+          "status": null
+        },
+        {
+          "op": "old process resumes (renew)",
+          "result": "LeaseLost",
+          "status": 200
+        },
+        {
+          "op": "acquire with the lease create response lost",
+          "result": "LeaseUnavailable",
+          "status": null
+        },
+        {
+          "op": "same holder acquires again (adopts its own write)",
+          "result": "ok",
+          "status": null
+        },
+        {
+          "op": "renew with the response lost",
+          "result": "LeaseUnavailable",
+          "status": null
+        },
+        {
+          "op": "renew again (adopts the ambiguous write)",
+          "result": "ok",
+          "status": null
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "12",
+      "classification": "pass",
+      "duration_s": 93.4,
+      "expected": "delete 403; overwrite GCS 403 / Firestore [H]; LeaseMissing after the grace",
+      "identity": "holder; owner simulates the loss",
+      "objective": "genesis marker: holder cannot delete or overwrite it; recreation after a full loss refused",
+      "observed": "holder reads the marker \u2192 200; holder deletes the marker \u2192 403; holder overwrites the marker (precondition = current) \u2192 403 Unavailable; owner purges the lease and its versions (soft-deleted copies remain 7 d) \u2192 200; recreation within the grace \u2192  ('LeaseMissing', 'lease absent and its history unreadable (earlier version read HTTP 400): refusing to create it'); recreation after the grace \u2192  ('LeaseMissing', 'lease absent and its history unreadable (earlier version read HTTP 400): refusing to create it')",
+      "preconditions": "",
+      "status_codes": [
+        "200",
+        "403"
+      ],
+      "steps": [
+        {
+          "op": "holder reads the marker",
+          "result": null,
+          "status": 200
+        },
+        {
+          "op": "holder deletes the marker",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "holder overwrites the marker (precondition = current)",
+          "result": "Unavailable",
+          "status": 403
+        },
+        {
+          "op": "owner purges the lease and its versions (soft-deleted copies remain 7 d)",
+          "result": null,
+          "status": 200
+        },
+        {
+          "op": "recreation within the grace",
+          "result": [
+            "LeaseMissing",
+            "lease absent and its history unreadable (earlier version read HTTP 400): refusing to create it"
+          ],
+          "status": null
+        },
+        {
+          "op": "recreation after the grace",
+          "result": [
+            "LeaseMissing",
+            "lease absent and its history unreadable (earlier version read HTTP 400): refusing to create it"
+          ],
+          "status": null
+        }
+      ],
+      "store": "gcs"
+    },
+    {
+      "case": "1b",
+      "classification": "pass",
+      "duration_s": 91.86,
+      "expected": "takeover only after expiry + bound; old holder LeaseLost; ambiguous create/renew adopted",
+      "identity": "holder",
+      "objective": "expiry, takeover with runtime proof, old process resumes; ambiguous responses",
+      "observed": "takeover before expiry \u2192 LeaseBusy; takeover after expiry + runtime bound \u2192 takeover from campaign (runtime bound elapsed); old process resumes (renew) \u2192 LeaseLost (200); acquire with the lease create response lost \u2192 LeaseUnavailable; same holder acquires again (adopts its own write) \u2192 ok; renew with the response lost \u2192 LeaseUnavailable; renew again (adopts the ambiguous write) \u2192 ok",
+      "preconditions": "",
+      "status_codes": [
+        "200"
+      ],
+      "steps": [
+        {
+          "op": "takeover before expiry",
+          "result": "LeaseBusy",
+          "status": null
+        },
+        {
+          "op": "takeover after expiry + runtime bound",
+          "result": "takeover from campaign (runtime bound elapsed)",
+          "status": null
+        },
+        {
+          "op": "old process resumes (renew)",
+          "result": "LeaseLost",
+          "status": 200
+        },
+        {
+          "op": "acquire with the lease create response lost",
+          "result": "LeaseUnavailable",
+          "status": null
+        },
+        {
+          "op": "same holder acquires again (adopts its own write)",
+          "result": "ok",
+          "status": null
+        },
+        {
+          "op": "renew with the response lost",
+          "result": "LeaseUnavailable",
+          "status": null
+        },
+        {
+          "op": "renew again (adopts the ambiguous write)",
+          "result": "ok",
+          "status": null
+        }
+      ],
+      "store": "firestore"
+    },
+    {
+      "case": "12",
+      "classification": "pass",
+      "duration_s": 97.58,
+      "expected": "delete 403; overwrite GCS 403 / Firestore [H]; LeaseMissing after the grace",
+      "identity": "holder; owner simulates the loss",
+      "objective": "genesis marker: holder cannot delete or overwrite it; recreation after a full loss refused",
+      "observed": "holder reads the marker \u2192 200; holder deletes the marker \u2192 403; holder overwrites the marker (precondition = current) \u2192 200 ok; owner deletes the lease document \u2192 200; recreation within the grace \u2192  ('LeaseMissing', 'lease and its history are gone but the deployment had a lease (genesis marker): recreation refused; break-glass procedure (doc 11)'); recreation after the grace \u2192  ('LeaseMissing', 'lease and its history are gone but the deployment had a lease (genesis marker): recreation refused; break-glass procedure (doc 11)')",
+      "preconditions": "",
+      "status_codes": [
+        "200",
+        "403"
+      ],
+      "steps": [
+        {
+          "op": "holder reads the marker",
+          "result": null,
+          "status": 200
+        },
+        {
+          "op": "holder deletes the marker",
+          "result": null,
+          "status": 403
+        },
+        {
+          "op": "holder overwrites the marker (precondition = current)",
+          "result": "ok",
+          "status": 200
+        },
+        {
+          "op": "owner deletes the lease document",
+          "result": null,
+          "status": 200
+        },
+        {
+          "op": "recreation within the grace",
+          "result": [
+            "LeaseMissing",
+            "lease and its history are gone but the deployment had a lease (genesis marker): recreation refused; break-glass procedure (doc 11)"
+          ],
+          "status": null
+        },
+        {
+          "op": "recreation after the grace",
+          "result": [
+            "LeaseMissing",
+            "lease and its history are gone but the deployment had a lease (genesis marker): recreation refused; break-glass procedure (doc 11)"
+          ],
+          "status": null
+        }
+      ],
+      "store": "firestore"
+    }
+  ],
+  "finished_at": "2026-12-11T20:37:48Z",
+  "latency": {
+    "firestore": {
+      "conditional_writes": 95,
+      "max_ms": 1503.9,
+      "p50_ms": 1276.8,
+      "p95_ms": 1382.5
+    },
+    "gcs": {
+      "conditional_writes": 94,
+      "max_ms": 1458.2,
+      "p50_ms": 512.35,
+      "p95_ms": 1300.0
+    }
+  },
+  "requests": 597,
+  "run_tag": "202715",
+  "started_at": "2026-12-11T20:27:15Z"
+}

@@ -100,6 +100,8 @@ class Redactor:
     def __init__(self, st: dict):
         self.pairs = []
         p = st.get("project")
+        for i, other in enumerate(st.get("existing_projects", []), 1):
+            self.pairs.append((other, f"<existing-project-{i}>"))  # read by pre-flight only, never published
         for value, ph in ((st.get("account"), "<owner-account>"), (st.get("billing_account"), "<billing-account>"),
                           (st.get("project_number"), "<spike-project-number>")):
             if value:
@@ -218,9 +220,9 @@ def provision_steps(st: dict) -> list[tuple[str, list[str], bool]]:
         ("bind-holder-genesis", ["storage", "buckets", "add-iam-policy-binding", f"gs://{b}", f"--member=serviceAccount:{n['sa_holder']}",
                                  role_ref("pdrG08Genesis"), cond("lease-genesis/")], True),
         ("bind-holder-list", ["storage", "buckets", "add-iam-policy-binding", f"gs://{b}", f"--member=serviceAccount:{n['sa_holder']}",
-                              role_ref("pdrG08Lister")], True),
+                              role_ref("pdrG08Lister"), "--condition=None"], True),
         ("bind-auditor-gcs", ["storage", "buckets", "add-iam-policy-binding", f"gs://{b}", f"--member=serviceAccount:{n['sa_auditor']}",
-                              role_ref("pdrG08AuditorGcs")], True),
+                              role_ref("pdrG08AuditorGcs"), "--condition=None"], True),
     ]
     # startsWith covers both a database-level and a document-level resource name [H: which one
     # Firestore evaluates is recorded by the run]; no other database exists in the spike project.
@@ -238,7 +240,7 @@ def provision_steps(st: dict) -> list[tuple[str, list[str], bool]]:
 
 
 LIFECYCLE = {"rule": [{"action": {"type": "Delete"}, "condition": {"daysSinceNoncurrentTime": 30, "numNewerVersions": 20}}]}
-AUDIT_SERVICES = ["storage.googleapis.com", "datastore.googleapis.com", "firestore.googleapis.com"]
+AUDIT_SERVICES = ["storage.googleapis.com", "datastore.googleapis.com"]  # Firestore audit logs are under datastore [observed: firestore.googleapis.com refused]
 
 
 def with_audit_config(policy: dict) -> dict:
@@ -884,8 +886,7 @@ def cmd_iam_snapshot(a) -> int:
             "project": gc.json(["projects", "get-iam-policy", st["project"]], project_scoped=False),
             "roles": {r: gc.json(["iam", "roles", "describe", r]) for r in ROLES},
             "service_account_policies": {k: gc.json(["iam", "service-accounts", "get-iam-policy", n[f"sa_{k}"]]) for k in SAS},
-            "keys": {k: gc.json(["iam", "service-accounts", "keys", "list", f"--iam-account={n[f'sa_{k}']}", "--managed-by=user"]) for k in SAS},
-            "bucket": None}
+            "keys": {k: gc.json(["iam", "service-accounts", "keys", "list", f"--iam-account={n[f'sa_{k}']}", "--managed-by=user"]) for k in SAS}}
     snap["bucket_config"] = gc.json(["storage", "buckets", "describe", f"gs://{n['bucket']}"])
     snap["database"] = gc.json(["firestore", "databases", "describe", f"--database={DATABASE}"])
     for k in ("etag",):

@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-OK, FAILED, REFUSED, CONTRACT, DUPLICATE = 0, 1, 2, 3, 4
+OK, FAILED, REFUSED, CONTRACT, DUPLICATE, PAST_CUTOFF = 0, 1, 2, 3, 4, 5
 SHIM_REFUSED = 2  # the shim's exit code for a refused docker call
 REFUSAL_MARK = "pdr-shim: refused:"
 
@@ -49,6 +49,20 @@ def run_step(step: str, upstream: Path, results: Path, python: str, env: dict | 
     if step not in STEPS:
         rec.update(status="refused", exit_code=REFUSED, reason=f"unknown step {step!r}")
         return _write(results, step, rec)
+    cutoff = e.get("PDR_STOP_NEW_AFTER")
+    if cutoff:
+        # T1 of the campaign cap (doc 06): no new step starts after it, whether or not the campaign
+        # still holds its lease (fifth brief §4: the cap stops new activity even with an active lease).
+        # A malformed value refuses too: a cut-off that cannot be read must not be ignored.
+        try:
+            at = dt.datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
+            past = at.tzinfo is None or dt.datetime.now(dt.UTC) >= at
+        except ValueError:
+            past = True
+        if past:
+            rec.update(status="past-cutoff", exit_code=PAST_CUTOFF, cutoff=cutoff,
+                       reason="campaign stop-new-activities deadline (T1) reached or unreadable: step not started")
+            return _write(results, step, rec)
     if not (upstream / "Makefile").is_file():
         rec.update(status="contract-error", exit_code=CONTRACT, reason="upstream checkout not found")
         return _write(results, step, rec)

@@ -197,3 +197,32 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   archive verified; the versioned archive's digest differs from the published one and was not
   used), isolated configuration `~/.config/pdr-g08-gcloud`, no credentials yet. Pre-flight review:
   doc 24 §9.
+
+## 2026-12-11 (second entry, fifth brief A-08: authenticated G-08 and closing work) — Claude Code (Opus 5.5)
+
+- Owner logged in to gcloud in the isolated configuration (nothing shared in chat) and confirmed
+  the account and billing account in the session. Pre-flight OK; existing projects recorded
+  locally, never named by a command.
+- Watcher `deadline.sh` started 20:21:42Z (warning +105 min, hard stop +150 min); project created
+  20:21:52Z; provisioned 20:25:33Z. Configuration failures fixed and resumed: `--condition=None`
+  for unconditional bucket bindings, Firestore audit service is `datastore.googleapis.com`, budget
+  in the billing account's currency (BRL 12.00).
+- Battery 20:27:15–20:37:48Z: 35 results, 32 pass, 1 pass (fail closed), 2 recorded; 597 calls.
+  Differences from the mocks: soft-deleted GCS content unreadable (400) → after a purge the store
+  refuses (`LeaseMissing`); Firestore missing-document precondition 400 (not 404); Firestore
+  holders can overwrite the genesis marker; Firestore transactions need more than
+  create/update/get; GCS list is bucket-wide.
+- Audit read; cleanup 20:39:14–20:40:29Z; project `DELETE_REQUESTED`, billing unlinked, bucket
+  404, budget deleted; watcher exited on the cleanup marker; credentials revoked.
+- Evidence redacted (the existing project's id found in the journal by the leak grep and added to
+  the redactor before publication); the IAM snapshot's bucket policy was lost to a script defect
+  (duplicate dict key) and recovered from the journal, the defect fixed.
+- ADR 0013: results table and recommendation (Firestore with controls) — stays proposed.
+- S-01 (§5): `tools/spikes/s01_token_rotation.py` (expiry before write, mid multipart, before
+  read; secret replacement; catalog integrity; no token exposure); 15-point evaluation and a
+  separate real-validation plan in doc 19.
+- §4: six deadlines and the deferral review in doc 06; `pdr-step` cut-off `PDR_STOP_NEW_AFTER`
+  (exit 5) so no step starts after T1 even with a held lease.
+- Ledger: G-08 entry `pending` (authorized 1.67, gross/net null until billed); tests adapted so a
+  pending entry is never counted as spent nor as zero.
+- Tests 302 OK; check_repo, provenance, terraform, workflows 0 findings; estimate reproducible.

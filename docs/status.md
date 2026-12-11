@@ -1,8 +1,10 @@
 # Project status
 
-Status: updated 2026-12-11T15:45-03:00. **v0.2.0 published (tag, release). v0.3.0 offline in
-progress on draft PR #1 (A-07).** Nothing deployed; no authenticated GCP call; **GCP spend USD
-0.00**. No claim of real cloud validation.
+Status: updated 2026-12-11T18:10-03:00. **v0.2.0 published (tag, release). v0.3.0 offline in
+progress on draft PR #1.** **One authenticated activity so far: the G-08 lease spike (A-08),
+2026-12-11, in a temporary project now deleted (doc 24 §10).** No other GCP resource exists or
+existed. **GCP spend: pending reconciliation** (billing delay; estimate in the cents, envelope USD
+1.67 authorized); nothing else spent. No claim of real cloud validation beyond the spike's scope.
 
 - Decisions recorded (docs/05-approvals.md §3): baseline v3.10.0 `659ffa0` (Q-01); region
   us-central1 (Q-02); **no organization** (Q-03); serverless hybrid architecture, conditional on
@@ -21,5 +23,9 @@ progress on draft PR #1 (A-07).** Nothing deployed; no authenticated GCP call; *
   probe), 0.3-04 (slot drill extended), 0.3-05 (failure-check classification); pending 0.3-06.
   Fourth-brief work: genesis marker, fencing token, bounded watchdog deferral, Workflows
   reconciliation without automatic re-run, controller, C1 local benchmark (≈ 13 min locally).
-- Open for the owner: C1 4h30 candidate (no duration margin, doc 06), ADR 0013 after G-08, G-08
-  request (doc 24 §8, envelope USD 1.67), SD-02 (exposure reduction, doc 25).
+- Fifth brief (A-08): G-08 spike run (35 case results; ADR 0013 recommendation: Firestore with
+  controls, for the owner's decision); genesis race fixed; 1 h deferral priced (4h30 triple fault
+  5.25 > 5.00); only a cleanup lease defers the cap; `pdr-step` cut-off (exit 5) and step claims
+  (exit 4); 0.3-06 partial offline (7 images, SBOMs, scans); S-01 token-expiry evaluation.
+- Open for the owner: ADR 0013 decision (doc 24 §10, ADR 0013), C1 4h30 candidate (doc 06), SD-02
+  (doc 25), G-08 cost reconciliation, any further GCP authorization (none in force).

@@ -207,16 +207,25 @@ class LedgerTests(unittest.TestCase):
     def test_entries_sum_to_the_lines_and_respect_limits(self):
         sums = {k: 0.0 for k in self.ledger["spent_by_line"]}
         for e in self.ledger["entries"]:
-            self.assertEqual(e["label"], "measured")
-            sums[e["line"]] += e["gross_cost"]
+            self.assertIn(e["label"], ("measured", "pending"))
+            if e["label"] == "measured":
+                sums[e["line"]] += e["gross_cost"]
+            else:  # pending reconciliation: never counted as spent, never shown as zero
+                self.assertIsNone(e["gross_cost"])
+                self.assertTrue(e["pending_reconciliation"])
         for line, spent in self.ledger["spent_by_line"].items():
             self.assertAlmostEqual(sums[line], spent, places=2)
             self.assertLessEqual(spent, self.model["budget"]["lines"][line]["limit"])
         self.assertEqual(self.ledger["spent_by_line"]["reserve"], 0.0)
 
-    def test_nothing_spent_so_far(self):
-        self.assertEqual(self.ledger["entries"], [])
+    def test_no_measured_spend_yet_and_envelopes_fit_their_line(self):
+        """A-08: the G-08 spike ran; its cost is pending reconciliation (billing delay), so nothing
+        is recorded as spent yet and the authorized envelope fits the spikes line."""
+        self.assertEqual([e for e in self.ledger["entries"] if e["label"] == "measured"], [])
         self.assertEqual(sum(self.ledger["spent_by_line"].values()), 0.0)
+        for e in self.ledger["entries"]:
+            self.assertLessEqual(e["authorized_usd"], self.model["budget"]["lines"][e["line"]]["limit"]
+                                 - self.ledger["spent_by_line"][e["line"]])
         self.assertEqual(set(self.ledger["credits"]), set(self.model["credits_reporting"]["fields"]))
 
 

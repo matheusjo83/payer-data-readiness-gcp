@@ -1,9 +1,32 @@
 {
   "schema_version": 1,
-  "status": "measured: nothing spent. No GCP resource has been created, no billing account is linked to any project of this experiment (2026-12-11).",
+  "status": "G-08 lease spike run 2026-12-11 (A-08) in a temporary project, deleted at the end. Gross cost pending: billing data arrives with delay; reconciliation from the console or billing export >= 24 h after the end. Nothing else ever ran.",
   "currency": "USD",
   "cumulative_limit_usd": 50.0,
-  "entries": [],
+  "entries": [
+    {
+      "date": "2026-12-11",
+      "line": "spikes_equivalence",
+      "campaign": "A-08 (G-04 + G-08, lease spike, doc 24)",
+      "authorized_usd": 1.67,
+      "estimated_usd": {
+        "nominal": 0.65,
+        "failure_case": 1.17,
+        "label": "estimate, 30 % contingency"
+      },
+      "observed_usd": null,
+      "billed": null,
+      "pending_reconciliation": true,
+      "billing_currency": "BRL",
+      "budget": "BRL 12.00 on the spike project only, alerts 50/90/100 % (notification, not a cap)",
+      "gross_cost": null,
+      "credits_consumed": null,
+      "discounts": null,
+      "net_cost": null,
+      "source": "pending: Cloud Billing console / reports for the spike project, read >= 24 h after deletion; BRL converted at the rate shown by Google [P]",
+      "label": "pending"
+    }
+  ],
   "spent_by_line": {
     "bootstrap_control_plane": 0.0,
     "c1": 0.0,
@@ -28,5 +51,12 @@
     "credits_consumed": "measured",
     "source": "how it was read",
     "label": "measured"
+  },
+  "authorized_envelopes": {
+    "spikes_equivalence": {
+      "A-08 G-08 lease spike": 1.67,
+      "line_limit": 7.0,
+      "note": "authorized, not spent; the envelope is not a GCP-enforced limit"
+    }
   }
 }

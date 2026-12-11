@@ -86,6 +86,24 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(self.run_step("api-check"), C.OK)
         self.assertIn(sys.executable, (self.res / "api-check.log").read_text())
 
+    def test_no_step_starts_after_the_stop_new_activities_deadline(self):
+        """Fifth brief §4: the cap's T1 stops new activity whatever the lease says; a step before
+        T1 runs; a malformed or zone-less cut-off refuses (never ignored)."""
+        import datetime as dt
+        past = (dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1)).isoformat().replace("+00:00", "Z")
+        future = (dt.datetime.now(dt.UTC) + dt.timedelta(hours=1)).isoformat()
+        self.env["PDR_STOP_NEW_AFTER"] = past
+        self.assertEqual(self.run_step("seed"), C.PAST_CUTOFF)
+        r = self.result("seed")
+        self.assertEqual(r["status"], "past-cutoff")
+        self.assertNotIn("outputs", r)
+        self.assertFalse((self.res / "seed.log").exists())
+        for bad in ("tomorrow", "2026-12-11T20:00:00"):
+            self.env["PDR_STOP_NEW_AFTER"] = bad
+            self.assertEqual(self.run_step("seed"), C.PAST_CUTOFF, bad)
+        self.env["PDR_STOP_NEW_AFTER"] = future
+        self.assertEqual(self.run_step("seed"), C.OK)
+
     def test_the_intent_id_is_recorded(self):
         self.run_step("seed")
         self.assertEqual(self.result("seed")["intent_id"], "c1-r1/seed")

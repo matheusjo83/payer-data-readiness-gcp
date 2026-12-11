@@ -206,6 +206,48 @@ T1 = cap − 0.5 h reserved for the campaign's own cleanup (the workflow's timeo
 confirming the 3.5 h window with ≥ 0.5 h slack. Until decided, the approved configuration stays
 C1 ≤ 5 h (`infra/terraform/profiles/guardrails/c1.tfvars`), global default 6 h.
 
+## Fifth-brief review (A-08 §4): watchdog deferral and the six deadlines
+
+**Was the 1 h deferral in 4.66 / 4.95?** No. The A-06/A-07 envelopes (4.66 at 4h30, 4.95 at 5 h)
+assumed the watchdog acts at the cap; a held lease deferring the cap by `LEASE_DEFERRAL_H` = 1 was
+not costed. Recalculated (`cost-model.json` `cap_study.lease_deferral_h`, `estimate.py`;
+estimates, 30 % contingency, margin to 5.00):
+
+| Cap | Simultaneous failures (before) | Held lease deferred | Held lease deferred + simultaneous failures |
+|---|---|---|---|
+| 4 h | 4.36 (0.64) | 4.33 (0.67) | 4.95 (0.05) |
+| 4.5 h | 4.66 (0.34) | 4.63 (0.37) | **5.25 (over by 0.25)** |
+| 5 h | 4.95 (0.05) | 4.92 (0.08) | **5.55 (over by 0.55)** |
+| 6 h | 5.55 (over) | 5.52 (over) | 6.14 (over) |
+
+**Fix applied in code (offline, tested):** only a **cleanup** lease defers the cap
+(`watchdog.DEFERRING_KINDS = ("cleanup",)`): a campaign's own lease, renewed by a live or hung
+campaign, never extends its cap (`test_a_campaign_lease_never_defers_its_own_cap`). With that rule
+the deferral applies only when a cleanup is already running, whose own job is to stop the costs;
+the "held lease deferred" columns become the bound for a cleanup that hangs while holding its lease.
+The simultaneous-failure + hung-cleanup combination at 4h30 (5.25) still exceeds 5.00: recorded as
+a residual, not hidden; it needs three faults at once (missed watchdog run, failed first cleanup,
+cleanup holding its lease until expiry).
+
+**The six deadlines** (hours from creation, single failure; 4h30 candidate in brackets):
+
+| # | Deadline | Who enforces it | 4h30 |
+|---|---|---|---|
+| D1 | stop new activities (T1 = cap − 0.5 h) | `pdr-step` `PDR_STOP_NEW_AFTER` (exit 5, lease or not) and the workflow | 4.0 |
+| D2 | campaign cap (the workflow's own timeout; own cleanup starts) | Workflows timeout; campaign cleanup | 4.5 |
+| D3 | watchdog cleanup starts (cap + reaction 1.3 h; + 1 h with a deferring cleanup lease) | watchdog | 5.80 (6.80) |
+| D4 | cleanup done (execution ≤ 0.13 h) | cleanup job | 5.93 |
+| D5 | costs cease (asynchronous deletion 0.25 h) | GCP | 6.18 |
+| D6 | absence verified (inventory 0.05 h) | watchdog verification | 6.23 |
+
+Billing visibility is a seventh time, not a deadline: billed cost appears with a delay (hours to a
+day) and is reconciled afterwards (ledger `pending`).
+
+**4h30 status:** still a **candidate**, not approved. Financially viable on every single-fault path
+(≤ 4.66); over 5.00 on the triple-fault path above; operationally the planned window uses the whole
+useful window (no slack, doc 06 §C1 cap candidate). Decision stays with the owner; approved
+configuration unchanged (C1 ≤ 5 h, global default 6 h).
+
 ## C1 cap candidate 4h30 and extended durations (fourth brief §2, A-07)
 
 Profiles: `profiles/guardrails/c1.tfvars` (approved, `c1 = 5`) stays; the candidate

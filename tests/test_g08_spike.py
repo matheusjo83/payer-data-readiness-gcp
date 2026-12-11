@@ -144,7 +144,7 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(new["bindings"], pol["bindings"])
         self.assertEqual(new["etag"], "e")
         self.assertEqual({c["service"] for c in new["auditConfigs"]},
-                         {"allServices", "storage.googleapis.com", "datastore.googleapis.com", "firestore.googleapis.com"})
+                         {"allServices", "storage.googleapis.com", "datastore.googleapis.com"})
 
     def test_budget_is_scoped_to_the_spike_project(self):
         a = S.budget_args(dict(ST))
