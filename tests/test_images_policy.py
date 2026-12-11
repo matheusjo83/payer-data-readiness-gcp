@@ -136,3 +136,24 @@ class GateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SyntheaEquivalenceMethod(unittest.TestCase):
+    """A-10 §13: the dataset criterion is a multiset (multiplicity kept), not a set."""
+
+    def test_sorted_hash_and_counter_keep_multiplicity(self):
+        import collections
+        import hashlib
+        a = [b"x", b"y", b"y"]
+        b = [b"y", b"x", b"x"]  # same set, different multiplicity
+        sh = lambda lines: hashlib.sha256(b"\n".join(sorted(lines))).hexdigest()  # noqa: E731
+        self.assertEqual(set(a), set(b))
+        self.assertNotEqual(sh(a), sh(b))
+        self.assertNotEqual(collections.Counter(a), collections.Counter(b))
+        self.assertEqual(sh(a), sh([b"y", b"y", b"x"]))
+
+    def test_recorded_evidence_says_multiset_equal(self):
+        import json
+        d = json.loads((Path(__file__).resolve().parents[1] / "docs/evidence/v0.3.0/images/synthea-equivalence.json").read_text())
+        self.assertTrue(d["multiset_check"]["all_equal_3_runs"])
+        self.assertEqual(d["multiset_check"]["records_total"], 609078)
