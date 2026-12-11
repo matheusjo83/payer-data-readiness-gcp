@@ -1,31 +1,37 @@
 # Handoff
 
-Last verified state: 2026-12-11T13:22-03:00 (Claude Code, Opus 5.5) — v0.2.0 reviewed (A-04); integration and G-00 on GitHub in progress (A-05).
+Last verified state: 2026-12-11T13:45-03:00 (Claude Code, Opus 5.5) — v0.2.0 integrated, published
+(G-00 complete on GitHub, A-05); v0.3.0 offline items 0.3-08…0.3-12 done on a local branch.
 
 ## Where things are
 
-- Directory: this repository's local checkout.
-- `main`: G-00 local commit `a486f98`. Branch `v0.2.0-offline`: three local commits on top
-  (Terraform/IAM/WIF; lifecycle/FinOps/CI; docs). **Not merged into `main`** (Q-15). **No remote,
-  no push.**
-- v0.2.0 items 0.2-01…0.2-13 done offline (doc 04). Evidence: docs/evidence/v0.2.0; test inventory,
-  offline-versus-authenticated table, mock limitations and Checkov triage: doc 09 §3–4.
-- Next activity: owner review of the branch; then v0.3.0 offline or the G-00 remainder.
+- Remote: `origin` = github.com/matheusjo83/payer-data-readiness-gcp (public, MIT). `main` at
+  `bbbe43a` (= `v0.2.0-offline`, fast-forward, history preserved), tag `v0.2.0`, release
+  "v0.2.0 — offline infrastructure and controls (no cloud validation)". CI run 48824365300 green.
+- `main` protected by ruleset `protect-main`: no deletion, no force push, pull request required,
+  required checks `python` and `terraform` (strict). Free features only.
+- Branch `v0.3.0-offline` (local only, **not pushed**): hash locks (SD-01), Firestore lease store
+  spike S-04, docs 21 (gcsfuse) and 22 (control-VM egress), effort format test. Pushing it or
+  opening a PR is outside A-05 unless the owner extends it.
+- Branch `v0.2.0-offline` kept (identical to `main`).
+- Next activity: owner review of the closing report; v0.3.0 items 0.3-01…0.3-07 (upstream fetch,
+  adapters, local spikes) are offline and next in order.
 
 ## Authorizations
 
-- Granted: A-01 (planning), A-02 (G-00 partial, local commit), A-03 (v0.2.0 offline).
-- Not granted: remote, push, any GCP action or login, real WIF, APIs, billing, apply, plan with
-  cloud authentication, campaigns, spend; changes to original, AWS or Azure repositories; any use
-  of the project "My First Project".
+- Granted: A-01 (planning), A-02 (G-00 local), A-03 (v0.2.0 offline), A-04 (review and
+  integration), A-05 (G-00 on GitHub only; offline backlog continues).
+- Not granted: any GCP login or call (G-04…G-15), real WIF, APIs, billing, apply, authenticated
+  plan, watchdog act mode, campaigns, spend; infrastructure secrets or workflows on GitHub; paid
+  GitHub features; changes to the original, AWS or Azure repositories; "My First Project".
 
-## Tests run (2026-12-11, this branch)
+## Tests run (2026-12-11, branch `v0.3.0-offline`)
 
-- `python3 -m unittest discover -s tests` → 128 tests OK (PyYAML 6.0.3 present locally).
-- `tools/terraform/check.sh --mutations` → fmt, validate, 42 `terraform test` runs, TFLint 0,
-  Checkov 95 passed / 0 failed / 23 justified skips, 8/8 mutations detected.
-- `check_repo`, `check_provenance`, `check_terraform`, `check_workflows`, `iam/check_policy` → 0 findings.
-- `python3 tools/cost/estimate.py --json cost/estimate.json` → reproducible; C1 2.44 (target 3.00).
+- `python3 -m unittest discover -s tests` → 192 tests OK (14 modules).
+- `tools/terraform/install.sh` from a removed venv → Checkov reinstalled from the hash lock;
+  `pip check` clean. `tools/terraform/check.sh --mutations` → OK in 125 s (Checkov 95/0/23).
+- `check_repo`, `check_provenance`, `check_terraform`, `check_workflows`, `iam/check_policy` → 0
+  findings; estimate reproducible (unchanged).
 
 ## Toolchain
 

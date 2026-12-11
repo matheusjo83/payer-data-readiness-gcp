@@ -20,11 +20,21 @@ delete APIs, and three stores.
 3. Decide between the two at G-08 with a minimal authenticated test of both (conditional writes,
    denied delete), before C1.
 
+## Spike S-04 result (offline, v0.3.0)
+
+`lifecycle/pdr_lifecycle/lease_firestore.py` implements the `Store` protocol over the Firestore
+REST API (request shapes from the public discovery document). The unchanged protocol suite of
+`tests/test_lease.py` (acquisition, holder, concurrency, exclusion: 22 tests) runs over a fake of
+the documented preconditions, plus 8 Firestore-specific tests: every write is conditional, no
+DELETE is ever issued, a holder's delete is denied in the model, an overwrite by a holder identity
+is still detected as a lost lease. Level: simulation. Not shown: the real status codes of failed
+preconditions [H] and the real IAM denial of delete (G-08).
+
 ## Consequences
 
 - GCS: no new service; deletion is detected and recoverable, not prevented.
 - Firestore, if chosen: one more API and database in the control project to audit and to remove at
-  the definitive shutdown (backlog 0.9-07); prices to snapshot first; deletion prevented by IAM for
+  the definitive shutdown (backlog 0.8-08); prices to snapshot first; deletion prevented by IAM for
   holders; overwrite by a holder identity still possible.
 - Either way, a destructive call already issued cannot be fenced by GCP resource APIs (doc 23 §4);
   intent recording and reconciliation remain required.

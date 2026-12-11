@@ -38,8 +38,8 @@ class WorkflowPolicyTest(unittest.TestCase):
         ci = CI.read_text()
         cases = {
             "W1": ci.replace("permissions:\n  contents: read", "permissions:\n  contents: read\n  id-token: write", 1),
-            "W1 auth": ci.replace("      - name: Dependencies (pinned)",
-                                  "      - uses: google-github-actions/auth@" + "a" * 40 + "\n      - name: Dependencies (pinned)", 1),
+            "W1 auth": ci.replace("      - name: Dependencies (hash-locked)",
+                                  "      - uses: google-github-actions/auth@" + "a" * 40 + "\n      - name: Dependencies (hash-locked)", 1),
             "W1 apply": ci.replace("run: tools/terraform/check.sh --mutations", "run: terraform apply -auto-approve"),
             "W2": ci.replace("permissions:\n  contents: read", "permissions: write-all", 1),
             "W3": ci.replace("  pull_request:\n", "  pull_request_target:\n", 1),

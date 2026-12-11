@@ -121,9 +121,17 @@ def make(store, clock, kind="cleanup", run="101", ttl=600, safety=120, runtime=3
     return L.Lease(store, DEP, L.Holder(kind, run, runtime), ttl, safety, clock, clock.monotonic)
 
 
-class AcquisitionTest(unittest.TestCase):
+class StoreAgnostic(unittest.TestCase):
+    """The protocol suite: every subclass runs again over another Store (S-04, test_lease_firestore)."""
+
+    @staticmethod
+    def new_store():
+        return MemoryStore()
+
+
+class AcquisitionTest(StoreAgnostic):
     def setUp(self):
-        self.s, self.c = MemoryStore(), Clock()
+        self.s, self.c = self.new_store(), Clock()
 
     def test_first_acquisition_creates_generation_one(self):
         a = make(self.s, self.c)
@@ -134,7 +142,7 @@ class AcquisitionTest(unittest.TestCase):
 
     def test_simultaneous_acquisition_has_exactly_one_winner(self):
         for _ in range(20):
-            s, c = MemoryStore(), Clock()
+            s, c = self.new_store(), Clock()
             leases = [make(s, c, run=str(i)) for i in range(8)]
             barrier, won, busy = threading.Barrier(8), [], []
 
@@ -175,7 +183,7 @@ class AcquisitionTest(unittest.TestCase):
         self.assertEqual(rec["generation"], 2)
         self.assertIn("takeover from campaign (external check)", rec["history"][-1]["event"])
         # the watchdog's own bound: a Cloud Run task cannot outlive its timeout
-        s, c = MemoryStore(), Clock()
+        s, c = self.new_store(), Clock()
         make(s, c, kind="watchdog", ttl=600, runtime=120).acquire()
         c.advance(600 + L.SKEW_S)
         rec = make(s, c).acquire()
@@ -207,9 +215,9 @@ class AcquisitionTest(unittest.TestCase):
             L.Lease(self.s, DEP, L.Holder("cleanup", "1", 60), 100, 100)
 
 
-class HolderTest(unittest.TestCase):
+class HolderTest(StoreAgnostic):
     def setUp(self):
-        self.s, self.c = MemoryStore(), Clock()
+        self.s, self.c = self.new_store(), Clock()
         self.a = make(self.s, self.c)
         self.a.acquire()
 
@@ -285,7 +293,7 @@ class HolderTest(unittest.TestCase):
         self.assertEqual(self.s.record()["holder"]["owner_id"], self.a.holder.owner_id)
 
     def test_ambiguous_create_is_adopted_on_retry(self):
-        s, c = MemoryStore(), Clock()
+        s, c = self.new_store(), Clock()
         x = make(s, c)
         s.ambiguous_next = 1
         with self.assertRaises(L.LeaseUnavailable):
@@ -342,9 +350,9 @@ class HolderTest(unittest.TestCase):
         self.assertLessEqual(len(self.s.record()["history"]), L.HISTORY)
 
 
-class ConcurrencyTest(unittest.TestCase):
+class ConcurrencyTest(StoreAgnostic):
     def test_heartbeats_and_intents_from_two_threads_never_lose_the_lease(self):
-        s, c = MemoryStore(), Clock()
+        s, c = self.new_store(), Clock()
         a = make(s, c)
         a.acquire()
         errors = []
@@ -363,9 +371,9 @@ class ConcurrencyTest(unittest.TestCase):
         self.assertEqual(s.refused, 0)
 
 
-class GCSSpecificTest(unittest.TestCase):
+class GCSSpecificTest(StoreAgnostic):
     def test_cleanup_and_deploy_exclude_each_other(self):
-        s, c = MemoryStore(), Clock()
+        s, c = self.new_store(), Clock()
         deploy = make(s, c, kind="campaign", run="301", runtime=21600)
         deploy.acquire()
         with self.assertRaisesRegex(L.LeaseBusy, "held by campaign"):

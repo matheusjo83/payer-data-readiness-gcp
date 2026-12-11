@@ -103,3 +103,17 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   files and refused by a new rule; LICENSE added.
 - Regression: 154 unit tests; check.sh with mutations 190 s; all checks 0 findings.
 - No GCP call; spend USD 0.00; the AWS checkout and other repositories untouched.
+
+## 2026-12-11 — Claude Code (Opus 5.5) — G-00 on GitHub (A-05) and v0.3.0 offline
+
+- 13:23 `main` fast-forwarded to `bbbe43a` (no rewrite; branches kept). GitHub account checked
+  (owner's), name absent → public repository created, `origin` added, `main` pushed. CI run
+  48824365300: python 20 s, terraform 93 s, green. Ruleset `protect-main` (as on the AWS
+  repository, checks `python`, `terraform`). Tag `v0.2.0`, technical release without cloud claims.
+- Branch `v0.3.0-offline` (local): 0.3-08 hash locks for PyYAML and Checkov (+96 transitive),
+  generated in a clean container, installs verified on 3.13/3.14, pip-audit evidence; finding:
+  Checkov pins a vulnerable asteval (SD-02, owner decision). 0.3-10 Firestore `Store` with the
+  unchanged protocol suite (22) + 8 specific tests. 0.3-09 doc 21 (gcsfuse semantics from the
+  public gcsfuse documentation). 0.3-11 doc 22. 0.3-12 effort format test. 192 tests OK.
+- No GCP call; spend USD 0.00; AWS checkout and other repositories untouched; nothing pushed after
+  the tag and release.

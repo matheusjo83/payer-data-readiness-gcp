@@ -22,8 +22,9 @@ OFFLINE IN PROGRESS, OFFLINE DONE, GCP PENDING AUTHORIZATION, DONE.
 | Storage and operation costs | object and operation counts per step | priced with the snapshot; class A/B counts measured |
 | Baseline compatibility | same pins (`upstream.lock`) | no upstream code change beyond a listed adapter |
 
-Offline status: **NOT STARTED** (v0.3.0, backlog 0.3-02, fake-gcs-server [H: precondition and
-auth fidelity to check]). GCP status: GCP PENDING AUTHORIZATION. Fallback order if S2 fails: S3
+Offline status: gcsfuse path **analysed** (doc 21, semantics matrix and G-14 test plan; no
+experiment); bearer-token path **NOT STARTED** (backlog 0.3-02, fake-gcs-server [H: precondition
+and auth fidelity to check]). GCP status: GCP PENDING AUTHORIZATION. Fallback order if S2 fails: S3
 (gcsfuse); an HMAC key is **not authorized** (Q-06).
 
 ## S-02 — Cloud SQL and CDC

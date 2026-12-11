@@ -14,8 +14,8 @@
 # Archives are verified against SHA-256 values pinned below, taken from the official checksum
 # files of each release (releases.hashicorp.com, GitHub release assets) on 2026-12-07 (AWS) and
 # re-verified on 2026-12-11 (GCP). A
-# mismatch aborts the installation. Checkov is installed with pip into .tools/venv at a pinned
-# version. The TFLint Google ruleset is fetched by `tflint --init` (version pinned in .tflint.hcl).
+# mismatch aborts the installation. Checkov is installed with pip into .tools/venv from a
+# hash-locked requirements file (tools/requirements/checkov.txt, SD-01). The TFLint Google ruleset is fetched by `tflint --init` (version pinned in .tflint.hcl).
 set -euo pipefail
 
 TERRAFORM_VERSION=1.17.3
@@ -84,7 +84,10 @@ fi
 
 if [[ "$("$TOOLS/venv/bin/checkov" --version 2>/dev/null)" != "$CHECKOV_VERSION" ]]; then
   python3 -m venv "$TOOLS/venv"
-  "$TOOLS/venv/bin/pip" install --quiet --disable-pip-version-check "checkov==$CHECKOV_VERSION"
+  # SD-01 (Q-18): hash-locked, every transitive dependency pinned; --no-deps so nothing unlocked
+  # can be pulled in. The lock pins checkov==$CHECKOV_VERSION (tests/test_supply_chain.py).
+  "$TOOLS/venv/bin/pip" install --quiet --disable-pip-version-check --require-hashes --no-deps \
+    -r "$ROOT/tools/requirements/checkov.txt"
 fi
 ln -sf ../venv/bin/checkov "$BIN/checkov"
 

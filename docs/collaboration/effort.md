@@ -12,7 +12,7 @@ Times are local (UTC-03:00).
 | 2026-12-11 | Claude Code (Opus 5.5) | v0.1.0 discovery and planning | about 11:54–12:09:30 (start approximate: first clone) | not recorded | C1 parameters reduced after the first estimate | client-rendered price pages unreadable by the page agent |
 | 2026-12-11 | Claude Code (Opus 5.5) | G-00 local: decisions, checks, first commit | 12:14–12:27 | not recorded | six documents without status lines; licence check whitespace | — |
 | 2026-12-11 | Claude Code (Opus 5.5) | v0.2.0 offline | about 12:28–13:05 (one context compaction in between) | not recorded | Terraform test type and reference errors; e-mail and placeholder rules | — |
-| 2026-12-11 | Claude Code (Opus 5.5) | v0.2.0 review, G-00 completion, v0.3.0 offline | from 13:08 (end in the work log) | not recorded | lease and cleanup defects found by new scenario tests (doc 23 §2, doc 11 §1) | — |
+| 2026-12-11 | Claude Code (Opus 5.5) | v0.2.0 review, G-00 completion, v0.3.0 offline | 13:08–13:45 | not recorded | lease and cleanup defects found by new scenario tests (doc 23 §2, doc 11 §1) | — |
 
 ## Execution times (measured by the tools)
 
@@ -20,7 +20,8 @@ Times are local (UTC-03:00).
 |---|---|---|---|
 | 2026-12-11 | `python3 -m unittest discover -s tests` (154 tests) | 0.37 s | unittest summary |
 | 2026-12-11 | `tools/terraform/check.sh --mutations` (local, toolchain cached) | 190 s | `date` before and after |
-| — | CI runs | none yet (no remote before G-00) | — |
+| 2026-12-11 | CI run 48824365300 on `bbbe43a`: python job | 20 s | GitHub Actions job timestamps |
+| 2026-12-11 | CI run 48824365300 on `bbbe43a`: terraform job (with mutations) | 93 s | GitHub Actions job timestamps |
 | — | Provisioning | none (no GCP activity) | — |
 
 ## Components: reused versus GCP-specific

@@ -75,11 +75,11 @@ v0.2.0 security and operations review (owner's second brief §2–§4, done offl
 | 0.3-05 | **S-03 offline:** API stack as a multi-container definition; failure-check adapter | local run of API checks | — |
 | 0.3-06 | Images (pipeline, api, legacy-db stand-in) with SBOM and scan | images CI green, offline | — |
 | 0.3-07 | Workflows definition + local harness | steps, retries, exclusion simulated | — |
-| 0.3-08 | **Supply-chain debt SD-01 (Q-18):** hash-pinned Python requirements (PyYAML, Checkov and transitive dependencies), dependency review, reproducible install, vulnerability scan | `pip install --require-hashes` in CI; report in evidence | before G-07 or any authenticated workflow |
-| 0.3-09 | **S-01 gcsfuse offline (Q-06):** semantics matrix (atomic rename, concurrent writers, consistency, cache, memory, recovery, operation costs) for DuckDB/DuckLake files; test plan for G-14 | doc 21; no equivalence claim | — |
-| 0.3-10 | **S-04 offline (ADR 0013):** Firestore `Store` implementation behind the lease protocol, request shapes tested against a fake | same lease test suite passes on the Firestore fake | — |
-| 0.3-11 | **Q-14 offline:** control-VM egress alternatives (pre-built images, Artifact Registry, Private Google Access, staging), costs, risks, comparability | doc 22; no real exception | — |
-| 0.3-12 | **Q-12:** structured effort records (measured vs estimated) | `docs/collaboration/effort.md` + test of its format | — |
+| 0.3-08 | **Supply-chain debt SD-01 (Q-18):** hash-pinned Python requirements (PyYAML, Checkov and transitive dependencies), dependency review, reproducible install, vulnerability scan | `pip install --require-hashes` in CI; report in evidence | before G-07 or any authenticated workflow · done offline (SD-01 integrity; SD-02 advisories open) |
+| 0.3-09 | **S-01 gcsfuse offline (Q-06):** semantics matrix (atomic rename, concurrent writers, consistency, cache, memory, recovery, operation costs) for DuckDB/DuckLake files; test plan for G-14 | doc 21; no equivalence claim | — · done offline (doc 21) |
+| 0.3-10 | **S-04 offline (ADR 0013):** Firestore `Store` implementation behind the lease protocol, request shapes tested against a fake | same lease test suite passes on the Firestore fake | — · done offline (30 tests) |
+| 0.3-11 | **Q-14 offline:** control-VM egress alternatives (pre-built images, Artifact Registry, Private Google Access, staging), costs, risks, comparability | doc 22; no real exception | — · done offline (doc 22) |
+| 0.3-12 | **Q-12:** structured effort records (measured vs estimated) | `docs/collaboration/effort.md` + test of its format | — · done (tests/test_effort.py) |
 
 ## v0.4.0 — Lifecycle integration and evidence (offline)
 
