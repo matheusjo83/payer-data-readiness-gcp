@@ -159,3 +159,41 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   without scope; C1 local benchmark 3 runs (median 768.9 s); duration sensitivity.
 - Commits `f8c4d17` and the records commit, pushed to `v0.3.0-offline`; PR #1 stays draft.
 - No GCP call; spend USD 0.00; other repositories untouched.
+
+## 2026-12-11 — Claude Code (Opus 5.5) — fifth brief (A-08): 0.3-06, G-08 preparation, offline items
+
+- Session: start about 16:50-03:00 (arrival of the brief); this entry written before the
+  authenticated part, which needs the owner's login (next entry).
+- Pre-change checks: directory, `git status` clean on `v0.3.0-offline` = origin, PR #1 draft at
+  `b5a1249`, `main` `bbbe43a`, HANDOFF, WORK_LOG, AGENTS, CLAUDE, approvals; memory directory empty.
+  Two stale waiter shells of the previous session (mine) stopped.
+- Recorded A-08 (doc 05): G-04 and G-08 in the lease spike's scope only.
+- 0.3-06: `runtime/images/{pipeline,api}/Dockerfile` (derived), upstream Dockerfiles for legacy-db and
+  the gateway base built unchanged from a `git archive` of the pinned commit,
+  `tools/images/build_and_scan.py` (Syft v1.57.2 SBOM without network, Grype v0.122.1 scan, both by
+  digest; SBOM e-mail addresses redacted; tags `pdrgcp/*` only, tag-collision guard). Defects met:
+  upstream's root `.dockerignore` emptied the named context (removed from the export only); the
+  export has no `tools/`; scanners need a writable `/tmp`; Docker Hub token timeouts (retries).
+  pdr-step reads the SHA from `.upstream-sha` when there is no `.git`.
+- GitHub (A-08 §10, this repository only, free on a public repository): `sha_pinning_required=true`;
+  fork PR approval `all_external_contributors` (was `first_time_contributors`). Every `uses:` in
+  `.github/workflows` and `infra/github/workflow-templates` already pinned by full SHA; no composite
+  or reusable actions. Ruleset `protect-main` unchanged (active).
+- Lease (fifth brief §3.1): **race on the genesis marker found**: a loser of a concurrent first
+  acquisition read the winner's marker before the lease existed and raised `LeaseMissing`
+  (break-glass) instead of `LeaseBusy`; the old 8-thread test passed by timing (one flaky failure
+  seen this session). Fix: a foreign marker younger than `GENESIS_GRACE_S` (300 s + skew) means a
+  first acquisition in progress (read again → `LeaseBusy`); older → `LeaseMissing`. Tests 10d, 10e.
+- Watchdog/FinOps (§4.1): the 1 h lease deferral was **not** in the cap-study figures. Priced now
+  (`lease_deferral_h`): 4h30 held-lease 4.63, held-lease + simultaneous failures **5.25** (over the
+  5.00 limit); 5 h 4.92 / **5.55**. Watchdog changed: only a `cleanup` lease defers the cap
+  (bounded 1 h); a campaign's own lease never extends its cap.
+- Workflows (§8): step claims in `pdr-step` (exit 4 duplicate; create-only claim per intent; no
+  takeover of an interrupted claim). S-03 (§7): Cloud SQL stop/start backend in the shim
+  (`sql:` map values), routing per name; alternatives for checks 10–12 in doc 19. S-02 (§6):
+  local/expected/hypothesis table in doc 19.
+- G-08 tooling: `tools/g08/spike.py`, `cleanup.sh`, `deadline.sh`, tests `test_g08_spike.py`;
+  gcloud 595.0.0 installed in `~/.local/opt/pdr-gcloud` (published SHA-256 of the unversioned
+  archive verified; the versioned archive's digest differs from the published one and was not
+  used), isolated configuration `~/.config/pdr-g08-gcloud`, no credentials yet. Pre-flight review:
+  doc 24 §9.

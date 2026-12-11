@@ -543,6 +543,35 @@ class DeletionThreatTest(unittest.TestCase):
         with self.assertRaises(L.LeaseUnavailable):
             make(s2, self.c, run="304").acquire()
 
+    def test_10d_concurrent_first_acquisition_loser_is_busy_not_missing(self):
+        """Fifth brief §3.1 (race on the marker): the winner created the marker and has not written
+        the lease yet. The loser must end LeaseBusy (read again), not LeaseMissing, which would send
+        an ordinary race to the break-glass procedure. With real latencies (G-08) this interleaving
+        is common; in-memory threads rarely produce it, so it is forced here."""
+        s = MemoryStore()
+        winner = make(s, self.c, run="401")
+        s.put(L.genesis_key_for(DEP), json.dumps({"deployment_id": DEP, "owner_id": winner.holder.owner_id,
+                                                  "created_at": L._iso(self.c())}).encode(), if_generation_match="0")
+        with self.assertRaisesRegex(L.LeaseBusy, "lost every acquisition race"):
+            make(s, self.c, run="402").acquire()
+        self.assertNotIn(L.key_for(DEP), s.objects)
+        self.assertEqual(winner.acquire()["generation"], 1)  # the winner finishes undisturbed
+        with self.assertRaisesRegex(L.LeaseBusy, "held by"):
+            make(s, self.c, run="403").acquire()
+
+    def test_10e_orphan_marker_of_another_owner_is_busy_within_grace_then_missing(self):
+        """A marker whose creator died before writing the lease: other owners wait out the grace
+        period (LeaseBusy), then refuse (LeaseMissing, break-glass). Never a silent recreation."""
+        s = MemoryStore()
+        s.put(L.genesis_key_for(DEP), json.dumps({"deployment_id": DEP, "owner_id": "dead-owner",
+                                                  "created_at": L._iso(self.c())}).encode(), if_generation_match="0")
+        with self.assertRaises(L.LeaseBusy):
+            make(s, self.c, run="404").acquire()
+        self.c.advance(L.GENESIS_GRACE_S + L.SKEW_S + 1)
+        with self.assertRaisesRegex(L.LeaseMissing, "genesis marker"):
+            make(s, self.c, run="405").acquire()
+        self.assertNotIn(L.key_for(DEP), s.objects)
+
     def test_first_ever_acquisition_still_starts_at_one(self):
         s = MemoryStore()
         self.assertEqual(make(s, Clock()).acquire()["generation"], 1)

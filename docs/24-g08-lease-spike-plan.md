@@ -205,3 +205,33 @@ any credential material written to disk (key file, HMAC).
 2. G-08 (spike scope): run the reviewed `gcloud` script and the §4 cases, with the envelope USD 1.67.
 3. Authorization to delete the spike project at the end (option A).
 4. Publication of the sanitized evidence.
+
+## 9. Pre-flight review for the authorized run (fifth brief A-08 §2.4)
+
+A-08 authorizes G-04 and G-08 **for this spike only** (doc 05). This section is the review the
+brief requires before the first resource; it was completed before provisioning and nothing in it
+extends the scope. Tooling: `tools/g08/spike.py` (plan, preflight, provision, cases, audit,
+inventory), `tools/g08/cleanup.sh` (independent cleanup, project id only), `tools/g08/deadline.sh`
+(independent deadline watcher); offline tests `tests/test_g08_spike.py`.
+
+| # | Point | Review result |
+|---|---|---|
+| 1 | Doc 24 and its 15 points | §1–§8 unchanged in scope. Changes from the plan, each smaller or equal in scope: the Firestore holder role starts **without** `datastore.databases.getMetadata` (added only if a real 403 shows it is needed, recorded); the holder's GCS list permission is a separate bucket-level role (`pdrG08Lister`), because listing cannot be conditioned on object names [D]; the auditor role is split per service (bucket-level and project-level bindings take different permissions). Case 12 (genesis marker) and the fifth brief's extra checks (transactions, ambiguous responses, old process resuming) are run in addition to cases 1–11 |
+| 2 | gcloud scripts | Every call goes through `Gcloud.run`: isolated `CLOUDSDK_CONFIG` (`~/.config/pdr-g08-gcloud`, never the default configuration), `GOOGLE_*`/`CLOUDSDK_*` variables removed, `--project=<spike>` added to every project-scoped command, any other project id refused before running, key/HMAC/Owner/Editor patterns refused; a sanitized journal of every command (outside the repository) |
+| 3 | Financial estimate | Unchanged: planned 0.65, failure 1.17, envelope **1.67** on the spikes line (7.00) [E]. Expected request volume of the cases: about 2 000 API calls (Class A/B operations and Firestore reads/writes in the cents) and a few MB of Data Access logs: well inside the nominal 0.65. No free tier assumed |
+| 4 | Region and prices | us-central1 for the bucket and the Firestore database; prices: `cost/prices.us-central1.json` (Firestore location confirmed on the official page, `firestore_pricing_location.txt`) |
+| 5 | Identities and permissions | Owner's user account (creator; Owner of the spike project only, never used by the code under test except for setup, the simulated loss of case 12 and cleanup); `pdr-g08-holder` and `pdr-g08-auditor`, **no keys** (keys listing in the IAM snapshot); custom roles of `spike.py` `ROLES`; impersonation grant `roles/iam.serviceAccountTokenCreator` on each service account only |
+| 6 | APIs | `cloudbilling`, `billingbudgets` (budget by CLI), `storage`, `firestore`, `iam`, `iamcredentials`, `logging` — nothing else enabled by the scripts (the inventory records what Google enables as dependencies) |
+| 7 | Cleanup | `cleanup.sh <project> [<billing account>]`: service accounts → custom roles → Firestore database → objects and versions → bucket → budget → project deletion. It refuses any id outside `pdr-g08-[0-9a-f]{6}`, without the label `pdr-spike=g08` or with a parent; tolerant of "already gone"; tested offline for the refusal |
+| 8 | Recovery | If the agent session or `spike.py` stops: `deadline.sh` runs the cleanup at T+2h30; manual emergency procedure: `gcloud projects delete <spike project>` with the isolated configuration (shuts every resource down; a deleted project is recoverable for 30 days [D]) or the console (IAM & Admin → Manage resources → select the spike project only → Delete) |
+| 9 | Expected inventory | 1 project (label `pdr-spike=g08`, no parent), billing link, 1 budget scoped to the project, the APIs of point 6 (plus Google's automatic dependencies, recorded), 1 bucket, 1 named Firestore database, 2 service accounts without keys, 6 custom roles, 4 bucket bindings, 2 conditional project bindings, 2 impersonation bindings, Data Access audit configuration |
+| 10 | Interruption criteria | §8.14 plus the brief's §2.6: wrong account or project, permissions beyond §8.4, isolation failure, risk to an existing project, cost signal above the envelope, a failure compromising cleanup, need of an unauthorized resource, T+1h45 reached |
+| 11 | Time limit | T0 = project creation. Tests stop by T+1h45 at the latest; cleanup starts by then and ends by T+2h; `deadline.sh` warns at T+1h45 and runs the cleanup at T+2h30 (hard stop) whatever the state |
+| 12 | Expected evidence | `docs/evidence/v0.3.0/g08/`: `preflight.json`, `inventory-*.json`, `iam-snapshot.json`, `cases-*.json` (per case: objective, preconditions, identity, operations, expected, observed, status codes, duration, classification), `requests-*.jsonl` (every API call: identity, method, path, query keys, status, latency, error reason; no token, no body), `audit-summary.json`, all redacted (project, bucket, accounts, billing account, numbers) and passed through the repository sanitizer |
+| 13 | Residual resources | Soft-deleted objects (and a soft-deleted bucket) may stay billable up to the 7-day retention after deletion [H: whether project deletion ends that storage charge is not documented on the pages read; priced in the failure case]; the deleted project holds a quota slot for 30 days [D]; billing data arrives later (reconciliation ≥ 24 h) |
+| 14 | Billing configuration | The existing billing account is linked to the spike project only after the owner confirms it unambiguously; a budget scoped to the spike project (USD 2, alerts 50/90/100 %) is created and deleted with the project; nothing else on the billing account is changed; billing is never disabled automatically (Q-09) |
+| 15 | Protection of existing projects | Pre-flight lists the existing projects (recorded locally, not published) and refuses a spike id equal to any of them; every command carries the spike project explicitly; "My First Project" and every other project are never named by any command; no organization exists or is created |
+
+Gates G-05, G-06, G-07, G-09 and G-10 are **not prerequisites** of this spike (§8.1): it has no
+bootstrap root, no remote state, no WIF and no Terraform against GCP; the exception does not
+apply to any later campaign (A-08).

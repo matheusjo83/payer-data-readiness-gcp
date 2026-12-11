@@ -134,6 +134,11 @@ def cap_study(result: dict, model: dict, prices: dict) -> dict:
         one, two = timeline(0), timeline(cs["missed_invocations_simultaneous"])
         forged = round(planned + priced(one["T5_costs_cease_h"] - cs["c1_window_h"]), 4)
         simult = round(planned + priced(two["T5_costs_cease_h"] - cs["c1_window_h"]) + residue, 4)
+        # Fifth brief §4.1: a held lease defers rule 2 by up to lease_deferral_h (watchdog
+        # LEASE_DEFERRAL_H). The selection happens at the first run after cap + deferral.
+        defer = cs.get("lease_deferral_h", 0)
+        held = round(planned + priced(one["T5_costs_cease_h"] + defer - cs["c1_window_h"]), 4)
+        held_simult = round(planned + priced(two["T5_costs_cease_h"] + defer - cs["c1_window_h"]) + residue, 4)
         useful = round(one["T1_stop_new_activities_h"] - cs["provisioning_h"], 4)
         out[str(cap)] = {
             "cap_h": cap, "reaction_h": round(reaction, 4),
@@ -144,6 +149,12 @@ def cap_study(result: dict, model: dict, prices: dict) -> dict:
             "forged_registry_or_lease_total": forged, "forged_margin_to_limit": round(c1["limit"] - forged, 4),
             "simultaneous_failures_total": simult, "simultaneous_margin_to_limit": round(c1["limit"] - simult, 4),
             "simultaneous_within_limit": simult <= c1["limit"],
+            "lease_deferral_h": defer,
+            "held_lease_deferred_costs_cease_h": round(one["T5_costs_cease_h"] + defer, 4),
+            "held_lease_deferred_total": held, "held_lease_deferred_margin_to_limit": round(c1["limit"] - held, 4),
+            "held_lease_deferred_simultaneous_costs_cease_h": round(two["T5_costs_cease_h"] + defer, 4),
+            "held_lease_deferred_simultaneous_total": held_simult,
+            "held_lease_deferred_simultaneous_margin_to_limit": round(c1["limit"] - held_simult, 4),
         }
     return out
 

@@ -67,6 +67,7 @@ KINDS = ("campaign", "cleanup", "watchdog")
 SCHEMA = 1
 SKEW_S = 60  # clock skew allowed between actors when judging another holder's expiry
 HISTORY = 20  # transitions kept in the object
+GENESIS_GRACE_S = 300  # a foreign marker younger than this is a first acquisition in progress
 
 
 def key_for(deployment_id: str) -> str:
@@ -106,6 +107,11 @@ class LeaseCorrupt(LeaseError):
 
 class PreconditionFailed(Exception):
     pass
+
+
+class _GenesisInProgress(PreconditionFailed):
+    """Another acquirer created the marker moments ago and may not have written the lease yet:
+    read again (and end as LeaseBusy), never as a lost history."""
 
 
 class NotFound(Exception):
@@ -271,9 +277,11 @@ class Lease:
     main thread share it)."""
 
     def __init__(self, store: Store, deployment_id: str, holder: Holder, ttl_s: int, safety_s: int,
-                 clock: Callable[[], dt.datetime] = utcnow, monotonic: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], dt.datetime] = utcnow, monotonic: Callable[[], float] = time.monotonic,
+                 genesis_grace_s: int = GENESIS_GRACE_S):
         if not 0 < safety_s < ttl_s:
             raise ValueError("0 < safety_s < ttl_s")
+        self.genesis_grace_s = genesis_grace_s
         self.store, self.deployment_id, self.holder = store, deployment_id, holder
         self.key, self.ttl_s, self.safety_s = key_for(deployment_id), ttl_s, safety_s
         self.clock, self.monotonic = clock, monotonic
@@ -426,6 +434,12 @@ class Lease:
                 mark = None
         if isinstance(mark, dict) and mark.get("owner_id") == self.holder.owner_id:
             return
+        created = _parse(mark.get("created_at")) if isinstance(mark, dict) else None
+        if created is not None and now < created + dt.timedelta(seconds=self.genesis_grace_s + SKEW_S):
+            # Concurrent first acquisition (G-08 §3.1): the winner wrote the marker and is writing
+            # the lease. Read again; if the lease never appears this ends as LeaseBusy, and after
+            # the grace period an orphan marker of another owner is a lost lease (below).
+            raise _GenesisInProgress("first acquisition in progress by another owner")
         raise LeaseMissing("lease and its history are gone but the deployment had a lease (genesis marker): "
                            "recreation refused; break-glass procedure (doc 11)")
 

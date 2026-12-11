@@ -82,6 +82,26 @@ container of the same image, because `-c` settings override `ALTER SYSTEM`):
 
 The delegation shown here is local PostgreSQL behaviour; **it is not assumed to work on Cloud SQL**.
 
+### S-02 fifth-brief separation (A-08 §6): local facts, Cloud SQL expectations, hypotheses
+
+No Cloud SQL was created (A-08 keeps it blocked). Each line keeps the classes apart:
+**L** confirmed on local PostgreSQL 16.16 (drill evidence), **D** Cloud SQL documentation,
+**H** hypothesis, **P** authenticated validation pending.
+
+| Topic | L: local PostgreSQL | Cloud SQL expectation | Class | Permission limit | Pending (authenticated) |
+|---|---|---|---|---|---|
+| wal2json | plugin 2.7 loads; upstream's options give the expected records | wal2json, pgoutput and test_decoding supported; `cloudsql.logical_decoding=on` needs a restart [D: configure-logical-replication, discovery sources] | L + D | none known | version and option compatibility on the instance |
+| `output_plugin_libraries` | without the allowlist the plugin is refused; with it, allowed | no such user-settable parameter documented on the pages read | L + H | flags are managed by Cloud SQL | whether an allowlist exists or is needed |
+| WAL retention cap | slot lost past `max_slot_wal_keep_size`; reads refused | flag settable on Cloud SQL [P] | L + H | flag list managed | flag availability and storage auto-increase interaction |
+| Slot loss and recovery without superuser | lost slot dropped and recreated by the REPLICATION role; new changes read | `cloudsqlsuperuser` members with REPLICATION manage slots [D] | L + D | no SUPERUSER on Cloud SQL [D] | upstream's re-snapshot path on the instance |
+| `pg_switch_wal()` | denied to the role; `GRANT EXECUTE` delegation works locally | unknown whether `cloudsqlsuperuser` holds the right to grant it | L + H | function owned by a superuser | grant possible or the drill needs another WAL push |
+| `CHECKPOINT` | denied; `pg_checkpoint` membership works locally | unknown whether `cloudsqlsuperuser` can grant `pg_checkpoint` | L + H | predefined role administration | as left |
+| Delegation revoke | revoked rights denied again | same SQL semantics [H] | L + H | — | verify on the instance |
+| Restart | slot and `confirmed_flush_lsn` kept | maintenance/failover may differ [H] | L + H | maintenance windows managed by Google | observe a restart and a maintenance event |
+
+Nothing in the L column is claimed for Cloud SQL; the adapter list (Cloud SQL adaptations of
+upstream `cdc-check`) stays open until an authenticated S-02 (G-14).
+
 ## S-03 — Cloud Run
 
 | Question | Method | Pass criterion |
@@ -128,6 +148,37 @@ Result: 5 checks portable unchanged, 4 depend on a Cloud SQL stop/start adapter,
 reproducible in the one-service option. The refused calls make the step `refused` (exit 2), never
 a silent pass; the equivalence matrix will show those checks as not shown on GCP. Decision on
 the adapter for 6–7 and on the service split belongs to G-14 evidence.
+
+### S-03 fifth-brief revision (A-08 §7): adapters and alternatives
+
+**Checks 6–9 (Cloud SQL stop/start adapter): implemented offline.** The shim routes a map value
+`sql:<instance>` to a Cloud SQL Admin API backend (`runtime/pdr_step/shim.py`
+`CloudSqlBackend`): `docker stop/kill` → `settings.activationPolicy = NEVER`, `docker start` →
+`ALWAYS`, `restart` → `instances.restart`; each call waits for its operation to be `DONE` and
+fails (exit 1) on an error, a non-2xx answer, a missing operation or a timeout — never a false
+"stopped". Tests: request shapes, polling, failure paths, routing per name, refusal of
+`network disconnect` (`tests/test_pdr_step.py`, simulation). Equivalence class: **adapted, not
+equivalent**: a container stop takes seconds, an instance stop minutes [H: to measure]; the
+upstream check's expected `503 Retry-After` while the database is down may see connection errors
+of a different shape during the transition; the instance bills while running. Classified
+`adapted` in the matrix only after an authenticated run shows the same outcomes.
+
+**Checks 10–12 (FHIR server unreachable, back, export completes): not reproducible in one
+Cloud Run service** (sidecars share localhost; there is no network between them to cut).
+Alternatives, compared (none applied: an architecture change needs an ADR and the owner):
+
+| Alternative | Failure fidelity | Functional equivalence | Cost (C1 scale) | Complexity | Security | Impact on the production architecture | AWS/Azure comparability |
+|---|---|---|---|---|---|---|---|
+| A. HAPI as a separate Cloud Run service; outage by manual scaling to 0 (shim `run:`) | high for "server down"; not a partition (the gateway sees a refused/503 from the front end, not a timeout) | same 3 checks run unchanged except the docker verbs | + one service's instance time (≈ minutes) [E] | medium: a second service, internal ingress, auth between services | internal-only ingress kept; one more service identity | yes: changes the one-service decision (ADR 0001/S-03) | AWS runs HAPI as its own task: closer |
+| B. Experimental profile only for the failure campaign (split services there, one service in C1) | as A, in that campaign only | two topologies to keep comparable | as A, only in G-14 | high: two topologies | same as A | none on C1; documented divergence | partial |
+| C. Fault-injection proxy sidecar between gateway and HAPI (toggle by a control endpoint) | medium: simulates refusal/timeout at the proxy, not a server crash | upstream check unchanged except the docker verbs mapped to the proxy toggle | negligible | medium: a new component in the request path | a control endpoint must be internal and authenticated | a test-only component in the data path (must be absent in performance runs) | low: other clouds cut the network |
+| D. Simulated dependency outage (HAPI container told to stop via its own admin/health hook) | low–medium: depends on HAPI having such a hook [H: none known] | unclear | negligible | high | — | none | low |
+| E. Recovery-equivalent strategy (restart the whole service revision) | low: tests restart recovery, not partial unreachability | different check; must not be called equivalent | small | low | unchanged | none | low |
+
+Recommendation for the owner's decision at G-14: **A or B** (fidelity closest to upstream's
+"server out of reach", lowest risk to the request path), with C only if the split proves
+infeasible. Until then, checks 10–12 stay **not shown on GCP** (refused, exit 2), never passed or
+removed.
 
 ## Recording
 

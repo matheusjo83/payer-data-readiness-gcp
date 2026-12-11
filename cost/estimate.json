@@ -2219,7 +2219,14 @@
         "forged_margin_to_limit": 1.2634,
         "simultaneous_failures_total": 4.36,
         "simultaneous_margin_to_limit": 0.64,
-        "simultaneous_within_limit": true
+        "simultaneous_within_limit": true,
+        "lease_deferral_h": 1,
+        "held_lease_deferred_costs_cease_h": 6.68,
+        "held_lease_deferred_total": 4.3301,
+        "held_lease_deferred_margin_to_limit": 0.6699,
+        "held_lease_deferred_simultaneous_costs_cease_h": 7.68,
+        "held_lease_deferred_simultaneous_total": 4.9535,
+        "held_lease_deferred_simultaneous_margin_to_limit": 0.0465
       },
       "4.5": {
         "cap_h": 4.5,
@@ -2245,7 +2252,14 @@
         "forged_margin_to_limit": 0.9667,
         "simultaneous_failures_total": 4.6568,
         "simultaneous_margin_to_limit": 0.3432,
-        "simultaneous_within_limit": true
+        "simultaneous_within_limit": true,
+        "lease_deferral_h": 1,
+        "held_lease_deferred_costs_cease_h": 7.18,
+        "held_lease_deferred_total": 4.6269,
+        "held_lease_deferred_margin_to_limit": 0.3731,
+        "held_lease_deferred_simultaneous_costs_cease_h": 8.18,
+        "held_lease_deferred_simultaneous_total": 5.2503,
+        "held_lease_deferred_simultaneous_margin_to_limit": -0.2503
       },
       "5": {
         "cap_h": 5,
@@ -2271,7 +2285,14 @@
         "forged_margin_to_limit": 0.6699,
         "simultaneous_failures_total": 4.9535,
         "simultaneous_margin_to_limit": 0.0465,
-        "simultaneous_within_limit": true
+        "simultaneous_within_limit": true,
+        "lease_deferral_h": 1,
+        "held_lease_deferred_costs_cease_h": 7.68,
+        "held_lease_deferred_total": 4.9236,
+        "held_lease_deferred_margin_to_limit": 0.0764,
+        "held_lease_deferred_simultaneous_costs_cease_h": 8.68,
+        "held_lease_deferred_simultaneous_total": 5.5471,
+        "held_lease_deferred_simultaneous_margin_to_limit": -0.5471
       },
       "6": {
         "cap_h": 6,
@@ -2297,7 +2318,14 @@
         "forged_margin_to_limit": 0.0764,
         "simultaneous_failures_total": 5.5471,
         "simultaneous_margin_to_limit": -0.5471,
-        "simultaneous_within_limit": false
+        "simultaneous_within_limit": false,
+        "lease_deferral_h": 1,
+        "held_lease_deferred_costs_cease_h": 8.68,
+        "held_lease_deferred_total": 5.5172,
+        "held_lease_deferred_margin_to_limit": -0.5172,
+        "held_lease_deferred_simultaneous_costs_cease_h": 9.68,
+        "held_lease_deferred_simultaneous_total": 6.1406,
+        "held_lease_deferred_simultaneous_margin_to_limit": -1.1406
       }
     },
     "control_plane_month_total": 1.62,

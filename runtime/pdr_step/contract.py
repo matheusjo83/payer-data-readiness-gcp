@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-OK, FAILED, REFUSED, CONTRACT = 0, 1, 2, 3
+OK, FAILED, REFUSED, CONTRACT, DUPLICATE = 0, 1, 2, 3, 4
 SHIM_REFUSED = 2  # the shim's exit code for a refused docker call
 REFUSAL_MARK = "pdr-shim: refused:"
 
@@ -39,18 +39,35 @@ def _outputs(data: Path, since: float) -> dict[str, str]:
 
 
 def run_step(step: str, upstream: Path, results: Path, python: str, env: dict | None = None,
-             runner=subprocess.run) -> int:
+             runner=subprocess.run, claims=None) -> int:
+    """`claims`: a claim backend (pdr_step.claim); with an intent id, only the execution that
+    creates the claim runs the step, every other one exits DUPLICATE without running anything."""
     results.mkdir(parents=True, exist_ok=True)
-    rec = {"step": step, "started_at": _now(), "intent_id": (os.environ if env is None else env).get("PDR_INTENT_ID"),
-           "contract": "pdr-step/1"}
+    e = os.environ if env is None else env
+    rec = {"step": step, "started_at": _now(), "intent_id": e.get("PDR_INTENT_ID"), "contract": "pdr-step/1",
+           "execution": e.get("CLOUD_RUN_EXECUTION") or e.get("PDR_EXECUTION_ID")}
     if step not in STEPS:
         rec.update(status="refused", exit_code=REFUSED, reason=f"unknown step {step!r}")
         return _write(results, step, rec)
     if not (upstream / "Makefile").is_file():
         rec.update(status="contract-error", exit_code=CONTRACT, reason="upstream checkout not found")
         return _write(results, step, rec)
+    if claims is not None and rec["intent_id"]:
+        from .claim import DUPLICATE as DUP
+        state, held = claims.claim(rec["intent_id"], {"intent_id": rec["intent_id"], "step": step, "status": "running",
+                                                       "execution": rec["execution"], "claimed_at": rec["started_at"]})
+        if state == DUP:
+            st = held.get("status")
+            rec.update(status="duplicate", exit_code=DUPLICATE, claim=held,
+                       reason=("already completed by another execution" if st in ("succeeded", "failed", "refused")
+                               else "claimed by another execution, running or interrupted: needs_reconciliation"))
+            return _write(results, f"{step}.duplicate-{rec['execution'] or 'local'}", rec, step)
+        rec["claim"] = "claimed"
     sha = runner(["git", "rev-parse", "HEAD"], cwd=upstream, capture_output=True, text=True)
     rec["upstream_sha"] = sha.stdout.strip() if sha.returncode == 0 else None
+    if rec["upstream_sha"] is None and (upstream / ".upstream-sha").is_file():
+        # images carry a `git archive` export without .git: the SHA is written at build time
+        rec["upstream_sha"] = (upstream / ".upstream-sha").read_text().strip()
     t0, wall0 = time.monotonic(), time.time()
     log = results / f"{step}.log"
     with open(log, "w") as fh:
@@ -68,13 +85,17 @@ def run_step(step: str, upstream: Path, results: Path, python: str, env: dict | 
         rec.update(status="succeeded", exit_code=OK)
     else:
         rec.update(status="failed", exit_code=FAILED, upstream_exit_code=r.returncode)
+    if rec.get("claim") == "claimed":
+        claims.finish(rec["intent_id"], {"intent_id": rec["intent_id"], "step": step, "status": rec["status"],
+                                         "execution": rec["execution"], "finished_at": rec["finished_at"]})
     return _write(results, step, rec)
 
 
-def _write(results: Path, step: str, rec: dict) -> int:
-    tmp = results / f".{step}.json.tmp"
+def _write(results: Path, name: str, rec: dict, step: str | None = None) -> int:
+    # `name` differs from the step for a duplicate, so the winner's result file is never replaced
+    tmp = results / f".{name}.json.tmp"
     tmp.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
-    tmp.replace(results / f"{step}.json")  # a reader never sees a partial result file
+    tmp.replace(results / f"{name}.json")  # a reader never sees a partial result file
     return rec["exit_code"]
 
 
@@ -91,7 +112,11 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "steps":
         print("\n".join(sorted(STEPS)))
         return OK
-    return run_step(a.step, a.upstream.resolve(), a.results.resolve(), a.python, env=dict(os.environ))
+    claims = None
+    if os.environ.get("PDR_CLAIMS_DIR"):
+        from .claim import FileClaims
+        claims = FileClaims(Path(os.environ["PDR_CLAIMS_DIR"]))
+    return run_step(a.step, a.upstream.resolve(), a.results.resolve(), a.python, env=dict(os.environ), claims=claims)
 
 
 if __name__ == "__main__":

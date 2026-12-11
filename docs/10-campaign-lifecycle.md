@@ -87,6 +87,30 @@ any ambiguous outcome with nothing listed still stops.
 | 400/403/404, 429, 500/502/503/504 after start, 500 with nothing created, connection lost before/after start, timeout, accepted and still running, no id returned, duplicate, orchestrator restart (finished and running), other campaign run, listing unavailable, second page | `tests/test_workflows_harness.py` (19 tests) | simulation of documented semantics |
 | Real error shapes (`tags`, `code`), `Execution.template` carrying the overrides, `succeededCount`/`taskCount` semantics, listing consistency, connector internals | — | **hypothesis until an authenticated spike (G-10/G-13)** |
 
+### 2.2 Duplicate executions: prevention in the step itself (fifth brief §8)
+
+The reconciliation above **detects** a duplicate after the fact; it does not stop a second
+execution created by the connector's own retry from running the step's side effects. Prevention
+at the application level is the **step claim** (`runtime/pdr_step/claim.py`, offline):
+
+| Question (brief §8) | Answer |
+|---|---|
+| Unique id per execution | `CLOUD_RUN_EXECUTION` (set by Cloud Run [D]) or `PDR_EXECUTION_ID`, recorded in the result and the claim |
+| Unique id per step | `PDR_INTENT_ID = <campaign run>/<job>` (already passed by the workflow) |
+| Persistent record and atomic right to run | `claims/<intent>.json` created with a create-only condition (GCS `ifGenerationMatch=0`, Firestore `exists=false`, local `O_EXCL`): exactly one execution wins |
+| Deduplication | every other execution of the same intent runs nothing, exits **4 (duplicate)** and writes `<step>.duplicate-<execution>.json`; the winner's result file is never replaced |
+| Completion state | the winner writes `succeeded`/`failed`/`refused` into the claim, conditional on its own generation |
+| Interrupted execution | a claim left `running` is never taken over: a later execution exits `duplicate` with `needs_reconciliation` (no automatic re-run, A-07) |
+| Side effects and partial completion | upstream steps are not transactional; an execution that dies after its effects and before recording the outcome leaves `running` → reconciliation inspects the data (upstream's own checks: `cdc-reconcile`, API checks) |
+| Two executions starting simultaneously | tested: two threads, one runs (`make` called once), the other exits 4 (`tests/test_pdr_step.py`); over the lease store protocol as well |
+
+Limits: the claim prevents duplicates only among executions sharing the claim store and the intent
+id; it is **not exactly-once** (a crash between effect and record is possible; an execution that
+never reaches the claim write is not counted); the claim store must be reachable (an unreachable
+store fails the step, never runs it unclaimed — to wire with the GCS backend when the pipeline
+image runs on GCP, G-10/G-13). Whether two executions of the same Cloud Run job really start after
+a connector retry is **not observed** (needs an authenticated run; not part of G-08).
+
 ## 3. Lease (mutual exclusion of campaign, cleanup and watchdog)
 
 Object `leases/<deployment_id>.json` in the control project's state bucket.

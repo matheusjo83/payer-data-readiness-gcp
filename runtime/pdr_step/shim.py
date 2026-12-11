@@ -13,6 +13,13 @@ Configuration (environment):
   PDR_PROJECT, PDR_REGION   cloudrun backend
 Cloud Run mapping [H until an authenticated spike]: kill/stop -> manual scaling to 0 instances,
 start -> 1, restart -> 0 then 1, through `PATCH services/<name>?updateMask=scaling` (Admin API v2).
+Cloud SQL mapping (S-03 checks 6-7, fifth brief §7) [H until an authenticated spike]: a map value
+`sql:<instance>` routes to the Cloud SQL Admin API: kill/stop -> `settings.activationPolicy=NEVER`,
+start -> `ALWAYS`, restart -> `instances.restart`; each call waits for the returned operation to be
+DONE (bounded), because upstream expects `docker stop/start` to return once the container stopped or
+started. A map value `run:<service>` (or a bare name) routes to Cloud Run. Stopping and starting an
+instance takes minutes and the instance bills while it runs: the failure check's timing differs
+from a container stop; that difference is recorded, not hidden (equivalence class, doc 08).
 """
 
 from __future__ import annotations
@@ -77,6 +84,71 @@ class CloudRunBackend:
         return self._scale(svc, 0) or self._scale(svc, 1)
 
 
+class CloudSqlBackend:
+    API = "https://sqladmin.googleapis.com/v1"
+
+    def __init__(self, mapping: dict, project: str, transport: Transport, token: Callable[[], str],
+                 sleep: Callable[[float], None] = None, timeout_s: float = 900, poll_s: float = 5):
+        import time
+        self.mapping, self.project, self.transport, self.token = mapping, project, transport, token
+        self.sleep, self.timeout_s, self.poll_s = sleep or time.sleep, timeout_s, poll_s
+
+    def _call(self, method: str, url: str, body: dict | None = None):
+        headers = {"Authorization": f"Bearer {self.token()}"}
+        data = None
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+            data = json.dumps(body).encode()
+        return self.transport(method, url, headers, data)
+
+    def _wait(self, status: int, resp: bytes) -> int:
+        if not 200 <= status < 300:
+            return 1
+        try:
+            op = json.loads(resp or b"{}")["name"]
+        except (ValueError, KeyError):
+            return 1  # no operation to follow: the outcome is unknown, never reported as done
+        waited = 0.0
+        while waited <= self.timeout_s:
+            st, _h, body = self._call("GET", f"{self.API}/projects/{self.project}/operations/{op}")
+            if st == 200:
+                doc = json.loads(body or b"{}")
+                if doc.get("status") == "DONE":
+                    return 1 if doc.get("error") else 0
+            elif st not in (429, 500, 502, 503, 504):
+                return 1
+            self.sleep(self.poll_s)
+            waited += self.poll_s
+        return 1  # timed out: the step fails, the instance state is for reconciliation
+
+    def _activation(self, instance: str, policy: str) -> int:
+        url = f"{self.API}/projects/{self.project}/instances/{instance}"
+        return self._wait(*self._call("PATCH", url, {"settings": {"activationPolicy": policy}})[::2])
+
+    def __call__(self, verb: str, name: str) -> int:
+        inst = self.mapping[name]
+        if verb in ("kill", "stop"):
+            return self._activation(inst, "NEVER")
+        if verb == "start":
+            return self._activation(inst, "ALWAYS")
+        url = f"{self.API}/projects/{self.project}/instances/{inst}/restart"
+        return self._wait(*self._call("POST", url)[::2])
+
+
+class RoutingBackend:
+    """Routes each mapped name by its value's prefix: `sql:` Cloud SQL, `run:` or none Cloud Run."""
+
+    def __init__(self, mapping: dict, run_backend_factory, sql_backend_factory):
+        self.mapping = mapping
+        self.run = run_backend_factory({k: v.split(":", 1)[-1] for k, v in mapping.items() if not v.startswith("sql:")})
+        self.sql = sql_backend_factory({k: v[4:] for k, v in mapping.items() if v.startswith("sql:")})
+
+    def __call__(self, verb: str, name: str) -> int:
+        if name not in self.mapping:
+            raise Refused(f"container {name!r} is not in PDR_SHIM_MAP")
+        return (self.sql if self.mapping[name].startswith("sql:") else self.run)(verb, name)
+
+
 def _metadata_token() -> str:  # pragma: no cover - only on GCP
     req = urllib.request.Request(
         "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
@@ -103,7 +175,10 @@ def backend_from_env(env: dict):
             raise Refused("local backend without PDR_SHIM_DOCKER")
         return LocalBackend(mapping, real)
     if kind == "cloudrun":
-        return CloudRunBackend(mapping, env["PDR_PROJECT"], env["PDR_REGION"], _http, _metadata_token)
+        return RoutingBackend(
+            mapping,
+            lambda m: CloudRunBackend(m, env["PDR_PROJECT"], env["PDR_REGION"], _http, _metadata_token),
+            lambda m: CloudSqlBackend(m, env["PDR_PROJECT"], _http, _metadata_token))
     raise Refused(f"backend {kind!r}")
 
 

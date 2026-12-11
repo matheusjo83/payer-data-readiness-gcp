@@ -119,11 +119,11 @@ class RuleTwoTest(unittest.TestCase):
                 self.assertEqual(rep.selected(), [r.key])
                 self.assertEqual(rep.decisions[0].rule, "age-cap")
 
-    def test_age_cap_respects_a_live_lease_but_ignores_activity(self):
+    def test_age_cap_respects_a_live_cleanup_lease_but_ignores_activity(self):
         store, clock = MemoryStore(), Clock(NOW)
-        make(store, clock, kind="campaign").acquire()
+        make(store, clock, kind="cleanup").acquire()
         rep = decide([sql(age_h=6.5)], leases={DEP: L.read(store, DEP)})
-        self.assertEqual(rep.decisions[0].action, "delay")  # within cap + LEASE_DEFERRAL_H
+        self.assertEqual(rep.decisions[0].action, "delay")  # a cleanup within cap + LEASE_DEFERRAL_H
         rep = decide([sql(age_h=9)], activity=lambda r: T - 60)
         self.assertEqual(rep.selected(), [sql(age_h=9).key])
 
@@ -408,12 +408,20 @@ class ExecutionSafetyTest(unittest.TestCase):
 
     def test_a_lease_held_for_ever_cannot_block_the_cap_indefinitely(self):
         """Fourth brief §7: fail-closed must not keep billing resources alive without end."""
-        rec = {"status": "held", "expires_at": "2099-01-01T00:00:00Z", "holder": {"kind": "campaign"}}
+        rec = {"status": "held", "expires_at": "2099-01-01T00:00:00Z", "holder": {"kind": "cleanup"}}
         young = sql(age_h=W.DEFAULT_HARD_MAX_AGE_H + 0.5)
         old = sql(age_h=W.DEFAULT_HARD_MAX_AGE_H + W.LEASE_DEFERRAL_H + 0.5)
         self.assertEqual(decide([young], registry={}, leases={DEP: rec}).decisions[0].action, "delay")
         d = decide([old], registry={}, leases={DEP: rec}).decisions[0]
         self.assertEqual((d.rule, d.action), ("age-cap", "select"))
+    def test_a_campaign_lease_never_defers_its_own_cap(self):
+        """Fifth brief §4.1: renewals by a live or hung campaign cannot extend the campaign past its
+        cap; only a cleanup in progress gets the bounded deferral (priced in the cap study)."""
+        for kind in ("campaign", "watchdog", None):
+            rec = {"status": "held", "expires_at": "2099-01-01T00:00:00Z", "holder": {"kind": kind}}
+            d = decide([sql(age_h=W.DEFAULT_HARD_MAX_AGE_H + 0.1)], registry={}, leases={DEP: rec}).decisions[0]
+            self.assertEqual((d.rule, d.action), ("age-cap", "select"), kind)
+            self.assertIn("never defers", d.reason)
 
 if __name__ == "__main__":
     unittest.main()

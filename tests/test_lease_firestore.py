@@ -223,7 +223,11 @@ class FirestoreLeaseTest(unittest.TestCase):
         store = FirestoreStore("pdr-control-test", "pdr-leases", fs, token=lambda: "t")
         make(store, self.c, kind="campaign", runtime=21600).acquire()
         self.assertEqual(fs("DELETE", store._url(L.key_for(DEP)), {}, None)[0], 200)
-        # the genesis marker still refuses a recreation without history (doc 23 §9)
+        # the genesis marker still refuses a recreation without history (doc 23 §9): within the
+        # marker's grace period as a first acquisition in progress (busy), then as a lost lease
+        with self.assertRaises(L.LeaseBusy):
+            make(store, self.c, run="202").acquire()
+        self.c.advance(L.GENESIS_GRACE_S + L.SKEW_S + 1)
         with self.assertRaises(L.LeaseMissing):
             make(store, self.c, run="202").acquire()
         # but an identity allowed to delete the marker too removes the last evidence

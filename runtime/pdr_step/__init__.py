@@ -3,7 +3,8 @@
 `pdr-step run <step>` runs one upstream Makefile target **unchanged** in the upstream checkout and
 writes `results/<step>.json`. Exit codes: 0 the step succeeded; 1 the step ran and failed; 2 the
 step was refused (unknown step, a `docker` call the backend cannot map); 3 contract error
-(configuration missing). A refusal is never a silent skip.
+(configuration missing); 4 duplicate (another execution holds this intent's claim, nothing was
+run; `pdr_step.claim`). A refusal is never a silent skip.
 
 The `docker` shim (`pdr_step.shim`) is placed first on PATH inside the image: upstream's few
 `docker` calls are mapped by a backend (local: the real docker; Cloud Run: the Admin API) or refused

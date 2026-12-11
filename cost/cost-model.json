@@ -1421,7 +1421,7 @@
     }
   },
   "cap_study": {
-    "note": "Third brief §2: C1 caps compared. All durations are hypotheses [H] until measured; the cap counts from the deployment's creation. Cost of the failure path = planned C1 + the residual priced by `cost_template` with extra_h = T5 - c1_window_h (+ soft-delete residue for simultaneous failures). Estimates, not guarantees.",
+    "note": "Third brief §2: C1 caps compared. All durations are hypotheses [H] until measured; the cap counts from the deployment's creation. Cost of the failure path = planned C1 + the residual priced by `cost_template` with extra_h = T5 - c1_window_h (+ soft-delete residue for simultaneous failures). Estimates, not guarantees. Fifth brief §4.1: lease_deferral_h (watchdog LEASE_DEFERRAL_H) adds the deferral a held lease grants past the cap; the held-lease paths price it (it was not in the A-06/A-07 figures).",
     "caps_h": [
       4,
       4.5,
@@ -1440,6 +1440,7 @@
     "missed_invocations_simultaneous": 1,
     "campaign_cleanup_reserve_h": 0.5,
     "cost_template": "c1_age_cap_5h",
-    "residue_scenario": "residual_soft_delete_7d"
+    "residue_scenario": "residual_soft_delete_7d",
+    "lease_deferral_h": 1
   }
 }

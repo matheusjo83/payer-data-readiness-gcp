@@ -35,7 +35,8 @@ DEFAULT_QUIET_S = 30 * 60
 MAX_ACTIONS = 10  # per batch: bounds the blast radius of a wrong decision (doc 11 §2)
 MAX_BATCHES = 3  # batches per execution, each re-listing the inventory and deciding again
 RUN_BUDGET_S = 480  # stop starting batches after 8 of the job's 10 minutes
-LEASE_DEFERRAL_H = 1  # how long past the cap a held campaign lease may defer rule 2
+LEASE_DEFERRAL_H = 1  # how long past the cap a held *cleanup* lease may defer rule 2
+DEFERRING_KINDS = ("cleanup",)  # fifth brief §4.1: a campaign's own lease never defers its cap
 
 
 @dataclass(frozen=True)
@@ -148,15 +149,23 @@ def decide(resources: list[Resource], registry: dict[str, dict], lease_records: 
             rep.skipped[r.key] = "already being deleted"
             continue
         dep = r.deployment()
-        lease_state = _lease_state(lease_records.get(dep) if dep else None, now, holder_inactive)
+        lease_rec = lease_records.get(dep) if dep else None
+        lease_state = _lease_state(lease_rec, now, holder_inactive)
+        lease_kind = ((lease_rec or {}).get("holder") or {}).get("kind")
 
         # Rule 2: hard age cap, independent of labels and registry.
         if r.created_at is None or r.created_at > t + leases.SKEW_S:
             rep.warnings.append(f"{r.key}: creation time unknown or in the future; age cap not applicable")
         elif t - r.created_at > (cap := cfg.cap_for(r.label)) * 3600:
             age_h = (t - r.created_at) / 3600
-            if lease_state == "held" and age_h <= cap + LEASE_DEFERRAL_H:
-                rep.decisions.append(Decision(r.key, "age-cap", "delay", f"age {age_h:.1f} h; lease held"))
+            if lease_state == "held" and lease_kind in DEFERRING_KINDS and age_h <= cap + LEASE_DEFERRAL_H:
+                # only a cleanup in progress may finish (bounded); priced in the cap study
+                rep.decisions.append(Decision(r.key, "age-cap", "delay", f"age {age_h:.1f} h; {lease_kind} lease held"))
+            elif lease_state == "held" and lease_kind not in DEFERRING_KINDS:
+                # The cap is the campaign's own deadline: its lease (renewed by a live or hung
+                # campaign) never extends it (fifth brief §4.1). New activities stopped at T1.
+                rep.decisions.append(Decision(r.key, "age-cap", "select",
+                                              f"age {age_h:.1f} h > {cap:g} h; {lease_kind} lease held: never defers the cap"))
             elif lease_state == "held":
                 # A held lease defers the cap once (a cleanup may be finishing); a lease still held
                 # past cap + LEASE_DEFERRAL_H cannot block shutdown for ever (fourth brief §7).

@@ -90,6 +90,74 @@ class ContractTest(unittest.TestCase):
         self.run_step("seed")
         self.assertEqual(self.result("seed")["intent_id"], "c1-r1/seed")
 
+    def test_an_image_export_without_git_takes_the_sha_from_the_build_file(self):
+        """0.3-06: the pipeline image holds a `git archive` export (no .git); the build writes the
+        SHA to .upstream-sha."""
+        shutil.rmtree(self.up / ".git")
+        (self.up / ".upstream-sha").write_text("659ffa0de138ac3d9293a1387317a6646c96acaa\n")
+        self.run_step("seed")
+        self.assertEqual(self.result("seed")["upstream_sha"], "659ffa0de138ac3d9293a1387317a6646c96acaa")
+
+    # --- step claims (fifth brief §8): duplicate executions after a connector retry -------------
+    def counting_runner(self):
+        calls = []
+
+        def run(argv, **kw):
+            if argv[0] == "make":
+                calls.append(argv)
+            return subprocess.run(argv, **kw)
+        return run, calls
+
+    def test_a_second_execution_of_the_same_intent_runs_nothing(self):
+        from pdr_step.claim import FileClaims
+        claims = FileClaims(self.tmp / "claims")
+        run, calls = self.counting_runner()
+        self.assertEqual(C.run_step("seed", self.up, self.res, sys.executable, env=self.env, runner=run, claims=claims), C.OK)
+        env2 = dict(self.env, PDR_EXECUTION_ID="exec-2")
+        self.assertEqual(C.run_step("seed", self.up, self.res, sys.executable, env=env2, runner=run, claims=claims),
+                         C.DUPLICATE)
+        self.assertEqual(len(calls), 1)
+        dup = json.loads((self.res / "seed.duplicate-exec-2.json").read_text())
+        self.assertEqual((dup["status"], dup["claim"]["status"]), ("duplicate", "succeeded"))
+        self.assertEqual(self.result("seed")["status"], "succeeded")  # the winner's result is intact
+
+    def test_two_simultaneous_executions_one_runs(self):
+        import threading
+        from pdr_step.claim import FileClaims
+        claims = FileClaims(self.tmp / "claims")
+        run, calls = self.counting_runner()
+        codes, barrier = [], threading.Barrier(2)
+
+        def go(i):
+            barrier.wait()
+            codes.append(C.run_step("seed", self.up, self.tmp / f"res{i}", sys.executable,
+                                    env=dict(self.env, PDR_EXECUTION_ID=f"exec-{i}"), runner=run, claims=claims))
+        th = [threading.Thread(target=go, args=(i,)) for i in range(2)]
+        [t.start() for t in th]
+        [t.join() for t in th]
+        self.assertEqual(sorted(codes), [C.OK, C.DUPLICATE])
+        self.assertEqual(len(calls), 1)
+
+    def test_an_interrupted_claim_is_never_taken_over(self):
+        from pdr_step.claim import FileClaims
+        claims = FileClaims(self.tmp / "claims")
+        claims.claim("c1-r1/seed", {"status": "running", "execution": "exec-dead"})
+        self.assertEqual(C.run_step("seed", self.up, self.res, sys.executable, env=dict(self.env, PDR_EXECUTION_ID="e2"),
+                                    claims=claims), C.DUPLICATE)
+        self.assertIn("needs_reconciliation", json.loads((self.res / "seed.duplicate-e2.json").read_text())["reason"])
+
+    def test_claims_over_the_lease_store_protocol(self):
+        sys.path[:0] = [str(ROOT / "lifecycle"), str(ROOT / "tests")]
+        from test_lease import MemoryStore
+        from pdr_step.claim import StoreClaims
+        store = MemoryStore()
+        claims = StoreClaims(store)
+        self.assertEqual(C.run_step("seed", self.up, self.res, sys.executable, env=self.env, claims=claims), C.OK)
+        self.assertEqual(C.run_step("seed", self.up, self.res, sys.executable, env=self.env, claims=StoreClaims(store)),
+                         C.DUPLICATE)
+        body, _gen = store.get("claims/c1-r1__seed.json")
+        self.assertEqual(json.loads(body)["status"], "succeeded")
+
     def test_result_files_are_replaced_atomically(self):
         self.run_step("seed")
         self.assertEqual([p.name for p in self.res.glob(".*.tmp")], [])
@@ -167,6 +235,47 @@ class ShimTest(unittest.TestCase):
     def test_cloud_run_error_is_a_failure_not_success(self):
         be = S.CloudRunBackend({"payer-fhir-gateway": "s"}, "p", "r", lambda *a: (403, {}, b""), lambda: "t")
         self.assertEqual(self.call(["start", "payer-fhir-gateway"], be)[0], 1)
+
+    # --- Cloud SQL adapter for failure checks 6-7 (S-03, fifth brief §7), request shapes mocked ---
+    class FakeSql:
+        def __init__(self, polls_until_done=2, final=None, first=200):
+            self.calls, self.polls, self.final, self.first = [], polls_until_done, final or {"status": "DONE"}, first
+
+        def __call__(self, method, url, headers, body):
+            self.calls.append((method, url, json.loads(body) if body else None))
+            if method in ("PATCH", "POST"):
+                return self.first, {}, json.dumps({"name": "op-1"}).encode()
+            self.polls -= 1
+            return 200, {}, json.dumps(self.final if self.polls <= 0 else {"status": "RUNNING"}).encode()
+
+    def sql(self, fake, **kw):
+        return S.CloudSqlBackend({"payer-legacy-db": "pdr-legacy"}, "p", fake, lambda: "t", sleep=lambda s: None, **kw)
+
+    def test_cloud_sql_stop_and_start_set_the_activation_policy_and_wait(self):
+        f = self.FakeSql()
+        self.assertEqual(self.call(["stop", "payer-legacy-db"], self.sql(f))[0], 0)
+        self.assertEqual(f.calls[0], ("PATCH", "https://sqladmin.googleapis.com/v1/projects/p/instances/pdr-legacy",
+                                      {"settings": {"activationPolicy": "NEVER"}}))
+        self.assertEqual([c[0] for c in f.calls[1:]], ["GET", "GET"])  # polled until DONE
+        f2 = self.FakeSql()
+        self.call(["start", "payer-legacy-db"], self.sql(f2))
+        self.assertEqual(f2.calls[0][2], {"settings": {"activationPolicy": "ALWAYS"}})
+
+    def test_cloud_sql_failures_never_report_done(self):
+        self.assertEqual(self.call(["stop", "payer-legacy-db"], self.sql(self.FakeSql(first=403)))[0], 1)
+        self.assertEqual(self.call(["stop", "payer-legacy-db"], self.sql(self.FakeSql(final={"status": "DONE", "error": {"errors": [1]}})))[0], 1)
+        self.assertEqual(self.call(["stop", "payer-legacy-db"], self.sql(self.FakeSql(polls_until_done=10**6), timeout_s=10, poll_s=5))[0], 1)
+
+    def test_routing_sends_each_name_to_its_platform(self):
+        seen = []
+        be = S.RoutingBackend({"payer-fhir-gateway": "run:gw", "payer-legacy-db": "sql:pdr-legacy"},
+                              lambda m: (lambda v, n: seen.append(("run", m[n], v)) or 0),
+                              lambda m: (lambda v, n: seen.append(("sql", m[n], v)) or 0))
+        self.call(["kill", "payer-fhir-gateway"], be)
+        self.call(["stop", "payer-legacy-db"], be)
+        code, err = self.call(["network", "disconnect"], be)  # checks 10-11 stay refused
+        self.assertEqual(seen, [("run", "gw", "kill"), ("sql", "pdr-legacy", "stop")])
+        self.assertEqual(code, S.REFUSED)
 
     def test_the_wrapper_runs_the_shim(self):
         r = subprocess.run([str(ROOT / "runtime" / "bin" / "docker"), "compose", "up"], capture_output=True, text=True,
