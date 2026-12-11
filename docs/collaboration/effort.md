@@ -14,6 +14,7 @@ Times are local (UTC-03:00).
 | 2026-12-11 | Claude Code (Opus 5.5) | v0.2.0 offline | about 12:28–13:05 (one context compaction in between) | not recorded | Terraform test type and reference errors; e-mail and placeholder rules | — |
 | 2026-12-11 | Claude Code (Opus 5.5) | v0.2.0 review, G-00 completion, v0.3.0 offline | 13:08–13:45 | not recorded | lease and cleanup defects found by new scenario tests (doc 23 §2, doc 11 §1) | — |
 | 2026-12-11 | Claude Code (Opus 5.5) | third brief: lease/watchdog fixes, cap study, SD-02, 0.3-01/04/07 | about 13:46–14:05 | not recorded | guardrails test assumed an empty cap map; price-status test scoped | — |
+| 2026-12-11 | Claude Code (Opus 5.5) | fourth brief (A-07): genesis marker, fencing, watchdog bound, Workflows reconciliation, 0.3-03, S-01/S-02/S-03 offline, G-08 plan, C1 benchmark | about 14:06–15:45 (start approximate: arrival of the brief; one context compaction) | not recorded | benchmark trial stopped before a hard-coded `docker start payer-fhir-gateway` could reach another stack's container (shim added); wrong readiness endpoint; `ALTER SYSTEM` overridden by `-c` in the drill | — |
 
 ## Execution times (measured by the tools)
 
@@ -24,6 +25,13 @@ Times are local (UTC-03:00).
 | 2026-12-11 | CI run 48824365300 on `bbbe43a`: python job | 20 s | GitHub Actions job timestamps |
 | 2026-12-11 | CI run 48824365300 on `bbbe43a`: terraform job (with mutations) | 93 s | GitHub Actions job timestamps |
 | 2026-12-11 | CI run 48831208952 on `45e2379`: checkov job (isolated) | 27 s | GitHub Actions job timestamps |
+| 2026-12-11 | `python3 -m unittest discover -s tests` (272 tests) | 2.1 s | unittest summary |
+| 2026-12-11 | CI run 48838679203 on `f8c4d17`: python job | 13 s | GitHub Actions job timestamps |
+| 2026-12-11 | CI run 48838679203 on `f8c4d17`: terraform job (with mutations) | 61 s | GitHub Actions job timestamps |
+| 2026-12-11 | CI run 48838679203 on `f8c4d17`: checkov job (isolated, token without scope) | 33 s | GitHub Actions job timestamps |
+| 2026-12-11 | C1 local benchmark, median of 3 runs (768.9, 760.7, 777.0; doc 06) | 768.9 s | harness monotonic clock |
+| 2026-12-11 | Python environment for the benchmark (pip install of upstream requirements) | 34.7 s | `/usr/bin/time` |
+| 2026-12-11 | Synthea jar download (pre-staging) | 29.2 s | `/usr/bin/time` |
 | — | Provisioning | none (no GCP activity) | — |
 
 ## Components: reused versus GCP-specific

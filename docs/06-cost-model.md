@@ -205,3 +205,79 @@ T1 = cap − 0.5 h reserved for the campaign's own cleanup (the workflow's timeo
 **Proposal for the owner (not applied):** C1 cap **4.5 h**, conditional on the local benchmark
 confirming the 3.5 h window with ≥ 0.5 h slack. Until decided, the approved configuration stays
 C1 ≤ 5 h (`infra/terraform/profiles/guardrails/c1.tfvars`), global default 6 h.
+
+## C1 cap candidate 4h30 and extended durations (fourth brief §2, A-07)
+
+Profiles: `profiles/guardrails/c1.tfvars` (approved, `c1 = 5`) stays; the candidate
+`profiles/guardrails/c1-candidate-4h30.tfvars` (`c1 = 4.5`) is separate and tested in CI (guardrails
+tests run with every profile). The global default stays 6 h.
+
+### Duration sensitivity (estimates; `stress` in `cost/cost-model.json`)
+
+| C1 duration (window, pipeline, API hours scaled together) | USD with 30 % contingency | Against target 3.00 / limit 5.00 | Fits the 4h30 useful window (3.5 h)? |
+|---|---:|---|---|
+| +0 % (planned: 3.5 h window) | 2.44 | within target | exactly: **no margin** |
+| +25 % (4.375 h) | 2.89 | within target | **no**: the cap ends the campaign first |
+| +50 % (5.25 h) | 3.33 | within limit | no |
+| +100 % (7 h) | 4.22 | within limit | no |
+
+Failure scenarios beyond the duration (from the cap study and C1 envelopes, 4h30 cap):
+forged registry 4.03; simultaneous failures 4.66 (margin 0.34 to the 5.00 limit); a missed
+watchdog run (Scheduler delay or invocation failure) adds one interval of everything (cap study
+`costs-cease` 7.18 h); asynchronous deletes and residues: `residual_soft_delete_7d` 0.03;
+temporary API unavailability is a missed run for the watchdog and a `needs_reconciliation` stop
+for the pipeline (doc 10 §2.1), costed as the missed-run path; billing delay without the watchdog
+(16.69) stays the scenario the watchdog exists for. No needed cleanup is stopped for cost.
+
+**Operational viability of 4h30** (estimate + local measurement, not a GCP duration): the
+financial margin is real (simultaneous failures 4.66 < 5.00), but the planned window consumes the
+whole useful window; any overrun is cut by the cap, so C1 under 4h30 depends on the time
+reductions below. The local benchmark (next section) measures the step durations of this
+machine; provisioning (Cloud SQL ≈ minutes [H]), managed-API latency and image pulls are not in it.
+
+### Reduction alternatives that keep functional equivalence (no test removed)
+
+| Alternative | Effect | Status |
+|---|---|---|
+| Pre-stage artifacts (images in Artifact Registry, Synthea jar and code-system releases in GCS) before the clock starts | removes downloads from the window (locally the jar alone took 29 s, the Python environment 35 s) | design; costed as storage |
+| Provision Cloud SQL first, start the pipeline as soon as the legacy DB is ready; API stack only before publish | billable API hours shrink to publish + checks | design (Workflows order) |
+| Local pre-validation (offline CI, the local benchmark) before any GCP minute | no debugging on the clock | in place |
+| Stop components when their last consumer ends (API after the checks, catalog DB after dbt + reconcile) | Cloud SQL catalog hours drop | design; needs the controller to call destroy per component [H] |
+| Expensive resources first in the destroy order (already the watchdog priority) | cost stops earliest where it is largest | in place (watchdog) |
+| Split the campaign (C1a: data path; C1b: API path), each under its own cap | each window shorter; total cost slightly higher (two provisioning rounds) | option for the owner; not chosen |
+
+### C1 local benchmark (fourth brief §2.1) — **local measurement, not a GCP duration**
+
+`tools/bench/c1_local.py`, 3 runs on 2026-12-11, one developer machine (20 CPUs, 15 GiB, WSL2),
+upstream `659ffa0`, evidence `docs/evidence/v0.3.0/c1-local-benchmark.json`. Pipeline and check
+steps ran **unchanged** through `pdr-step` and the docker shim (0.3-03). Pre-staged and measured
+once, outside the runs: Python environment 34.7 s, Synthea jar download 29.2 s, image builds.
+Every run ended with no container or volume of its project left; the other `payer-*` containers on
+the machine were identical before and after.
+
+| Phase | Runs (s) | Median (s) | Max (s) |
+|---|---|---:|---:|
+| Component startup: databases (`make up`, healthy) | 8.0 / 7.9 / 8.3 | 8.0 | 8.3 |
+| Initial load (`seed`, `pbm`, `synthea`, `ingest` snapshot) | 53.0 / 54.8 / 54.4 | 54.4 | 54.8 |
+| CDC (upstream's fixed 60 s change simulation + `cdc_legacy.py sync`) | 61.8 / 65.1 / 60.2 | 61.8 | 65.1 |
+| Pipelines: `dbt build` (models and data tests) | 31.6 / 30.6 / 32.3 | 31.6 | 32.3 |
+| Data validation (`cdc-reconcile`) | 1.5 / 1.5 / 1.6 | 1.5 | 1.6 |
+| Component startup: API stack (`fhir-up`) | 10.0 / 9.8 / 10.3 | 10.0 | 10.3 |
+| Service availability (both FHIR endpoints and SMART discovery answer 200) | 41.5 / 39.2 / 45.6 | 41.5 | 45.6 |
+| Pipelines: `fhir-publish` (clients + publish to both servers) | 127.5 / 124.9 / 145.6 | 127.5 | 145.6 |
+| API validation (`fhir-api-check` + `fhir-provider-api-check`) | 425.3 / 418.3 / 410.3 | 418.3 | 425.3 |
+| Evidence collection (checksums of the reports) | 0.0 / 0.0 / 0.0 | 0.0 | 0.0 |
+| Shutdown (stop) | 7.7 / 7.5 / 7.3 | 7.5 | 7.7 |
+| Cleanup (`down -v`, data removed, residue checked) | 1.1 / 1.0 / 1.2 | 1.1 | 1.2 |
+| **Total** | 768.9 / 760.7 / 777.0 | **768.9 (12.8 min)** | 777.0 |
+
+Largest steps: `fhir-provider-api-check` (median 371 s, includes the gateway kill/start through
+the shim) and `fhir-publish` (127 s). Report files differ byte-wise between runs (they carry
+timestamps); their content was not compared here (equivalence is a different procedure, doc 08).
+
+What this does **not** measure, kept separate (all [H] until G-13): Cloud SQL provisioning and
+readiness (minutes per instance), Cloud Run job and service cold starts and image pulls,
+managed-API latency and asynchronous deletes, Workflows step overheads, export to GCS, Terraform
+apply/destroy times, the operational margin, and the financial margin (cap study above). The
+local total (≈ 13 min) is far below the 3.5 h planned window; that window is dominated by
+provisioning and teardown hypotheses, which only C1 can measure.

@@ -135,3 +135,27 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - 0.3-01 digests resolved; upstream tag is annotated (record corrected). 0.3-04 slot drill
   (non-superuser) passes locally. 0.3-07 harness.
 - No GCP call; spend USD 0.00; other repositories untouched.
+
+## 2026-12-11 — Claude Code (Opus 5.5) — fourth brief (A-07), v0.3.0 offline continued
+
+- Session about 14:06–15:45 (start approximate: arrival of the brief; one context compaction).
+  Pre-change checks: clean tree, remote equal to the report, no concurrent work, memory empty;
+  AWS checkout on `breakglass-offline` (0 changes), untouched.
+- A-07 recorded; C1 4h30 candidate profile (separate from the approved 5 h; 6 h default kept).
+- Lease: protected genesis marker (create/get, no delete) refuses recreation after full history
+  loss; `fence()` = (generation, store token); Firestore fencing and delete-denied tests.
+- Watchdog: finding fixed — a lease held for ever deferred the age cap indefinitely (now at most
+  1 h past the cap); ≥ 60 s of validity per delete; failure-path tests; break-glass (doc 11).
+- Workflows (§6): documentary check (connector retries 429/503 itself; `jobs.run` has no
+  idempotency key; no doc guarantees "429 = nothing created"); intent ids, reconciliation before
+  and after each step, no automatic re-run; controller under the campaign lease.
+- 0.3-03 `pdr-step` + docker shim. Incident avoided: upstream hard-codes `docker kill/start
+  payer-fhir-gateway`; the first benchmark trial was stopped before that step because a stopped
+  container of another local stack has that name; the shim (explicit map, refusal otherwise) was
+  added and the benchmark re-run through it; the other stack's containers verified unchanged.
+- S-01 bearer probe (simulation), S-02 drill extension (local PostgreSQL), S-03 failure-check
+  classification; Firestore us-central1 prices confirmed from the page; G-08 plan revised (15
+  points, dedicated project recommended, envelope USD 1.67); SD-02 review, Checkov job token
+  without scope; C1 local benchmark 3 runs (median 768.9 s); duration sensitivity.
+- Commits `f8c4d17` and the records commit, pushed to `v0.3.0-offline`; PR #1 stays draft.
+- No GCP call; spend USD 0.00; other repositories untouched.
