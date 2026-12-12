@@ -18,13 +18,28 @@ HAPI regression, original v8.12.0-2 vs rc2 (doc 33 §6.5, evidence
 
 - run 1: 560/560 vs 559/560. The one difference is the provider check "export jobs: restart"
   (Binary count 2 after a 60 s wait), the race upstream documents.
-- 8 fresh preparations: 175/175 on all. Transient export copies were seen on both images.
-- Restart check: original 6/6, rc2 5/6.
+- 28 fresh preparations (8 + 20): 175/175 on all. Transient export copies were seen on both
+  images (9/14 original, 11/14 rc2).
+- Restart check: original 16/16, rc2 15/16.
 - Spring negative probes on rc2 (§6.5.1): no SSE or XSLT response.
 - Criteria, datasets and timeouts are unchanged. HAPI stays blocked for deployment.
 
-Release: PR v0.4.0-offline → main stays open, not merged, until the reconciliation, S-02 and the
-ledger are done (A-11 §12, complement §3).
+Release: PR #2 (v0.4.0-offline → main) stays open, not merged, until the reconciliation, S-02
+and the ledger are done (A-11 §12, complement §3). Before merging:
+
+- run `tools/release/check16.py --s01-python <venv with DuckDB 1.5.6>` on the final head;
+- fill the release notes draft (`docs/collaboration/release-v0.4.0-draft.md`).
+
+`main` has no branch protection; that is the owner's decision.
+
+Work done while waiting (2026-12-12):
+
+- intermittent `pdr-step` output detection fixed (stat snapshot);
+- S-02 rehearsed offline (doc 33 §8.6): budget before the instance, fail closed; cleanup and
+  watcher tests against a fake gcloud;
+- 16-point check script;
+- release notes draft;
+- second batch of fresh HAPI samples: 20/20 at 175/175 (doc 33 §6.5).
 
 **Next:** read-only reconciliation **at or after 2026-12-12T22:42Z**, with figures read by the
 owner from Cloud Billing Reports (doc 33 §9). Then evaluate the S-02 release conditions (A-11

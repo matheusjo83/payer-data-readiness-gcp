@@ -305,3 +305,26 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
     sequential and parallel. Its output was not kept.
 - `check_repo` and `check_provenance`: 0 findings.
 - No pdrbench residue. Third-party containers untouched.
+
+## 2026-12-12 — Claude Code (Opus 5.5), waiting for the reconciliation window (owner: "siga em frente")
+
+- **Flaky test found.** `test_pdr_step` output detection failed 4 times in 80 suite runs. Cause:
+  file mtime (coarse kernel clock) was compared with `time.time()`. Fixed with a stat snapshot:
+  0 failures in 120 runs, and a regression test was added (`a8e266d`). This also explains the
+  unidentified failure recorded earlier.
+- **S-02 offline rehearsal** (`d00e187`, doc 33 §8.6):
+  - the budget now comes before the instance, fail closed;
+  - the inventory lists the budget;
+  - the watcher validates the project id and has test hooks that can only shorten deadlines;
+  - cleanup and watcher are tested against a fake gcloud.
+  No GCP call.
+- **Release preparation** (`da637bd`):
+  - `tools/release/check16.py`. Its run on `d00e187` failed, as expected, on CI (head not yet
+    pushed) and on pdrbench residue (the regression was running); everything else passed or was
+    manual.
+  - Release notes draft.
+  - CI green on `da637bd` (ci, images).
+- Fresh HAPI samples, second batch (10 per image): all 20 at 175/175, with transient Binary
+  copies on both images. Restart check overall: original 16/16, rc2 15/16. Evidence in
+  `regression/fresh2/`. No residue.
+

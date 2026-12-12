@@ -317,16 +317,21 @@ The policy for Critical findings is not relaxed globally. No exception is record
 | 3 | 0 | 5 (from ~63 s) |
 
   The count was back to 0 at the end of every sample on both images.
-- Tally for the restart check on first-iteration runs (run 1, repetition iteration 0, fresh
-  samples): original 6/6, rc2 5/6.
+- Second batch (`fresh2`, 10 per image, alternating, 2026-12-12): **175/175 in all 20 samples**.
+  Transient Binary copies (maximum 5, first seen at about 60–64 s, back to 0 at the end) appeared
+  in 7 of 10 original samples and 9 of 10 rc2 samples.
+- Tally for the restart check on first-iteration runs (run 1, repetition iteration 0, both fresh
+  batches): **original 16/16, rc2 15/16**.
 
 **Conclusion [M].**
 
 - Transient export copies on the provider HAPI occur on **both** images, so the run-1 failure is
   consistent with the race upstream documents (the background discard against a check with a
   fixed 60 s wait). It is not a consistent rc2-only regression.
-- With 6 samples per image, a low-rate difference cannot be excluded; rc2's 1/6 is recorded as
-  an observed difference, not dismissed.
+- With 16 samples per image, a low-rate difference cannot be excluded. rc2's 1 failure in 16
+  is recorded as an observed difference, not dismissed. The exposure that causes it (transient
+  copies at the 60 s check) was seen on both images, 9 of 14 original vs 11 of 14 rc2 fresh
+  samples; this does not establish a difference [M].
 - All other areas were identical. rc2 is functionally equivalent to the original within this
   evidence; this is not security approval (§6.6).
 - Method finding: the upstream provider check is not re-runnable on the same state.
@@ -377,7 +382,7 @@ Evidence: `docs/evidence/v0.4.0/hapi/regression/probe/spring-probe-rc2.json`.
 | Fixed | libbrotli1 KEV; 7 Tomcat; OTel agent removed (+15 Highs) |
 | Remaining | the 2 Spring MVC Criticals (§6.4), Highs listed in the scan |
 | Applicability | §6.4: features not referenced (static) |
-| Regression | §6.5: 559/560 in run 1 (restart race, seen on both images); 8/8 fresh samples 175/175; restart check original 6/6, rc2 5/6 |
+| Regression | §6.5: 559/560 in run 1 (restart race, seen on both images); 28/28 fresh samples 175/175; restart check original 16/16, rc2 15/16 |
 | Runtime probes | §6.5.1: no SSE or XSLT response in 12 probes |
 | Compensating controls | internal ingress, SMART gateway, no public endpoint, synthetic data |
 | Exceptions needed | **two individual Critical exceptions** (the Spring MVC pair), for the owner to grant or refuse; none is assumed |
@@ -618,6 +623,12 @@ Checkov. SD-02 is re-evaluated before any real WIF.
 - **Generator separation.** Unchanged.
 - **Regression method.** The upstream provider check is not re-runnable on the same state;
   export restart has a documented race that shows on both images (§6.5). [M]
+- **Output detection by wall clock.** File modification times come from the kernel's coarse
+  clock. Comparing them with `time.time()` missed outputs written within milliseconds of a
+  step's start (4 in 80 suite runs; 0 in 120 after the switch to a stat snapshot). [M]
+- **Fail-closed ordering.** In the S-02 plan the budget came after the instance and its failure
+  was only recorded; the offline rehearsal moved it first, fail closed (§8.6). A budget alerts;
+  it does not cap spend. [S]
 - **Multiset equivalence.** The method is tested on synthetic multiplicity (§4). [S]
 - **Logical replication on managed PostgreSQL.** Cloud SQL vs local differences: S-02 results [P].
 - **Times.**
