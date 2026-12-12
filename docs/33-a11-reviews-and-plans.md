@@ -604,6 +604,22 @@ Per project, the owner records:
 
 Project state is checked read-only (`projects describe`), never restored.
 
+### 9.1 Provisional reconciliation, 2026-12-12 (owner's reading) [M, provisional]
+
+| Field | Record |
+|---|---|
+| Source | Cloud Billing Reports, read manually by the owner; no export, no API, no infrastructure |
+| When | 2026-12-12, after the authorized window. The exact time was not given, so it is recorded at the time it was reported (23:13Z) |
+| Period, currency | 2026-12-10 to 2026-12-12, BRL |
+| Filters | the G-08 and S-01 projects only, both selected; My First Project excluded; savings: all |
+| Grouping | by project. This differs from the §9 setting (by service); with no rows, a service breakdown is not available |
+| Observed | R$ 0.00 and no detailed charge for either experiment; credits and discounts not identified |
+| Not attributed | BRL 0.001562 belongs to My First Project only |
+| Decision (owner) | accepted as sufficient for the S-02 financial gate only; the definitive cost stays **pending**, never zero |
+| Recorded | `tools/cost/reconcile.py` with `complete=false`: both ledger entries stay `pending`, with the reading kept as an observation (`provisional_reconciliation`) |
+| Limitations | billing data can be delayed; manual reading; the BRL→USD rate is the budget hypothesis [H] and is not applied to a zero observation |
+| Next reading | not before 2026-12-15T23:13Z (72 h) and after the December 2026 billing period closes |
+
 ## 10. SD-02 (A-11 §15)
 
 Re-checked 2026-12-11 on PyPI: Checkov 3.4.14 is still the latest and still pins

@@ -56,6 +56,17 @@ class Apply(unittest.TestCase):
         self.assertEqual((e["label"], e["gross_cost"], e["pending_reconciliation"]), ("pending", None, True))
         self.assertEqual(sum(led["spent_by_line"].values()), 0.0)
 
+    def test_provisional_reading_keeps_the_cost_pending(self):
+        ledger = json.loads((ROOT / "cost/ledger.json").read_text())
+        r = reading(gross=0.0, net=0.0, services={}, complete=False, observed="no charge identified",
+                    provisional_decision="accepted for the S-02 financial gate only",
+                    next_reconciliation="after 72 h and after the billing period closes", filters={"projects": 2})
+        self.assertEqual(R.validate(r, NOW), [])
+        e = R.apply(copy.deepcopy(ledger), r)
+        self.assertEqual((e["label"], e["gross_cost"], e["pending_reconciliation"]), ("pending", None, True))
+        self.assertEqual(e["provisional_reconciliation"]["decision"], "accepted for the S-02 financial gate only")
+        self.assertEqual(e["reconciliation_readings"][-1]["filters"], {"projects": 2})
+
     def test_complete_is_measured_and_summed(self):
         led = copy.deepcopy(self.ledger)
         e = R.apply(led, reading())

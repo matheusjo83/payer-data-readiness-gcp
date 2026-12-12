@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "G-08 (A-08) and S-01 (A-09) spikes ran 2026-12-11 in temporary projects, both deleted (DELETE_REQUESTED, billing off). Costs pending reconciliation (read-only, >= 24 h after deletion: G-08 from 2026-12-12T20:40Z, S-01 from 2026-12-12T22:42Z). Authorized exposure 2.17 is not spending; nothing is recorded as zero.",
+  "status": "G-08 (A-08) and S-01 (A-09) ran 2026-12-11 in temporary projects, both deleted. Provisional reconciliation 2026-12-12 (owner, Cloud Billing Reports): no charge identified; accepted for the S-02 financial gate only. Definitive costs pending (next reading not before 2026-12-15T23:13Z and after the billing period closes). S-02 (A-11) authorized at USD 0.50. Authorized exposure 2.67 is not spending; nothing is recorded as zero.",
   "currency": "USD",
   "cumulative_limit_usd": 50.0,
   "entries": [
@@ -23,8 +23,60 @@
       "credits_consumed": null,
       "discounts": null,
       "net_cost": null,
-      "source": "pending: Cloud Billing console / reports for the spike project, read >= 24 h after deletion; BRL converted at the rate shown by Google [P]",
-      "label": "pending"
+      "source": "partial reading 2026-12-12T23:13:00Z kept as an observation; still pending",
+      "label": "pending",
+      "reconciliation_readings": [
+        {
+          "queried_at": "2026-12-12T23:13:00Z",
+          "source": "Cloud Billing Reports, read manually by the owner in the console (no export, no API, no infrastructure)",
+          "period": {
+            "from": "2026-12-10",
+            "to": "2026-12-12"
+          },
+          "currency": "BRL",
+          "gross": 0.0,
+          "credits": 0.0,
+          "discounts": 0.0,
+          "net": 0.0,
+          "services": {},
+          "usd_per_brl": 0.2,
+          "rate_source": "hypothesis [H]: 5.0 BRL/USD, the rate used for the spike budgets; no conversion applies to an observation of no charge",
+          "rate_date": "2026-12-12",
+          "project_state": "DELETE_REQUESTED, billing off (last verified at cleanup, 2026-12-11); not restored, not re-queried",
+          "residual": "none observed in the report",
+          "complete": false,
+          "limitations": "manual reading; exact time of the reading not given (the owner states it was after the authorized window; recorded at the time it was reported); billing data can be delayed; a separate charge of BRL 0.001562 belongs to My First Project only and is not attributed to the experiments; zero is NOT recorded as the definitive cost",
+          "filters": {
+            "projects": "the G-08 and S-01 spike projects only, both selected (ids not written in public files)",
+            "excluded": "My First Project",
+            "savings": "all",
+            "currency": "BRL"
+          },
+          "grouping": "by project (doc 33 §9 asked for service; with no rows the service breakdown is not available)",
+          "observed": "R$ 0.00 and no detailed charge for either experiment; credits and discounts not identified; no service rows",
+          "provisional_decision": "owner, 2026-12-12: provisional reconciliation accepted as sufficient for the S-02 financial gate only; the definitive cost stays pending",
+          "next_reconciliation": "not before 2026-12-15T23:13Z (72 h) and after the December 2026 billing period closes",
+          "authorized_exposure_usd": {
+            "spikes_line": 2.67,
+            "line_limit": 7.0,
+            "total_budget": 50.0,
+            "reserve_not_authorized": 10.0
+          },
+          "zero_evidence": null,
+          "usd": {
+            "gross": 0.0,
+            "credits": 0.0,
+            "discounts": 0.0,
+            "net": 0.0
+          }
+        }
+      ],
+      "provisional_reconciliation": {
+        "read": "2026-12-12T23:13:00Z",
+        "observed": "R$ 0.00 and no detailed charge for either experiment; credits and discounts not identified; no service rows",
+        "decision": "owner, 2026-12-12: provisional reconciliation accepted as sufficient for the S-02 financial gate only; the definitive cost stays pending",
+        "next": "not before 2026-12-15T23:13Z (72 h) and after the December 2026 billing period closes"
+      }
     },
     {
       "date": "2026-12-11",
@@ -34,7 +86,7 @@
       "estimated_usd": {
         "nominal": 0.05,
         "failure_case": 0.1,
-        "label": "estimate (gross list prices, doc 28 \u00a74)"
+        "label": "estimate (gross list prices, doc 28 §4)"
       },
       "observed_usd": null,
       "billed": null,
@@ -45,9 +97,83 @@
       "credits_consumed": null,
       "discounts": null,
       "net_cost": null,
-      "source": "pending: billing data for the spike project, read-only, >= 24 h after deletion (from 2026-12-12T22:42Z)",
+      "source": "partial reading 2026-12-12T23:13:00Z kept as an observation; still pending",
       "label": "pending",
-      "executed": "2026-12-11 21:54-22:42Z (T0 to verified deletion 48.6 min); project deleted 22:41Z"
+      "executed": "2026-12-11 21:54-22:42Z (T0 to verified deletion 48.6 min); project deleted 22:41Z",
+      "reconciliation_readings": [
+        {
+          "queried_at": "2026-12-12T23:13:00Z",
+          "source": "Cloud Billing Reports, read manually by the owner in the console (no export, no API, no infrastructure)",
+          "period": {
+            "from": "2026-12-10",
+            "to": "2026-12-12"
+          },
+          "currency": "BRL",
+          "gross": 0.0,
+          "credits": 0.0,
+          "discounts": 0.0,
+          "net": 0.0,
+          "services": {},
+          "usd_per_brl": 0.2,
+          "rate_source": "hypothesis [H]: 5.0 BRL/USD, the rate used for the spike budgets; no conversion applies to an observation of no charge",
+          "rate_date": "2026-12-12",
+          "project_state": "DELETE_REQUESTED, billing off (last verified at cleanup, 2026-12-11); not restored, not re-queried",
+          "residual": "none observed in the report",
+          "complete": false,
+          "limitations": "manual reading; exact time of the reading not given (the owner states it was after the authorized window; recorded at the time it was reported); billing data can be delayed; a separate charge of BRL 0.001562 belongs to My First Project only and is not attributed to the experiments; zero is NOT recorded as the definitive cost",
+          "filters": {
+            "projects": "the G-08 and S-01 spike projects only, both selected (ids not written in public files)",
+            "excluded": "My First Project",
+            "savings": "all",
+            "currency": "BRL"
+          },
+          "grouping": "by project (doc 33 §9 asked for service; with no rows the service breakdown is not available)",
+          "observed": "R$ 0.00 and no detailed charge for either experiment; credits and discounts not identified; no service rows",
+          "provisional_decision": "owner, 2026-12-12: provisional reconciliation accepted as sufficient for the S-02 financial gate only; the definitive cost stays pending",
+          "next_reconciliation": "not before 2026-12-15T23:13Z (72 h) and after the December 2026 billing period closes",
+          "authorized_exposure_usd": {
+            "spikes_line": 2.67,
+            "line_limit": 7.0,
+            "total_budget": 50.0,
+            "reserve_not_authorized": 10.0
+          },
+          "zero_evidence": null,
+          "usd": {
+            "gross": 0.0,
+            "credits": 0.0,
+            "discounts": 0.0,
+            "net": 0.0
+          }
+        }
+      ],
+      "provisional_reconciliation": {
+        "read": "2026-12-12T23:13:00Z",
+        "observed": "R$ 0.00 and no detailed charge for either experiment; credits and discounts not identified; no service rows",
+        "decision": "owner, 2026-12-12: provisional reconciliation accepted as sufficient for the S-02 financial gate only; the definitive cost stays pending",
+        "next": "not before 2026-12-15T23:13Z (72 h) and after the December 2026 billing period closes"
+      }
+    },
+    {
+      "date": "2026-12-12",
+      "line": "spikes_equivalence",
+      "campaign": "A-11 (S-02 authenticated: Cloud SQL PostgreSQL 16 logical decoding, doc 33 §8)",
+      "authorized_usd": 0.5,
+      "estimated_usd": {
+        "nominal": 0.15,
+        "failure_case": 0.25,
+        "label": "estimate, gross list prices (doc 33 §8.3)"
+      },
+      "observed_usd": null,
+      "billed": null,
+      "pending_reconciliation": true,
+      "billing_currency": "BRL",
+      "budget": "BRL 2.50 on the spike project only, created before the instance, alerts 50/90/100 % (notification, not a cap)",
+      "gross_cost": null,
+      "credits_consumed": null,
+      "discounts": null,
+      "net_cost": null,
+      "source": "pending: not run yet",
+      "label": "pending"
     }
   ],
   "spent_by_line": {
@@ -79,10 +205,11 @@
     "spikes_equivalence": {
       "A-08 G-08 lease spike": 1.67,
       "A-09 S-01 authenticated": 0.5,
-      "authorized_exposure_total": 2.17,
+      "authorized_exposure_total": 2.67,
       "line_limit": 7.0,
       "reserve_untouched": 10.0,
-      "note": "authorized exposure, not spent; G-08 is not counted as zero while pending; envelopes are not GCP-enforced limits"
+      "note": "authorized exposure, not spent; pending costs are not counted as zero; envelopes are not GCP-enforced limits; reserve not authorized",
+      "A-11 S-02 authenticated": 0.5
     }
   }
 }

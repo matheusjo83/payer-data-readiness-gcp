@@ -32,6 +32,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EARLIEST = {"G-08": "2026-12-12T20:40:00Z", "S-01": "2026-12-12T22:42:00Z"}
 CAMPAIGN = {"G-08": "A-08", "S-01": "A-09", "S-02": "A-11"}
+# kept verbatim in the observation when present (A-11 provisional reconciliation, 2026-12-12)
+OPTIONAL = ("zero_evidence", "filters", "grouping", "observed", "provisional_decision", "next_reconciliation",
+            "authorized_exposure_usd")
 REQUIRED = ("experiment", "queried_at", "source", "period", "currency", "gross", "credits", "discounts", "net",
             "services", "usd_per_brl", "rate_source", "rate_date", "project_state", "residual", "complete", "limitations")
 
@@ -83,7 +86,8 @@ def apply(ledger: dict, r: dict) -> dict:
     if entry is None:
         raise Invalid(f"no ledger entry for {camp}")
     rate = r["usd_per_brl"]
-    obs = {k: r[k] for k in REQUIRED if k != "experiment"} | {"zero_evidence": r.get("zero_evidence")}
+    obs = {k: r[k] for k in REQUIRED if k != "experiment"} | {k: r.get(k) for k in OPTIONAL if k in r}
+    obs.setdefault("zero_evidence", None)
     obs["usd"] = {k: round(r[k] * rate, 4) for k in ("gross", "credits", "discounts", "net")}
     entry.setdefault("reconciliation_readings", []).append(obs)
     if not r["complete"]:
@@ -91,6 +95,11 @@ def apply(ledger: dict, r: dict) -> dict:
         entry["pending_reconciliation"] = True
         entry["gross_cost"] = None
         entry["source"] = f"partial reading {r['queried_at']} kept as an observation; still pending"
+        if r.get("provisional_decision"):
+            # the owner accepted the reading for a gate; the cost itself stays pending (never zero)
+            entry["provisional_reconciliation"] = {"read": r["queried_at"], "observed": r.get("observed"),
+                                                   "decision": r["provisional_decision"],
+                                                   "next": r.get("next_reconciliation")}
         return entry
     entry.update(label="measured", pending_reconciliation=False, billed=True,
                  gross_cost=obs["usd"]["gross"], credits_consumed=obs["usd"]["credits"], discounts=obs["usd"]["discounts"],
