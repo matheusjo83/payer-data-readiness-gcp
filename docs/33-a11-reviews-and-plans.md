@@ -522,6 +522,50 @@ else. There is no lease in a spike project.
 - an unexpected cost signal;
 - any credential appears in output.
 
+### 8.6 Run sequence (rehearsed offline 2026-12-12)
+
+This sequence starts only after the reconciliation (§9) meets every A-11 §3.2 condition. All
+commands use the isolated configuration `~/.config/pdr-s02-gcloud`, never the default one.
+
+| Step | Command | Gate |
+|---|---|---|
+| 0 | `gcloud auth login` in the isolated configuration, run by the owner in their own terminal (`! <command>`); no code or token passes through the chat | owner |
+| 1 | `spike.py init --account … --billing-account …` (local state only) | — |
+| 2 | `spike.py plan`, reviewed against §8.1 | — |
+| 3 | `setsid nohup tools/s02/deadline.sh <project> <billing-account> &` (T0) | before any resource |
+| 4 | `spike.py preflight` (read-only); every check OK, otherwise stop | — |
+| 5 | `spike.py provision` (until +25 min). Order: project → billing link → APIs → service accounts → bindings → **budget** → instance → Admin API users → proxy | stop on any error |
+| 6 | `spike.py inventory --label provisioned` | — |
+| 7 | `spike.py cases` (C01–C11, C13, C12; no new case after +75 min) | — |
+| 8 | `tools/s02/cleanup.sh <project> <billing-account>` at +80 min at the latest (the watcher runs it at +90) | never skipped |
+| 9 | `spike.py inventory --label after-cleanup`; owner checks Billing > Budgets that `pdr-s02-spike` is gone | — |
+| 10 | evidence (`docs/evidence/v0.4.0/s02/`, redacted), journal, ledger: S-02 cost **pending** until billing shows it | — |
+
+Offline rehearsal results [M]:
+
+- **Plan.** Generated from synthetic state; it matches §8.1.
+- **Changed after the rehearsal: budget before the instance.** The budget is now created before
+  the instance, the only resource that costs money. If budget creation fails, provisioning
+  stops before the instance (fail closed). Before, the budget came last and a failure was only
+  recorded.
+- **`cleanup.sh` against a fake gcloud** (`tests/fixtures/s02/fake_gcloud.py`):
+  - order: instance → service accounts → budget → project;
+  - refusals delete nothing: missing label, a parent, a second instance, wrong instance label;
+  - a project already deleted is accepted as done;
+  - a failed instance deletion does not stop the project deletion;
+  - pgpass is removed in every case.
+- **`deadline.sh` with deadlines divided by 1800:**
+  - cleanup start, automatic cleanup and exit work when cleanup succeeds;
+  - when cleanup keeps being refused: retries, then "WINDOW PASSED", then "EMERGENCY END" (exit 1).
+  - The test hooks (`PDR_S02_DEADLINE_DIV`, an integer ≥ 1, and `PDR_S02_TICK`, 1–30 s) can only
+    bring deadlines earlier.
+  - The watcher now also refuses non-S-02 project ids.
+- **Budget residue.** The inventory now lists the budget while the project exists. After the
+  project is deleted it cannot be listed through it, so the owner checks it in the console.
+- **Not rehearsed:**
+  - the real gcloud, Admin API, proxy and Cloud SQL behaviour, which is what S-02 measures;
+  - cases C01–C13 against a database (the local reference [L] is the earlier drill).
+
 ## 9. Financial reconciliation procedure (A-11 §2)
 
 There is no read-only API for per-project actual cost, and a billing export is not allowed. The

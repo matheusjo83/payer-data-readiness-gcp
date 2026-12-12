@@ -7,11 +7,18 @@
 #
 #   setsid nohup tools/s02/deadline.sh <project-id> [<billing-account>] &
 set -u
-P="$1"; BA="${2:-}"
+P="${1:?project id}"; BA="${2:-}"
+[[ "$P" =~ ^pdr-s02-[0-9a-f]{6}$ ]] || { echo "refused: not an S-02 project id" >&2; exit 2; }
 CFG="${PDR_S02_CONFIG:-$HOME/.config/pdr-s02-gcloud}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 GCLOUD="${PDR_S02_GCLOUD:-$HOME/.local/opt/pdr-gcloud/google-cloud-sdk/bin/gcloud}"
-cleanup_start=4800; watcher_cleanup=5400; window=7200; emergency_end=9000
+# Rehearsal hooks (tests): PDR_S02_DEADLINE_DIV divides every deadline by an integer >= 1, so it
+# can only bring them earlier; PDR_S02_TICK is the poll interval (1..30 s).
+div="${PDR_S02_DEADLINE_DIV:-1}"; tick="${PDR_S02_TICK:-30}"
+[[ "$div" =~ ^[1-9][0-9]*$ ]] || { echo "refused: PDR_S02_DEADLINE_DIV must be an integer >= 1" >&2; exit 2; }
+[[ "$tick" =~ ^[0-9]+$ ]] && (( tick >= 1 && tick <= 30 )) || { echo "refused: PDR_S02_TICK must be 1..30" >&2; exit 2; }
+cleanup_start=$((4800 / div)); watcher_cleanup=$((5400 / div)); window=$((7200 / div)); emergency_end=$((9000 / div))
+retry=$((900 / div))
 mkdir -p "$CFG"
 T0="$(date +%s)"
 [[ -e "$CFG/t0" ]] && T0="$(cat "$CFG/t0")" || echo "$T0" >"$CFG/t0"
@@ -24,7 +31,7 @@ while :; do
   [[ -e "$CFG/cleanup-done-$P" ]] && [[ "$(state)" != "ACTIVE" ]] && { log "cleanup done; watcher exits"; exit 0; }
   el=$(( $(date +%s) - T0 ))
   if (( el >= cleanup_start && warned == 0 )); then log "planned cleanup start (+80 min)"; warned=1; touch "$CFG/cleanup-start-$P"; fi
-  if (( el >= watcher_cleanup )) && (( el - last >= 900 || runs == 0 )) && (( el < emergency_end )); then
+  if (( el >= watcher_cleanup )) && (( el - last >= retry || runs == 0 )) && (( el < emergency_end )); then
     runs=$((runs + 1)); last=$el
     log "automatic cleanup run $runs (cleanup only)"; "$HERE/cleanup.sh" "$P" $BA >>"$CFG/deadline.log" 2>&1; log "cleanup rc=$?"
   fi
@@ -32,5 +39,5 @@ while :; do
   if (( el >= emergency_end )); then
     log "EMERGENCY END (+150 min): project state $(state || echo unknown); manual action required"; exit 1
   fi
-  sleep 30
+  sleep "$tick"
 done

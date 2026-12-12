@@ -228,6 +228,9 @@ def provision_steps(st: dict) -> list[tuple[str, list[str], bool]]:
                                        "--condition=None"], False))
         steps.append((f"impersonate-{role}", ["iam", "service-accounts", "add-iam-policy-binding", n[f"sa_{role}"],
                                               f"--member=user:{st['account']}", "--role=roles/iam.serviceAccountTokenCreator"], True))
+    # the budget comes before the only resource that costs money, and its failure stops
+    # provisioning there (fail closed; a budget alerts, it does not cap spend)
+    steps.append(("budget", budget_args(st), False))
     steps.append(("instance", instance_args(st), True))
     return steps
 
@@ -345,7 +348,6 @@ def cmd_plan(a) -> int:
     gc = Gcloud(st, dry_run=True)
     for _l, args, ps in provision_steps(st):
         gc.run(args, project_scoped=ps)
-    gc.run(budget_args(st), project_scoped=False)
     print("\n".join(gc.planned))
     print(f"then: Admin API databases.insert {DATABASE}; users {', '.join(USERS)} (passwords in request bodies)")
     print(f"then: cloud-sql-proxy --gcloud-auth --impersonate-service-account=<client SA> 127.0.0.1:{PORT}")
@@ -420,13 +422,9 @@ def cmd_provision(a) -> int:
         gc.run(args, project_scoped=ps)
         if label == "project":
             st["timeline"]["project_created_at"] = iso()
+        if label == "budget":
+            st["budget"] = "created"
         done.add(label)
-        st["done"] = sorted(done)
-        save_state(st)
-    if "budget" not in done:
-        r = gc.run(budget_args(st), project_scoped=False, check=False)
-        st["budget"] = "created" if r.returncode == 0 else f"failed rc={r.returncode}"
-        done.add("budget")
         st["done"] = sorted(done)
         save_state(st)
     # wait for RUNNABLE, then users (Admin API) and the proxy
@@ -487,9 +485,17 @@ def cmd_inventory(a) -> int:
         r = gc.run(["sql", "backups", "list", f"--instance={INSTANCE}", "--format=json(id,status,type)"], check=False)
         inv["sql_backups"] = json.loads(r.stdout or "[]") if r.returncode == 0 else {"listed": False, "rc": r.returncode}
         inv["service_accounts"] = sorted(s["email"] for s in gc.json(["iam", "service-accounts", "list"]) or [])
+        r = gc.run(["billing", "budgets", "list", f"--billing-account={st['billing_account']}",
+                    "--filter=displayName=pdr-s02-spike", f"--billing-project={st['project']}",
+                    "--format=json(name,displayName)"], project_scoped=False, check=False)
+        inv["budgets"] = len(json.loads(r.stdout or "[]")) if r.returncode == 0 else {"listed": False, "rc": r.returncode}
         inv["keys_user_managed"] = {k: gc.json(["iam", "service-accounts", "keys", "list", f"--iam-account={names(st)['sa_' + k]}",
                                                 "--managed-by=user"]) for k in SAS
                                     if names(st)["sa_" + k] in inv["service_accounts"]}
+    else:
+        # the budget's quota project is gone: the budget (if cleanup missed it) is checked by the
+        # owner in the console, Billing > Budgets & alerts (doc 33 §8.6)
+        inv["budgets"] = "not listable after project deletion: owner check"
     b = gc.run(["billing", "projects", "describe", st["project"], "--format=json(billingEnabled)"], project_scoped=False, check=False)
     inv["billing"] = json.loads(b.stdout) if b.returncode == 0 and b.stdout.strip() else {"visible": False}
     evidence_write(f"inventory-{a.label}.json", inv, st)

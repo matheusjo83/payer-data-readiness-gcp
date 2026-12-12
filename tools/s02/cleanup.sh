@@ -24,7 +24,7 @@ intent() { echo "{\"at\":\"$(date -u +%FT%TZ)\",\"intent\":\"$1\"}" >>"$CLOUDSDK
 desc() { "$GCLOUD" projects describe "$P" --format="value($1)" 2>/dev/null; }
 # local resources first (ours only, by exact name and pid file)
 [[ -f "$CLOUDSDK_CONFIG/proxy.pid" ]] && kill "$(cat "$CLOUDSDK_CONFIG/proxy.pid")" 2>/dev/null
-docker rm -f pdrs02-lakehouse-catalog >/dev/null 2>&1
+"${PDR_S02_DOCKER:-docker}" rm -f pdrs02-lakehouse-catalog >/dev/null 2>&1
 st="$(desc lifecycleState)"
 if [[ -z "$st" || "$st" == "DELETE_REQUESTED" ]]; then
   echo "project ${st:-not visible}"; rm -f "$CLOUDSDK_CONFIG/pgpass"; touch "$CLOUDSDK_CONFIG/cleanup-done-$P"; exit 0
