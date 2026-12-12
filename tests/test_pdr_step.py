@@ -62,6 +62,20 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(len(r["outputs"]["seed.json"]), 64)
         self.assertIn("duration_s", r)
 
+    def test_outputs_do_not_depend_on_the_wall_clock(self):
+        """A file whose mtime reads earlier than the step start (coarse kernel clock) is still an
+        output; an untouched pre-existing file is not."""
+        data = self.tmp / "data"
+        data.mkdir()
+        (data / "old.json").write_text("{}")
+        (data / "rewritten.json").write_text("{}")
+        before = C._stat_snapshot(data)
+        (data / "new.json").write_text('{"a": 1}')
+        os.utime(data / "new.json", (1, 1))  # mtime in 1970
+        (data / "rewritten.json").write_text('{"b": 2}')
+        os.utime(data / "rewritten.json", (1, 1))
+        self.assertEqual(sorted(C._outputs(data, before)), ["new.json", "rewritten.json"])
+
     def test_upstream_failure_is_exit_1_with_the_upstream_code(self):
         self.assertEqual(self.run_step("dbt"), C.FAILED)
         r = self.result("dbt")

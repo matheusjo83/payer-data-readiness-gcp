@@ -34,12 +34,25 @@ def _now() -> str:
     return dt.datetime.now(dt.UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def _outputs(data: Path, since: float) -> dict[str, str]:
-    out = {}
+def _stat_snapshot(data: Path) -> dict[str, tuple]:
+    """File identity before a step. Not a wall-clock comparison: file times come from the
+    kernel's coarse clock and can read a few milliseconds earlier than time.time(), so a file
+    written right after the step started could look older than the step (seen on WSL2 ext4)."""
+    snap = {}
     if data.is_dir():
-        for f in sorted(data.glob("*.json")):
-            if f.stat().st_mtime >= since:
-                out[f.name] = hashlib.sha256(f.read_bytes()).hexdigest()
+        for f in data.glob("*.json"):
+            st = f.stat()
+            snap[f.name] = (st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+    return snap
+
+
+def _outputs(data: Path, before: dict[str, tuple]) -> dict[str, str]:
+    """Files created or changed (any of inode, size, mtime, ctime) since the snapshot."""
+    out = {}
+    now = _stat_snapshot(data)
+    for name in sorted(now):
+        if before.get(name) != now[name]:
+            out[name] = hashlib.sha256((data / name).read_bytes()).hexdigest()
     return out
 
 
@@ -97,7 +110,8 @@ def run_step(step: str, upstream: Path, results: Path, python: str, env: dict | 
     if rec["upstream_sha"] is None and (upstream / ".upstream-sha").is_file():
         # images carry a `git archive` export without .git: the SHA is written at build time
         rec["upstream_sha"] = (upstream / ".upstream-sha").read_text().strip()
-    t0, wall0 = time.monotonic(), time.time()
+    before = _stat_snapshot(upstream / "data")
+    t0 = time.monotonic()
     log = results / f"{step}.log"
     with open(log, "w") as fh:
         r = runner(["make", STEPS[step], f"PY={python}"], cwd=upstream, env=env, stdout=fh, stderr=subprocess.STDOUT)
@@ -105,7 +119,7 @@ def run_step(step: str, upstream: Path, results: Path, python: str, env: dict | 
     rec["duration_s"] = round(time.monotonic() - t0, 2)
     rec["finished_at"] = _now()
     rec["log_sha256"] = hashlib.sha256(text.encode()).hexdigest()
-    rec["outputs"] = _outputs(upstream / "data", wall0)
+    rec["outputs"] = _outputs(upstream / "data", before)
     if REFUSAL_MARK in text:
         # a refused docker call inside the step: refused, even if upstream ignored the exit code
         rec.update(status="refused", exit_code=REFUSED,
