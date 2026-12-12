@@ -1,0 +1,102 @@
+{
+ "probes": [
+  {
+   "probe": "metadata, Accept SSE",
+   "path": "/fhir/metadata",
+   "status": 200,
+   "content_type": "application/fhir+json",
+   "sse_stream": false,
+   "xslt_rendered": false
+  },
+  {
+   "probe": "search, Accept SSE",
+   "path": "/fhir/Patient",
+   "status": 200,
+   "content_type": "application/fhir+json",
+   "sse_stream": false,
+   "xslt_rendered": false
+  },
+  {
+   "probe": "root, Accept SSE",
+   "path": "/",
+   "status": 200,
+   "content_type": "text/html",
+   "sse_stream": false,
+   "xslt_rendered": false
+  },
+  {
+   "probe": "unmapped path, Accept SSE",
+   "path": "/pdr-probe/stream",
+   "status": 404,
+   "content_type": "",
+   "sse_stream": false,
+   "xslt_rendered": false
+  },
+  {
+   "probe": "xsl view name",
+   "path": "/pdr-probe.xsl",
+   "status": 404,
+   "content_type": "application/json",
+   "sse_stream": false,
+   "xslt_rendered": false
+  },
+  {
+   "probe": "xslt view name",
+   "path": "/views/pdr-probe.xslt",
+   "status": 404,
+   "content_type": "application/json",
+   "sse_stream": false,
+   "xslt_rendered": false
+  },
+  {
+   "probe": "format xsl",
+   "path": "/fhir/Patient?_format=xsl",
+   "status": 200,
+   "content_type": "application/fhir+json",
+   "sse_stream": false,
+   "xslt_rendered": false
+  },
+  {
+   "probe": "format xslt",
+   "path": "/fhir/metadata?_format=application/xslt%2Bxml",
+   "status": 200,
+   "content_type": "application/fhir+json",
+   "sse_stream": false,
+   "xslt_rendered": false
+  },
+  {
+   "probe": "path traversal to a view",
+   "path": "/fhir/..;/WEB-INF/views/x.xsl",
+   "status": 404,
+   "content_type": "application/json",
+   "sse_stream": false,
+   "xslt_rendered": false
+  },
+  {
+   "probe": "external entity url as view",
+   "path": "/fhir/metadata?view=http://127.0.0.1:1/x.xsl",
+   "status": 200,
+   "content_type": "application/fhir+json",
+   "sse_stream": false,
+   "xslt_rendered": false
+  },
+  {
+   "probe": "actuator mappings",
+   "path": "/actuator/mappings",
+   "status": 404,
+   "content_type": "application/json",
+   "sse_stream": false,
+   "xslt_rendered": false
+  },
+  {
+   "probe": "actuator beans",
+   "path": "/actuator/beans",
+   "status": 404,
+   "content_type": "application/json",
+   "sse_stream": false,
+   "xslt_rendered": false
+  }
+ ],
+ "any_sse_or_xslt": false,
+ "inconclusive": 0
+}

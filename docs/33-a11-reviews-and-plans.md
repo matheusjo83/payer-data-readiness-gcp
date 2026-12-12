@@ -200,26 +200,172 @@ re-scanned.
   component, one line, with an exact refusal in `patch_war.py`.
 - **Compatibility.** Judged by the regression in §6.5.
 
-### 6.4 Spring MVC 6.2.19 (2 Criticals, no fix released)
+### 6.4 Spring MVC 6.2.19 (2 Criticals in the scan; individual analysis, A-11 complement §2)
 
-| | GHSA-pc63-qcmh-9cmg (CVE-2026-47884) | GHSA-j9f9-w8pj-32f8 (CVE-2026-47890) |
+Sources:
+
+- Grype/GHSA record in `docs/evidence/v0.4.0/hapi/rc2.grype.json.gz` [M];
+- the Spring advisories at spring.io/security/cve-2026-47884 and cve-2026-47890, read 2026-12-12 [D];
+- Maven Central metadata, read 2026-12-12 [D].
+
+The scanner classification is kept as **Critical**. The vendor's lower rating is recorded next to
+it; it is not used to downgrade the finding.
+
+| | CVE-2026-47884 (GHSA-pc63-qcmh-9cmg) | CVE-2026-47890 (GHSA-j9f9-w8pj-32f8) |
 |---|---|---|
-| Flaw | improper path limitation in `XsltView` | Server-Sent Events stream corruption while rendering fragments |
-| Conditions for exploitation | the application renders views with `XsltView`/`XsltViewResolver` [D: advisory] | the application streams fragments over SSE (`SseEmitter`/fragment rendering) [D] |
-| Features in this image | no class of HAPI's WAR or of its other 300+ jars references `XsltView`, `XsltViewResolver`, `FragmentsRendering`, `SseEmitter` or `ResponseBodyEmitter` (bytecode search) [M] | same [M] |
-| Effective configuration | HAPI serves FHIR REST through its own servlet, not Spring MVC views [I] | same |
-| Exposure | internal ingress only; behind the SMART gateway (authenticated) in every planned topology | same |
-| Data | synthetic only | same |
-| Compensating controls | internal ingress; gateway authentication; no custom controllers added; image rebuilt and re-scanned per candidate | same |
-| Residual risk | low (static inspection, not a proof: reflection-based use is not excluded) | low (same caveat) |
-| Review | at every Spring Framework release, and before any deployment decision | same |
-| Closure | Spring 6.2.20+ (or the fixed line) in a HAPI build, or a patch-level swap like Tomcat's once released | same |
+| Flaw | XsltView path limitation: SSRF and RCE | SSE stream corruption while rendering view fragments |
+| Affected | 6.2.0–6.2.19 (also 7.0.0–7.0.8, 6.1, 6.0, 5.3, ≤ 5.2.25) | 6.2.0–6.2.19, 7.0.0–7.0.8 |
+| In rc2 | spring-webmvc 6.2.19 inside `main.war` | same |
+| CVSS (GHSA/NVD, used by Grype) | 9.8, `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` | 9.8, same vector |
+| CVSS (vendor) | MEDIUM, `AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:N/A:N` | LOW, `AV:N/AC:H/PR:L/UI:R/S:U/C:N/I:L/A:N` |
+| Conditions for exploitation (vendor) | the application uses `XsltView` **and** has a `"/**"` mapping that renders a view **and** the view name is not explicitly specified | the application streams view fragments over SSE **and** the attacker controls data streamed to other users |
+| Known exploitation | none mentioned by the vendor; not in CISA KEV (Grype flag); EPSS 0.0055 (47th percentile, 2026-12-10) | none mentioned; not in KEV; EPSS 0.0048 (43rd percentile) |
+| Applicability to HAPI's effective configuration | **not met** by static inspection: no class in `main.war` or its jars (except spring-webmvc itself) references `XsltView`, `AbstractXsltView`, `XsltViewResolver` or the `servlet/view/xslt` package [M]. HAPI serves FHIR through its own `RestfulServer` servlet, not Spring MVC view resolution [I] | **not met** by static inspection: no reference to `SseEmitter`, `ResponseBodyEmitter` or `FragmentsRendering` [M]. HAPI does not stream view fragments [I] |
+| Features affected | Spring MVC XSLT views: unused | Spring MVC SSE fragment rendering: unused |
+| Network exposure (planned) | internal Cloud Run ingress, reached only through the SMART gateway; no public endpoint | same |
+| Authentication | requests reach HAPI only through the gateway (SMART token checked) | same; also needs an attacker who can feed streamed data |
+| Can the feature be disabled | not configured, so there is nothing to switch off. Removing `spring-webmvc` would break Spring Boot's dispatcher (used by HAPI's starter) [H]; not attempted | same |
+| Compensating controls | internal ingress; gateway authentication; synthetic data; temporary project; image pinned by digest; no custom Spring controllers added | same |
+| Negative tests | static: bytecode search [M]. Runtime probes against rc2: see §6.5.1 | same |
+| Residual risk | low: static inspection does not exclude reflective use, and a future HAPI configuration could add XSLT views | low (vendor LOW; preconditions absent) |
+| Fix | 6.2.20 is **Enterprise Support only**; open-source fix only in **7.0.9** (Spring Framework 7 / Boot 4: major upgrade, ADR required, not a patch-level swap) | same |
+| Proposed review date | 2026-12-31, and at every HAPI or Spring release, and before any deployment decision | same |
+| Closure | HAPI build on Spring ≥ 7.0.9 (or an OSS 6.2.x fix), re-scanned with no Critical; or removal of the component | same |
+| Recommendation | **keep blocked** for any non-experimental use. A **temporary exception** is justifiable for one experimental S-03 campaign under the limits in §6.4.1, if the owner grants it | same |
 
-These are **not** exceptions. Any Critical exception needs the owner's individual approval.
+#### 6.4.1 Scope of a possible limited exception (proposal only; not approved)
 
-### 6.5 Regression (local, upstream checks unchanged)
+| Limit | Value |
+|---|---|
+| Image | rc2 by its registry digest once pushed under G-12 (the local id is not a digest) |
+| Environment | one temporary S-03 project, us-central1, deleted at the end |
+| Data | synthetic only |
+| Duration | one campaign, ≤ 2 h including cleanup; exception expires at the campaign's end or 2026-12-31, whichever comes first |
+| Exposure | HAPI internal ingress only; gateway the sole entry; no public endpoint, no unauthenticated route |
+| Identities | HAPI runtime identity with Cloud SQL client only; gateway with invoker on HAPI only; no keys |
+| Cleanup | mandatory, verified inventory (doc 33 §7) |
+| Validity | void if a new Critical appears in a re-scan, if the digest changes, or if any condition above is not met |
 
-**[P]** Filled in from `docs/evidence/v0.4.0/hapi/hapi-regression.json` when the run completes.
+The policy for Critical findings is not relaxed globally. No exception is recorded in
+`tools/images/policy.json`. HAPI rc2 stays blocked until the owner decides on each CVE.
+
+### 6.5 Regression (local, upstream checks unchanged; A-11 complement §1)
+
+**Method.**
+
+- Harness: `tools/bench/hapi_regression.py`.
+- Upstream: v3.10.0 at the pinned SHA, Makefile targets unchanged, same seeds and generator
+  defaults.
+- Stack: compose project `pdrbench`. `fhir-server` and `fhir-server-provider` use the image under
+  test, and nothing else changes.
+- Upstream's own `docker` calls go through `regression-bin/docker`. It maps `payer-` names to
+  `pdrbench-` names and allows only stop, start, restart, kill, inspect, logs, exec, ps and
+  network connect/disconnect on `pdrbench` objects.
+- Each image runs on a fresh stack (`down -v` after each run). No pdrbench residue was left, and
+  third-party containers were unchanged [M].
+- Comparison: per check (`report|group|check`). Payer-to-payer match-group ids are random per run
+  and are normalized in the key; the check itself is not changed. Report content is compared after
+  removing timestamps, run ids and UUIDs.
+
+**Run 1 (2026-12-11T23:40Z – 2026-12-12T00:40Z), full battery, original vs rc2 [M]:**
+
+| Area | Original v8.12.0-2 | rc2 | Note |
+|---|---|---|---|
+| HAPI reported version | 8.12.0 | 8.12.0 | |
+| Patient access API (`fhir-api-check`) | 143/143 | 143/143 | report identical |
+| Provider access, payer-to-payer, consent, export (`fhir-provider-api-check`) | 175/175 | **174/175** | one check failed, see below |
+| Security (`fhir-security-check`) | 112/112 | 112/112 | report identical |
+| Prior authorization: CRD, DTR, PAS (`fhir-prior-auth-check`) | 107/107 | 107/107 | differences are dates only: rc2 ran after 00:00Z, so "service date + 90 d" moved by a day; retry gaps ±1 s |
+| Failures (`fhir-failure-check`) | 12/12 | 12/12 | report identical |
+| FHIR validation, IG profiles (`fhir-validate-all fhir-reference-profiles`) | 0 errors | 0 errors | 34 summary lines identical (CARIN/US Core, PDex/ATR, HRex, CRD/DTR/PAS, 21 profile snapshots) |
+| Incremental dbt + republication + restart persistence (`fhir-publish-check`) | passed | passed | report identical |
+| Reference audit, initial and incremental (patient-access and provider-access) | passed | passed | reports identical |
+| Total checks | 560/560 | 559/560 | |
+
+**The one failure.**
+
+- Check: `export jobs: restart` → "no copy left on the FHIR server, the interrupted run's
+  included (Binary count)". Expected `[200, 0]`; rc2 gave `[200, 2]` after the check's 60 s wait.
+- What the check does: the gateway is killed while an export runs. On restart, the gateway
+  discards the interrupted HAPI job in the background.
+- Upstream's own comment on that discard says a HAPI job cancelled while still running leaves the
+  files it already wrote: a known race.
+- The gateway log had no "Could not discard" message.
+
+**Repetition, same preparation (3 provider checks per image) [M].**
+
+- 1st iteration: 175/175 on **both** images, including the restart check on rc2.
+- 2nd and 3rd iterations: the **same 11 checks** fail on both images (consent and payer-to-payer).
+  The upstream check is not re-runnable on the same state, because revocations and match groups
+  persist. Only the first iteration of a preparation is comparable; this is a method finding, not
+  an image difference.
+- A read-only sampler (provider HAPI `Binary` count every 3 s) shows the count back at 0 at the
+  end of every iteration on both images (maximum 5).
+
+**Fresh-preparation samples (4 per image, alternating, `--fresh-samples 4`) [M].**
+
+- Each sample: a fresh stack (`down -v`), the same preparation (start, data, wait,
+  fhir-publish), then one provider check. Order: original-0, rc2-0, original-1, rc2-1, ...
+- Result: **175/175 in all 8 samples**, on both images, including the restart check.
+- Sampler (provider HAPI `Binary` count every 3 s):
+
+| Sample | Original: max Binary (when) | rc2: max Binary (when) |
+|---|---|---|
+| 0 | 0 | 0 |
+| 1 | 5 (from ~63 s) | 0 |
+| 2 | 2 (from ~266 s) | 5 (from ~63 s) |
+| 3 | 0 | 5 (from ~63 s) |
+
+  The count was back to 0 at the end of every sample on both images.
+- Tally for the restart check on first-iteration runs (run 1, repetition iteration 0, fresh
+  samples): original 6/6, rc2 5/6.
+
+**Conclusion [M].**
+
+- Transient export copies on the provider HAPI occur on **both** images, so the run-1 failure is
+  consistent with the race upstream documents (the background discard against a check with a
+  fixed 60 s wait). It is not a consistent rc2-only regression.
+- With 6 samples per image, a low-rate difference cannot be excluded; rc2's 1/6 is recorded as
+  an observed difference, not dismissed.
+- All other areas were identical. rc2 is functionally equivalent to the original within this
+  evidence; this is not security approval (§6.6).
+- Method finding: the upstream provider check is not re-runnable on the same state.
+
+**Timings (run 1, seconds; one sample each, comparable only as an indication) [M]:**
+
+| Step | Original | rc2 |
+|---|---|---|
+| start | 17.0 | 17.3 |
+| data | 114.2 | 95.4 |
+| fhir-publish | 118.8 | 116.7 |
+| reference-audit-initial | 85.1 | 78.6 |
+| fhir-api-check | 47.4 | 43.3 |
+| fhir-provider-api-check | 359.8 | 422.5 (includes the 60 s wait that ran out) |
+| fhir-security-check | 44.9 | 50.6 |
+| fhir-prior-auth-check | 135.0 | 136.0 |
+| fhir-failure-check | 116.2 | 114.1 |
+| fhir-validate | 496.8 | 475.2 |
+| incremental-publish-restart | 94.3 | 113.4 |
+| reference-audit-incremental | 82.8 | 100.8 |
+
+**Not changed to make the candidate pass:** acceptance criteria, check timeouts, datasets, seeds
+and configuration. Evidence: `docs/evidence/v0.4.0/hapi/regression/`.
+
+#### 6.5.1 Spring negative probes
+
+`tools/images/spring_probe.py` against a temporary `pdrbench-hapi-probe` container (rc2, empty
+database, 127.0.0.1 only; removed after the run) [M]:
+
+- 12 requests: `Accept: text/event-stream` on metadata, search, root and an unmapped path;
+  `.xsl`/`.xslt` view names; `_format=xsl` and `application/xslt+xml`; a `..;` traversal to a
+  view; a view URL parameter; actuator mappings and beans.
+- No response was an SSE stream or XSLT-rendered. FHIR endpoints answered `application/fhir+json`;
+  unknown paths and actuator answered 404.
+- Limit: negative probes show the preconditions are absent for the requests tried, not that the
+  code is unreachable. Together with §6.4 (no references in bytecode) this supports the
+  applicability analysis; it does not close the findings.
+
+Evidence: `docs/evidence/v0.4.0/hapi/regression/probe/spring-probe-rc2.json`.
 
 ### 6.6 Deployment policy proposal
 
@@ -231,7 +377,8 @@ These are **not** exceptions. Any Critical exception needs the owner's individua
 | Fixed | libbrotli1 KEV; 7 Tomcat; OTel agent removed (+15 Highs) |
 | Remaining | the 2 Spring MVC Criticals (§6.4), Highs listed in the scan |
 | Applicability | §6.4: features not referenced (static) |
-| Regression | §6.5 |
+| Regression | §6.5: 559/560 in run 1 (restart race, seen on both images); 8/8 fresh samples 175/175; restart check original 6/6, rc2 5/6 |
+| Runtime probes | §6.5.1: no SSE or XSLT response in 12 probes |
 | Compensating controls | internal ingress, SMART gateway, no public endpoint, synthetic data |
 | Exceptions needed | **two individual Critical exceptions** (the Spring MVC pair), for the owner to grant or refuse; none is assumed |
 | Status | HAPI stays **blocked** for authenticated deployment; functional regression is not security approval |
@@ -425,6 +572,8 @@ Checkov. SD-02 is re-evaluated before any real WIF.
   - A patch release (Tomcat 10.1.62) added a Critical. [M]
   - A shipped-but-unloaded agent is a finding until removed. [M]
 - **Generator separation.** Unchanged.
+- **Regression method.** The upstream provider check is not re-runnable on the same state;
+  export restart has a documented race that shows on both images (§6.5). [M]
 - **Multiset equivalence.** The method is tested on synthetic multiplicity (§4). [S]
 - **Logical replication on managed PostgreSQL.** Cloud SQL vs local differences: S-02 results [P].
 - **Times.**

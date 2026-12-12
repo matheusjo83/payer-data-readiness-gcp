@@ -289,3 +289,19 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   reconciliation not before 2026-12-12T22:42Z.
 - §15 SD-02 unchanged (Checkov 3.4.14 pins asteval 1.0.6). §8 doc 31 A-11 review.
 - No GCP call so far in A-11.
+- Complement A-11 §1, regression [M]:
+  - original 560/560, rc2 559/560. The only difference is the export-restart race (doc 33 §6.5).
+  - 8 fresh preparations: all 175/175.
+  - Restart check: original 6/6, rc2 5/6. Transient Binary copies were seen on both images.
+  - The provider check is not re-runnable on the same state (method finding).
+- Complement §2:
+  - Spring CVE analysis completed: doc 33 §6.4, plus the §6.4.1 exception scope proposal (not
+    approved; policy unchanged).
+  - Negative probes (`tools/images/spring_probe.py`, local only, temporary `pdrbench-hapi-probe`
+    container, removed): 12 requests, no SSE or XSLT response. Errors now count as
+    inconclusive.
+- Full suite: 464 tests OK (5 skipped).
+  - One unidentified failure in the first of 41 runs. It did not reproduce in 40 more runs,
+    sequential and parallel. Its output was not kept.
+- `check_repo` and `check_provenance`: 0 findings.
+- No pdrbench residue. Third-party containers untouched.

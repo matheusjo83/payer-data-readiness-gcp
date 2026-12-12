@@ -24,8 +24,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -72,7 +74,9 @@ def checks_of(path: Path) -> dict:
         return out
     for c in doc.get("checks", []) if isinstance(doc, dict) else []:
         if isinstance(c, dict) and "passed" in c:
-            out[f"{path.name}|{c.get('group')}|{c.get('check')}"] = bool(c["passed"])
+            key = f"{path.name}|{c.get('group')}|{c.get('check')}"
+            # payer-to-payer match groups get a random id per run: the id is not part of the check
+            out[re.sub(r"p2p-match-[0-9a-f]+", "p2p-match-<id>", key)] = bool(c["passed"])
     return out
 
 
@@ -115,6 +119,64 @@ def run_one(label: str, image: str, up: Path, py: str, out: Path) -> dict:
     return res
 
 
+COUNT_PY = ("import json,urllib.request;print(json.load(urllib.request.urlopen("
+            "'http://fhir-server-provider:8080/fhir/Binary?_summary=count',timeout=10)).get('total'))")
+
+
+def sample_binaries(stop: threading.Event, samples: list) -> None:
+    """Read-only: the provider HAPI's Binary count every 3 s, from inside the compose network
+    (through the patient gateway container, which is not restarted by the provider check)."""
+    t0 = time.monotonic()
+    while not stop.is_set():
+        r = subprocess.run(["docker", "exec", f"{B.PROJECT}-fhir-gateway-patient", "python", "-c", COUNT_PY],
+                           capture_output=True, text=True, timeout=30)
+        v = r.stdout.strip()
+        samples.append([round(time.monotonic() - t0, 1), int(v) if v.isdigit() else None])
+        stop.wait(3)
+
+
+def run_repeat(label: str, image: str, up: Path, py: str, out: Path, n: int) -> dict:
+    """Same preparation as run_one, then the unchanged provider check n times (A-11 complement §1:
+    a difference seen once is repeated on both images before it is attributed)."""
+    d = out / f"repeat-{label}"
+    d.mkdir(parents=True, exist_ok=True)
+    env = B.env_for(up, override(d, image), py)
+    env["PATH"] = f"{WRAPPER}:{env['PATH']}"
+    res = {"label": label, "image": image, "prep": {}, "iterations": []}
+    with open(d / "log.txt", "w") as log:
+        try:
+            for name, cmds in STEPS[:4]:
+                t0 = time.monotonic()
+                B.wait_api(log) if cmds == "wait-api" else B.run_cmds(cmds, up, env, log, py)
+                res["prep"][name] = round(time.monotonic() - t0, 1)
+            for i in range(n):
+                stop, samples = threading.Event(), []
+                th = threading.Thread(target=sample_binaries, args=(stop, samples), daemon=True)
+                th.start()
+                t0 = time.monotonic()
+                try:
+                    B.run_cmds([["make", "fhir-provider-api-check"]], up, env, log, py)
+                    ok = True
+                except Exception:  # noqa: BLE001 - recorded
+                    ok = False
+                dur = round(time.monotonic() - t0, 1)
+                time.sleep(9)
+                stop.set()
+                th.join(40)
+                rep = up / "data" / "fhir_provider_api.json"
+                (d / f"fhir_provider_api.{i}.json").write_bytes(rep.read_bytes() if rep.exists() else b"{}")
+                ch = checks_of(rep)
+                res["iterations"].append({"i": i, "ok": ok, "s": dur, "passed": sum(ch.values()), "total": len(ch),
+                                          "failed": sorted(k for k, v in ch.items() if not v),
+                                          "binary_samples": samples})
+        finally:
+            subprocess.run(["docker", "compose", "--profile", "api", "down", "-v", "--remove-orphans"],
+                           cwd=up, env=env, stdout=log, stderr=subprocess.STDOUT)
+            subprocess.run(["rm", "-rf", "data"], cwd=up)
+    res["residue_after"] = B.residue()
+    return res
+
+
 def image_id(image: str) -> str:
     return subprocess.run(["docker", "image", "inspect", "-f", "{{.Id}}", image], capture_output=True,
                           text=True).stdout.strip()
@@ -126,6 +188,12 @@ def main() -> int:
     ap.add_argument("--python", required=True)
     ap.add_argument("--candidate", required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--repeat-provider", type=int, default=0,
+                    help="only: provider check N times per image (after the same preparation). Finding: the "
+                         "check is not re-runnable on the same state (consent and match groups persist), so "
+                         "only the first iteration of each preparation is comparable")
+    ap.add_argument("--fresh-samples", type=int, default=0,
+                    help="only: K fresh preparations per image, alternating images, one provider check each")
     a = ap.parse_args()
     up, out = a.upstream.resolve(), a.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -134,6 +202,34 @@ def main() -> int:
         return 2
     others_before = B.others()
     sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=up, capture_output=True, text=True).stdout.strip()
+    if a.fresh_samples:
+        runs = []
+        for k in range(a.fresh_samples):
+            for lbl, img in (("original", ORIGINAL), ("candidate", a.candidate)):
+                r = run_repeat(f"{lbl}-{k}", img, up, a.python, out, 1)
+                r["image_label"] = lbl
+                runs.append(r)
+                (out / "hapi-provider-fresh.partial.json").write_text(json.dumps(runs, indent=1) + "\n")
+        tally = {lbl: {} for lbl in ("original", "candidate")}
+        for r in runs:
+            for f in r["iterations"][0]["failed"] if r["iterations"] else ["no iteration"]:
+                tally[r["image_label"]][f] = tally[r["image_label"]].get(f, 0) + 1
+        rep = {"kind": "fresh-preparation samples of the provider check (not GCP)", "upstream_sha": sha,
+               "samples_per_image": a.fresh_samples, "failures_by_check": tally, "runs": runs,
+               "images": {"original": image_id(ORIGINAL), "candidate": image_id(a.candidate)},
+               "other_containers_unchanged": others_before == B.others()}
+        (out / "hapi-provider-fresh.json").write_text(json.dumps(rep, indent=1) + "\n")
+        print(json.dumps(tally))
+        return 0
+    if a.repeat_provider:
+        runs = [run_repeat(lbl, img, up, a.python, out, a.repeat_provider)
+                for lbl, img in (("original", ORIGINAL), ("candidate", a.candidate))]
+        rep = {"kind": "local repetition of the provider check (not GCP)", "upstream_sha": sha, "runs": runs,
+               "images": {"original": image_id(ORIGINAL), "candidate": image_id(a.candidate)},
+               "other_containers_unchanged": others_before == B.others()}
+        (out / "hapi-provider-repeat.json").write_text(json.dumps(rep, indent=1) + "\n")
+        print(json.dumps([(r["label"], [(x["passed"], x["total"], x["failed"]) for x in r["iterations"]]) for r in runs]))
+        return 0
     runs = [run_one("original", ORIGINAL, up, a.python, out), run_one("candidate", a.candidate, up, a.python, out)]
     o, c = runs[0]["checks"], runs[1]["checks"]
     diff = sorted(k for k in set(o) | set(c) if o.get(k) != c.get(k))

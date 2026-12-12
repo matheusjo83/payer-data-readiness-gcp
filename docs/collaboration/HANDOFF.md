@@ -13,6 +13,19 @@ Last verified state: 2026-12-12 (Claude Code, Opus 5.5) — eighth brief (A-11),
 - S-02 tooling `tools/s02/`;
 - reconciliation recorder `tools/cost/reconcile.py`.
 
+HAPI regression, original v8.12.0-2 vs rc2 (doc 33 §6.5, evidence
+`docs/evidence/v0.4.0/hapi/regression/`) [M]:
+
+- run 1: 560/560 vs 559/560. The one difference is the provider check "export jobs: restart"
+  (Binary count 2 after a 60 s wait), the race upstream documents.
+- 8 fresh preparations: 175/175 on all. Transient export copies were seen on both images.
+- Restart check: original 6/6, rc2 5/6.
+- Spring negative probes on rc2 (§6.5.1): no SSE or XSLT response.
+- Criteria, datasets and timeouts are unchanged. HAPI stays blocked for deployment.
+
+Release: PR v0.4.0-offline → main stays open, not merged, until the reconciliation, S-02 and the
+ledger are done (A-11 §12, complement §3).
+
 **Next:** read-only reconciliation **at or after 2026-12-12T22:42Z**, with figures read by the
 owner from Cloud Billing Reports (doc 33 §9). Then evaluate the S-02 release conditions (A-11
 §3.2). Run S-02 only if all are met; if the reconciliation is incomplete, ask the owner first.

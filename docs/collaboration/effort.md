@@ -54,4 +54,4 @@ revisions. Adaptation time per reused component: not recorded separately (record
 
 A-10 (2026-12-11, about 3 h agent time): security controls and incident register; renewal and multipart modules; 0.4-01/02/04 offline; ADR 0014; doc 32. Adaptation of reused components: none new.
 
-A-11 (2026-12-11/12): offline reviews and tooling (tokens, guard, multipart, multiset, inventory, HAPI rc2 and regression harness, ADR 0014 profile, S-02 tooling, reconciliation recorder, doc 33). Times of the S-02 run and of the reconciliation: added when they happen.
+A-11 (2026-12-11/12): offline reviews and tooling (tokens, guard, multipart, multiset, inventory, HAPI rc2 and regression harness, ADR 0014 profile, S-02 tooling, reconciliation recorder, doc 33). Local regression (complement §1): about 3 h of machine time (run 1 ~60 min, repetition ~25 min, fresh samples ~90 min). Times of the S-02 run and of the reconciliation: added when they happen.

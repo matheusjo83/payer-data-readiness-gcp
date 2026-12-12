@@ -45,14 +45,14 @@
     "applicability": "possible: HAPI serves HTTP through Spring MVC",
     "mitigation": "no fixed version reported yet: wait for a fixed Spring release in a HAPI release; keep the API internal-only (Cloud Run ingress internal, doc 07) as a compensating control, not as a fix",
     "status": "open in rc2 (no fix released); blocks deployment of hapi unless the owner grants an individual exception",
-    "applicability_a11": "bytecode search over main.war and all its jars except spring-webmvc: 0 references to XsltView, XsltViewResolver, AbstractXsltView, FragmentsRendering, SseEmitter, ResponseBodyEmitter [M]; not reachable by static inspection (reflection not excluded); no fix released (6.2.19 latest seen 2026-12-11); individual analysis doc 33 \u00a76.4; not an exception; owner decision required"
+    "applicability_a11": "bytecode search over main.war and all its jars except spring-webmvc: 0 references to XsltView, XsltViewResolver, AbstractXsltView, FragmentsRendering, SseEmitter, ResponseBodyEmitter [M]; not reachable by static inspection (reflection not excluded); no fix released (6.2.19 latest seen 2026-12-11); runtime negative probes on rc2: 12 requests, no SSE stream or XSLT-rendered response [M] (doc 33 \u00a76.5.1); individual analysis doc 33 \u00a76.4; not an exception; owner decision required"
   },
   "GHSA-j9f9-w8pj-32f8|spring-webmvc": {
     "component": "Spring MVC inside HAPI (upstream image)",
     "applicability": "as GHSA-pc63-qcmh-9cmg",
     "mitigation": "as GHSA-pc63-qcmh-9cmg",
     "status": "open in rc2 (no fix released); blocks deployment of hapi unless the owner grants an individual exception",
-    "applicability_a11": "bytecode search over main.war and all its jars except spring-webmvc: 0 references to XsltView, XsltViewResolver, AbstractXsltView, FragmentsRendering, SseEmitter, ResponseBodyEmitter [M]; not reachable by static inspection (reflection not excluded); no fix released (6.2.19 latest seen 2026-12-11); individual analysis doc 33 \u00a76.4; not an exception; owner decision required"
+    "applicability_a11": "bytecode search over main.war and all its jars except spring-webmvc: 0 references to XsltView, XsltViewResolver, AbstractXsltView, FragmentsRendering, SseEmitter, ResponseBodyEmitter [M]; not reachable by static inspection (reflection not excluded); no fix released (6.2.19 latest seen 2026-12-11); runtime negative probes on rc2: 12 requests, no SSE stream or XSLT-rendered response [M] (doc 33 \u00a76.5.1); individual analysis doc 33 \u00a76.4; not an exception; owner decision required"
   },
   "CVE-2026-101296|tomcat-embed-core": {
     "component": "embedded Tomcat of HAPI (upstream image)",
