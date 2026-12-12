@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-12T23:54:11Z",
+  "billing": {
+    "billingEnabled": false
+  },
+  "budgets": "not listable after project deletion: owner check",
+  "label": "after-cleanup",
+  "project": {
+    "labels": {
+      "pdr-spike": "s02",
+      "purpose": "cloudsql-cdc-spike",
+      "temporary": "true"
+    },
+    "lifecycleState": "DELETE_REQUESTED"
+  }
+}

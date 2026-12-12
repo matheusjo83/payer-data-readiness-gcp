@@ -46,6 +46,32 @@ def lsn_int(lsn: str) -> int:
     return (int(hi, 16) << 32) + int(lo, 16)
 
 
+def wait_listening(port: int, limit_s: float) -> bool:
+    import socket
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < limit_s:
+        with socket.socket() as sk:
+            sk.settimeout(1)
+            if sk.connect_ex(("127.0.0.1", port)) == 0:
+                return True
+        time.sleep(0.5)
+    return False
+
+
+AUTHZ_MARKERS = ("NOT_AUTHORIZED", "403", "PERMISSION_DENIED", "cloudsql.instances.connect", "not authorized")
+
+
+def authz_denied_in_log(log: Path, offset: int) -> bool:
+    """True when the proxy log, after `offset`, shows an authorization refusal."""
+    try:
+        with open(log, "rb") as fh:
+            fh.seek(offset)
+            text = fh.read().decode("utf-8", "replace")
+    except OSError:
+        return False
+    return any(m in text for m in AUTHZ_MARKERS)
+
+
 class Battery:
     def __init__(self, st: dict):
         self.st = st
@@ -363,14 +389,23 @@ class Battery:
         if self.proxy:
             self.proxy.terminate()
             self.proxy.wait(30)
+        log_mark = (S.CONFIG / "proxy.log").stat().st_size if (S.CONFIG / "proxy.log").exists() else 0
         self.proxy = S.start_proxy(self.st)
-        denied_after = None
-        while time.monotonic() - t0 < 300:
+        # found in the run (2026-12-12): a query issued before the new proxy listens fails at once
+        # and was counted as a denial. Wait for the local listener first; count a failure as a
+        # denial only when the proxy log attributes it to authorization.
+        listening = wait_listening(S.PORT, 30)
+        denied_after, last_error = None, None
+        while listening and time.monotonic() - t0 < 300:
             x = self.try_sql("postgres", "SELECT 1", "postgres")
             if not x["ok"]:
-                denied_after = round(time.monotonic() - t0, 1)
-                break
+                last_error = x.get("error")
+                if authz_denied_in_log(S.CONFIG / "proxy.log", log_mark):
+                    denied_after = round(time.monotonic() - t0, 1)
+                    break
             time.sleep(15)
+        r["new_proxy_listening"] = listening
+        r["last_error"] = last_error
         r.update(existing_proxy_right_after=existing["ok"], new_proxy_denied_after_s=denied_after,
                  within_limit=denied_after is not None)
         return {"observed": r, "level": "M",
@@ -385,9 +420,13 @@ class Battery:
                     self.q(c, "SELECT pg_drop_replication_slot(%s)", [s])
                 left = self.q(c, "SELECT count(*) FROM pg_replication_slots")[0][0]
             return {"observed": {"dropped": slots, "left": left}, "status": "passed" if left == 0 else "failed", "level": "M"}
-        except psycopg.Error:
-            return {"observed": {"reachable": False}, "status": "not verifiable: the instance is deleted in cleanup",
-                    "level": "M"}
+        except psycopg.OperationalError as exc:
+            return {"observed": {"reachable": False, "error": self.guard.redact(str(exc).splitlines()[0])[:200]},
+                    "status": "not verifiable: unreachable (slots end with the instance in cleanup)", "level": "M"}
+        except psycopg.Error as exc:  # reachable, but the drop failed: never reported as unreachable
+            return {"observed": {"reachable": True, "sqlstate": exc.sqlstate,
+                                 "error": self.guard.redact(str(exc).splitlines()[0])[:200]},
+                    "status": "failed", "level": "M"}
 
 
 def cmd_cases(a) -> int:

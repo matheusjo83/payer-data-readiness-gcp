@@ -50,9 +50,16 @@ PENDING VALIDATION.
 
 ## Authenticated results
 
-- **S-02 (Cloud SQL PostgreSQL 16, logical decoding with wal2json):** [P]
-- **Reconciled costs of G-08 and S-01:** [P]
-- **S-02 cost:** [P] (pending until billing shows it)
+- **S-02 (Cloud SQL PostgreSQL 16, logical decoding with wal2json), 2026-12-12** (doc 33 §8.7):
+  - 34.5 min from T0 to verified cleanup;
+  - wal2json and upstream's CDC code work unchanged through the Auth Proxy;
+  - Admin-API users carry CREATEROLE;
+  - `pg_switch_wal` is unavailable;
+  - the slot survives a restart and a stop/start;
+  - retained WAL grows about 4 GiB/h under a stalled slot;
+  - revocation time (C12) and slot drop (C13) were not measured (method fixed offline).
+- **G-08 and S-01 costs:** a provisional reading found no charge; the definitive cost is pending.
+- **S-02 cost:** about USD 0.04 [E]; billed amount pending.
 
 ## Known findings
 

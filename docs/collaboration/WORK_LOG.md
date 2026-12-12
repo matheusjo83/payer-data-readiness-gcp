@@ -328,3 +328,22 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   copies on both images. Restart check overall: original 16/16, rc2 15/16. Evidence in
   `regression/fresh2/`. No residue.
 
+## 2026-12-12 23:13Z – 2026-12-13 — provisional reconciliation and S-02 (owner's decision)
+
+- **Reconciliation.** The owner read Cloud Billing Reports: no charge identified for G-08 or
+  S-01. Recorded with reconcile.py as provisional (`0f2248b`); both entries stay pending.
+- **S-02 run.** T0 23:19:03Z; preflight 13/13; cleanup verified at +34.2 min; watcher exited at
+  +34.5 min.
+- **Fixed during the run:**
+  - budget propagation, handled by a retry (fail closed held);
+  - `--labels` is not supported by `sql instances create` (`bc47c11`);
+  - the proxy needed gcloud on PATH.
+- **Cases:**
+  - passed: C01, C02, C04, C07, C08, C09, C11;
+  - observed: C05, C06, C10;
+  - failed: C03 (Admin-API users carry CREATEROLE);
+  - not measured: C12 revocation time (method artifact) and C13 (real error masked). Both
+    methods fixed offline with tests.
+- Evidence redacted. `check_repo` 0. 478 tests OK, also with DuckDB 1.5.6.
+- Cost about USD 0.04 [E]; billed amount pending.
+

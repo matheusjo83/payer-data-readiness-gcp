@@ -41,7 +41,19 @@ Work done while waiting (2026-12-12):
 - release notes draft;
 - second batch of fresh HAPI samples: 20/20 at 175/175 (doc 33 §6.5).
 
-**Next:** read-only reconciliation **at or after 2026-12-12T22:42Z**, with figures read by the
+S-02 ran 2026-12-12, 23:19–23:53Z, and is cleaned up (doc 33 §8.7; evidence
+`docs/evidence/v0.4.0/s02/`). C12's revocation time and C13 were not measured; repeating them
+is a new campaign and the owner's decision. G-08 and S-01 have a provisional reconciliation (no
+charge seen, definitive cost pending); next reading not before 2026-12-15T23:13Z and after the
+billing period closes. The owner checks in the console that the `pdr-spike` budget is gone.
+
+Merge of PR #2 still needs (owner, A-11 provisional decision):
+- effective `main` protection, confirmed;
+- CI and images green;
+- the 16-point check on the final head;
+- no new material blocker.
+
+**Next (superseded):** read-only reconciliation **at or after 2026-12-12T22:42Z**, with figures read by the
 owner from Cloud Billing Reports (doc 33 §9). Then evaluate the S-02 release conditions (A-11
 §3.2). Run S-02 only if all are met; if the reconciliation is incomplete, ask the owner first.
 S-02 runs with `tools/s02/` (deadline watcher first, 2 h window including cleanup).

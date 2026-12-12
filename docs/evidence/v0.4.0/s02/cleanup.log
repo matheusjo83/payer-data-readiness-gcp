@@ -1,0 +1,30 @@
+cleanup of the S-02 project started 2026-12-12T23:51:16Z; log ~/.config/pdr-s02-gcloud/cleanup-20261212T235112Z.log
+[2026-12-12T23:51:18Z] gcloud sql instances delete pdr-s02-pg --project=<s02-project> --quiet
+Deleting Cloud SQL instance...
+........done.
+Deleted [https://sqladmin.googleapis.com/sql/v1beta4/projects/<s02-project>/instances/pdr-s02-pg].
+  rc=0
+instances left: none
+[2026-12-12T23:53:00Z] gcloud sql backups list --instance=pdr-s02-pg --project=<s02-project>
+ERROR: (gcloud.sql.backups.list) HTTPError 403: The client is not authorized to make this request. This command is authenticated as <owner-account> which is the active account specified by the [core/account] property.
+  rc=1
+[2026-12-12T23:53:01Z] gcloud iam service-accounts delete pdr-s02-admin@<s02-project>.iam.gserviceaccount.com --project=<s02-project> --quiet
+deleted service account [pdr-s02-admin@<s02-project>.iam.gserviceaccount.com]
+  rc=0
+[2026-12-12T23:53:03Z] gcloud iam service-accounts delete pdr-s02-client@<s02-project>.iam.gserviceaccount.com --project=<s02-project> --quiet
+deleted service account [pdr-s02-client@<s02-project>.iam.gserviceaccount.com]
+  rc=0
+[2026-12-12T23:53:06Z] gcloud billing budgets delete billingAccounts/<billing-account>/budgets/<budget-id> --billing-project=<s02-project> --quiet
+Deleted budget [4502043c-9777-471d-a752-1207ef859cb2].
+  rc=0
+[2026-12-12T23:53:08Z] gcloud projects delete <s02-project> --quiet
+Deleted [https://cloudresourcemanager.googleapis.com/v1/projects/<s02-project>].
+
+You can undo this operation for a limited period by running the command below.
+    $ gcloud projects undelete <s02-project>
+
+See https://cloud.google.com/resource-manager/docs/creating-managing-projects for information on shutting down projects.
+  rc=0
+--- inventory after cleanup
+DELETE_REQUESTED
+False

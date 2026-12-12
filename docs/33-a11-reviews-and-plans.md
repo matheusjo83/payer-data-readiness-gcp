@@ -571,6 +571,93 @@ Offline rehearsal results [M]:
   - the real gcloud, Admin API, proxy and Cloud SQL behaviour, which is what S-02 measures;
   - cases C01–C13 against a database (the local reference [L] is the earlier drill).
 
+### 8.7 S-02 results (run 2026-12-12) [M unless marked]
+
+Evidence: `docs/evidence/v0.4.0/s02/`. All files are redacted: no project id, number, account,
+billing account, service account e-mail, IP or secret.
+
+**Timeline** (T0 = watcher start 23:19:03Z):
+
+| Point | Time | From T0 |
+|---|---|---|
+| Project created | 23:19:23Z | +0.3 min |
+| Budget created (after one retry) | 23:21:25Z | +2.4 |
+| Instance requested | 23:22:17Z | +3.2 |
+| Instance RUNNABLE (creation 4 min 20 s) | 23:26:37Z | +7.6 |
+| Provisioned (labels, database, users) | 23:27:11Z | +8.1 |
+| Cases done | 23:50:55Z | +31.9 |
+| Cleanup done (instance deletion 1 min 42 s) | 23:53:16Z | +34.2 |
+| Watcher exited | 23:53:34Z | +34.5 |
+
+The run ended at +34.5 min, against a 120 min window; the watcher never had to act.
+
+**Configuration observed:**
+
+- us-central1-f;
+- PostgreSQL 16.16;
+- db-custom-1-3840, 10 GiB SSD, auto-resize off, backups off;
+- `wal_level=logical`, `max_replication_slots=10`, `max_wal_senders=10`,
+  `max_slot_wal_keep_size=-1`;
+- connector enforcement REQUIRED, ENCRYPTED_ONLY, no authorized networks;
+- `postgres` is not a superuser (member of `cloudsqlsuperuser`).
+
+**Cases:**
+
+| Case | Outcome | Finding |
+|---|---|---|
+| C01 | passed | settings above |
+| C02 | passed | REPLICATION attribute and upstream schema in place |
+| C03 | **failed** | `legacy`, created through the Admin API, could `CREATE ROLE`. Admin-API users are members of `cloudsqlsuperuser` (CREATEROLE, CREATEDB), unlike the local drill. The three other operations were denied (42501). Upstream's user should be created by SQL as a plain role |
+| C04 | passed | wal2json format-version 2 with upstream's options: create, peek, get, advance, drop, ordering |
+| C05 | observed | `pg_switch_wal` is denied even to `postgres`, and the grant is refused. `CHECKPOINT` works for `legacy` after `GRANT pg_checkpoint`, and so does `pg_logical_emit_message`. The upstream drill's `pg_switch_wal` needs adaptation on Cloud SQL |
+| C06 | observed | flags settable: `max_slot_wal_keep_size` (102 400 – 10 485 760 MB, no restart), `wal_sender_timeout`; `max_replication_slots`, `max_wal_senders` and `cloudsql.logical_decoding` need a restart; `wal_keep_size` is not settable |
+| C07 | passed | consumer interrupted and restarted: no loss, no duplicate |
+| C08 | passed | upstream code unchanged (generate, snapshot, 200 changes, sync, slot-status) through the proxy, in 200 s |
+| C09 | passed | restart: operation 12.6 s, reachable 0.9 s later, slot and `confirmed_flush_lsn` kept, sync rc 0 |
+| C10 | observed | stalled slot under the bounded write loop: retained WAL grew about 4.05 GiB/h over 604 s (status `reserved`); after sync, 25 976 bytes retained |
+| C11 | passed | adapter stop 49.1 s, start 213.3 s; while stopped, the connection timed out; reachable 0.8 s after start; slot kept |
+| C13 | **not verified** | the case reported "unreachable", but the proxy accepted connections at that time. The case treated every database error as unreachable, so the real error is unknown. The slots ended with the instance (deleted; no instance left) |
+| C12 | partly measured | NOREPLICATION took effect: slot creation was denied (42501). **Revocation time not measured.** The query that followed the start of the new proxy failed before the proxy was listening, and it was counted as a denial after 1.0 s: a method artifact, not a result |
+
+**Found in the run and fixed:**
+
+- `gcloud sql instances create` (595) has no `--labels`. Labels are now set through the Admin API
+  once the instance is RUNNABLE, and checked before anything runs; cleanup requires them.
+- The proxy's `--gcloud-auth` runs `gcloud` from PATH. The isolated SDK is now put first; no
+  case had run.
+- Budget creation failed once with `USER_PROJECT_DENIED`, right after the Budgets API was
+  enabled (propagation). The fail-closed order stopped provisioning before the instance. The
+  retry 90 s later succeeded.
+- C12 and C13 method (offline fix, with tests):
+  - C12 now waits for the new proxy's listener and counts a denial only when the proxy log
+    shows an authorization refusal;
+  - C13 records the real error.
+
+**Not repeated.** C12's revocation time and C13 would need a new provisioning, which is a new
+campaign; that decision belongs to the owner.
+
+**Cleanup verified:**
+
+- inventory after cleanup: project DELETE_REQUESTED, billing disabled;
+- no instance; both service accounts deleted; budget deleted (rc 0); pgpass removed;
+- no local proxy, watcher or catalog container left.
+
+The budget can no longer be listed through the deleted project; the owner checks it in the
+console.
+
+**Cost:**
+
+- instance billed from about 23:22Z to 23:53Z (≈ 31 min, about 4 min of it stopped):
+  ≈ USD 0.04 [E] at the §8.3 list rates;
+- billed: **pending**, read after the billing delay;
+- envelope USD 0.50.
+
+**Evidence not collected** (A-11 complement on evidence):
+
+- metrics and audit events: they would need the Monitoring or Logging APIs, which were not
+  enabled (not authorized to enable new APIs);
+- billing for S-02: pending.
+
 ## 9. Financial reconciliation procedure (A-11 §2)
 
 There is no read-only API for per-project actual cost, and a billing export is not allowed. The
@@ -646,10 +733,14 @@ Checkov. SD-02 is re-evaluated before any real WIF.
   was only recorded; the offline rehearsal moved it first, fail closed (§8.6). A budget alerts;
   it does not cap spend. [S]
 - **Multiset equivalence.** The method is tested on synthetic multiplicity (§4). [S]
-- **Logical replication on managed PostgreSQL.** Cloud SQL vs local differences: S-02 results [P].
+- **Logical replication on managed PostgreSQL.** Cloud SQL vs local differences (§8.7):
+  - Admin-API users carry CREATEROLE;
+  - `pg_switch_wal` is unavailable;
+  - `max_slot_wal_keep_size` is settable;
+  - wal2json and the upstream CDC code work unchanged. [M]
 - **Times.**
   - Development: effort.md.
-  - Provisioning, execution and cleanup: S-02 [P].
+  - S-02: provisioning 8.1 min, cases 23.8 min, cleanup 2.3 min, total 34.5 min (§8.7). [M]
 - **Reconciled costs** [P].
 
 Nothing here claims one cloud is better than another without equivalent campaigns.

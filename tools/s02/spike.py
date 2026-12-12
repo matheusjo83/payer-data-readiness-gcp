@@ -320,6 +320,14 @@ def set_passwords(tokens: Tokens, st: dict, guard: Guard) -> dict:
 
 
 # --- proxy -----------------------------------------------------------------------------------------
+def proxy_env(st: dict) -> dict:
+    """--gcloud-auth runs `gcloud` from PATH (found in the run): the pinned isolated SDK comes
+    first, with the isolated configuration."""
+    env = Gcloud(st).env()
+    env["PATH"] = f"{GCLOUD.parent}:{env.get('PATH', '')}"
+    return env
+
+
 def start_proxy(st: dict) -> subprocess.Popen:
     import hashlib
     if hashlib.sha256(PROXY.read_bytes()).hexdigest() != PROXY_SHA256:
@@ -328,7 +336,7 @@ def start_proxy(st: dict) -> subprocess.Popen:
     log = open(CONFIG / "proxy.log", "a")
     p = subprocess.Popen([str(PROXY), "--gcloud-auth", f"--impersonate-service-account={n['sa_client']}",
                           "--address=127.0.0.1", f"--port={PORT}", n["connection"]],
-                         env=Gcloud(st).env(), stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                         env=proxy_env(st), stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     (CONFIG / "proxy.pid").write_text(str(p.pid))
     return p
 

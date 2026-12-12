@@ -180,6 +180,34 @@ class WatcherRehearsal(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
 
 
+class RevocationMethod(unittest.TestCase):
+    """C12 counts a failure as a denial only when the proxy log shows an authorization refusal
+    (a query before the new proxy listens was miscounted in the 2026-12-12 run)."""
+
+    def test_log_markers(self):
+        sys.modules.setdefault("psycopg", type(sys)("psycopg"))
+        from tools.s02 import cases as K
+        d = Path(tempfile.mkdtemp())
+        log = d / "proxy.log"
+        log.write_text("old: 403 before the mark\n")
+        mark = log.stat().st_size
+        with open(log, "a") as fh:
+            fh.write("Accepted connection\nproxy server error: use of closed network connection\n")
+        self.assertFalse(K.authz_denied_in_log(log, mark))
+        with open(log, "a") as fh:
+            fh.write("failed to connect: NOT_AUTHORIZED: missing cloudsql.instances.connect\n")
+        self.assertTrue(K.authz_denied_in_log(log, mark))
+
+    def test_wait_listening_times_out_on_a_closed_port(self):
+        sys.modules.setdefault("psycopg", type(sys)("psycopg"))
+        from tools.s02 import cases as K
+        import socket
+        with socket.socket() as sk:
+            sk.bind(("127.0.0.1", 0))
+            port = sk.getsockname()[1]
+        self.assertFalse(K.wait_listening(port, 1))
+
+
 class BudgetFirst(unittest.TestCase):
     def test_budget_precedes_the_instance(self):
         labels = [label for label, _a, _p in S.provision_steps(ST)]
