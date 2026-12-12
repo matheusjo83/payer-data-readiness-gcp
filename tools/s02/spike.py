@@ -209,7 +209,10 @@ def instance_args(st: dict) -> list[str]:
             "--storage-size=10", "--no-storage-auto-increase", "--no-backup", "--no-deletion-protection",
             "--no-enable-data-cache", "--database-flags=cloudsql.logical_decoding=on",
             "--connector-enforcement=REQUIRED", "--ssl-mode=ENCRYPTED_ONLY", "--assign-ip",
-            f"--labels={LABELS}", f"--impersonate-service-account={n['sa_admin']}", "--async"]
+            f"--impersonate-service-account={n['sa_admin']}", "--async"]
+    # gcloud 595 `sql instances create` has no --labels (found in the run, 2026-12-12): the labels
+    # are set through the Admin API (settings.userLabels) once the instance is RUNNABLE, and
+    # checked before anything else runs; cleanup.sh requires them.
 
 
 def provision_steps(st: dict) -> list[tuple[str, list[str], bool]]:
@@ -440,6 +443,15 @@ def cmd_provision(a) -> int:
     else:
         raise RuntimeError("instance not RUNNABLE in time")
     st["timeline"]["instance_runnable_at"] = iso()
+    labels = dict(kv.split("=", 1) for kv in LABELS.split(","))
+    s, op = api(tokens, "admin", "PATCH", f"{SQLADMIN}/projects/{st['project']}/instances/{INSTANCE}",
+                {"settings": {"userLabels": labels}})
+    if s != 200 or not wait_op(tokens, st, op, 600)[0]:
+        raise RuntimeError(f"instance labels not applied (HTTP {s}): cleanup must run")
+    s, inst = api(tokens, "admin", "GET", f"{SQLADMIN}/projects/{st['project']}/instances/{INSTANCE}")
+    if (inst.get("settings", {}).get("userLabels") or {}).get("pdr-spike") != "s02":
+        raise RuntimeError("instance label pdr-spike=s02 missing after patch: cleanup must run")
+    st["timeline"]["instance_labeled_at"] = iso()
     st["instance_ips"] = [ip.get("ipAddress") for ip in inst.get("ipAddresses", []) if ip.get("ipAddress")]
     st["instance_settings"] = {k: inst.get("settings", {}).get(k) for k in (
         "tier", "edition", "availabilityType", "dataDiskSizeGb", "dataDiskType", "storageAutoResize",
