@@ -1,0 +1,43 @@
+{
+ "bulk_delete_requests": [
+  {
+   "body_root": "Delete",
+   "content_type": "application/octet-stream",
+   "header_names": [
+    "accept",
+    "authorization",
+    "content-length",
+    "content-type",
+    "host",
+    "user-agent"
+   ],
+   "keys_in_body": 3,
+   "method": "POST",
+   "query": [
+    "delete"
+   ],
+   "quiet": true
+  }
+ ],
+ "class": "simulation (local stand-in of the XML API), not Cloud Storage",
+ "client": {
+  "deleted": 3,
+  "dry_run": 3,
+  "rows": 10
+ },
+ "decision": "until verified, orphan removal on GCS uses per-object deletes from the DuckLake dry-run list (generation-conditioned), not ducklake_delete_orphaned_files",
+ "documentation": [
+  "Cloud Storage documents an S3-interoperable multi-object delete: POST /<bucket>?delete, up to 1000 keys [D] (docs.cloud.google.com/storage/docs/xml-api/post-bucket)",
+  "conditional fields (ETag, LastModified, Size) in the body are rejected with 400 [D]",
+  "Amazon S3 requires Content-MD5 (or a checksum header) on DeleteObjects; the Cloud Storage page's request example does not show it [D, not conclusive]"
+ ],
+ "finding": "DuckDB 1.5.6 sends POST ?delete with Content-Type application/octet-stream, no Content-MD5, no checksum header, body root <Delete> with <Quiet>true and no conditional fields [simulation]",
+ "hypotheses": [
+  "H1: Cloud Storage requires a header DuckDB does not send (Content-MD5 or a checksum) - fits 'Missing required' [H]",
+  "H2 (less likely): content type application/octet-stream instead of an XML type [H]",
+  "Rejected: unsupported operation (it is documented); conditional fields (none sent)"
+ ],
+ "observed_on_gcs_s01": "HTTP 400 InvalidRequest, message truncated in the S-01 log after 'Missing required' [M]; per-object JSON API deletes worked (288 x 204) [M]",
+ "single_deletes": 0,
+ "verification": "pending: one authenticated request pair with and without Content-MD5 on a disposable bucket, inside a future authorized spike; not authorized now"
+}

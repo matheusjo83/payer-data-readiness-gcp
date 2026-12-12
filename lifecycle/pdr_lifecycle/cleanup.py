@@ -222,11 +222,17 @@ class Journal:
 
 class Executor:
     def __init__(self, lease: leases.Lease, deleter: Callable[[Resource], str | None], journal: Journal,
-                 min_remaining_s: float = 30.0):
+                 min_remaining_s: float = 30.0, before_bucket: Callable[[Resource], dict] | None = None):
         """`deleter` issues the delete and returns an operation name for a long-running operation
-        (recorded so a later holder waits instead of re-issuing) or None when done."""
+        (recorded so a later holder waits instead of re-issuing) or None when done.
+
+        `before_bucket` runs before a bucket's delete: the incomplete-multipart abort of
+        `pdr_lifecycle.multipart.clean` for the campaign prefix (A-10 §7). It returns the report
+        (`Report.as_dict()`); unless it says `complete: True`, the bucket is kept for the next run
+        (fail closed: an error or a missing verdict also keeps it)."""
 
         self.lease, self.deleter, self.journal, self.min_remaining_s = lease, deleter, journal, min_remaining_s
+        self.before_bucket = before_bucket
 
     def execute(self, plan: dict, entry: Entry, current: Assessment, evidence_verified: bool) -> dict:
         problems = check_plan(plan, entry, current)
@@ -256,6 +262,15 @@ class Executor:
                 self.journal.add(event="stopped", key=r.key, reason=result["stopped"])
                 break
             self.journal.add(event="intent", key=r.key, lease_generation=gen)
+            if r.kind == "storage-bucket" and self.before_bucket is not None:
+                try:
+                    mp = self.before_bucket(r)
+                except Exception as exc:  # noqa: BLE001
+                    mp = {"error": f"{type(exc).__name__}"}
+                self.journal.add(event="multipart", key=r.key, report=mp)
+                if mp.get("complete") is not True:
+                    result["skipped"][r.key] = "incomplete multipart uploads remain; retried next run"
+                    continue
             try:
                 op = self.deleter(r)
             except Exception as exc:  # noqa: BLE001 - every failure is recorded; the run continues

@@ -1,19 +1,70 @@
 # Handoff
 
-Last verified state: 2026-12-11T20:00-03:00 (Claude Code, Opus 5.5) — sixth brief (A-09): hybrid
-lease offline (doc 26), images 0.3-06 done offline (doc 27), **authenticated S-01 run and cleaned
-up** (doc 28; project `DELETE_REQUESTED`, billing off, credentials of `~/.config/pdr-s01-gcloud`
-revoked), offline studies (doc 29). Next: push, CI, the 14-point checklist, PR #1 integration and
-tag v0.3.0; G-08 and S-01 cost reconciliation (read-only, from 2026-12-12T20:40Z and T22:42Z).
-**No GCP provisioning until a specific new authorization.**
+Last verified state: 2026-12-12 (Claude Code, Opus 5.5) — eighth brief (A-11), branch
+`v0.4.0-offline`. Offline work for A-11 is in doc 33:
+
+- token limit 3 225 s;
+- guard bypasses;
+- multipart verdict;
+- multiset tests;
+- inventory matrix;
+- HAPI rc2 with its regression;
+- ADR 0014 accepted as direction (`PDR_SHIM_PROFILE=s03`);
+- S-02 tooling `tools/s02/`;
+- reconciliation recorder `tools/cost/reconcile.py`.
+
+HAPI regression, original v8.12.0-2 vs rc2 (doc 33 §6.5, evidence
+`docs/evidence/v0.4.0/hapi/regression/`) [M]:
+
+- run 1: 560/560 vs 559/560. The one difference is the provider check "export jobs: restart"
+  (Binary count 2 after a 60 s wait), the race upstream documents.
+- 8 fresh preparations: 175/175 on all. Transient export copies were seen on both images.
+- Restart check: original 6/6, rc2 5/6.
+- Spring negative probes on rc2 (§6.5.1): no SSE or XSLT response.
+- Criteria, datasets and timeouts are unchanged. HAPI stays blocked for deployment.
+
+Release: PR v0.4.0-offline → main stays open, not merged, until the reconciliation, S-02 and the
+ledger are done (A-11 §12, complement §3).
+
+**Next:** read-only reconciliation **at or after 2026-12-12T22:42Z**, with figures read by the
+owner from Cloud Billing Reports (doc 33 §9). Then evaluate the S-02 release conditions (A-11
+§3.2). Run S-02 only if all are met; if the reconciliation is incomplete, ask the owner first.
+S-02 runs with `tools/s02/` (deadline watcher first, 2 h window including cleanup).
+
+Still blocked:
+
+- HAPI for deployment (2 Spring Criticals; individual exceptions are the owner's decision);
+- S-03 authenticated;
+- bootstrap;
+- real WIF;
+- C1.
+
+Previous state (A-10):
+
+Last verified state: 2026-12-11T23:25Z (Claude Code, Opus 5.5) — seventh brief (A-10), branch
+`v0.4.0-offline` (pushed; no PR; not integrated into main). Done offline: incident register
+(doc 31: published spike project id, partial token display), credential guard and S-01 client
+controls, token renewal (`runtime/pdr_step/credentials.py`), multipart cleanup
+(`lifecycle/pdr_lifecycle/multipart.py`, wired into cleanup, watchdog report-only), bulk-delete
+probe, HAPI investigation and derived prototype (KEV removed), multiset confirmation, ADR 0014
+(proposed) with the Cloud Run verify prototype, 0.4-01 campaign controller, 0.4-02 adapters,
+0.4-04 emergency dry-run, doc 32 reviews (bootstrap, S-02, ADR 0013, FinOps, order).
+**Next:** read-only billing reconciliation for G-08 and S-01, one consolidated query **at or after
+2026-12-12T22:42Z** (not before); update `cost/ledger.json` (pending if incomplete, never zero
+without evidence); confirm project state without restoring. **No GCP provisioning until a
+specific new authorization.** Remote branch `v0.3.0-offline`: not deleted; recommendation in doc
+31 (marginal benefit, PR head ref keeps the commit).
+
+After v0.3.0 (main `8f7a94e`, tag `v0.3.0`, release published): local branch `v0.4.0-offline`
+(not pushed) with 0.4-03 evidence export and the bootstrap authorization package (doc 30).
 
 ## Where things are
 
 - Remote `origin` = github.com/matheusjo83/payer-data-readiness-gcp (public, MIT). `main` at
-  `bbbe43a`, tag `v0.2.0` + release. Ruleset `protect-main`: no deletion, no force push, PR
+  `8f7a94e`, tags `v0.2.0`, `v0.3.0` + releases. Ruleset `protect-main`: no deletion, no force push, PR
   required, required checks `python`, `terraform`, `checkov` (strict).
-- Branch `v0.3.0-offline` pushed; **draft PR #1** to `main`. Stays draft: 0.3-06 (images, SBOM,
-  scan) pending; 0.3-02, 0.3-04, 0.3-05 partial (their GCP-dependent parts cannot be done offline).
+- PR #1 merged (squash). Branch `v0.3.0-offline` still on the remote (doc 31 recommendation).
+  Working branch `v0.4.0-offline` (pushed, CI on push, no PR).
 - v0.3.0 status per item: doc 04 (done 0.3-01, 0.3-03, 0.3-07, 0.3-08…0.3-12; partial 0.3-02,
   0.3-04, 0.3-05; pending 0.3-06).
 - Open for the owner: ADR 0013 decision (recommendation: Firestore with controls; doc 24 §10),
@@ -24,6 +75,13 @@ tag v0.3.0; G-08 and S-01 cost reconciliation (read-only, from 2026-12-12T20:40Z
   against `upstream.lock`. The benchmark uses compose project `pdrbench` only.
 
 ## Authorizations
+
+- A-10 (seventh brief): push and further commits on `v0.4.0-offline` (no PR, no main); offline
+  development; ADR 0014 (S-03 alternative A) as proposal; offline reversible prototypes; review of
+  authorization packages; read-only reconciliation at G-08 ≥ 2026-12-12T20:40Z, S-01 ≥ T22:42Z.
+  Blocked: bootstrap, WIF, Cloud SQL, Cloud Run, Compute, Artifact Registry, S-02/S-03
+  authenticated, hybrid-lease authenticated validation, C1, campaigns, vulnerable images, new
+  provisioning or spend, the v0.4.0 PR.
 
 - A-09 (sixth brief): S-01 authenticated — **used and closed** 2026-12-11 (doc 28 §9). Still in
   force: the read-only billing query for G-08/S-01 reconciliation (≥ 24 h after each deletion; no

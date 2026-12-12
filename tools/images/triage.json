@@ -1,23 +1,136 @@
 {
-  "_about": "Analysis of the Critical findings (A-09 §6.1-§6.4; doc 27 §2). Keys: '<id>|<package>' or '<id>'. Applicability and exposure are analysis, not scanner output; nothing here hides or downgrades a finding, and no entry is an exception (exceptions live in policy.json and need the owner's approval).",
-  "CVE-2026-111497|libbrotli1": {"component": "Debian OS layer of the upstream HAPI image hapiproject/hapi:v8.12.0-2 (upstream pin)", "applicability": "possible: native brotli in the OS; HAPI (JVM) does not load it by default [H]; CISA KEV and EPSS 0.99998 make it a priority regardless", "mitigation": "derived HAPI image with only libbrotli1 upgraded to 1.1.0-2+deb13u1 (Debian security), or a newer upstream HAPI patch tag; both need regression and equivalence (doc 27 §3)", "status": "open, blocks deployment of hapi", "evidence": "vulnerability-inventory.json; KEV flag from Grype"},
-  "CVE-2026-6653|libxml2": {"component": "Debian OS layer of postgres:16 (legacy-db and its base)", "applicability": "local reference only: on GCP the legacy database is Cloud SQL (managed image), these images are not deployed", "mitigation": "none needed for GCP; Debian marks it wont-fix", "status": "open (reference image, not deployed)", "evidence": "fix state wont-fix"},
-  "GO-2026-4337|stdlib": {"component": "gosu (Go binary used by the postgres entrypoint to drop privileges)", "applicability": "local reference only (not deployed on GCP); gosu runs once at container start, no network input [H]", "mitigation": "newer postgres:16 patch image (gosu rebuilt) if the local reference must be clean; no GCP impact", "status": "open (reference image, not deployed)"},
-  "GO-2026-6604|stdlib": {"component": "gosu (postgres entrypoint)", "applicability": "as GO-2026-4337", "mitigation": "as GO-2026-4337", "status": "open (reference image, not deployed)"},
-  "GO-2026-6612|stdlib": {"component": "gosu (postgres entrypoint)", "applicability": "as GO-2026-4337", "mitigation": "as GO-2026-4337", "status": "open (reference image, not deployed)"},
-  "GHSA-xw7x-h9fj-p2c7|opentelemetry-javaagent": {"component": "OpenTelemetry Java agent shipped in the upstream HAPI image", "applicability": "possible if the agent is active (HAPI image default configuration) [H]", "mitigation": "newer HAPI tag or the agent disabled; regression needed", "status": "open, blocks deployment of hapi"},
-  "GHSA-pc63-qcmh-9cmg|spring-webmvc": {"component": "Spring MVC inside HAPI FHIR server (upstream image)", "applicability": "possible: HAPI serves HTTP through Spring MVC", "mitigation": "no fixed version reported yet: wait for a fixed Spring release in a HAPI release; keep the API internal-only (Cloud Run ingress internal, doc 07) as a compensating control, not as a fix", "status": "open, no fix available, blocks deployment of hapi"},
-  "GHSA-j9f9-w8pj-32f8|spring-webmvc": {"component": "Spring MVC inside HAPI (upstream image)", "applicability": "as GHSA-pc63-qcmh-9cmg", "mitigation": "as GHSA-pc63-qcmh-9cmg", "status": "open, no fix available, blocks deployment of hapi"},
-  "CVE-2026-101296|tomcat-embed-core": {"component": "embedded Tomcat of HAPI (upstream image)", "applicability": "possible: the HTTP server of HAPI", "mitigation": "HAPI release with Tomcat >= 10.1.62 (covers all seven Tomcat findings); patch-level change of the server, behaviour change possible: regression required", "status": "open, blocks deployment of hapi"},
-  "CVE-2026-101356|tomcat-embed-core": {"component": "embedded Tomcat of HAPI", "applicability": "possible", "mitigation": "as CVE-2026-101296", "status": "open, blocks deployment of hapi"},
-  "CVE-2026-116561|tomcat-embed-core": {"component": "embedded Tomcat of HAPI", "applicability": "possible", "mitigation": "as CVE-2026-101296", "status": "open, blocks deployment of hapi"},
-  "CVE-2026-118028|tomcat-embed-core": {"component": "embedded Tomcat of HAPI", "applicability": "possible", "mitigation": "as CVE-2026-101296", "status": "open, blocks deployment of hapi"},
-  "CVE-2026-86248|tomcat-embed-core": {"component": "embedded Tomcat of HAPI", "applicability": "possible", "mitigation": "as CVE-2026-101296", "status": "open, blocks deployment of hapi"},
-  "CVE-2026-86350|tomcat-embed-core": {"component": "embedded Tomcat of HAPI", "applicability": "possible", "mitigation": "as CVE-2026-101296", "status": "open, blocks deployment of hapi"},
-  "CVE-2026-76183|tomcat-embed-websocket": {"component": "embedded Tomcat WebSocket of HAPI", "applicability": "possible only if WebSocket endpoints are enabled (HAPI subscriptions) [H]", "mitigation": "as CVE-2026-101296", "status": "open, blocks deployment of hapi"},
-  "GHSA-599f-7c49-w659|commons-text": {"component": "Apache Commons Text 1.9 embedded in synthea-with-dependencies v4.0.0 (generator image only)", "applicability": "low: string interpolation of untrusted input; Synthea's inputs are the pinned script, properties and modules, no external input [H]", "mitigation": "generator isolated (no network egress, write-only output, no credentials beyond its output path); a Synthea release with commons-text >= 1.10.0 would need a dataset-equivalence check (doc 27 §4)", "status": "open, blocks deployment of generator"},
-  "GHSA-jqh6-9574-5x22": {"component": "HL7 FHIR core libraries 5.6.36 embedded in the Synthea jar (generator only)", "applicability": "low: parser/validator paths over Synthea's own generated resources, no external input [H]", "mitigation": "isolation as for commons-text; fix requires a Synthea release built on FHIR core >= 5.6.92 (or 6.9.x: major change), with dataset equivalence", "status": "open, blocks deployment of generator"},
-  "GHSA-p7m9-v2cm-2h7m": {"component": "HL7 FHIR core libraries 5.6.36 in the Synthea jar", "applicability": "low (as above)", "mitigation": "fix only in FHIR core 6.9.0 (major version): not a patch update", "status": "open, blocks deployment of generator"},
-  "GHSA-2f55-g35j-5jmf": {"component": "org.hl7.fhir.utilities 5.6.36 in the Synthea jar", "applicability": "low (as above)", "mitigation": "fixed only in 6.9.10 (major)", "status": "open, blocks deployment of generator"},
-  "GHSA-vr79-8m62-wh98": {"component": "org.hl7.fhir.validation 5.6.36 in the Synthea jar", "applicability": "low (Synthea does not validate external resources) [H]", "mitigation": "fixed only in 6.9.4 (major)", "status": "open, blocks deployment of generator"}
+  "_about": "Analysis of the Critical findings (A-09 \u00a76.1-\u00a76.4; doc 27 \u00a72). Keys: '<id>|<package>' or '<id>'. Applicability and exposure are analysis, not scanner output; nothing here hides or downgrades a finding, and no entry is an exception (exceptions live in policy.json and need the owner's approval).",
+  "CVE-2026-111497|libbrotli1": {
+    "component": "Debian OS layer of the upstream HAPI image hapiproject/hapi:v8.12.0-2 (upstream pin)",
+    "applicability": "possible: native brotli in the OS; HAPI (JVM) does not load it by default [H]; CISA KEV and EPSS 0.99998 make it a priority regardless",
+    "mitigation": "derived prototype runtime/images/hapi-derived (libbrotli1 1.1.0-2+deb13u1 only, multi-stage copy into the distroless image): Critical 11 -> 10, nothing added, smoke OK; functional regression pending (doc 27 \u00a77). HAPI v9.0.0-1 also fixes it but adds 18 Tomcat 11 Criticals and is a major upgrade: rejected",
+    "status": "open, blocks deployment of hapi",
+    "evidence": "vulnerability-inventory.json; KEV flag from Grype",
+    "mitigation_a11": "candidate rc2 (runtime/images/hapi-derived/Dockerfile.rc2): absent from the scan; regression doc 33 \u00a76.5"
+  },
+  "CVE-2026-6653|libxml2": {
+    "component": "Debian OS layer of postgres:16 (legacy-db and its base)",
+    "applicability": "local reference only: on GCP the legacy database is Cloud SQL (managed image), these images are not deployed",
+    "mitigation": "none needed for GCP; Debian marks it wont-fix",
+    "status": "open (reference image, not deployed)",
+    "evidence": "fix state wont-fix"
+  },
+  "GO-2026-4337|stdlib": {
+    "component": "gosu (Go binary used by the postgres entrypoint to drop privileges)",
+    "applicability": "local reference only (not deployed on GCP); gosu runs once at container start, no network input [H]",
+    "mitigation": "newer postgres:16 patch image (gosu rebuilt) if the local reference must be clean; no GCP impact",
+    "status": "open (reference image, not deployed)"
+  },
+  "GO-2026-6604|stdlib": {
+    "component": "gosu (postgres entrypoint)",
+    "applicability": "as GO-2026-4337",
+    "mitigation": "as GO-2026-4337",
+    "status": "open (reference image, not deployed)"
+  },
+  "GO-2026-6612|stdlib": {
+    "component": "gosu (postgres entrypoint)",
+    "applicability": "as GO-2026-4337",
+    "mitigation": "as GO-2026-4337",
+    "status": "open (reference image, not deployed)"
+  },
+  "GHSA-xw7x-h9fj-p2c7|opentelemetry-javaagent": {
+    "component": "OpenTelemetry Java agent shipped in the upstream HAPI image",
+    "applicability": "low (measured by configuration inspection): /app/opentelemetry-javaagent.jar is shipped but not loaded; the entrypoint has no -javaagent and the image sets no JAVA_TOOL_OPTIONS. It becomes reachable only if a deployment adds it",
+    "mitigation": "never enable the agent in this project's deployments (checked in the run-service module review); a derived image could also delete or replace the jar; fixed upstream in 2.26.1",
+    "status": "open, blocks deployment of hapi",
+    "mitigation_a11": "rc2: the agent jar is physically removed (FROM scratch final stage); never loaded by the entrypoint; the finding is removed from the candidate, not fixed upstream (doc 33 \u00a76.2)"
+  },
+  "GHSA-pc63-qcmh-9cmg|spring-webmvc": {
+    "component": "Spring MVC inside HAPI FHIR server (upstream image)",
+    "applicability": "possible: HAPI serves HTTP through Spring MVC",
+    "mitigation": "no fixed version reported yet: wait for a fixed Spring release in a HAPI release; keep the API internal-only (Cloud Run ingress internal, doc 07) as a compensating control, not as a fix",
+    "status": "open in rc2 (no fix released); blocks deployment of hapi unless the owner grants an individual exception",
+    "applicability_a11": "bytecode search over main.war and all its jars except spring-webmvc: 0 references to XsltView, XsltViewResolver, AbstractXsltView, FragmentsRendering, SseEmitter, ResponseBodyEmitter [M]; not reachable by static inspection (reflection not excluded); no fix released (6.2.19 latest seen 2026-12-11); runtime negative probes on rc2: 12 requests, no SSE stream or XSLT-rendered response [M] (doc 33 \u00a76.5.1); individual analysis doc 33 \u00a76.4; not an exception; owner decision required"
+  },
+  "GHSA-j9f9-w8pj-32f8|spring-webmvc": {
+    "component": "Spring MVC inside HAPI (upstream image)",
+    "applicability": "as GHSA-pc63-qcmh-9cmg",
+    "mitigation": "as GHSA-pc63-qcmh-9cmg",
+    "status": "open in rc2 (no fix released); blocks deployment of hapi unless the owner grants an individual exception",
+    "applicability_a11": "bytecode search over main.war and all its jars except spring-webmvc: 0 references to XsltView, XsltViewResolver, AbstractXsltView, FragmentsRendering, SseEmitter, ResponseBodyEmitter [M]; not reachable by static inspection (reflection not excluded); no fix released (6.2.19 latest seen 2026-12-11); runtime negative probes on rc2: 12 requests, no SSE stream or XSLT-rendered response [M] (doc 33 \u00a76.5.1); individual analysis doc 33 \u00a76.4; not an exception; owner decision required"
+  },
+  "CVE-2026-101296|tomcat-embed-core": {
+    "component": "embedded Tomcat of HAPI (upstream image)",
+    "applicability": "possible: the HTTP server of HAPI",
+    "mitigation": "HAPI release with Tomcat >= 10.1.62 (covers all seven Tomcat findings); patch-level change of the server, behaviour change possible: regression required",
+    "status": "open, blocks deployment of hapi",
+    "mitigation_a11": "rc2: tomcat-embed-* 10.1.63 inside main.war (same 10.1 line, Maven Central SHA-512 + Apache PGP verified); absent from the rc2 scan; rc1 (10.1.62) added CVE-2026-133325, fixed in 10.1.63 (doc 33 \u00a76.3)"
+  },
+  "CVE-2026-101356|tomcat-embed-core": {
+    "component": "embedded Tomcat of HAPI",
+    "applicability": "possible",
+    "mitigation": "as CVE-2026-101296",
+    "status": "open, blocks deployment of hapi",
+    "mitigation_a11": "rc2: tomcat-embed-* 10.1.63 inside main.war (same 10.1 line, Maven Central SHA-512 + Apache PGP verified); absent from the rc2 scan; rc1 (10.1.62) added CVE-2026-133325, fixed in 10.1.63 (doc 33 \u00a76.3)"
+  },
+  "CVE-2026-116561|tomcat-embed-core": {
+    "component": "embedded Tomcat of HAPI",
+    "applicability": "possible",
+    "mitigation": "as CVE-2026-101296",
+    "status": "open, blocks deployment of hapi",
+    "mitigation_a11": "rc2: tomcat-embed-* 10.1.63 inside main.war (same 10.1 line, Maven Central SHA-512 + Apache PGP verified); absent from the rc2 scan; rc1 (10.1.62) added CVE-2026-133325, fixed in 10.1.63 (doc 33 \u00a76.3)"
+  },
+  "CVE-2026-118028|tomcat-embed-core": {
+    "component": "embedded Tomcat of HAPI",
+    "applicability": "possible",
+    "mitigation": "as CVE-2026-101296",
+    "status": "open, blocks deployment of hapi",
+    "mitigation_a11": "rc2: tomcat-embed-* 10.1.63 inside main.war (same 10.1 line, Maven Central SHA-512 + Apache PGP verified); absent from the rc2 scan; rc1 (10.1.62) added CVE-2026-133325, fixed in 10.1.63 (doc 33 \u00a76.3)"
+  },
+  "CVE-2026-86248|tomcat-embed-core": {
+    "component": "embedded Tomcat of HAPI",
+    "applicability": "possible",
+    "mitigation": "as CVE-2026-101296",
+    "status": "open, blocks deployment of hapi",
+    "mitigation_a11": "rc2: tomcat-embed-* 10.1.63 inside main.war (same 10.1 line, Maven Central SHA-512 + Apache PGP verified); absent from the rc2 scan; rc1 (10.1.62) added CVE-2026-133325, fixed in 10.1.63 (doc 33 \u00a76.3)"
+  },
+  "CVE-2026-86350|tomcat-embed-core": {
+    "component": "embedded Tomcat of HAPI",
+    "applicability": "possible",
+    "mitigation": "as CVE-2026-101296",
+    "status": "open, blocks deployment of hapi",
+    "mitigation_a11": "rc2: tomcat-embed-* 10.1.63 inside main.war (same 10.1 line, Maven Central SHA-512 + Apache PGP verified); absent from the rc2 scan; rc1 (10.1.62) added CVE-2026-133325, fixed in 10.1.63 (doc 33 \u00a76.3)"
+  },
+  "CVE-2026-76183|tomcat-embed-websocket": {
+    "component": "embedded Tomcat WebSocket of HAPI",
+    "applicability": "possible only if WebSocket endpoints are enabled (HAPI subscriptions) [H]",
+    "mitigation": "as CVE-2026-101296",
+    "status": "open, blocks deployment of hapi",
+    "mitigation_a11": "rc2: tomcat-embed-* 10.1.63 inside main.war (same 10.1 line, Maven Central SHA-512 + Apache PGP verified); absent from the rc2 scan; rc1 (10.1.62) added CVE-2026-133325, fixed in 10.1.63 (doc 33 \u00a76.3)"
+  },
+  "GHSA-599f-7c49-w659|commons-text": {
+    "component": "Apache Commons Text 1.9 embedded in synthea-with-dependencies v4.0.0 (generator image only)",
+    "applicability": "low: string interpolation of untrusted input; Synthea's inputs are the pinned script, properties and modules, no external input [H]",
+    "mitigation": "generator isolated (no network egress, write-only output, no credentials beyond its output path); a Synthea release with commons-text >= 1.10.0 would need a dataset-equivalence check (doc 27 \u00a74)",
+    "status": "open, blocks deployment of generator"
+  },
+  "GHSA-jqh6-9574-5x22": {
+    "component": "HL7 FHIR core libraries 5.6.36 embedded in the Synthea jar (generator only)",
+    "applicability": "low: parser/validator paths over Synthea's own generated resources, no external input [H]",
+    "mitigation": "isolation as for commons-text; fix requires a Synthea release built on FHIR core >= 5.6.92 (or 6.9.x: major change), with dataset equivalence",
+    "status": "open, blocks deployment of generator"
+  },
+  "GHSA-p7m9-v2cm-2h7m": {
+    "component": "HL7 FHIR core libraries 5.6.36 in the Synthea jar",
+    "applicability": "low (as above)",
+    "mitigation": "fix only in FHIR core 6.9.0 (major version): not a patch update",
+    "status": "open, blocks deployment of generator"
+  },
+  "GHSA-2f55-g35j-5jmf": {
+    "component": "org.hl7.fhir.utilities 5.6.36 in the Synthea jar",
+    "applicability": "low (as above)",
+    "mitigation": "fixed only in 6.9.10 (major)",
+    "status": "open, blocks deployment of generator"
+  },
+  "GHSA-vr79-8m62-wh98": {
+    "component": "org.hl7.fhir.validation 5.6.36 in the Synthea jar",
+    "applicability": "low (Synthea does not validate external resources) [H]",
+    "mitigation": "fixed only in 6.9.4 (major)",
+    "status": "open, blocks deployment of generator"
+  }
 }

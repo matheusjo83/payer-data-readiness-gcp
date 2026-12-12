@@ -1,7 +1,8 @@
 # Project status
 
-Status: updated 2026-12-11T20:00-03:00. **v0.2.0 published (tag, release). v0.3.0 offline
-finishing on PR #1.** **Two authenticated activities so far, both in temporary projects now
+Status: updated 2026-12-11T23:30Z. **v0.3.0 published (main `8f7a94e`, tag, release). v0.4.0
+offline in progress on branch `v0.4.0-offline` (pushed, no PR): 0.4-01..0.4-04 done offline
+(A-10); incidents in doc 31; reviews in doc 32.** **Two authenticated activities so far, both in temporary projects now
 deleted:** the G-08 lease spike (A-08, doc 24 §10) and the authenticated S-01 (A-09, doc 28). No
 other GCP resource exists or existed. **GCP spend: pending reconciliation for both** (estimates
 in the cents; authorized exposure USD 2.17, not spent). No claim of real cloud validation beyond
