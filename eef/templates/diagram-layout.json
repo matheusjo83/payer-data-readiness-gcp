@@ -1,0 +1,19 @@
+{
+ "_comment": "Editorial structure shared by GCP, AWS and Azure diagrams (A-14 §12). Lanes and their order are fixed; each provider supplies its own style and icons. Only resources and relations present in the evidence are drawn.",
+ "variants": ["planned", "defined_in_iac", "provisioned", "after_cleanup"],
+ "variant_titles": {
+  "planned": "Planned conceptual architecture",
+  "defined_in_iac": "Architecture defined in infrastructure as code",
+  "provisioned": "Architecture effectively provisioned",
+  "after_cleanup": "Architecture observed after cleanup"
+ },
+ "groups": [
+  {"id": "control_plane", "title": "Persistent control plane"},
+  {"id": "campaign", "title": "Temporary campaign environment", "lanes": ["identity_security", "orchestration", "processing", "persistence", "observability"]},
+  {"id": "lifecycle", "title": "Operational lifecycle"}
+ ],
+ "lane_titles": {
+  "identity_security": "Identity and security", "orchestration": "Orchestration", "processing": "Processing",
+  "persistence": "Persistence", "observability": "Observability"
+ }
+}

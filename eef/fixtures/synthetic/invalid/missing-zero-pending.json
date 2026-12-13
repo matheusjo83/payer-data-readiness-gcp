@@ -1,0 +1,312 @@
+{
+ "schema": "pdr.cec/1.0",
+ "experiment": {
+  "id": "SYN-01",
+  "title": "Synthetic conformance experiment",
+  "kind": "spike",
+  "authorization": "SYN-AUTH",
+  "collection_mode": "simulated",
+  "classification": {
+   "status": "simulated",
+   "summary": "synthetic document for conformance tests"
+  },
+  "window": {
+   "start": "2026-01-01T00:00:00Z",
+   "end": "2026-01-01T01:00:00Z"
+  }
+ },
+ "provider": {
+  "name": "local",
+  "region": {
+   "value": "region-1",
+   "status": "simulated"
+  }
+ },
+ "application": {
+  "repository": "example/app",
+  "version": "v0.0.0",
+  "commit": "0000000",
+  "upstream": {
+   "tag": "v0.0.0",
+   "commit": "0000000"
+  }
+ },
+ "configuration": [
+  {
+   "key": "database.engine_version",
+   "value": {
+    "value": "16",
+    "status": "simulated"
+   }
+  }
+ ],
+ "dataset": {
+  "generator": "synthetic",
+  "seed": {
+   "value": 42,
+   "status": "simulated"
+  },
+  "volume": [
+   {
+    "key": "rows",
+    "value": {
+     "value": 1000,
+     "status": "simulated",
+     "unit": "count"
+    }
+   }
+  ],
+  "synthetic": true
+ },
+ "resources": [
+  {
+   "id": "res-db",
+   "category": "database",
+   "native_type": "local.postgres",
+   "layer": "persistence",
+   "phases": {
+    "provisioned": {
+     "value": true,
+     "status": "simulated"
+    },
+    "after_cleanup": {
+     "value": false,
+     "status": "simulated"
+    }
+   },
+   "effective_config": [
+    {
+     "key": "storage.size",
+     "value": {
+      "value": 10,
+      "status": "simulated",
+      "unit": "GiB"
+     }
+    }
+   ]
+  },
+  {
+   "id": "res-client",
+   "category": "other",
+   "native_type": "local.client",
+   "layer": "processing",
+   "phases": {
+    "provisioned": {
+     "value": true,
+     "status": "simulated"
+    },
+    "after_cleanup": {
+     "value": false,
+     "status": "simulated"
+    }
+   }
+  }
+ ],
+ "relations": [
+  {
+   "from": "res-client",
+   "to": "res-db",
+   "kind": "connects",
+   "evidence": "synthetic"
+  }
+ ],
+ "lifecycle": {
+  "checkpoints": [
+   {
+    "name": "preflight",
+    "status": "simulated",
+    "started_at": "2026-01-01T00:00:00Z",
+    "ended_at": "2026-01-01T00:01:00Z",
+    "duration": {
+     "value": 60,
+     "status": "simulated",
+     "unit": "s"
+    },
+    "source": "synthetic"
+   },
+   {
+    "name": "cleanup",
+    "status": "simulated",
+    "started_at": "2026-01-01T00:50:00Z",
+    "ended_at": "2026-01-01T00:55:00Z",
+    "duration": {
+     "value": 300,
+     "status": "simulated",
+     "unit": "s"
+    },
+    "source": "synthetic"
+   },
+   {
+    "name": "financial_reconciliation",
+    "status": "pending",
+    "source": "synthetic"
+   }
+  ],
+  "events": [
+   {
+    "at": "2026-01-01T00:00:00Z",
+    "name": "t0",
+    "source": "synthetic"
+   }
+  ]
+ },
+ "tests": [
+  {
+   "id": "T1",
+   "title": "passes",
+   "outcome": "passed",
+   "status": "simulated"
+  },
+  {
+   "id": "T2",
+   "title": "fails",
+   "outcome": "failed",
+   "status": "failed",
+   "finding": "synthetic failure"
+  },
+  {
+   "id": "T3",
+   "title": "not measured",
+   "outcome": "not_measured",
+   "status": "not_collected"
+  }
+ ],
+ "metrics": [
+  {
+   "name": "storage.retained",
+   "unit": "bytes",
+   "status": "simulated",
+   "source": "synthetic",
+   "interval_s": 30,
+   "aggregation": "sample",
+   "samples": [
+    {
+     "t": 0,
+     "value": 100
+    },
+    {
+     "t": 30,
+     "value": 200
+    }
+   ]
+  },
+  {
+   "name": "cpu.utilization",
+   "unit": "percent",
+   "status": "not_collected",
+   "source": "synthetic",
+   "context": "monitoring API not enabled"
+  }
+ ],
+ "security": {
+  "identities": [
+   {
+    "key": "identity.admin",
+    "value": {
+     "value": "synthetic-admin",
+     "status": "simulated"
+    }
+   }
+  ],
+  "findings": [
+   {
+    "id": "SYN-F1",
+    "severity": "low",
+    "status": "simulated"
+   }
+  ],
+  "controls": [
+   {
+    "key": "keys_created",
+    "value": {
+     "value": 0,
+     "status": "simulated",
+     "unit": "count",
+     "evidence": "synthetic inventory"
+    }
+   }
+  ]
+ },
+ "failures": [
+  {
+   "id": "F1",
+   "description": "synthetic restart",
+   "status": "simulated",
+   "recovery": "restart",
+   "recovery_time": {
+    "value": 12.5,
+    "status": "simulated",
+    "unit": "s"
+   }
+  }
+ ],
+ "costs": {
+  "original_currency": "USD",
+  "entries": [
+   {
+    "kind": "authorized_envelope",
+    "value": {
+     "value": 0.5,
+     "status": "simulated",
+     "unit": "USD"
+    },
+    "currency": "USD"
+   },
+   {
+    "kind": "estimate",
+    "value": {
+     "value": 0.04,
+     "status": "estimated",
+     "unit": "USD"
+    },
+    "currency": "USD",
+    "source": "list prices"
+   },
+   {
+    "kind": "billed_gross",
+    "value": {
+     "value": 0,
+     "status": "pending",
+     "note": "billing delay"
+    },
+    "currency": "USD"
+   }
+  ],
+  "reconciliation": {
+   "status": "pending",
+   "next_reading": "after the billing period closes"
+  }
+ },
+ "cleanup": {
+  "status": "simulated",
+  "verified_by": "synthetic inventory",
+  "started_at": "2026-01-01T00:50:00Z",
+  "finished_at": "2026-01-01T00:55:00Z",
+  "residuals": []
+ },
+ "provenance": {
+  "sources": [
+   {
+    "path": "synthetic",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "role": "original"
+   }
+  ],
+  "transformations": [
+   "none"
+  ],
+  "generator": {
+   "name": "fixture",
+   "version": "1.0.0"
+  }
+ },
+ "limitations": [
+  "synthetic document; no real measurement"
+ ],
+ "platform": {
+  "local": {
+   "note": "provider extension example"
+  }
+ },
+ "extensions": {}
+}
