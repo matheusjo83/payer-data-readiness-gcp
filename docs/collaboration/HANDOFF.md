@@ -1,5 +1,27 @@
 # Handoff
 
+## A-20.1 (2026-12-13): EEF-19 + EEF-20 accepted; PR #8 integrated
+
+- PR #8 was squash-merged by the owner as `d468ed87ef86ea894dd9372b8d41154889d035c6` at 22:23:19Z,
+  before the A-20.1 brief arrived. Tree `baa35ac` == tree of the reviewed head `42a0664`; parent
+  `94ffa0b`; linear history. `7e43caf` content is in it (cherry-pick `0e1150f`, identical diff).
+- Review on `main` (doc 38 §10): S-01 fix accepted; EEF-19 and EEF-20 accepted for offline use;
+  findings A201-F1 (post-generation report check), A201-F2 (cancellation wiring), A201-F3
+  (post-cleanup reads as owner) required before any authenticated use.
+- Checks: ci (push) and manual `images` green on `d468ed8`; check16 items 2–4, 6, 7, 9–11, 14–16
+  pass, item 8 passed once the manual run finished, items 1, 5, 12, 13 reviewed. Suite 737: CI mode
+  731 passed + 5 skips + 1 expected failure; DuckDB 1.5.6 with and without `pytz`: 736 passed +
+  1 expected failure, 0 skips. K1–K9 pass; kit tar `70718580…`; adapter 1.0.1; 0 findings in
+  check_repo, check_provenance, IAM, Terraform policy, workflows; scan 0.
+- PG-WAL-01: 18.8 min is a hypothesis; 65 % is not a proven guarantee; stop confirmation and
+  stop-failure path defined (doc 38 §10.3). Guard observe/simulate, `executed: false`.
+- M09: recommended at lowest priority (no new permission, about USD 0.000225 [E]); decided at G-14.
+- FinOps: USD 0.245 [E]; unknown-price components listed; never free; no billing query.
+- This record is a local commit on `docs/a20-1-close` (not pushed: no other PR authorized). Local
+  branches kept: `docs/a19-1-close`, `docs/a20-1-close`, `eef19-20-offline`, `eef-17-sanitization`.
+- **Next activity:** pre-G-14 operational review (doc 38 §10.6), not started; G-14 not authorized;
+  costs of G-08/S-01/S-02 pending (not before 2026-12-15T23:13Z; never zero).
+
 ## A-20 (2026-12-13): EEF-19 collectors, EEF-20 sanitization, A-19.1 record (offline)
 
 State: branch `eef19-20-offline` from `main` `94ffa0b`; **one PR to `main`, not merged**. No cloud

@@ -553,3 +553,13 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   check_provenance, IAM, Terraform policy, workflows 0 findings; conformance K1–K9 on the retro and
   simulated documents; dictionary and kit up to date; scan 0 findings; cost estimate unchanged.
 - No GCP, AWS or Azure call; no merge, tag or release; history not rewritten.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-20.1: acceptance of PR #8 (post-merge review)
+
+- PR #8 found already squash-merged by the owner as `d468ed8`; tree equal to `42a0664`; no review
+  thread or comment; cherry-pick `0e1150f` diff identical to `7e43caf`.
+- Review of `1552a55`, EEF-19, EEF-20 and PG-WAL-01 on `main`; three findings recorded
+  (doc 38 §10.2); M09 recommendation, FinOps review and pre-G-14 decision list written.
+- Manual `images` on `main` green; push ci green; suites in three modes green; check16 reviewed.
+- Records committed locally on `docs/a20-1-close`, not pushed. No cloud call, billing query, tag,
+  release or change to other repositories.
