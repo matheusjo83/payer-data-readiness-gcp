@@ -198,6 +198,9 @@ class ClientTest(unittest.TestCase):
         steps = {s["name"]: s for s in res["steps"]}
         self.assertFalse(steps["evil"]["ok"])
         self.assertEqual(steps["evil"]["error_class"], "CredentialExposure")
+        # A-20: the log dump must not fail silently (it needed pytz before the timestamp cast)
+        self.assertEqual(res["http_log"]["dump_errors"], [])
+        self.assertGreater(res["http_log"]["bytes"], 0)
         if proc["cmdline"] is not None:
             self.assertEqual(proc, {"cmdline": [], "environ": []})
 

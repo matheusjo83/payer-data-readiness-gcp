@@ -49,12 +49,17 @@ def main() -> int:
             c.execute("CALL enable_logging('HTTP')")  # the only place allowed; output goes through safe_write
         return c
 
+    dump_errors: list[str] = []
+
     def dump_log(c):
         if not log:
             return
         try:
-            rows = c.execute("SELECT timestamp, type, message FROM duckdb_logs()").fetchall()
-        except Exception:  # noqa: BLE001
+            # timestamp cast in SQL: a TIMESTAMPTZ converted to Python needs the optional pytz module
+            # (A-20: its absence made the dump fail silently and no log was written)
+            rows = c.execute("SELECT CAST(timestamp AS VARCHAR), type, message FROM duckdb_logs()").fetchall()
+        except Exception as exc:  # noqa: BLE001 - recorded, never silent; class name only (no message, no token)
+            dump_errors.append(type(exc).__name__)
             return
         guard.safe_write(Path(log), "".join(" | ".join(str(x) for x in r) + "\n" for r in rows), mode="a")
 
@@ -92,7 +97,8 @@ def main() -> int:
     log_check = None
     if log:
         hits = guard.scan_paths([log])
-        log_check = {"bytes": Path(log).stat().st_size if Path(log).exists() else 0, "credential_findings": hits[0][1] if hits else []}
+        log_check = {"bytes": Path(log).stat().st_size if Path(log).exists() else 0, "credential_findings": hits[0][1] if hits else [],
+                     "dump_errors": dump_errors}
     temp_check = guard.scan_paths([prog["temp_dir"]]) if prog.get("temp_dir") else None
     result = json.dumps({"duckdb": duckdb.__version__, "steps": out, "http_log": log_check,
                          "temp_dir_findings": [k for _p, k in temp_check] if temp_check else []})
