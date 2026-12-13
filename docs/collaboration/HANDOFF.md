@@ -1,5 +1,30 @@
 # Handoff
 
+## A-19 (2026-12-13): EEF-17 remediation, option A
+
+State: branch `eef-17-sanitization` from `main` `d3b731b`; **one PR to `main`, not merged**. No
+cloud call, resource, API, permission, budget or cost. Kit 1.0.0 unchanged (`eef/` shared parts
+and `dist/` untouched; `package.py --check` gives tar SHA-256 `70718580…`; K9 passes).
+
+- Five files redacted in the current tree (doc 37 §4): G-08 `cleanup.log`,
+  `gcloud-journal.jsonl`, `iam-snapshot.json`; S-02 `cleanup.log`, `gcloud-journal.jsonl`.
+  Placeholders `<operation-id>`, `<resource-uuid>`, `<caller-ip>`; 20 replacements on 18 lines;
+  line counts unchanged; JSON still parses; every non-string field identical to the original.
+- Records `docs/evidence/v0.3.0/g08/SANITIZATION.json` and `docs/evidence/v0.4.0/s02/SANITIZATION.json`
+  (original SHA-256 at `d3b731b`, new SHA-256, counts per rule, reason, scope). Tool
+  `tools/evidence/sanitize_eef17.py --check` verifies them.
+- Retrospective outputs regenerated; redacted files are `derived` sources citing the original
+  SHA-256; adapter `eef.providers.gcp` 1.0.1. CSV and charts byte-identical.
+- Tests: 682 (671 + 11), 1 expected failure (EEF-18), 5 CI-mode skips; `test_s02b` scope guard
+  allows exactly the seven EEF-17 paths.
+- History, tags `v0.3.0`/`v0.4.0`, their archives and release pages still carry the values.
+- Still open in EEF-17 (optional): repository sanitizer rule for future evidence.
+- Not authorized: merge of this PR, tag, release, G-14 / authenticated S-02B, any cloud operation.
+  Costs of G-08, S-01 and S-02 still pending (not before 2026-12-15T23:13Z; never zero).
+
+**Next (resumption sequence):** owner review and merge decision on the A-19 PR; then step 2,
+EEF-19 collectors offline (its own brief).
+
 ## A-18 (2026-12-13): PR #6 merge and session close
 
 - PR #6 (A-17) squash-merged into `main` under A-18 (the squash commit is the first `main`

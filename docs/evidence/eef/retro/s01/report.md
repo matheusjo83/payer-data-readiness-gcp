@@ -179,7 +179,7 @@ Reconciliation: pending. Next reading: not before 2026-12-15T23:13Z (72 h) and a
 
 ## 12. Evidence manifest
 
-Generator eef.providers.gcp.retro 1.0.0. Every file of this report, with its SHA-256, role and origin, is listed in MANIFEST.json next to it. A hash proves integrity, not that a measurement is true.
+Generator eef.providers.gcp.retro 1.0.1. Every file of this report, with its SHA-256, role and origin, is listed in MANIFEST.json next to it. A hash proves integrity, not that a measurement is true.
 
 | source | role | sha256 |
 |---|---|---|

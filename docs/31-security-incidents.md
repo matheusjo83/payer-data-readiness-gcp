@@ -115,6 +115,12 @@ publication may proceed. Mitigations in place:
 owner decides on EEF-17. Removing a file from the current tree does not remove it from Git
 history.
 
+**A-19 update (2026-12-13).** EEF-17 option A implemented: the five files are redacted in the
+current tree with typed placeholders, with one `SANITIZATION.json` per evidence directory
+(original and new SHA-256, original commit, counts per rule); details in doc 37 §4. The values
+are not repeated here. History, tags `v0.3.0`/`v0.4.0`, their source archives and release pages
+are unchanged and still carry the values; the residual risk above stands for them.
+
 ## A-11 review (2026-12-11)
 
 - **INC-01, current state.** `refs/pull/1/head` remains accessible on GitHub. Through it, and

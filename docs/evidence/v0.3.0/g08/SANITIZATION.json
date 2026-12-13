@@ -1,0 +1,82 @@
+{
+ "authorization": "A-19",
+ "decision": "A-18 option A",
+ "files": [
+  {
+   "lines_changed": 5,
+   "lines_total": 181,
+   "original_commit": "d3b731b7a3f3c51b069e25df22ab3e965a024c8f",
+   "original_sha256": "f04a05326657d90b5edc7da1ffd54301ee41a7db71c90d6fdd152c7442f7907e",
+   "path": "docs/evidence/v0.3.0/g08/cleanup.log",
+   "replacements": {
+    "operation id": 1,
+    "resource uuid": 4
+   },
+   "sanitized_sha256": "a8d53003703959932d481dfe4ca81100a3e503a7e612c671c9f103931ba94700"
+  },
+  {
+   "lines_changed": 7,
+   "lines_total": 72,
+   "original_commit": "d3b731b7a3f3c51b069e25df22ab3e965a024c8f",
+   "original_sha256": "cbf080b796ed681df413486b66c97dc28d12a77785026829a0422e91f167f9fc",
+   "path": "docs/evidence/v0.3.0/g08/gcloud-journal.jsonl",
+   "replacements": {
+    "caller ip": 2,
+    "operation id": 1,
+    "operation id (project creation)": 1,
+    "operation id (service enablement)": 1,
+    "resource uuid": 3
+   },
+   "sanitized_sha256": "6ca657219d5777087baf6c2646451da3540ca8e3089d00a6fae3dab6a7d25b5f"
+  },
+  {
+   "lines_changed": 1,
+   "lines_total": 215,
+   "original_commit": "d3b731b7a3f3c51b069e25df22ab3e965a024c8f",
+   "original_sha256": "f9dfdcbe84971394b76e2100d766df05cc50e9e49ea5a31c35ab4e95ffa669b3",
+   "path": "docs/evidence/v0.3.0/g08/iam-snapshot.json",
+   "replacements": {
+    "resource uuid": 1
+   },
+   "sanitized_sha256": "ba2da50b8ca27901031130f485368edbbfffd21eef106668d42e3a033f38d346"
+  }
+ ],
+ "item": "EEF-17",
+ "reason": "EEF-17 (doc 37 section 2, option A): incidents INC-2026-12-13-01 (resource identifiers, low) and INC-2026-12-13-02 (caller IP, low to moderate), doc 31; owner decision A-18, implementation authorized by A-19",
+ "rules": [
+  {
+   "applies_to": "numeric suffix of a project-creation operation name",
+   "placeholder": "<operation-id>",
+   "rule": "operation id (project creation)"
+  },
+  {
+   "applies_to": "UUID suffix of a service-enablement operation name",
+   "placeholder": "<operation-id>",
+   "rule": "operation id (service enablement)"
+  },
+  {
+   "applies_to": "name field of a Cloud SQL operation printed by gcloud",
+   "placeholder": "<operation-id>",
+   "rule": "operation id (Cloud SQL)"
+  },
+  {
+   "applies_to": "opaque long-running operation name (Firestore, Cloud SQL)",
+   "placeholder": "<operation-id>",
+   "rule": "operation id"
+  },
+  {
+   "applies_to": "random UUID-shaped resource id (budget, Firestore database uid)",
+   "placeholder": "<resource-uuid>",
+   "rule": "resource uuid"
+  },
+  {
+   "applies_to": "globally routable IPv4 address (audit-log callerIp); private, reserved and version-like strings kept",
+   "placeholder": "<caller-ip>",
+   "rule": "caller ip"
+  }
+ ],
+ "schema": "pdr.sanitization/1.0",
+ "scope": "current tree only: Git history, tags v0.3.0 and v0.4.0, their source archives, forks and caches keep the original values; history is not rewritten. Measured fields (timestamps, durations, return codes, statuses, counts) are unchanged",
+ "tool": "tools/evidence/sanitize_eef17.py",
+ "verification": "python3 tools/evidence/sanitize_eef17.py --check; git show <original_commit>:<path> | sha256sum gives original_sha256"
+}

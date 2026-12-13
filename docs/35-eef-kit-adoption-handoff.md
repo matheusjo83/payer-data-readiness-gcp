@@ -16,7 +16,7 @@ and is valid only for the digest below.
 | Tar SHA-256 | `70718580dc69b2d28c3659f6094426a7eb27850d141d4e6fcf8534206805e7ad` |
 | Contract | `pdr.cec/1.0` |
 | Kit | `1.0.0` (64 files, plus `README-KIT.txt` and `KIT-MANIFEST.json` in the tar) |
-| Reference adapter | `eef.providers.gcp 1.0.0` (not in the kit) |
+| Reference adapter | `eef.providers.gcp 1.0.0` at kit publication; 1.0.1 since A-19 (EEF-17 provenance roles only; not in the kit) |
 | Licence | MIT (`eef/LICENSE`) |
 
 ## 2. Environment

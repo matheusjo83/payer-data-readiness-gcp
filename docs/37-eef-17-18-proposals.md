@@ -1,6 +1,7 @@
 # EEF-17 sanitization proposal and EEF-18 regression case (A-17)
 
-Status: **proposal only**. No original evidence, retrospective output, release asset, tag or
+Status: EEF-17 option A **implemented in A-19** (§4); the rest of this document is the A-17
+proposal, kept as written. In A-17 no original evidence, retrospective output, release asset, tag or
 history is changed by A-17. The exposed values are not repeated in this document, in tests, logs
 or commits. Incident records: doc 31 (INC-2026-12-13-01 resource identifiers, low; -02 caller IP,
 low to moderate).
@@ -51,6 +52,21 @@ Option A makes the next tree clean. Anyone with the repository history, a tag ar
 a cached page can still read the values. The A-16.1 assessment remains the basis: low
 sensitivity, no credential, every named resource deleted. A-17 implements nothing of option A;
 it needs the owner's choice (A or C) and its own authorization.
+
+## 4. EEF-17 implementation (A-19, 2026-12-13)
+
+| Item | Result |
+|---|---|
+| Tool | `tools/evidence/sanitize_eef17.py` (`--apply` once, `--check` for verification); offline, prints counts and digests only |
+| Rules | in order: operation ids (project creation, service enablement, Cloud SQL `name`, opaque `operations/` names of 16 or more characters) to `<operation-id>`; remaining UUID-shaped ids to `<resource-uuid>`; globally routable IPv4 to `<caller-ip>` (private, reserved and documentation ranges kept). Scoped to the five files of §1 |
+| Replacements | G-08 `cleanup.log` 5, `gcloud-journal.jsonl` 8 (including both caller IP occurrences), `iam-snapshot.json` 1; S-02 `cleanup.log` 1, `gcloud-journal.jsonl` 5. Lines changed: 5, 7, 1, 1, 4; line counts unchanged |
+| Records | `docs/evidence/v0.3.0/g08/SANITIZATION.json`, `docs/evidence/v0.4.0/s02/SANITIZATION.json` (`pdr.sanitization/1.0`): per file the original SHA-256, the commit that holds the original (`d3b731b`, the `main` head before A-19), the new SHA-256, counts per rule, the reason and the scope note |
+| Retrospective outputs | regenerated (`eef retro all`); the five files and the records are `provenance.sources` with role `derived` and a note citing the original SHA-256; one transformation line added; adapter `eef.providers.gcp` 1.0.0 → **1.0.1** (provenance roles only; S-01 outputs change only in the generator version and manifest digests). CSV files and charts are byte-identical: no measured value changed |
+| Tests | `tests/test_eef17_sanitization.py` (11): synthetic rule cases, idempotence, record coverage, no residual value, JSON still parses, only redacted lines differ and every non-string JSON field and key path is identical to the original (Git object; skipped in a shallow clone), builder roles. `test_s02b` scope guard now allows exactly these seven paths |
+| Unchanged | kit 1.0.0 (`eef/` shared parts and `dist/`; tar SHA-256 `70718580…`; K9 passes), Git history, tags `v0.3.0`/`v0.4.0` and their archives, release pages and assets |
+| Still open (EEF-17, optional) | a repository sanitizer rule for random resource ids (with a DuckLake allowlist) and caller IPs for future evidence; not part of A-19 |
+
+The values remain readable in history, tags, source archives, forks and caches (§2.2).
 
 ## 3. EEF-18: IPv6 false positive in kit 1.0.0
 

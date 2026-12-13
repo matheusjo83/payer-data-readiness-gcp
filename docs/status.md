@@ -1,5 +1,11 @@
 # Project status
 
+**Update 2026-12-13 (A-19).** EEF-17 option A implemented on branch `eef-17-sanitization` (one
+PR to `main`, not merged): five preserved evidence files redacted in the current tree with typed
+placeholders and `SANITIZATION.json` records; retrospective outputs regenerated; adapter
+`eef.providers.gcp` 1.0.1; no measured value changed (doc 37 §4). History, tags and releases
+unchanged. Kit 1.0.0 unchanged. No cloud call, resource or cost.
+
 **Update 2026-12-13 (A-18).** PR #6 (A-17) approved for squash merge; the merge commit SHA is
 on `main` and in the owner's records. EEF-17 decided: option A (current-tree sanitization with
 provenance, no history rewrite), not yet implemented. G-14 (authenticated S-02B) and the

@@ -200,17 +200,18 @@ Reconciliation: pending. Next reading: not before 2026-12-15T23:13Z (72 h) and a
 
 ## 12. Evidence manifest
 
-Generator eef.providers.gcp.retro 1.0.0. Every file of this report, with its SHA-256, role and origin, is listed in MANIFEST.json next to it. A hash proves integrity, not that a measurement is true.
+Generator eef.providers.gcp.retro 1.0.1. Every file of this report, with its SHA-256, role and origin, is listed in MANIFEST.json next to it. A hash proves integrity, not that a measurement is true.
 
 | source | role | sha256 |
 |---|---|---|
+| docs/evidence/v0.3.0/g08/SANITIZATION.json | derived | 529ea33b211818d714308d3f6c6ba7b95fa73143f482c2b744df062d752a1f9e |
 | docs/evidence/v0.3.0/g08/audit-summary.json | original | 5829f4e1e91408b8254e7bddb33e06dd049aa79936d73dca0aa2156ea6066a31 |
 | docs/evidence/v0.3.0/g08/cases-202645.json | original | 7269162f41fae120a3b7a8758900125f701dbb8790fb3de0afd18005018038f7 |
 | docs/evidence/v0.3.0/g08/cases-202715.json | original | 472e653f7968f8227d62faf7a6b3c68296bb6ded03755e128ea33f328c97335e |
-| docs/evidence/v0.3.0/g08/cleanup.log | original | f04a05326657d90b5edc7da1ffd54301ee41a7db71c90d6fdd152c7442f7907e |
+| docs/evidence/v0.3.0/g08/cleanup.log | derived | a8d53003703959932d481dfe4ca81100a3e503a7e612c671c9f103931ba94700 |
 | docs/evidence/v0.3.0/g08/deadline-watcher.log | original | b8429149107123fa2d30b4b3a6dc827f6b7d6f7c1b1bbed99dddc6700f79023a |
-| docs/evidence/v0.3.0/g08/gcloud-journal.jsonl | original | cbf080b796ed681df413486b66c97dc28d12a77785026829a0422e91f167f9fc |
-| docs/evidence/v0.3.0/g08/iam-snapshot.json | original | f9dfdcbe84971394b76e2100d766df05cc50e9e49ea5a31c35ab4e95ffa669b3 |
+| docs/evidence/v0.3.0/g08/gcloud-journal.jsonl | derived | 6ca657219d5777087baf6c2646451da3540ca8e3089d00a6fae3dab6a7d25b5f |
+| docs/evidence/v0.3.0/g08/iam-snapshot.json | derived | ba2da50b8ca27901031130f485368edbbfffd21eef106668d42e3a033f38d346 |
 | docs/evidence/v0.3.0/g08/inventory-after-cleanup.json | original | ece26e1d4bf7687b5c56a0ddcf80caa91b83141769e9c16c1d94689fc8bd6472 |
 | docs/evidence/v0.3.0/g08/inventory-after-provision.json | original | a798085716ce58ea0a0488e86e3c044f85741285c290d29ef084b898a786651e |
 | docs/evidence/v0.3.0/g08/inventory-before-cleanup.json | original | e85c87ed458ea69acdb28f9dee99dead07bf8be8bd263375e245abe552438258 |
@@ -225,3 +226,4 @@ Transformations:
 - mapped timeline, cases, latency, inventories, IAM snapshot and audit summary to pdr.cec/1.0
 - costs from cost/ledger.json through eef.core.finance
 - no value changed; no case reclassified
+- EEF-17 (A-19): read the redacted copies of the files listed in SANITIZATION.json (identifiers and caller IP replaced by placeholders); no measured field changed; originals stay in Git history at the recorded commit

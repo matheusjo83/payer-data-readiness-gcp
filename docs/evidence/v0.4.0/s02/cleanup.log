@@ -15,7 +15,7 @@ deleted service account [pdr-s02-admin@<s02-project>.iam.gserviceaccount.com]
 deleted service account [pdr-s02-client@<s02-project>.iam.gserviceaccount.com]
   rc=0
 [2026-12-12T23:53:06Z] gcloud billing budgets delete billingAccounts/<billing-account>/budgets/<budget-id> --billing-project=<s02-project> --quiet
-Deleted budget [4502043c-9777-471d-a752-1207ef859cb2].
+Deleted budget [<resource-uuid>].
   rc=0
 [2026-12-12T23:53:08Z] gcloud projects delete <s02-project> --quiet
 Deleted [https://cloudresourcemanager.googleapis.com/v1/projects/<s02-project>].
