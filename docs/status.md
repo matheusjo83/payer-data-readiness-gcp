@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-13 (A-17).** S-02B and PG-WAL-01 prepared **offline** on `s02b-wal-offline`
+(one PR, not merged): C03/C12/C13 decision code and error classifier, WAL guard (observe/simulate
+only), `pdr.cec/1.0` builder with a simulated fixture (K1–K9 pass), authenticated collection
+matrix (proposal), estimate (worst case USD 0.24 [E] within the proposed 0.50 envelope), runbook
+(doc 36), EEF-17 proposal and EEF-18 regression case (doc 37). Local PostgreSQL 16 drill [L] only.
+Kit 1.0.0 unchanged. No cloud call, resource or cost. S-02B stays not authorized (G-14).
+
 **Update 2026-12-13 (A-16.1).** PR #4 (A-15) integrated as `622cbbc` (squash, tree identical
 to the approved head). ADR 0015 **Accepted**. `protect-main` requires `python`, `terraform`,
 `checkov` and `images`. Kit 1.0.0 unchanged (`70718580dc69…`); its publication as `eef-kit-v1.0.0`

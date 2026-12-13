@@ -1,5 +1,29 @@
 # Handoff
 
+## A-17 (2026-12-13): S-02B, PG-WAL-01 and EEF integration, offline preparation
+
+State: branch `s02b-wal-offline` from `main` `b232b6d`; **one PR to `main`, not merged**. No
+cloud call, resource, API, permission, budget or cost. Kit 1.0.0 unchanged (`eef/` diff empty;
+tar SHA-256 `70718580dc69…` re-verified; K9 passes).
+
+- `tools/s02b/`: error classifier (infrastructure vs authentication vs authorization vs object
+  errors), C03 privilege evaluation (variants A/B/C, recursive memberships), C12 revocation
+  driver and evaluator (health gate, control proxy, confirmed denials), C13 slot removal (fixed
+  order, no forcing), PG-WAL-01 guard (observe/simulate only), `pdr.cec/1.0` builder, synthetic
+  run, estimate, collection matrix (proposal), local drill.
+- Local drill [L] on the pinned postgres:16 image (container removed): variant B passes, the
+  Admin-API imitation fails; slot errors 42704/42501/55006 classified; NOREPLICATION refuses the
+  existing session's next decoding call. Found and fixed: libpq authentication errors without
+  SQLSTATE. Cloud SQL behaviour remains hypothesis.
+- Docs: 36 (reconciliation, design, thresholds, EEF mapping, matrix, finance, runbook,
+  sequencing), 37 (EEF-17 options, EEF-18 regression case). Backlog: S-02B/PG-WAL-01/EEF-13
+  prepared, EEF-17/18 updated, EEF-19 (authenticated collectors) proposed.
+- Tests: 671 (617 + 54 new); one expected failure (EEF-18, by design); 5 CI-mode skips as before.
+- Owner decisions pending: G-14 for S-02B (envelope USD 0.50 [proposal], new APIs monitoring and
+  logging, new evidence SA and viewer roles); EEF-17 option A or C; EEF-19.
+- Costs of G-08, S-01 and S-02 stay pending; next reading not before 2026-12-15T23:13Z.
+- Nothing else authorized: authenticated S-02B, S-03, bootstrap, WIF, C1, v0.5.0, kit 1.0.1.
+
 ## A-16 / A-16.1 (2026-12-13): EEF accepted; kit 1.0.0 publication
 
 State:
