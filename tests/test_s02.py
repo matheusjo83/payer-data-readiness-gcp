@@ -141,12 +141,13 @@ class CleanupRehearsal(unittest.TestCase):
 
 
 class WatcherRehearsal(unittest.TestCase):
-    """deadline.sh with every deadline divided by 1800 (cleanup start 2 s, automatic cleanup 3 s,
-    window 4 s, emergency end 5 s): the real thresholds are only ever brought earlier."""
+    """deadline.sh with every deadline divided by 900 (cleanup start 5 s, automatic cleanup 6 s,
+    window 8 s, emergency end 10 s, retry every 1 s): the real thresholds are only ever brought
+    earlier. 1800 left 2 s for retries and was too tight on a CI runner (one run only)."""
 
     def start(self, **over):
         d = Path(tempfile.mkdtemp())
-        env = fake_env(d, **{**GOOD, **over}) | {"PDR_S02_DEADLINE_DIV": "1800", "PDR_S02_TICK": "1"}
+        env = fake_env(d, **{**GOOD, **over}) | {"PDR_S02_DEADLINE_DIV": "900", "PDR_S02_TICK": "1"}
         p = subprocess.Popen([str(ROOT / "tools/s02/deadline.sh"), P, BA], env=env,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return p, d
