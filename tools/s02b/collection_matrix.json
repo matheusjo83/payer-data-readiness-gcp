@@ -56,7 +56,7 @@
    "timing": "during; last read before cleanup (a deleted project's metrics are not readable)", "requires": "enable monitoring.googleapis.com in the temporary project (new API: owner approval)",
    "implemented_by": "tools/s02b/collectors.py:m08_disk, wal_metrics.py:sample_from", "implementation_status": "offline, simulated transports (A-20); live use needs G-14"},
   {"id": "M09", "evidence": "CPU, memory, connections, I/O", "source": "Cloud Monitoring", "api": "monitoring timeSeries.list cloudsql.googleapis.com/database/*",
-   "permission": "monitoring.timeSeries.list", "identity": "evidence_sa", "level": "optional (in scope, A-21 §7; lowest priority, collectors.m09_allowed)", "frequency": "every 60 s, after M08",
+   "permission": "monitoring.timeSeries.list", "identity": "evidence_sa", "level": "optional", "priority": "lowest; in scope since A-21 section 7; skipped by collectors.m09_allowed under time pressure, security failure, guard stop or cleanup", "frequency": "every 60 s, after M08",
    "cost": {"value": 0.000225, "status": "E", "note": "3 series x 150 min x USD 0.50 per million series returned (tools/s02b/estimate.py); free allotment not assumed"}, "sensitivity": "as M08", "timeout_s": 30,
    "on_failure": "not_collected", "timing": "during; before cleanup", "requires": "as M08",
    "implemented_by": "tools/s02b/collectors.py:m09_optional", "implementation_status": "offline, simulated transports (A-20); live use needs G-14"},
