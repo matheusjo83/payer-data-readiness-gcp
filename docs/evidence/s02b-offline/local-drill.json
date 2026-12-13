@@ -1,0 +1,236 @@
+{
+ "connection_errors": {
+  "closed_port": "network_unreachable",
+  "wrong_password": "authentication_failed"
+ },
+ "generated": "2026-12-13T02:24:31Z",
+ "image": "postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+ "imitation": {
+  "cloudsqlsuperuser": "local NOLOGIN role with CREATEROLE CREATEDB",
+  "postgres_on_cloud_sql": "admin_like: LOGIN CREATEROLE CREATEDB REPLICATION, not superuser, member of cloudsqlsuperuser",
+  "variant_A": "cdc_a: CREATEROLE CREATEDB REPLICATION and member of cloudsqlsuperuser (what S-02 measured on Cloud SQL)",
+  "variant_B": "cdc_b: tools/s02b/privileges.create_role_sql run by admin_like",
+  "variant_C": "not reproducible locally (IAM database authentication is Cloud SQL only)"
+ },
+ "level": "L",
+ "not_shown": [
+  "Cloud SQL Admin API user attributes",
+  "connector authorization and its propagation time",
+  "IAM database authentication",
+  "disk-full behaviour",
+  "Cloud Monitoring and Logging"
+ ],
+ "privileges": {
+  "A": {
+   "attributes": {
+    "rolbypassrls": false,
+    "rolcanlogin": true,
+    "rolcreatedb": true,
+    "rolcreaterole": true,
+    "rolinherit": true,
+    "rolname": "cdc_a",
+    "rolreplication": true,
+    "rolsuper": false
+   },
+   "denied": {
+    "alter_system": {
+     "class": "sql_permission_denied",
+     "ok": false,
+     "sqlstate": "42501"
+    },
+    "create_database": {
+     "class": "ok",
+     "ok": true,
+     "sqlstate": null
+    },
+    "create_role": {
+     "class": "ok",
+     "ok": true,
+     "sqlstate": null
+    },
+    "grant_admin_role": {
+     "class": "sql_permission_denied",
+     "ok": false,
+     "sqlstate": "42501"
+    }
+   },
+   "findings": [
+    "forbidden attribute rolcreaterole",
+    "forbidden attribute rolcreatedb",
+    "forbidden membership cloudsqlsuperuser (direct)",
+    "operation allowed: create_role",
+    "operation allowed: create_database"
+   ],
+   "memberships": [
+    {
+     "depth": 1,
+     "role": "cloudsqlsuperuser"
+    }
+   ],
+   "notes": [],
+   "status": "failed"
+  },
+  "B": {
+   "attributes": {
+    "rolbypassrls": false,
+    "rolcanlogin": true,
+    "rolcreatedb": false,
+    "rolcreaterole": false,
+    "rolinherit": true,
+    "rolname": "cdc_b",
+    "rolreplication": true,
+    "rolsuper": false
+   },
+   "denied": {
+    "alter_system": {
+     "class": "sql_permission_denied",
+     "ok": false,
+     "sqlstate": "42501"
+    },
+    "create_database": {
+     "class": "sql_permission_denied",
+     "ok": false,
+     "sqlstate": "42501"
+    },
+    "create_role": {
+     "class": "sql_permission_denied",
+     "ok": false,
+     "sqlstate": "42501"
+    },
+    "grant_admin_role": {
+     "class": "sql_permission_denied",
+     "ok": false,
+     "sqlstate": "42501"
+    }
+   },
+   "findings": [],
+   "memberships": [],
+   "notes": [],
+   "status": "passed"
+  },
+  "comparison": {
+   "c03": "passed",
+   "recommended": "B",
+   "variants": {
+    "A": {
+     "findings": [
+      "forbidden attribute rolcreaterole",
+      "forbidden attribute rolcreatedb",
+      "forbidden membership cloudsqlsuperuser (direct)",
+      "operation allowed: create_role",
+      "operation allowed: create_database"
+     ],
+     "status": "failed"
+    },
+    "B": {
+     "findings": [],
+     "status": "passed"
+    }
+   }
+  }
+ },
+ "psycopg": "3.3.6",
+ "revocation_sql": {
+  "existing_session_next_decoding_call": {
+   "class": "sql_permission_denied",
+   "sqlstate": "42501"
+  },
+  "new_session_create_slot": {
+   "class": "sql_permission_denied",
+   "sqlstate": "42501"
+  },
+  "slots_left_after_cleanup": 0
+ },
+ "server_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+ "slots": {
+  "c13": {
+   "connectivity_after": "ok",
+   "connectivity_before": "ok",
+   "drops": [
+    {
+     "by": "cdc_b",
+     "class": "ok",
+     "slot": "held"
+    },
+    {
+     "by": "cdc_b",
+     "class": "ok",
+     "slot": "lakehouse_cdc"
+    }
+   ],
+   "expected": [
+    "held",
+    "lakehouse_cdc"
+   ],
+   "left": [],
+   "missing_expected": [],
+   "order": [
+    "consumer stopped (caller)",
+    "connectivity",
+    "list",
+    "drop",
+    "verify",
+    "then revoke (C12)"
+   ],
+   "outcome": "passed",
+   "result": "passed",
+   "scenario_while_consumer_active": {
+    "drops": [
+     {
+      "by": null,
+      "class": "object_in_use",
+      "note": "active: consumer not stopped; not forced (terminating a backend is a separate decision)",
+      "slot": "held"
+     },
+     {
+      "by": "cdc_b",
+      "class": "ok",
+      "slot": "lakehouse_cdc"
+     }
+    ],
+    "left": [
+     "held"
+    ],
+    "reason": "slots left: ['held']; drop failures: [('held', 'object_in_use')]",
+    "result": "failed"
+   },
+   "slots_after": [],
+   "slots_before": [
+    {
+     "active": false,
+     "active_pid": null,
+     "plugin": "test_decoding",
+     "retained_bytes": 112,
+     "slot_name": "held",
+     "slot_type": "logical",
+     "wal_status": "reserved"
+    },
+    {
+     "active": false,
+     "active_pid": null,
+     "plugin": "test_decoding",
+     "retained_bytes": 56,
+     "slot_name": "lakehouse_cdc",
+     "slot_type": "logical",
+     "wal_status": "reserved"
+    }
+   ],
+   "status": "observed",
+   "walsenders_after": 0
+  },
+  "negatives": {
+   "create_slot_without_replication": {
+    "class": "sql_permission_denied",
+    "sqlstate": "42501"
+   },
+   "drop_active_slot": {
+    "class": "object_in_use",
+    "sqlstate": "55006"
+   },
+   "drop_missing_slot": {
+    "class": "object_missing",
+    "sqlstate": "42704"
+   }
+  }
+ }
+}
