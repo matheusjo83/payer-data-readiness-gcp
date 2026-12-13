@@ -1,0 +1,71 @@
+"""S-02B cost estimate at gross list prices (A-17 §7). Offline; reads cost/prices.us-central1.json.
+
+Every figure is an estimate [E] from list prices; nothing assumes a free tier, credits or
+discounts. Prices not in the snapshot are labelled pending [P]. The envelope proposal (USD 0.50)
+is compared with the worst case; it is not approved by this script.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+
+VCPU, MEM_GIB, DISK_GIB = 1, 3.75, 10            # db-custom-1-3840, 10 GiB SSD (same as S-02)
+SCENARIOS_MIN = {                                  # instance-alive minutes per scenario
+    "planned": 8 + 45 + 6 + 3,                     # provisioning, cases, evidence export, cleanup (doc 36 §8.4)
+    "window": 120,                                 # the whole window, cleanup included
+    "emergency": 150,                              # cleanup retried to the emergency end
+}
+REPROVISION_MIN = 60                               # a failed first instance kept up to one hour before reprovisioning
+MONITORING_SERIES = 2 * 150                        # 2 metric series read once a minute for up to 150 min
+MONITORING_PRICE_PER_SERIES = 0.50 / 1_000_000     # stackdriver_pricing.txt snapshot 2026-12-11 [D]; free allotment not assumed
+ENVELOPE_PROPOSAL = 0.50
+EXPOSURE_BEFORE = 2.67                             # cost/ledger.json authorized exposure (G-08, S-01, S-02); not spending
+LINE_LIMIT = 7.00
+
+
+def prices() -> dict:
+    p = json.loads((REPO / "cost" / "prices.us-central1.json").read_text())["prices"]
+    return {k: p[k]["value"] for k in ("cloudsql_ent_vcpu_hour", "cloudsql_ent_mem_gib_hour", "cloudsql_ssd_gib_hour")}
+
+
+def hourly(p: dict) -> float:
+    return VCPU * p["cloudsql_ent_vcpu_hour"] + MEM_GIB * p["cloudsql_ent_mem_gib_hour"] + DISK_GIB * p["cloudsql_ssd_gib_hour"]
+
+
+def estimate() -> dict:
+    p = prices()
+    h = hourly(p)
+    out = {"basis": "gross list prices, cost/prices.us-central1.json (2026-12-11); [E]", "instance_usd_per_hour": round(h, 4),
+           "scenarios": {}, "evidence_collection": {}, "pending": []}
+    for name, m in SCENARIOS_MIN.items():
+        out["scenarios"][name] = round(h * m / 60, 4)
+    out["scenarios"]["worst_with_reprovision"] = round(h * (SCENARIOS_MIN["emergency"] + REPROVISION_MIN) / 60, 4)
+    mon = MONITORING_SERIES * MONITORING_PRICE_PER_SERIES
+    out["evidence_collection"] = {
+        "monitoring_read_usd": round(mon, 6),
+        "monitoring_note": "Cloud SQL metrics are non-chargeable Google Cloud metrics; reads are charged per time series returned [D]",
+        "admin_activity_audit_usd": None,
+        "admin_activity_note": "list price: stored in the _Required bucket without storage charge, no charge for querying [D: snapshot]; "
+                               "left null, never recorded as zero",
+        "data_access_audit": "not enabled (ingestion would be charged at 0.50 USD/GiB beyond the free allotment, which is not assumed)",
+        "extra_runtime_usd": round(h * 6 / 60, 4),
+        "extra_runtime_note": "6 min of evidence export before cleanup, included in the planned scenario",
+    }
+    out["pending"] = ["API enablement of monitoring.googleapis.com and logging.googleapis.com: no price found in the snapshot [P]",
+                      "network egress through the Auth Proxy (a few MB): under 0.01 USD at list prices [E], not itemized"]
+    worst = out["scenarios"]["worst_with_reprovision"] + mon
+    out["worst_case_usd"] = round(worst, 4)
+    out["envelope_proposal_usd"] = ENVELOPE_PROPOSAL
+    out["envelope_sufficient"] = worst <= ENVELOPE_PROPOSAL
+    out["exposure_if_authorized"] = round(EXPOSURE_BEFORE + ENVELOPE_PROPOSAL, 2)
+    out["line_limit"] = LINE_LIMIT
+    return out
+
+
+if __name__ == "__main__":
+    json.dump(estimate(), sys.stdout, indent=1)
+    print()
