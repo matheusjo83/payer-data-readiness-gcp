@@ -1,5 +1,32 @@
 # Handoff
 
+## A-19.1 (2026-12-13): EEF-17 accepted; PR #7 integrated
+
+- PR #7 was squash-merged by the owner as `94ffa0b34f719de7ac4a87e2ec7379c3540fb4f9` at
+  21:47:36Z, before the A-19.1 brief arrived; the acceptance review ran on the integrated tree.
+  Tree of `94ffa0b` == tree of the approved head `be50aa1`; parent `d3b731b`; no merge commit.
+- Review: check16 items 2–4 and 7–16 pass (protect-main: deletion, non-fast-forward, pull
+  request, required python/terraform/checkov/images, 0 bypass actors); items 1, 5, 12, 13 manual
+  and reviewed. Item 6 (suite with DuckDB 1.5.6): 1 error in
+  `test_credential_guard...test_http_log_is_redacted_before_disk_and_nothing_leaks` (HTTP log
+  file not written) with a fresh scratch venv; reproduced identically at the parent `d3b731b`, and
+  A-19 touches no S-01 code: environmental, not a regression. The other 681 tests ran with no skip.
+- Scope: only the five authorized files changed among the preserved evidence, plus the two
+  `SANITIZATION.json`; the records hold no exposed value (rules give 0 residual matches; scan 0
+  findings). CSV and SVG outputs byte-identical; retro `cec.json` differ only in `provenance`.
+  `test_s02b` guard: changes allowed only for the seven EEF-17 paths.
+- After merge: ci (push) and manual `images` green on `94ffa0b`. Suite 682 (676 passed, 5 CI-mode
+  skips, 1 expected failure EEF-18). Kit 1.0.0 tar `70718580…`, K1–K9 pass. Adapter 1.0.1 is
+  outside the kit. No tag or release; v0.4.0 stays Latest.
+- Residual exposure: history, tags, release source archives and the PR #7 diff keep the values;
+  no rewrite authorized.
+- Decision A-19.1: EEF-20 (sanitization rule for new evidence) is a mandatory entry requirement
+  for S-02B, implemented in the next EEF-19 PR.
+- This record was prepared as a local commit only: A-19.1 allows no other PR and `main` accepts
+  changes only through a PR. The owner decides how to integrate it.
+- Pending: EEF-18 (kit 1.0.1), EEF-19 + EEF-20 (next, own brief), G-14 not authorized, costs of
+  G-08/S-01/S-02 pending (not before 2026-12-15T23:13Z; never zero).
+
 ## A-19 (2026-12-13): EEF-17 remediation, option A
 
 State: branch `eef-17-sanitization` from `main` `d3b731b`; **one PR to `main`, not merged**. No

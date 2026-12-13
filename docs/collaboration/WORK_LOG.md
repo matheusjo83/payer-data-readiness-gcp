@@ -516,3 +516,16 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - No value was printed into the repository, commits or this log. No GCP, AWS or Azure call. No
   merge, tag or release; history not rewritten.
 - Next: owner review of the PR; then EEF-19 offline (own brief).
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-19.1: EEF-17 acceptance and PR #7 integration
+
+- Found PR #7 already squash-merged by the owner as `94ffa0b` (21:47:36Z); trees of `94ffa0b`
+  and `be50aa1` identical. Review run on the integrated tree (HANDOFF A-19.1).
+- check16 `--base d3b731b` with a scratch venv (DuckDB 1.5.6 from PyPI, outside the repository;
+  the AWS checkout was not used): automated items pass except item 6, one environmental error in
+  an S-01 credential-guard test, reproduced at `d3b731b` in a temporary worktree (removed).
+- Manual `images` run on `main` (workflow_dispatch) green; push ci green.
+- Local `main` synced (fast-forward); one worktree; no open PR; v0.4.0 Latest; no tag or release.
+- Documentation (approvals A-19.1, backlog EEF-17/19/20, status, docs 31 and 37, HANDOFF, this
+  log) committed locally on `docs/a19-1-close`, not pushed: another PR is not authorized.
+- No cloud call, billing query, or change to the AWS, Azure or upstream repositories.

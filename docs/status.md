@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-13 (A-19.1).** PR #7 (EEF-17 option A) squash-merged as `94ffa0b` and accepted:
+review on the integrated tree, ci and manual `images` green on `main`, 682 tests (676 passed, 5
+skipped in CI mode, 1 expected failure EEF-18), kit 1.0.0 intact, K1–K9 pass. The current tree
+is remediated; history, tags, release source archives and the PR diff still hold the values.
+EEF-20 (sanitization rule for new evidence) is a mandatory requirement before S-02B, planned
+with EEF-19. G-14 not authorized; earlier costs pending.
+
 **Update 2026-12-13 (A-19).** EEF-17 option A implemented on branch `eef-17-sanitization` (one
 PR to `main`, not merged): five preserved evidence files redacted in the current tree with typed
 placeholders and `SANITIZATION.json` records; retrospective outputs regenerated; adapter
