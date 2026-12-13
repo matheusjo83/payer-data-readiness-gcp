@@ -1,0 +1,13 @@
+id,category,native type,layer,provisioned,after cleanup
+campaign-project,project_or_account,cloudresourcemanager.Project,campaign,True [observed],"False [observed]; DELETE_REQUESTED, billing disabled; not final deletion"
+lease-firestore,document_store,firestore.Database,persistence,True [observed],False [observed]
+lease-bucket,object_store,storage.Bucket,persistence,True [observed],False [observed]; bucket 404 after cleanup
+service-account-1,identity,iam.ServiceAccount,identity_security,True [observed],False [observed]
+service-account-2,identity,iam.ServiceAccount,identity_security,True [observed],False [observed]
+custom-role-1,access_policy,iam.Role,identity_security,True [observed],False [observed]
+custom-role-2,access_policy,iam.Role,identity_security,True [observed],False [observed]
+custom-role-3,access_policy,iam.Role,identity_security,True [observed],False [observed]
+custom-role-4,access_policy,iam.Role,identity_security,True [observed],False [observed]
+custom-role-5,access_policy,iam.Role,identity_security,True [observed],False [observed]
+custom-role-6,access_policy,iam.Role,identity_security,True [observed],False [observed]
+spike-budget,budget,billingbudgets.Budget,lifecycle,True [observed],False [observed]

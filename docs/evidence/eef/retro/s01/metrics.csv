@@ -1,0 +1,4 @@
+name,unit,status,aggregation,interval_s,samples,summary,source,context
+token.http_status_vs_expiry,count,observed,sample,,24,see samples,cases-215820-supplement.json expiry_probes,"1 = request accepted (HTTP 200), 0 = refused; t is seconds relative to the token's exp (tokeninfo)"
+token.accepted_after_expiry,s,observed,max,,0,20.6 s [observed],expiry_probes,"one token, one run; acceptance after expiry is not documented and varies"
+token.first_refusal_after_expiry,s,observed,min,,0,25.9 s [observed],expiry_probes,

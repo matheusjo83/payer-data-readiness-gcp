@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="998" height="244" viewBox="0 0 998 244" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>G-08: durations and recovery times (s)</title>
+<desc>Unit: s. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z. Context: summary values as recorded (aggregation in brackets) Limitation: single run; not a distribution across runs</desc>
+<rect x="0" y="0" width="998" height="244" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">G-08: durations and recovery times (s)</text>
+<text x="460" y="61" text-anchor="end" fill="#1f2933">lifecycle.provisioning (last)</text>
+<rect x="468" y="48" width="87.8" height="18" fill="#5b7fa3"/>
+<text x="561.8" y="61" fill="#1f2933">221 s</text>
+<text x="460" y="85" text-anchor="end" fill="#1f2933">lifecycle.provisioning_incl_budget (last)</text>
+<rect x="468" y="72" width="94.9" height="18" fill="#5b7fa3"/>
+<text x="568.9" y="85" fill="#1f2933">239 s</text>
+<text x="460" y="109" text-anchor="end" fill="#1f2933">lifecycle.cases_battery (last)</text>
+<rect x="468" y="96" width="251.4" height="18" fill="#5b7fa3"/>
+<text x="725.4" y="109" fill="#1f2933">633 s</text>
+<text x="460" y="133" text-anchor="end" fill="#1f2933">lifecycle.cleanup (last)</text>
+<rect x="468" y="120" width="29.8" height="18" fill="#5b7fa3"/>
+<text x="503.8" y="133" fill="#1f2933">75 s</text>
+<text x="460" y="157" text-anchor="end" fill="#1f2933">lifecycle.resources_active_project_create_to_delete_request (las…</text>
+<rect x="468" y="144" width="440" height="18" fill="#5b7fa3"/>
+<text x="914" y="157" fill="#1f2933">1,108 s</text>
+<text x="12" y="210" fill="#616e7c" font-size="11">Unit: s. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
+<text x="12" y="224" fill="#616e7c" font-size="11">Context: summary values as recorded (aggregation in brackets)</text>
+<text x="12" y="238" fill="#616e7c" font-size="11">Limitation: single run; not a distribution across runs</text>
+</svg>

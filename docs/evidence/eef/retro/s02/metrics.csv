@@ -1,0 +1,18 @@
+name,unit,status,aggregation,interval_s,samples,summary,source,context
+wal.retained,bytes,observed,sample,,21,see samples,cases.json C10 (pg_replication_slots),"one unconsumed logical slot under the case's bounded write loop on db-custom-1-3840, 10 GiB SSD; wal_status reserved throughout"
+wal.retained_growth,GiB/h,observed,rate,,0,4.05 GiB/h [observed],cases.json C10,measured for this write loop over 604 s; not a property of Cloud SQL and not upstream's workload
+wal.retained_after_sync,bytes,observed,last,,0,25976 bytes [observed],cases.json C10,
+wal.disk_fill_time,h,hypothesis,last,,0,2-2.5 h [hypothesis]; extrapolation at the same rate on a 10 GiB disk without auto-resize; not measured,doc 33 §8.8 extrapolation,
+recovery.restart_operation,s,observed,last,,0,12.6 s [observed],cases.json C09,
+recovery.reachable_after_restart,s,observed,last,,0,0.9 s [observed],cases.json C09,
+recovery.stop,s,observed,last,,0,49.1 s [observed],cases.json C11,
+recovery.start,s,observed,last,,0,213.3 s [observed],cases.json C11,
+recovery.reachable_after_start,s,observed,last,,0,0.8 s [observed],cases.json C11,
+lifecycle.instance_creation,s,observed,last,,0,260 s [observed],timeline.json,
+lifecycle.cleanup,s,observed,last,,0,120 s [observed],timeline.json,
+lifecycle.iam_propagation,s,observed,last,,0,1.7 s [observed],timeline.json,
+db.cpu.utilization,percent,not_collected,,,0,unavailable (not collected),retrospective builder,Cloud Monitoring API not enabled in S-02 (not authorized to enable new APIs)
+db.memory.utilization,percent,not_collected,,,0,unavailable (not collected),retrospective builder,Cloud Monitoring API not enabled in S-02 (not authorized to enable new APIs)
+db.disk.bytes_used,bytes,not_collected,,,0,unavailable (not collected),retrospective builder,Cloud Monitoring API not enabled in S-02 (not authorized to enable new APIs)
+db.disk.io_ops,count,not_collected,,,0,unavailable (not collected),retrospective builder,Cloud Monitoring API not enabled in S-02 (not authorized to enable new APIs)
+db.network.bytes,bytes,not_collected,,,0,unavailable (not collected),retrospective builder,Cloud Monitoring API not enabled in S-02 (not authorized to enable new APIs)

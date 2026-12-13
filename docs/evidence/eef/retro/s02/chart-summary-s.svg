@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="815" height="316" viewBox="0 0 815 316" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02: durations and recovery times (s)</title>
+<desc>Unit: s. Source: S-02 contract document (retrospective). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z. Context: summary values as recorded (aggregation in brackets) Limitation: single run; not a distribution across runs</desc>
+<rect x="0" y="0" width="815" height="316" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02: durations and recovery times (s)</text>
+<text x="277" y="61" text-anchor="end" fill="#1f2933">recovery.restart_operation (last)</text>
+<rect x="285" y="48" width="21.3" height="18" fill="#5b7fa3"/>
+<text x="312.3" y="61" fill="#1f2933">12.6 s</text>
+<text x="277" y="85" text-anchor="end" fill="#1f2933">recovery.reachable_after_restart (las…</text>
+<rect x="285" y="72" width="1.5" height="18" fill="#5b7fa3"/>
+<text x="292.5" y="85" fill="#1f2933">0.9 s</text>
+<text x="277" y="109" text-anchor="end" fill="#1f2933">recovery.stop (last)</text>
+<rect x="285" y="96" width="83.1" height="18" fill="#5b7fa3"/>
+<text x="374.1" y="109" fill="#1f2933">49.1 s</text>
+<text x="277" y="133" text-anchor="end" fill="#1f2933">recovery.start (last)</text>
+<rect x="285" y="120" width="361" height="18" fill="#5b7fa3"/>
+<text x="652" y="133" fill="#1f2933">213 s</text>
+<text x="277" y="157" text-anchor="end" fill="#1f2933">recovery.reachable_after_start (last)</text>
+<rect x="285" y="144" width="1.4" height="18" fill="#5b7fa3"/>
+<text x="292.4" y="157" fill="#1f2933">0.8 s</text>
+<text x="277" y="181" text-anchor="end" fill="#1f2933">lifecycle.instance_creation (last)</text>
+<rect x="285" y="168" width="440" height="18" fill="#5b7fa3"/>
+<text x="731" y="181" fill="#1f2933">260 s</text>
+<text x="277" y="205" text-anchor="end" fill="#1f2933">lifecycle.cleanup (last)</text>
+<rect x="285" y="192" width="203.1" height="18" fill="#5b7fa3"/>
+<text x="494.1" y="205" fill="#1f2933">120 s</text>
+<text x="277" y="229" text-anchor="end" fill="#1f2933">lifecycle.iam_propagation (last)</text>
+<rect x="285" y="216" width="2.9" height="18" fill="#5b7fa3"/>
+<text x="293.9" y="229" fill="#1f2933">1.7 s</text>
+<text x="12" y="282" fill="#616e7c" font-size="11">Unit: s. Source: S-02 contract document (retrospective). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z.</text>
+<text x="12" y="296" fill="#616e7c" font-size="11">Context: summary values as recorded (aggregation in brackets)</text>
+<text x="12" y="310" fill="#616e7c" font-size="11">Limitation: single run; not a distribution across runs</text>
+</svg>

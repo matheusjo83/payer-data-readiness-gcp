@@ -1,0 +1,9 @@
+kind,service,value,currency,period,exchange rate,source
+authorized_envelope,,"0.5 USD [observed]; an authorization, not spending",USD,,,cost/ledger.json
+estimate,,"0.05 USD [estimated]; nominal; estimate (gross list prices, doc 28 §4)",USD,,,cost/ledger.json
+estimate,,"0.1 USD [estimated]; failure_case; estimate (gross list prices, doc 28 §4)",USD,,,cost/ledger.json
+provisional_observation,,0 BRL [observed]; provisional reading 2026-12-12T23:13:00Z: R$ 0.00 and no detailed charge for either experiment; credits and discounts not identified; no service rows; not a definitive cost,BRL,2026-12-10 to 2026-12-12,"0.2 USD per BRL (hypothesis; hypothesis [H]: 5.0 BRL/USD, the rate used for the spike budgets; no conversion applies to an observation of no charge, 2026-12-12)","Cloud Billing Reports, read manually by the owner in the console (no export, no API, no infrastructure)"
+billed_gross,,unavailable (pending; definitive billing not reconciled),USD,,,cost/ledger.json
+credits,,unavailable (pending; definitive billing not reconciled),USD,,,cost/ledger.json
+discounts,,unavailable (pending; definitive billing not reconciled),USD,,,cost/ledger.json
+net,,unavailable (pending; definitive billing not reconciled),USD,,,cost/ledger.json

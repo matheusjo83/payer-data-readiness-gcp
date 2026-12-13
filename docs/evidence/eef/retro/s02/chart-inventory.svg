@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="158" viewBox="0 0 760 158" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02: resources before and after cleanup</title>
+<desc>Unit: resources. Source: S-02 contract document (retrospective). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z. Context: count of inventoried resources that existed in each phase</desc>
+<rect x="0" y="0" width="760" height="158" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02: resources before and after cleanup</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">provisioned</text>
+<rect x="230" y="48" width="440" height="18" fill="#5b7fa3"/>
+<text x="676" y="61" fill="#1f2933">5 resources</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">after cleanup</text>
+<rect x="230" y="72" width="1" height="18" fill="#5b7fa3"/>
+<text x="237" y="85" fill="#1f2933">0 resources</text>
+<text x="12" y="138" fill="#616e7c" font-size="11">Unit: resources. Source: S-02 contract document (retrospective). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z.</text>
+<text x="12" y="152" fill="#616e7c" font-size="11">Context: count of inventoried resources that existed in each phase</text>
+</svg>

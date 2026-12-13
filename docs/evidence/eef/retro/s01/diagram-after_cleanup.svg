@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="588" viewBox="0 0 1080 588" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>Architecture observed after cleanup: S-01</title>
+<desc>Only resources and relations present in the evidence are drawn. Icons: Google Cloud icon slots named per resource; official icons not embedded (licence review pending)</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a73e8"/></marker></defs>
+<rect width="1080" height="588" fill="#ffffff"/>
+<text x="20" y="28" font-size="16" font-weight="bold" fill="#1f2933">Architecture observed after cleanup: S-01</text>
+<rect x="20" y="44" width="1040" height="488" rx="8" fill="none" stroke="#5f6368" stroke-width="2"/>
+<text x="32" y="64" font-weight="bold" fill="#1a73e8">Google Cloud boundary</text>
+<rect x="32" y="74" width="1016" height="450" rx="6" fill="none" stroke="#5f6368" stroke-dasharray="6 4"/>
+<text x="44" y="94" fill="#616e7c">Region: us-central1</text>
+<rect x="44" y="110" width="992" height="114" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="128" font-weight="bold" fill="#1f2933">Persistent control plane</text>
+<text x="60" y="160" fill="#616e7c" font-style="italic">no control-plane resource in the evidence</text>
+<rect x="44" y="244" width="992" height="140" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="262" font-weight="bold" fill="#1f2933">Temporary campaign environment</text>
+<text x="58" y="284" fill="#616e7c" font-size="11">Identity and security</text>
+<text x="258" y="284" fill="#616e7c" font-size="11">Orchestration</text>
+<text x="458" y="284" fill="#616e7c" font-size="11">Processing</text>
+<text x="658" y="284" fill="#616e7c" font-size="11">Persistence</text>
+<text x="858" y="284" fill="#616e7c" font-size="11">Observability</text>
+<text x="60" y="324" fill="#616e7c" font-style="italic">no campaign resource observed in this variant (source: inventory)</text>
+<rect x="44" y="404" width="992" height="114" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="422" font-weight="bold" fill="#1f2933">Operational lifecycle</text>
+<text x="60" y="454" fill="#616e7c" font-style="italic">no lifecycle resource in the evidence</text>
+<text x="20" y="558" fill="#616e7c" font-size="11">Drawn from the evidence only: 0 resource(s) and 0 relation(s). Source: S-01 contract document.</text>
+<text x="20" y="574" fill="#616e7c" font-size="11">Icons: Google Cloud icon slots named per resource; official icons not embedded (licence review pending)</text>
+</svg>

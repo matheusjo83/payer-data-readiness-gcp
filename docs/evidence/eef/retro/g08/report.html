@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>G-08: Lease spike: Firestore and Cloud Storage conditional writes</title><style>/* EEF report stylesheet: inlined into every HTML report (no external reference). */
+body{font-family:"DejaVu Sans","Liberation Sans",Arial,sans-serif;color:#1f2933;max-width:1040px;margin:2em auto;padding:0 1em;line-height:1.45}
+h1{font-size:1.6em;border-bottom:2px solid #3e4c59;padding-bottom:.3em}
+h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #d9e2ec}
+table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:.92em}
+th,td{border:1px solid #d9e2ec;padding:.3em .5em;text-align:left;vertical-align:top}
+th{background:#f0f4f8}
+.status{font-family:monospace;font-size:.9em;padding:0 .3em;border-radius:3px;background:#f0f4f8}
+.unavailable{color:#616e7c;font-style:italic}
+.note{color:#616e7c;font-size:.9em}
+.banner{border-left:4px solid #c05621;background:#fffaf0;padding:.6em 1em;margin:1em 0}
+figure{margin:1em 0}
+figcaption{color:#616e7c;font-size:.88em}
+code{font-size:.92em}
+</style></head><body>
+<h1>G-08: Lease spike: Firestore and Cloud Storage conditional writes</h1>
+<p class="note">Common Evidence Contract pdr.cec/1.0; collection mode: retrospective.</p>
+<h2>1. Executive summary</h2><p class="banner">This report is retrospective: it was produced from preserved evidence after the experiment, not by automated collection during the original run.</p><p>Experiment G-08 — Lease spike: Firestore and Cloud Storage conditional writes (spike, authorization A-08).</p><p>Classification: concluded: 32 cases passed, 1 passed failing closed, 2 recorded; cleanup verified [observed].</p><p>Provider: gcp, region us-central1 [observed].</p><p>Application matheusjo83/payer-data-readiness-gcp v0.3.0 at 8f7a94e; upstream v3.10.0 (659ffa0de138ac3d9293a1387317a6646c96acaa).</p><p>Test outcomes: observed 2, passed 35.</p><p>Cleanup: observed; financial reconciliation: pending.</p>
+<h2>2. Experiment configuration</h2><table><thead><tr><th>key</th><th>value</th></tr></thead><tbody><tr><td>apis.enabled</td><td>9 count [observed]</td></tr><tr><td>firestore.concurrency_mode</td><td>PESSIMISTIC [observed]</td></tr><tr><td>bucket.public_access_prevention</td><td>enforced [observed]</td></tr><tr><td>limits.planned_max_active</td><td>7200 s [observed]</td></tr><tr><td>limits.used_fraction</td><td>0.154 ratio [observed]</td></tr></tbody></table><h3>Dataset</h3><table><thead><tr><th>key</th><th>value</th></tr></thead><tbody><tr><td>generator</td><td>synthetic lease documents</td></tr><tr><td>synthetic</td><td>True</td></tr></tbody></table>
+<h2>3. Resource inventory</h2><table><thead><tr><th>id</th><th>category</th><th>native type</th><th>layer</th><th>provisioned</th><th>after cleanup</th></tr></thead><tbody><tr><td>campaign-project</td><td>project_or_account</td><td>cloudresourcemanager.Project</td><td>campaign</td><td>True [observed]</td><td>False [observed]; DELETE_REQUESTED, billing disabled; not final deletion</td></tr><tr><td>lease-firestore</td><td>document_store</td><td>firestore.Database</td><td>persistence</td><td>True [observed]</td><td>False [observed]</td></tr><tr><td>lease-bucket</td><td>object_store</td><td>storage.Bucket</td><td>persistence</td><td>True [observed]</td><td>False [observed]; bucket 404 after cleanup</td></tr><tr><td>service-account-1</td><td>identity</td><td>iam.ServiceAccount</td><td>identity_security</td><td>True [observed]</td><td>False [observed]</td></tr><tr><td>service-account-2</td><td>identity</td><td>iam.ServiceAccount</td><td>identity_security</td><td>True [observed]</td><td>False [observed]</td></tr><tr><td>custom-role-1</td><td>access_policy</td><td>iam.Role</td><td>identity_security</td><td>True [observed]</td><td>False [observed]</td></tr><tr><td>custom-role-2</td><td>access_policy</td><td>iam.Role</td><td>identity_security</td><td>True [observed]</td><td>False [observed]</td></tr><tr><td>custom-role-3</td><td>access_policy</td><td>iam.Role</td><td>identity_security</td><td>True [observed]</td><td>False [observed]</td></tr><tr><td>custom-role-4</td><td>access_policy</td><td>iam.Role</td><td>identity_security</td><td>True [observed]</td><td>False [observed]</td></tr><tr><td>custom-role-5</td><td>access_policy</td><td>iam.Role</td><td>identity_security</td><td>True [observed]</td><td>False [observed]</td></tr><tr><td>custom-role-6</td><td>access_policy</td><td>iam.Role</td><td>identity_security</td><td>True [observed]</td><td>False [observed]</td></tr><tr><td>spike-budget</td><td>budget</td><td>billingbudgets.Budget</td><td>lifecycle</td><td>True [observed]</td><td>False [observed]</td></tr></tbody></table><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="158" viewBox="0 0 760 158" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>G-08: resources before and after cleanup</title>
+<desc>Unit: resources. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z. Context: count of inventoried resources that existed in each phase</desc>
+<rect x="0" y="0" width="760" height="158" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">G-08: resources before and after cleanup</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">provisioned</text>
+<rect x="230" y="48" width="440" height="18" fill="#5b7fa3"/>
+<text x="676" y="61" fill="#1f2933">12 resources</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">after cleanup</text>
+<rect x="230" y="72" width="1" height="18" fill="#5b7fa3"/>
+<text x="237" y="85" fill="#1f2933">0 resources</text>
+<text x="12" y="138" fill="#616e7c" font-size="11">Unit: resources. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
+<text x="12" y="152" fill="#616e7c" font-size="11">Context: count of inventoried resources that existed in each phase</text>
+</svg>
+</figure><figure><svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1078" viewBox="0 0 1080 1078" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>Architecture effectively provisioned: G-08</title>
+<desc>Only resources and relations present in the evidence are drawn. Icons: Google Cloud icon slots named per resource; official icons not embedded (licence review pending)</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a73e8"/></marker></defs>
+<rect width="1080" height="1078" fill="#ffffff"/>
+<text x="20" y="28" font-size="16" font-weight="bold" fill="#1f2933">Architecture effectively provisioned: G-08</text>
+<rect x="20" y="44" width="1040" height="978" rx="8" fill="none" stroke="#5f6368" stroke-width="2"/>
+<text x="32" y="64" font-weight="bold" fill="#1a73e8">Google Cloud boundary</text>
+<rect x="32" y="74" width="1016" height="940" rx="6" fill="none" stroke="#5f6368" stroke-dasharray="6 4"/>
+<text x="44" y="94" fill="#616e7c">Region: us-central1</text>
+<rect x="44" y="110" width="992" height="114" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="128" font-weight="bold" fill="#1f2933">Persistent control plane</text>
+<text x="60" y="160" fill="#616e7c" font-style="italic">no control-plane resource in the evidence</text>
+<rect x="44" y="244" width="992" height="630" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="262" font-weight="bold" fill="#1f2933">Temporary campaign environment — cloudresourcemanager.Project campaign-project</text>
+<text x="58" y="284" fill="#616e7c" font-size="11">Identity and security</text>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="296" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="316" font-weight="bold" fill="#1f2933">iam.ServiceAccount</text><text x="68" y="334" fill="#616e7c" font-size="11">service-account-1 (identity)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="366" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="386" font-weight="bold" fill="#1f2933">iam.ServiceAccount</text><text x="68" y="404" fill="#616e7c" font-size="11">service-account-2 (identity)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="436" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="456" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="474" fill="#616e7c" font-size="11">custom-role-1 (access policy)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="506" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="526" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="544" fill="#616e7c" font-size="11">custom-role-2 (access policy)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="576" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="596" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="614" fill="#616e7c" font-size="11">custom-role-3 (access policy)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="646" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="666" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="684" fill="#616e7c" font-size="11">custom-role-4 (access policy)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="716" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="736" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="754" fill="#616e7c" font-size="11">custom-role-5 (access policy)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="786" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="806" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="824" fill="#616e7c" font-size="11">custom-role-6 (access policy)</text></g>
+<text x="258" y="284" fill="#616e7c" font-size="11">Orchestration</text>
+<text x="458" y="284" fill="#616e7c" font-size="11">Processing</text>
+<text x="658" y="284" fill="#616e7c" font-size="11">Persistence</text>
+<g><desc>icon slot: Firestore</desc><rect x="660" y="296" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="668" y="316" font-weight="bold" fill="#1f2933">firestore.Database</text><text x="668" y="334" fill="#616e7c" font-size="11">lease-firestore (document store)</text></g>
+<g><desc>icon slot: Cloud Storage</desc><rect x="660" y="366" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="668" y="386" font-weight="bold" fill="#1f2933">storage.Bucket</text><text x="668" y="404" fill="#616e7c" font-size="11">lease-bucket (object store)</text></g>
+<text x="858" y="284" fill="#616e7c" font-size="11">Observability</text>
+<rect x="44" y="894" width="992" height="114" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="912" font-weight="bold" fill="#1f2933">Operational lifecycle</text>
+<g><desc>icon slot: Billing</desc><rect x="60" y="922" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="942" font-weight="bold" fill="#1f2933">billingbudgets.Budget</text><text x="68" y="960" fill="#616e7c" font-size="11">spike-budget (budget)</text></g>
+<text x="20" y="1048" fill="#616e7c" font-size="11">Drawn from the evidence only: 12 resource(s) and 0 relation(s). Source: G-08 contract document.</text>
+<text x="20" y="1064" fill="#616e7c" font-size="11">Icons: Google Cloud icon slots named per resource; official icons not embedded (licence review pending)</text>
+</svg>
+<figcaption>Architecture effectively provisioned</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" width="1080" height="588" viewBox="0 0 1080 588" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>Architecture observed after cleanup: G-08</title>
+<desc>Only resources and relations present in the evidence are drawn. Icons: Google Cloud icon slots named per resource; official icons not embedded (licence review pending)</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a73e8"/></marker></defs>
+<rect width="1080" height="588" fill="#ffffff"/>
+<text x="20" y="28" font-size="16" font-weight="bold" fill="#1f2933">Architecture observed after cleanup: G-08</text>
+<rect x="20" y="44" width="1040" height="488" rx="8" fill="none" stroke="#5f6368" stroke-width="2"/>
+<text x="32" y="64" font-weight="bold" fill="#1a73e8">Google Cloud boundary</text>
+<rect x="32" y="74" width="1016" height="450" rx="6" fill="none" stroke="#5f6368" stroke-dasharray="6 4"/>
+<text x="44" y="94" fill="#616e7c">Region: us-central1</text>
+<rect x="44" y="110" width="992" height="114" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="128" font-weight="bold" fill="#1f2933">Persistent control plane</text>
+<text x="60" y="160" fill="#616e7c" font-style="italic">no control-plane resource in the evidence</text>
+<rect x="44" y="244" width="992" height="140" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="262" font-weight="bold" fill="#1f2933">Temporary campaign environment</text>
+<text x="58" y="284" fill="#616e7c" font-size="11">Identity and security</text>
+<text x="258" y="284" fill="#616e7c" font-size="11">Orchestration</text>
+<text x="458" y="284" fill="#616e7c" font-size="11">Processing</text>
+<text x="658" y="284" fill="#616e7c" font-size="11">Persistence</text>
+<text x="858" y="284" fill="#616e7c" font-size="11">Observability</text>
+<text x="60" y="324" fill="#616e7c" font-style="italic">no campaign resource observed in this variant (source: inventory)</text>
+<rect x="44" y="404" width="992" height="114" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="422" font-weight="bold" fill="#1f2933">Operational lifecycle</text>
+<text x="60" y="454" fill="#616e7c" font-style="italic">no lifecycle resource in the evidence</text>
+<text x="20" y="558" fill="#616e7c" font-size="11">Drawn from the evidence only: 0 resource(s) and 0 relation(s). Source: G-08 contract document.</text>
+<text x="20" y="574" fill="#616e7c" font-size="11">Icons: Google Cloud icon slots named per resource; official icons not embedded (licence review pending)</text>
+</svg>
+<figcaption>Architecture observed after cleanup</figcaption></figure><p class="unavailable">Not drawn (no evidence for that variant): Planned conceptual architecture; Architecture defined in infrastructure as code.</p>
+<h2>4. Operational timeline</h2><table><thead><tr><th>checkpoint</th><th>status</th><th>started</th><th>ended</th><th>duration</th><th>source</th><th>errors</th><th>limitations</th></tr></thead><tbody><tr><td>preflight</td><td>observed</td><td>2026-12-11T20:21:32Z</td><td>2026-12-11T20:21:32Z</td><td>0 s [observed]</td><td>preflight.json</td><td></td><td>7/7 checks ok</td></tr><tr><td>provisioning</td><td>observed</td><td>2026-12-11T20:21:52Z</td><td>2026-12-11T20:25:33Z</td><td>221 s [observed]</td><td>timeline.json</td><td></td><td>three configuration failures were fixed during provisioning (see failures)</td></tr><tr><td>post_provision_inventory</td><td>observed</td><td>2026-12-11T20:25:55Z</td><td>2026-12-11T20:25:55Z</td><td>0 s [observed]</td><td>inventory-after-provision.json</td><td></td><td></td></tr><tr><td>lease_acquisition</td><td>not_applicable</td><td></td><td></td><td>unavailable (not recorded)</td><td>retrospective builder</td><td></td><td>the lease protocol was the subject of the spike (cases); no campaign lease was held</td></tr><tr><td>functional_tests</td><td>observed</td><td>2026-12-11T20:26:45Z</td><td>2026-12-11T20:37:48Z</td><td>663 s [observed]</td><td>cases-202645.json, cases-202715.json</td><td></td><td></td></tr><tr><td>evidence_export_before_cleanup</td><td>observed</td><td>2026-12-11T20:38:29Z</td><td>2026-12-11T20:38:29Z</td><td>0 s [observed]</td><td>timeline.json (audit_read)</td><td></td><td>audit logs read before cleanup; summarized in audit-summary.json</td></tr><tr><td>cleanup</td><td>observed</td><td>2026-12-11T20:39:14Z</td><td>2026-12-11T20:40:29Z</td><td>75 s [observed]</td><td>timeline.json, cleanup.log</td><td></td><td></td></tr><tr><td>post_cleanup_audit</td><td>observed</td><td>2026-12-11T20:41:09Z</td><td>2026-12-11T20:41:09Z</td><td>0 s [observed]</td><td>inventory-after-cleanup.json</td><td></td><td>project DELETE_REQUESTED (not final deletion), billing disabled, bucket 404</td></tr><tr><td>financial_reconciliation</td><td>pending</td><td></td><td></td><td>unavailable (not recorded)</td><td>cost/ledger.json</td><td></td><td>definitive billing pending</td></tr><tr><td>effective_configuration</td><td>not_collected</td><td></td><td></td><td>unavailable (not recorded)</td><td>retrospective builder</td><td></td><td>no separate record for this checkpoint in the G-08 evidence</td></tr><tr><td>execution_start</td><td>not_collected</td><td></td><td></td><td>unavailable (not recorded)</td><td>retrospective builder</td><td></td><td>no separate record for this checkpoint in the G-08 evidence</td></tr><tr><td>execution_sampling</td><td>not_collected</td><td></td><td></td><td>unavailable (not recorded)</td><td>retrospective builder</td><td></td><td>no separate record for this checkpoint in the G-08 evidence</td></tr><tr><td>failure_recovery_tests</td><td>not_collected</td><td></td><td></td><td>unavailable (not recorded)</td><td>retrospective builder</td><td></td><td>no separate record for this checkpoint in the G-08 evidence</td></tr></tbody></table><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="638" viewBox="0 0 760 638" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>G-08: operational timeline</title>
+<desc>Unit: minutes from the first recorded event. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z. Context: checkpoints (bars) and events (points) Limitation: times as recorded in the evidence</desc>
+<rect x="0" y="0" width="760" height="638" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">G-08: operational timeline</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">preflight</text>
+<rect x="230" y="48" width="2" height="18" fill="#2f6f4f"/>
+<text x="238" y="61" fill="#616e7c" font-size="10">0 min</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">t0 watcher started</text>
+<circle cx="234.2" cy="81" r="5" fill="#2f6f4f"/>
+<text x="243.2" y="85" fill="#616e7c" font-size="10">+0.1667 min</text>
+<text x="222" y="109" text-anchor="end" fill="#1f2933">project created</text>
+<circle cx="238.3" cy="105" r="5" fill="#2f6f4f"/>
+<text x="247.3" y="109" fill="#616e7c" font-size="10">+0.3333 min</text>
+<text x="222" y="133" text-anchor="end" fill="#1f2933">provisioning</text>
+<rect x="238.3" y="120" width="92" height="18" fill="#2f6f4f"/>
+<text x="336.3" y="133" fill="#616e7c" font-size="10">3.68 min</text>
+<text x="222" y="157" text-anchor="end" fill="#1f2933">provisioned</text>
+<circle cx="330.3" cy="153" r="5" fill="#2f6f4f"/>
+<text x="339.3" y="157" fill="#616e7c" font-size="10">+4.02 min</text>
+<text x="222" y="181" text-anchor="end" fill="#1f2933">budget created</text>
+<circle cx="337.8" cy="177" r="5" fill="#2f6f4f"/>
+<text x="346.8" y="181" fill="#616e7c" font-size="10">+4.32 min</text>
+<text x="222" y="205" text-anchor="end" fill="#1f2933">post provision inventory</text>
+<rect x="339.5" y="192" width="2" height="18" fill="#2f6f4f"/>
+<text x="347.5" y="205" fill="#616e7c" font-size="10">0 min</text>
+<text x="222" y="229" text-anchor="end" fill="#1f2933">functional tests</text>
+<rect x="360.3" y="216" width="276" height="18" fill="#2f6f4f"/>
+<text x="642.3" y="229" fill="#616e7c" font-size="10">11.05 min</text>
+<text x="222" y="253" text-anchor="end" fill="#1f2933">audit read</text>
+<circle cx="653.4" cy="249" r="5" fill="#2f6f4f"/>
+<text x="662.4" y="253" fill="#616e7c" font-size="10">+16.95 min</text>
+<text x="222" y="277" text-anchor="end" fill="#1f2933">evidence export before cleanup</text>
+<rect x="653.4" y="264" width="2" height="18" fill="#2f6f4f"/>
+<text x="661.4" y="277" fill="#616e7c" font-size="10">0 min</text>
+<text x="222" y="301" text-anchor="end" fill="#1f2933">cleanup intent</text>
+<circle cx="667.1" cy="297" r="5" fill="#2f6f4f"/>
+<text x="676.1" y="301" fill="#616e7c" font-size="10">+17.5 min</text>
+<text x="222" y="325" text-anchor="end" fill="#1f2933">cleanup</text>
+<rect x="672.1" y="312" width="31.2" height="18" fill="#2f6f4f"/>
+<text x="709.3" y="325" fill="#616e7c" font-size="10">1.25 min</text>
+<text x="222" y="349" text-anchor="end" fill="#1f2933">cleanup started</text>
+<circle cx="672.1" cy="345" r="5" fill="#2f6f4f"/>
+<text x="681.1" y="349" fill="#616e7c" font-size="10">+17.7 min</text>
+<text x="222" y="373" text-anchor="end" fill="#1f2933">service accounts deleted</text>
+<circle cx="673.4" cy="369" r="5" fill="#2f6f4f"/>
+<text x="682.4" y="373" fill="#616e7c" font-size="10">+17.75 min</text>
+<text x="222" y="397" text-anchor="end" fill="#1f2933">custom roles deleted</text>
+<circle cx="683.8" cy="393" r="5" fill="#2f6f4f"/>
+<text x="692.8" y="397" fill="#616e7c" font-size="10">+18.17 min</text>
+<text x="222" y="421" text-anchor="end" fill="#1f2933">firestore deleted</text>
+<circle cx="685" cy="417" r="5" fill="#2f6f4f"/>
+<text x="694" y="421" fill="#616e7c" font-size="10">+18.22 min</text>
+<text x="222" y="445" text-anchor="end" fill="#1f2933">budget deleted</text>
+<circle cx="697.9" cy="441" r="5" fill="#2f6f4f"/>
+<text x="706.9" y="445" fill="#616e7c" font-size="10">+18.73 min</text>
+<text x="222" y="469" text-anchor="end" fill="#1f2933">project delete requested</text>
+<circle cx="699.6" cy="465" r="5" fill="#2f6f4f"/>
+<text x="708.6" y="469" fill="#616e7c" font-size="10">+18.8 min</text>
+<text x="222" y="493" text-anchor="end" fill="#1f2933">cleanup finished</text>
+<circle cx="703.3" cy="489" r="5" fill="#2f6f4f"/>
+<text x="712.3" y="493" fill="#616e7c" font-size="10">+18.95 min</text>
+<text x="222" y="517" text-anchor="end" fill="#1f2933">watcher exited</text>
+<circle cx="709.2" cy="513" r="5" fill="#2f6f4f"/>
+<text x="718.2" y="517" fill="#616e7c" font-size="10">+19.18 min</text>
+<text x="222" y="541" text-anchor="end" fill="#1f2933">post cleanup audit</text>
+<rect x="720" y="528" width="2" height="18" fill="#2f6f4f"/>
+<text x="728" y="541" fill="#616e7c" font-size="10">0 min</text>
+<line x1="230" y1="564" x2="720" y2="564" stroke="#d9e2ec"/>
+<text x="230" y="578" text-anchor="middle" fill="#616e7c" font-size="10">+0 min</text>
+<text x="352.5" y="578" text-anchor="middle" fill="#616e7c" font-size="10">+4.9 min</text>
+<text x="475" y="578" text-anchor="middle" fill="#616e7c" font-size="10">+9.81 min</text>
+<text x="597.5" y="578" text-anchor="middle" fill="#616e7c" font-size="10">+14.71 min</text>
+<text x="720" y="578" text-anchor="middle" fill="#616e7c" font-size="10">+19.62 min</text>
+<text x="12" y="604" fill="#616e7c" font-size="11">Unit: minutes from the first recorded event. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
+<text x="12" y="618" fill="#616e7c" font-size="11">Context: checkpoints (bars) and events (points)</text>
+<text x="12" y="632" fill="#616e7c" font-size="11">Limitation: times as recorded in the evidence</text>
+</svg>
+</figure><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="264" viewBox="0 0 760 264" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>G-08: duration per stage</title>
+<desc>Unit: min. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</desc>
+<rect x="0" y="0" width="760" height="264" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">G-08: duration per stage</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">preflight</text>
+<rect x="230" y="48" width="1" height="18" fill="#5b7fa3"/>
+<text x="237" y="61" fill="#1f2933">0 min</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">provisioning</text>
+<rect x="230" y="72" width="146.7" height="18" fill="#5b7fa3"/>
+<text x="382.7" y="85" fill="#1f2933">3.68 min</text>
+<text x="222" y="109" text-anchor="end" fill="#1f2933">post provision inventory</text>
+<rect x="230" y="96" width="1" height="18" fill="#5b7fa3"/>
+<text x="237" y="109" fill="#1f2933">0 min</text>
+<text x="222" y="133" text-anchor="end" fill="#1f2933">functional tests</text>
+<rect x="230" y="120" width="440" height="18" fill="#5b7fa3"/>
+<text x="676" y="133" fill="#1f2933">11.05 min</text>
+<text x="222" y="157" text-anchor="end" fill="#1f2933">evidence export before cleanup</text>
+<rect x="230" y="144" width="1" height="18" fill="#5b7fa3"/>
+<text x="237" y="157" fill="#1f2933">0 min</text>
+<text x="222" y="181" text-anchor="end" fill="#1f2933">cleanup</text>
+<rect x="230" y="168" width="49.8" height="18" fill="#5b7fa3"/>
+<text x="285.8" y="181" fill="#1f2933">1.25 min</text>
+<text x="222" y="205" text-anchor="end" fill="#1f2933">post cleanup audit</text>
+<rect x="230" y="192" width="1" height="18" fill="#5b7fa3"/>
+<text x="237" y="205" fill="#1f2933">0 min</text>
+<text x="12" y="258" fill="#616e7c" font-size="11">Unit: min. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
+</svg>
+</figure>
+<h2>5. Performance metrics</h2><table><thead><tr><th>name</th><th>unit</th><th>status</th><th>aggregation</th><th>interval_s</th><th>samples</th><th>summary</th><th>source</th><th>context</th></tr></thead><tbody><tr><td>lease.firestore.conditional_write_latency</td><td>ms</td><td>observed</td><td>p50</td><td></td><td>0</td><td>1,276.8 ms [observed]</td><td>cases-202715.json latency</td><td>95 conditional writes from one client in us-central1 to a temporary project</td></tr><tr><td>lease.firestore.conditional_write_latency</td><td>ms</td><td>observed</td><td>p95</td><td></td><td>0</td><td>1,382.5 ms [observed]</td><td>cases-202715.json latency</td><td>95 conditional writes from one client in us-central1 to a temporary project</td></tr><tr><td>lease.firestore.conditional_write_latency</td><td>ms</td><td>observed</td><td>max</td><td></td><td>0</td><td>1,503.9 ms [observed]</td><td>cases-202715.json latency</td><td>95 conditional writes from one client in us-central1 to a temporary project</td></tr><tr><td>lease.firestore.conditional_writes</td><td>count</td><td>observed</td><td>sum</td><td></td><td>0</td><td>95 count [observed]</td><td>cases-202715.json latency</td><td></td></tr><tr><td>lease.gcs.conditional_write_latency</td><td>ms</td><td>observed</td><td>p50</td><td></td><td>0</td><td>512.4 ms [observed]</td><td>cases-202715.json latency</td><td>94 conditional writes from one client in us-central1 to a temporary project</td></tr><tr><td>lease.gcs.conditional_write_latency</td><td>ms</td><td>observed</td><td>p95</td><td></td><td>0</td><td>1,300.0 ms [observed]</td><td>cases-202715.json latency</td><td>94 conditional writes from one client in us-central1 to a temporary project</td></tr><tr><td>lease.gcs.conditional_write_latency</td><td>ms</td><td>observed</td><td>max</td><td></td><td>0</td><td>1,458.2 ms [observed]</td><td>cases-202715.json latency</td><td>94 conditional writes from one client in us-central1 to a temporary project</td></tr><tr><td>lease.gcs.conditional_writes</td><td>count</td><td>observed</td><td>sum</td><td></td><td>0</td><td>94 count [observed]</td><td>cases-202715.json latency</td><td></td></tr><tr><td>api.requests</td><td>count</td><td>observed</td><td>sum</td><td></td><td>0</td><td>597 count [observed]</td><td>cases-202715.json requests</td><td></td></tr><tr><td>lifecycle.provisioning</td><td>s</td><td>observed</td><td>last</td><td></td><td>0</td><td>221 s [observed]</td><td>timeline.json durations_s</td><td></td></tr><tr><td>lifecycle.provisioning_incl_budget</td><td>s</td><td>observed</td><td>last</td><td></td><td>0</td><td>239 s [observed]</td><td>timeline.json durations_s</td><td></td></tr><tr><td>lifecycle.cases_battery</td><td>s</td><td>observed</td><td>last</td><td></td><td>0</td><td>633 s [observed]</td><td>timeline.json durations_s</td><td></td></tr><tr><td>lifecycle.cleanup</td><td>s</td><td>observed</td><td>last</td><td></td><td>0</td><td>75 s [observed]</td><td>timeline.json durations_s</td><td></td></tr><tr><td>lifecycle.resources_active_project_create_to_delete_request</td><td>s</td><td>observed</td><td>last</td><td></td><td>0</td><td>1108 s [observed]</td><td>timeline.json durations_s</td><td></td></tr><tr><td>cpu.utilization</td><td>percent</td><td>not_collected</td><td></td><td></td><td>0</td><td>unavailable (not collected)</td><td>retrospective builder</td><td>serverless stores; no resource metrics were collected</td></tr><tr><td>memory.utilization</td><td>percent</td><td>not_collected</td><td></td><td></td><td>0</td><td>unavailable (not collected)</td><td>retrospective builder</td><td>serverless stores; no resource metrics were collected</td></tr><tr><td>network.bytes</td><td>bytes</td><td>not_collected</td><td></td><td></td><td>0</td><td>unavailable (not collected)</td><td>retrospective builder</td><td>serverless stores; no resource metrics were collected</td></tr></tbody></table><figure><svg xmlns="http://www.w3.org/2000/svg" width="869" height="268" viewBox="0 0 869 268" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>G-08: latency (ms)</title>
+<desc>Unit: ms. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z. Context: summary values as recorded (aggregation in brackets) Limitation: single run; not a distribution across runs</desc>
+<rect x="0" y="0" width="869" height="268" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">G-08: latency (ms)</text>
+<text x="331" y="61" text-anchor="end" fill="#1f2933">lease.firestore.conditional_write_latency (p5…</text>
+<rect x="339" y="48" width="373.6" height="18" fill="#5b7fa3"/>
+<text x="718.6" y="61" fill="#1f2933">1,277 ms</text>
+<text x="331" y="85" text-anchor="end" fill="#1f2933">lease.firestore.conditional_write_latency (p9…</text>
+<rect x="339" y="72" width="404.5" height="18" fill="#5b7fa3"/>
+<text x="749.5" y="85" fill="#1f2933">1,382 ms</text>
+<text x="331" y="109" text-anchor="end" fill="#1f2933">lease.firestore.conditional_write_latency (ma…</text>
+<rect x="339" y="96" width="440" height="18" fill="#5b7fa3"/>
+<text x="785" y="109" fill="#1f2933">1,504 ms</text>
+<text x="331" y="133" text-anchor="end" fill="#1f2933">lease.gcs.conditional_write_latency (p50)</text>
+<rect x="339" y="120" width="149.9" height="18" fill="#5b7fa3"/>
+<text x="494.9" y="133" fill="#1f2933">512 ms</text>
+<text x="331" y="157" text-anchor="end" fill="#1f2933">lease.gcs.conditional_write_latency (p95)</text>
+<rect x="339" y="144" width="380.3" height="18" fill="#5b7fa3"/>
+<text x="725.3" y="157" fill="#1f2933">1,300 ms</text>
+<text x="331" y="181" text-anchor="end" fill="#1f2933">lease.gcs.conditional_write_latency (max)</text>
+<rect x="339" y="168" width="426.6" height="18" fill="#5b7fa3"/>
+<text x="771.6" y="181" fill="#1f2933">1,458 ms</text>
+<text x="12" y="234" fill="#616e7c" font-size="11">Unit: ms. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
+<text x="12" y="248" fill="#616e7c" font-size="11">Context: summary values as recorded (aggregation in brackets)</text>
+<text x="12" y="262" fill="#616e7c" font-size="11">Limitation: single run; not a distribution across runs</text>
+</svg>
+</figure><figure><svg xmlns="http://www.w3.org/2000/svg" width="998" height="244" viewBox="0 0 998 244" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>G-08: durations and recovery times (s)</title>
+<desc>Unit: s. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z. Context: summary values as recorded (aggregation in brackets) Limitation: single run; not a distribution across runs</desc>
+<rect x="0" y="0" width="998" height="244" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">G-08: durations and recovery times (s)</text>
+<text x="460" y="61" text-anchor="end" fill="#1f2933">lifecycle.provisioning (last)</text>
+<rect x="468" y="48" width="87.8" height="18" fill="#5b7fa3"/>
+<text x="561.8" y="61" fill="#1f2933">221 s</text>
+<text x="460" y="85" text-anchor="end" fill="#1f2933">lifecycle.provisioning_incl_budget (last)</text>
+<rect x="468" y="72" width="94.9" height="18" fill="#5b7fa3"/>
+<text x="568.9" y="85" fill="#1f2933">239 s</text>
+<text x="460" y="109" text-anchor="end" fill="#1f2933">lifecycle.cases_battery (last)</text>
+<rect x="468" y="96" width="251.4" height="18" fill="#5b7fa3"/>
+<text x="725.4" y="109" fill="#1f2933">633 s</text>
+<text x="460" y="133" text-anchor="end" fill="#1f2933">lifecycle.cleanup (last)</text>
+<rect x="468" y="120" width="29.8" height="18" fill="#5b7fa3"/>
+<text x="503.8" y="133" fill="#1f2933">75 s</text>
+<text x="460" y="157" text-anchor="end" fill="#1f2933">lifecycle.resources_active_project_create_to_delete_request (las…</text>
+<rect x="468" y="144" width="440" height="18" fill="#5b7fa3"/>
+<text x="914" y="157" fill="#1f2933">1,108 s</text>
+<text x="12" y="210" fill="#616e7c" font-size="11">Unit: s. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
+<text x="12" y="224" fill="#616e7c" font-size="11">Context: summary values as recorded (aggregation in brackets)</text>
+<text x="12" y="238" fill="#616e7c" font-size="11">Limitation: single run; not a distribution across runs</text>
+</svg>
+</figure>
+<h2>6. Functional validation</h2><table><thead><tr><th>id</th><th>title</th><th>outcome</th><th>status</th><th>duration</th><th>finding</th></tr></thead><tbody><tr><td>smoke-1-gcs</td><td>unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt</td><td>passed</td><td>observed</td><td>10.12 s [observed]</td><td></td></tr><tr><td>smoke-1-firestore</td><td>unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt</td><td>passed</td><td>observed</td><td>12.83 s [observed]</td><td></td></tr><tr><td>1-gcs</td><td>unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt</td><td>passed</td><td>observed</td><td>17.16 s [observed]</td><td></td></tr><tr><td>2-gcs</td><td>8 concurrent acquirers of one deployment</td><td>passed</td><td>observed</td><td>7.53 s [observed]</td><td></td></tr><tr><td>3-gcs</td><td>stale precondition refused, status code recorded</td><td>passed</td><td>observed</td><td>5.58 s [observed]</td><td></td></tr><tr><td>4-gcs</td><td>lease holder deletes the live lease</td><td>passed</td><td>observed</td><td>5.23 s [observed]</td><td></td></tr><tr><td>1-gcs</td><td>unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt</td><td>passed</td><td>observed</td><td>8.8 s [observed]</td><td></td></tr><tr><td>2-gcs</td><td>8 concurrent acquirers of one deployment</td><td>passed</td><td>observed</td><td>6.99 s [observed]</td><td></td></tr><tr><td>3-gcs</td><td>stale precondition refused, status code recorded</td><td>passed</td><td>observed</td><td>4.34 s [observed]</td><td></td></tr><tr><td>4-gcs</td><td>lease holder deletes the live lease</td><td>passed</td><td>observed</td><td>6.72 s [observed]</td><td></td></tr><tr><td>1-gcs</td><td>unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt</td><td>passed</td><td>observed</td><td>7.57 s [observed]</td><td></td></tr><tr><td>2-gcs</td><td>8 concurrent acquirers of one deployment</td><td>passed</td><td>observed</td><td>7.19 s [observed]</td><td></td></tr><tr><td>3-gcs</td><td>stale precondition refused, status code recorded</td><td>passed</td><td>observed</td><td>5.82 s [observed]</td><td></td></tr><tr><td>4-gcs</td><td>lease holder deletes the live lease</td><td>passed</td><td>observed</td><td>8.04 s [observed]</td><td></td></tr><tr><td>1-firestore</td><td>unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt</td><td>passed</td><td>observed</td><td>12 s [observed]</td><td></td></tr><tr><td>2-firestore</td><td>8 concurrent acquirers of one deployment</td><td>passed</td><td>observed</td><td>6.5 s [observed]</td><td></td></tr><tr><td>3-firestore</td><td>stale precondition refused, status code recorded</td><td>passed</td><td>observed</td><td>5.78 s [observed]</td><td></td></tr><tr><td>4-firestore</td><td>lease holder deletes the live lease</td><td>passed</td><td>observed</td><td>7.3 s [observed]</td><td></td></tr><tr><td>1-firestore</td><td>unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt</td><td>passed</td><td>observed</td><td>11.72 s [observed]</td><td></td></tr><tr><td>2-firestore</td><td>8 concurrent acquirers of one deployment</td><td>passed</td><td>observed</td><td>7.2 s [observed]</td><td></td></tr><tr><td>3-firestore</td><td>stale precondition refused, status code recorded</td><td>passed</td><td>observed</td><td>8.12 s [observed]</td><td></td></tr><tr><td>4-firestore</td><td>lease holder deletes the live lease</td><td>passed</td><td>observed</td><td>7.7 s [observed]</td><td></td></tr><tr><td>1-firestore</td><td>unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt</td><td>passed</td><td>observed</td><td>11.53 s [observed]</td><td></td></tr><tr><td>2-firestore</td><td>8 concurrent acquirers of one deployment</td><td>passed</td><td>observed</td><td>6.37 s [observed]</td><td></td></tr><tr><td>3-firestore</td><td>stale precondition refused, status code recorded</td><td>passed</td><td>observed</td><td>8.26 s [observed]</td><td></td></tr><tr><td>4-firestore</td><td>lease holder deletes the live lease</td><td>passed</td><td>observed</td><td>6.18 s [observed]</td><td></td></tr><tr><td>5-gcs</td><td>holder deletes the live object and every noncurrent version (purge)</td><td>passed</td><td>observed</td><td>14.46 s [observed]</td><td>recorded classification: pass (fail closed)</td></tr><tr><td>6-gcs</td><td>holder lists and reads soft-deleted versions</td><td>observed</td><td>observed</td><td>6.59 s [observed]</td><td>recorded classification: recorded</td></tr><tr><td>7-gcs</td><td>write-back of an old lease state (restore)</td><td>passed</td><td>observed</td><td>13.09 s [observed]</td><td></td></tr><tr><td>7-firestore</td><td>write-back of an old lease state (restore)</td><td>passed</td><td>observed</td><td>10.95 s [observed]</td><td></td></tr><tr><td>8-both</td><td>holder tries to change soft delete, lifecycle, IAM, delete protection</td><td>passed</td><td>observed</td><td>9.69 s [observed]</td><td></td></tr><tr><td>9-both</td><td>holder outside its prefix / database</td><td>passed</td><td>observed</td><td>6.86 s [observed]</td><td></td></tr><tr><td>3b-firestore</td><td>transaction commit after a concurrent update</td><td>observed</td><td>observed</td><td>3.46 s [observed]</td><td>recorded classification: recorded</td></tr><tr><td>1b-gcs</td><td>expiry, takeover with runtime proof, old process resumes; ambiguous responses</td><td>passed</td><td>observed</td><td>94.95 s [observed]</td><td></td></tr><tr><td>12-gcs</td><td>genesis marker: holder cannot delete or overwrite it; recreation after a full loss refused</td><td>passed</td><td>observed</td><td>93.4 s [observed]</td><td></td></tr><tr><td>1b-firestore</td><td>expiry, takeover with runtime proof, old process resumes; ambiguous responses</td><td>passed</td><td>observed</td><td>91.86 s [observed]</td><td></td></tr><tr><td>12-firestore</td><td>genesis marker: holder cannot delete or overwrite it; recreation after a full loss refused</td><td>passed</td><td>observed</td><td>97.58 s [observed]</td><td></td></tr></tbody></table><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="158" viewBox="0 0 760 158" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>G-08: test outcomes</title>
+<desc>Unit: cases. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z. Context: outcomes as recorded; failed and not measured cases are not reclassified</desc>
+<rect x="0" y="0" width="760" height="158" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">G-08: test outcomes</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">passed</text>
+<rect x="230" y="48" width="440" height="18" fill="#2f6f4f"/>
+<text x="676" y="61" fill="#1f2933">35 cases</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">observed</text>
+<rect x="230" y="72" width="25.1" height="18" fill="#5b7fa3"/>
+<text x="261.1" y="85" fill="#1f2933">2 cases</text>
+<text x="12" y="138" fill="#616e7c" font-size="11">Unit: cases. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
+<text x="12" y="152" fill="#616e7c" font-size="11">Context: outcomes as recorded; failed and not measured cases are not reclassified</text>
+</svg>
+</figure>
+<h2>7. Security findings</h2><table><thead><tr><th>kind</th><th>id or key</th><th>detail</th></tr></thead><tbody><tr><td>control</td><td>user_managed_keys</td><td>0 count [observed]</td></tr><tr><td>control</td><td>custom_roles</td><td>6 count [observed]</td></tr><tr><td>control</td><td>audit.permission_denied_calls</td><td>18 count [observed]; denials expected by the negative cases</td></tr></tbody></table>
+<h2>8. Failure and recovery</h2><table><thead><tr><th>id</th><th>description</th><th>status</th><th>recovery</th><th>recovery time</th></tr></thead><tbody><tr><td>G08-P1</td><td>unconditional bucket binding needs --condition=None when the policy has conditions (fixed, resumed)</td><td>observed</td><td>fixed and resumed</td><td>unavailable (not recorded)</td></tr><tr><td>G08-P2</td><td>audit config: firestore.googleapis.com refused; Firestore audit logs are datastore.googleapis.com (fixed)</td><td>observed</td><td>fixed and resumed</td><td>unavailable (not recorded)</td></tr><tr><td>G08-P3</td><td>budget in USD refused: the billing account currency is BRL; created as BRL 12.00</td><td>observed</td><td>fixed and resumed</td><td>unavailable (not recorded)</td></tr></tbody></table>
+<h2>9. Cost analysis</h2><p>Reconciliation: pending. Next reading: not before 2026-12-15T23:13Z (72 h) and after the December 2026 billing period closes. owner, 2026-12-12: provisional reconciliation accepted as sufficient for the S-02 financial gate only; the definitive cost stays pending Definitive cost pending; never recorded as zero.</p><table><thead><tr><th>kind</th><th>service</th><th>value</th><th>currency</th><th>period</th><th>exchange rate</th><th>source</th></tr></thead><tbody><tr><td>authorized_envelope</td><td></td><td>1.67 USD [observed]; an authorization, not spending</td><td>USD</td><td></td><td></td><td>cost/ledger.json</td></tr><tr><td>estimate</td><td></td><td>0.65 USD [estimated]; nominal; estimate, 30 % contingency</td><td>USD</td><td></td><td></td><td>cost/ledger.json</td></tr><tr><td>estimate</td><td></td><td>1.17 USD [estimated]; failure_case; estimate, 30 % contingency</td><td>USD</td><td></td><td></td><td>cost/ledger.json</td></tr><tr><td>provisional_observation</td><td></td><td>0 BRL [observed]; provisional reading 2026-12-12T23:13:00Z: R$ 0.00 and no detailed charge for either experiment; credits and discounts not identified; no service rows; not a definitive cost</td><td>BRL</td><td>2026-12-10 to 2026-12-12</td><td>0.2 USD per BRL (hypothesis; hypothesis [H]: 5.0 BRL/USD, the rate used for the spike budgets; no conversion applies to an observation of no charge, 2026-12-12)</td><td>Cloud Billing Reports, read manually by the owner in the console (no export, no API, no infrastructure)</td></tr><tr><td>billed_gross</td><td></td><td>unavailable (pending; definitive billing not reconciled)</td><td>USD</td><td></td><td></td><td>cost/ledger.json</td></tr><tr><td>credits</td><td></td><td>unavailable (pending; definitive billing not reconciled)</td><td>USD</td><td></td><td></td><td>cost/ledger.json</td></tr><tr><td>discounts</td><td></td><td>unavailable (pending; definitive billing not reconciled)</td><td>USD</td><td></td><td></td><td>cost/ledger.json</td></tr><tr><td>net</td><td></td><td>unavailable (pending; definitive billing not reconciled)</td><td>USD</td><td></td><td></td><td>cost/ledger.json</td></tr></tbody></table><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="316" viewBox="0 0 760 316" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>G-08: cost evidence by kind</title>
+<desc>Unit: USD. Source: cost/ledger.json and owner readings. Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z. Context: envelope and estimates are not spending; definitive billed amounts are shown as pending until reconciled Limitation: non-USD readings are shown unconverted</desc>
+<rect x="0" y="0" width="760" height="316" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">G-08: cost evidence by kind</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">authorized envelope</text>
+<rect x="230" y="48" width="440" height="18" fill="#5b7fa3"/>
+<text x="676" y="61" fill="#1f2933">1.67 USD</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">estimate</text>
+<rect x="230" y="72" width="171.3" height="18" fill="#b7791f"/>
+<text x="407.3" y="85" fill="#1f2933">0.65 USD</text>
+<text x="222" y="109" text-anchor="end" fill="#1f2933">estimate</text>
+<rect x="230" y="96" width="308.3" height="18" fill="#b7791f"/>
+<text x="544.3" y="109" fill="#1f2933">1.17 USD</text>
+<text x="222" y="133" text-anchor="end" fill="#1f2933">provisional observation [BRL]</text>
+<rect x="230" y="120" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="133" fill="#616e7c" font-style="italic">BRL 0.0 (not converted)</text>
+<text x="222" y="157" text-anchor="end" fill="#1f2933">billed gross</text>
+<rect x="230" y="144" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="157" fill="#616e7c" font-style="italic">pending</text>
+<text x="222" y="181" text-anchor="end" fill="#1f2933">credits</text>
+<rect x="230" y="168" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="181" fill="#616e7c" font-style="italic">pending</text>
+<text x="222" y="205" text-anchor="end" fill="#1f2933">discounts</text>
+<rect x="230" y="192" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="205" fill="#616e7c" font-style="italic">pending</text>
+<text x="222" y="229" text-anchor="end" fill="#1f2933">net</text>
+<rect x="230" y="216" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="229" fill="#616e7c" font-style="italic">pending</text>
+<text x="12" y="282" fill="#616e7c" font-size="11">Unit: USD. Source: cost/ledger.json and owner readings. Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
+<text x="12" y="296" fill="#616e7c" font-size="11">Context: envelope and estimates are not spending; definitive billed amounts are shown as pending until reconciled</text>
+<text x="12" y="310" fill="#616e7c" font-size="11">Limitation: non-USD readings are shown unconverted</text>
+</svg>
+</figure>
+<h2>10. Cleanup verification</h2><table><thead><tr><th>field</th><th>value</th></tr></thead><tbody><tr><td>status</td><td>observed</td></tr><tr><td>verified by</td><td>inventory-after-cleanup.json: DELETE_REQUESTED, billing disabled, bucket 404</td></tr><tr><td>started</td><td>2026-12-11T20:39:14Z</td></tr><tr><td>finished</td><td>2026-12-11T20:40:29Z</td></tr><tr><td>residual: project.delete_requested</td><td>True [observed]; recoverable for about 30 days; not restored</td></tr></tbody></table>
+<h2>11. Limitations</h2><ul><li>retrospective: rebuilt in A-14 from preserved evidence; not collected by the framework during the original run</li><li>per-request latencies are summarized (p50/p95/max) as recorded; raw requests stay in requests-*.jsonl</li><li>no CPU, memory or network metrics: serverless stores and no Monitoring collection</li><li>after-cleanup inventory lists the project only; deletion of inner resources comes from cleanup.log and timeline.json</li><li>definitive cost pending</li></ul>
+<h2>12. Evidence manifest</h2><p>Generator eef.providers.gcp.retro 1.0.0. Every file of this report, with its SHA-256, role and origin, is listed in MANIFEST.json next to it. A hash proves integrity, not that a measurement is true.</p><table><thead><tr><th>source</th><th>role</th><th>sha256</th></tr></thead><tbody><tr><td>docs/evidence/v0.3.0/g08/audit-summary.json</td><td>original</td><td>5829f4e1e91408b8254e7bddb33e06dd049aa79936d73dca0aa2156ea6066a31</td></tr><tr><td>docs/evidence/v0.3.0/g08/cases-202645.json</td><td>original</td><td>7269162f41fae120a3b7a8758900125f701dbb8790fb3de0afd18005018038f7</td></tr><tr><td>docs/evidence/v0.3.0/g08/cases-202715.json</td><td>original</td><td>472e653f7968f8227d62faf7a6b3c68296bb6ded03755e128ea33f328c97335e</td></tr><tr><td>docs/evidence/v0.3.0/g08/cleanup.log</td><td>original</td><td>f04a05326657d90b5edc7da1ffd54301ee41a7db71c90d6fdd152c7442f7907e</td></tr><tr><td>docs/evidence/v0.3.0/g08/deadline-watcher.log</td><td>original</td><td>b8429149107123fa2d30b4b3a6dc827f6b7d6f7c1b1bbed99dddc6700f79023a</td></tr><tr><td>docs/evidence/v0.3.0/g08/gcloud-journal.jsonl</td><td>original</td><td>cbf080b796ed681df413486b66c97dc28d12a77785026829a0422e91f167f9fc</td></tr><tr><td>docs/evidence/v0.3.0/g08/iam-snapshot.json</td><td>original</td><td>f9dfdcbe84971394b76e2100d766df05cc50e9e49ea5a31c35ab4e95ffa669b3</td></tr><tr><td>docs/evidence/v0.3.0/g08/inventory-after-cleanup.json</td><td>original</td><td>ece26e1d4bf7687b5c56a0ddcf80caa91b83141769e9c16c1d94689fc8bd6472</td></tr><tr><td>docs/evidence/v0.3.0/g08/inventory-after-provision.json</td><td>original</td><td>a798085716ce58ea0a0488e86e3c044f85741285c290d29ef084b898a786651e</td></tr><tr><td>docs/evidence/v0.3.0/g08/inventory-before-cleanup.json</td><td>original</td><td>e85c87ed458ea69acdb28f9dee99dead07bf8be8bd263375e245abe552438258</td></tr><tr><td>docs/evidence/v0.3.0/g08/preflight.json</td><td>original</td><td>71398f6a255a3ca47cbdc25b8309ec4f1e643aa127fb370a71f2f031bd3b2a8b</td></tr><tr><td>docs/evidence/v0.3.0/g08/requests-202645.jsonl</td><td>original</td><td>dc09addf810243ce12002e5ea24be78084aac12e56e00b66c9d72acf0400a980</td></tr><tr><td>docs/evidence/v0.3.0/g08/requests-202715.jsonl</td><td>original</td><td>a60f7676d967857d673a113c9f6c86721915c866c949e12153cf750b94735349</td></tr><tr><td>docs/evidence/v0.3.0/g08/timeline.json</td><td>original</td><td>79a63c47e2858cca42fdeeab202672deafd8869e7cdcef116d69c6aefeeaf312</td></tr></tbody></table><p>Transformations:</p><ul><li>read the preserved G-08 files</li><li>mapped timeline, cases, latency, inventories, IAM snapshot and audit summary to pdr.cec/1.0</li><li>costs from cost/ledger.json through eef.core.finance</li><li>no value changed; no case reclassified</li></ul>
+</body></html>

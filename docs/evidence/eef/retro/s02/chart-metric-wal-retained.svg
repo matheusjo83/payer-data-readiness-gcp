@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02: wal.retained</title>
+<desc>Unit: bytes. Source: cases.json C10 (pg_replication_slots). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z. Context: one unconsumed logical slot under the case's bounded write loop on db-custom-1-3840, 10 GiB SSD; wal_status reserved throughout</desc>
+<rect x="0" y="0" width="760" height="430" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02: wal.retained</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec"/>
+<line x1="80" y1="48" x2="80" y2="348" stroke="#d9e2ec"/>
+<text x="74" y="352" text-anchor="end" fill="#616e7c" font-size="10">0</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="277" text-anchor="end" fill="#616e7c" font-size="10">182,103,770</text>
+<line x1="80" y1="273" x2="730" y2="273" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="202" text-anchor="end" fill="#616e7c" font-size="10">364,207,540</text>
+<line x1="80" y1="198" x2="730" y2="198" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="127" text-anchor="end" fill="#616e7c" font-size="10">546,311,310</text>
+<line x1="80" y1="123" x2="730" y2="123" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="52" text-anchor="end" fill="#616e7c" font-size="10">728,415,080</text>
+<line x1="80" y1="48" x2="730" y2="48" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="80" y="364" text-anchor="middle" fill="#616e7c" font-size="10">7</text>
+<text x="242.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">156</text>
+<text x="405" y="364" text-anchor="middle" fill="#616e7c" font-size="10">304</text>
+<text x="567.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">453</text>
+<text x="730" y="364" text-anchor="middle" fill="#616e7c" font-size="10">602</text>
+<text x="405" y="380" text-anchor="middle" fill="#616e7c">time (s)</text>
+<text x="14" y="40" fill="#616e7c">bytes</text>
+<path d="M80,346.3 L109.5,332.4 L142.3,316.8 L172.9,302.9 L207.8,287.3 L240.6,271.7 L271.2,257.7 L303.9,242.1 L337.8,226.5 L371.7,212.7 L402.3,198.8 L436.1,183.2 L470,167.6 L502.8,152 L535.5,136.4 L565,122.5 L600,106.9 L631.7,93.1 L663.4,77.5 L697.2,63.6 L730,48" fill="none" stroke="#2f6f4f" stroke-width="2"/>
+<circle cx="80" cy="346.3" r="2.5" fill="#2f6f4f"/>
+<circle cx="109.5" cy="332.4" r="2.5" fill="#2f6f4f"/>
+<circle cx="142.3" cy="316.8" r="2.5" fill="#2f6f4f"/>
+<circle cx="172.9" cy="302.9" r="2.5" fill="#2f6f4f"/>
+<circle cx="207.8" cy="287.3" r="2.5" fill="#2f6f4f"/>
+<circle cx="240.6" cy="271.7" r="2.5" fill="#2f6f4f"/>
+<circle cx="271.2" cy="257.7" r="2.5" fill="#2f6f4f"/>
+<circle cx="303.9" cy="242.1" r="2.5" fill="#2f6f4f"/>
+<circle cx="337.8" cy="226.5" r="2.5" fill="#2f6f4f"/>
+<circle cx="371.7" cy="212.7" r="2.5" fill="#2f6f4f"/>
+<circle cx="402.3" cy="198.8" r="2.5" fill="#2f6f4f"/>
+<circle cx="436.1" cy="183.2" r="2.5" fill="#2f6f4f"/>
+<circle cx="470" cy="167.6" r="2.5" fill="#2f6f4f"/>
+<circle cx="502.8" cy="152" r="2.5" fill="#2f6f4f"/>
+<circle cx="535.5" cy="136.4" r="2.5" fill="#2f6f4f"/>
+<circle cx="565" cy="122.5" r="2.5" fill="#2f6f4f"/>
+<circle cx="600" cy="106.9" r="2.5" fill="#2f6f4f"/>
+<circle cx="631.7" cy="93.1" r="2.5" fill="#2f6f4f"/>
+<circle cx="663.4" cy="77.5" r="2.5" fill="#2f6f4f"/>
+<circle cx="697.2" cy="63.6" r="2.5" fill="#2f6f4f"/>
+<circle cx="730" cy="48" r="2.5" fill="#2f6f4f"/>
+<text x="12" y="410" fill="#616e7c" font-size="11">Unit: bytes. Source: cases.json C10 (pg_replication_slots). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z.</text>
+<text x="12" y="424" fill="#616e7c" font-size="11">Context: one unconsumed logical slot under the case's bounded write loop on db-custom-1-3840, 10 GiB SSD; wal_status reserved throughout</text>
+</svg>

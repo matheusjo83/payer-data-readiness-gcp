@@ -1,0 +1,18 @@
+name,unit,status,aggregation,interval_s,samples,summary,source,context
+lease.firestore.conditional_write_latency,ms,observed,p50,,0,"1,276.8 ms [observed]",cases-202715.json latency,95 conditional writes from one client in us-central1 to a temporary project
+lease.firestore.conditional_write_latency,ms,observed,p95,,0,"1,382.5 ms [observed]",cases-202715.json latency,95 conditional writes from one client in us-central1 to a temporary project
+lease.firestore.conditional_write_latency,ms,observed,max,,0,"1,503.9 ms [observed]",cases-202715.json latency,95 conditional writes from one client in us-central1 to a temporary project
+lease.firestore.conditional_writes,count,observed,sum,,0,95 count [observed],cases-202715.json latency,
+lease.gcs.conditional_write_latency,ms,observed,p50,,0,512.4 ms [observed],cases-202715.json latency,94 conditional writes from one client in us-central1 to a temporary project
+lease.gcs.conditional_write_latency,ms,observed,p95,,0,"1,300.0 ms [observed]",cases-202715.json latency,94 conditional writes from one client in us-central1 to a temporary project
+lease.gcs.conditional_write_latency,ms,observed,max,,0,"1,458.2 ms [observed]",cases-202715.json latency,94 conditional writes from one client in us-central1 to a temporary project
+lease.gcs.conditional_writes,count,observed,sum,,0,94 count [observed],cases-202715.json latency,
+api.requests,count,observed,sum,,0,597 count [observed],cases-202715.json requests,
+lifecycle.provisioning,s,observed,last,,0,221 s [observed],timeline.json durations_s,
+lifecycle.provisioning_incl_budget,s,observed,last,,0,239 s [observed],timeline.json durations_s,
+lifecycle.cases_battery,s,observed,last,,0,633 s [observed],timeline.json durations_s,
+lifecycle.cleanup,s,observed,last,,0,75 s [observed],timeline.json durations_s,
+lifecycle.resources_active_project_create_to_delete_request,s,observed,last,,0,1108 s [observed],timeline.json durations_s,
+cpu.utilization,percent,not_collected,,,0,unavailable (not collected),retrospective builder,serverless stores; no resource metrics were collected
+memory.utilization,percent,not_collected,,,0,unavailable (not collected),retrospective builder,serverless stores; no resource metrics were collected
+network.bytes,bytes,not_collected,,,0,unavailable (not collected),retrospective builder,serverless stores; no resource metrics were collected

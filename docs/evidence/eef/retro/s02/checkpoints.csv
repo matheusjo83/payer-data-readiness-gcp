@@ -1,0 +1,14 @@
+checkpoint,status,started,ended,duration,source,errors,limitations
+preflight,observed,2026-12-12T23:19:10Z,2026-12-12T23:19:10Z,0 s [observed],preflight.json,,13/13 checks ok
+provisioning,observed,2026-12-12T23:19:23Z,2026-12-12T23:27:11Z,468 s [observed],timeline.json,,"budget creation failed once (USER_PROJECT_DENIED, propagation) and succeeded on retry (doc 33 §8.7)"
+post_provision_inventory,observed,2026-12-12T23:27:28Z,2026-12-12T23:27:28Z,0 s [observed],inventory-provisioned.json,,
+effective_configuration,observed,2026-12-12T23:27:28Z,2026-12-12T23:27:28Z,0 s [observed],"instance-settings.json, instance-describe-before-cleanup.json",,settings read once; no change history
+execution_sampling,partial,,,unavailable (not recorded),cases.json C10 samples,,"only the C10 retained-WAL samples exist; no CPU, memory, storage, I/O or network metrics (Monitoring API not enabled)"
+functional_tests,partial,2026-12-12T23:30:08Z,2026-12-12T23:50:55Z,"1,247.0 s [observed]",cases.json,,C03 failed; C12 revocation time and C13 not measured; not repeated (a new provisioning is an owner decision)
+failure_recovery_tests,observed,2026-12-12T23:30:25Z,2026-12-12T23:50:48Z,"1,223.0 s [observed]","cases.json C07, C09, C11",,
+evidence_export_before_cleanup,partial,,,unavailable (not recorded),"instance-describe-before-cleanup.json, cases.json",,instance description and cases kept; audit events not collected (Logging API not enabled)
+cleanup,observed,2026-12-12T23:51:16Z,2026-12-12T23:53:16Z,120 s [observed],"timeline.json, cleanup.log, cleanup-intents.jsonl",,backup listing after instance deletion returned 403 (rc 1); no backups were configured
+post_cleanup_audit,observed,2026-12-12T23:54:11Z,2026-12-12T23:54:11Z,0 s [observed],"inventory-after-cleanup.json, budget-confirmation.json",,project DELETE_REQUESTED (not final deletion); budget absence confirmed manually by the owner
+financial_reconciliation,pending,,,unavailable (not recorded),cost/ledger.json,,billing for S-02 not yet read
+lease_acquisition,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the S-02 evidence
+execution_start,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the S-02 evidence

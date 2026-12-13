@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-01: token.http_status_vs_expiry</title>
+<desc>Unit: count. Source: cases-215820-supplement.json expiry_probes. Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z. Context: 1 = request accepted (HTTP 200), 0 = refused; t is seconds relative to the token's exp (tokeninfo)</desc>
+<rect x="0" y="0" width="760" height="430" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-01: token.http_status_vs_expiry</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec"/>
+<line x1="80" y1="48" x2="80" y2="348" stroke="#d9e2ec"/>
+<text x="74" y="352" text-anchor="end" fill="#616e7c" font-size="10">0</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="277" text-anchor="end" fill="#616e7c" font-size="10">0.25</text>
+<line x1="80" y1="273" x2="730" y2="273" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="202" text-anchor="end" fill="#616e7c" font-size="10">0.5</text>
+<line x1="80" y1="198" x2="730" y2="198" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="127" text-anchor="end" fill="#616e7c" font-size="10">0.75</text>
+<line x1="80" y1="123" x2="730" y2="123" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="52" text-anchor="end" fill="#616e7c" font-size="10">1</text>
+<line x1="80" y1="48" x2="730" y2="48" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="80" y="364" text-anchor="middle" fill="#616e7c" font-size="10">-299</text>
+<text x="242.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">-215</text>
+<text x="405" y="364" text-anchor="middle" fill="#616e7c" font-size="10">-131</text>
+<text x="567.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">-46.88</text>
+<text x="730" y="364" text-anchor="middle" fill="#616e7c" font-size="10">37.2</text>
+<text x="405" y="380" text-anchor="middle" fill="#616e7c">time (s)</text>
+<text x="14" y="40" fill="#616e7c">count</text>
+<path d="M80,48 L120.6,48 L160,48 L199.4,48 L238.9,48 L278.5,48 L317.7,48 L358.5,48 L399.1,48 L438.3,48 L477.6,48 L517.6,48 L556.8,48 L596.1,48 L635.5,48 L645.9,48 L656.6,48 L666.8,48 L677.2,48 L687.7,48 L697.9,48 L708.2,348 L719.8,348 L730,348" fill="none" stroke="#2f6f4f" stroke-width="2"/>
+<circle cx="80" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="120.6" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="160" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="199.4" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="238.9" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="278.5" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="317.7" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="358.5" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="399.1" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="438.3" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="477.6" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="517.6" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="556.8" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="596.1" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="635.5" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="645.9" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="656.6" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="666.8" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="677.2" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="687.7" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="697.9" cy="48" r="2.5" fill="#2f6f4f"/>
+<circle cx="708.2" cy="348" r="2.5" fill="#2f6f4f"/>
+<circle cx="719.8" cy="348" r="2.5" fill="#2f6f4f"/>
+<circle cx="730" cy="348" r="2.5" fill="#2f6f4f"/>
+<text x="12" y="410" fill="#616e7c" font-size="11">Unit: count. Source: cases-215820-supplement.json expiry_probes. Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z.</text>
+<text x="12" y="424" fill="#616e7c" font-size="11">Context: 1 = request accepted (HTTP 200), 0 = refused; t is seconds relative to the token's exp (tokeninfo)</text>
+</svg>
