@@ -1,0 +1,4 @@
+{"at":"2026-12-12T23:51:18Z","intent":"delete sql instance pdr-s02-pg (checked: only instance, label s02)"}
+{"at":"2026-12-12T23:53:01Z","intent":"delete service account pdr-s02-admin"}
+{"at":"2026-12-12T23:53:03Z","intent":"delete service account pdr-s02-client"}
+{"at":"2026-12-12T23:53:08Z","intent":"delete project (DELETE_REQUESTED is not final deletion)"}

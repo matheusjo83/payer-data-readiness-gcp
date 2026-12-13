@@ -1,0 +1,59 @@
+{
+ "baseline": {
+  "critical": 11,
+  "high": 68,
+  "image": "hapiproject/hapi:v8.12.0-2"
+ },
+ "class": "measured (local, 2026-12-11, A-10 \u00a713); experimental prototype, not built by CI, not deployable",
+ "derived_prototype": {
+  "added": [],
+  "change": "libbrotli1 1.1.0-2+b7 -> 1.1.0-2+deb13u1 (Debian security), files and dpkg status only; base image is distroless (no shell, no apt), hence a multi-stage copy",
+  "critical": 10,
+  "dockerfile": "runtime/images/hapi-derived/Dockerfile",
+  "high": 68,
+  "other_severities": "identical",
+  "pending": [
+   "upstream API checks with the gateways (functional regression)",
+   "failure checks",
+   "performance comparison",
+   "CI build and scan of the derived image",
+   "owner decision"
+  ],
+  "removed": [
+   "CVE-2026-111497 libbrotli1 (KEV)"
+  ],
+  "smoke": {
+   "Patient create": "201",
+   "compressed response": "200 gzip",
+   "metadata": "200 after ~35 s, CapabilityStatement FHIR 4.0.1, HAPI 8.12.0",
+   "native library errors in log": 0
+  }
+ },
+ "opentelemetry_agent": {
+  "evidence": "Config.Entrypoint has no -javaagent; Config.Env has no JAVA_TOOL_OPTIONS (docker image inspect)",
+  "loaded_by_default": false,
+  "path": "/app/opentelemetry-javaagent.jar"
+ },
+ "remaining_criticals_baseline_after_derivation": [
+  "7 tomcat-embed-core/websocket 10.1.59 (fix 10.1.62, inside the HAPI WAR: needs a HAPI release)",
+  "opentelemetry-javaagent 2.24.0 (fix 2.26.1; agent in the image)",
+  "2 spring-webmvc 6.2.19 (no fix in 6.2.x reported)"
+ ],
+ "scanner": {
+  "grype": "v0.122.1 (pinned)",
+  "grype_db_built": "2026-12-11T06:24:32Z",
+  "syft": "v1.57.2 (pinned)"
+ },
+ "upstream_newer": {
+  "conclusion": "not a fix: more Criticals and a major upgrade; no automatic upgrade (A-10 \u00a713)",
+  "critical": 19,
+  "fixed_vs_baseline": [
+   "CVE-2026-111497 libbrotli1 (now 1.1.0-2+deb13u1)",
+   "GHSA-j9f9-w8pj-32f8 spring-webmvc (7.0.10)",
+   "GHSA-pc63-qcmh-9cmg spring-webmvc (7.0.10)"
+  ],
+  "high": 47,
+  "image": "hapiproject/hapi:v9.0.0-1 (only newer tag; major version: HAPI 9, Spring 7, Tomcat 11)",
+  "new_or_remaining": "18 Critical in tomcat-embed-core/websocket 11.0.22; opentelemetry-javaagent 2.24.0 unchanged"
+ }
+}

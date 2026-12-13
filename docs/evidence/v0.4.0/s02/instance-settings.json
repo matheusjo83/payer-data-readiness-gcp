@@ -1,0 +1,40 @@
+{
+  "availabilityType": "ZONAL",
+  "backupConfiguration": {
+    "backupRetentionSettings": {
+      "retainedBackups": 7,
+      "retentionUnit": "COUNT"
+    },
+    "backupTier": "STANDARD",
+    "enabled": false,
+    "kind": "sql#backupConfiguration",
+    "startTime": "00:00",
+    "transactionLogRetentionDays": 7,
+    "transactionalLogStorageState": "TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED"
+  },
+  "connectorEnforcement": "REQUIRED",
+  "dataDiskSizeGb": "10",
+  "dataDiskType": "PD_SSD",
+  "databaseFlags": [
+    {
+      "name": "cloudsql.logical_decoding",
+      "value": "on"
+    }
+  ],
+  "databaseVersion": "POSTGRES_16",
+  "deletionProtectionEnabled": false,
+  "edition": "ENTERPRISE",
+  "ipConfiguration": {
+    "authorizedNetworks": [],
+    "ipv4Enabled": true,
+    "privateNetwork": null,
+    "sslMode": "ENCRYPTED_ONLY"
+  },
+  "storageAutoResize": false,
+  "tier": "db-custom-1-3840",
+  "userLabels": {
+    "pdr-spike": "s02",
+    "purpose": "cloudsql-cdc-spike",
+    "temporary": "true"
+  }
+}

@@ -79,7 +79,7 @@ class Battery:
         self.raw: dict[str, dict] = {}
         self.owner = self.tok.issue("owner")
 
-    def client(self, label: str, uses: list[str], steps: list[dict], settings=None, http_log=True) -> dict:
+    def client(self, label: str, uses: list[str], steps: list[dict], settings=None, http_log=False) -> dict:
         prog = {"uses": uses, "steps": steps, "settings": settings or [],
                 "http_log": str(self.work / f"http-{label}.log") if http_log else None}
         res = S.run_client(prog, self.tok)

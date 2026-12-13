@@ -1,0 +1,6 @@
+{
+  "at": "2026-12-13T00:29Z",
+  "what": "budget pdr-s02-spike absent from Billing > Budgets & alerts",
+  "source": "manual confirmation by the owner in the Cloud console (A-13 \u00a74)",
+  "cleanup_api_result": "billing budgets delete rc 0 (cleanup.log)"
+}

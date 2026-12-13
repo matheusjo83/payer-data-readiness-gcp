@@ -62,6 +62,20 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(len(r["outputs"]["seed.json"]), 64)
         self.assertIn("duration_s", r)
 
+    def test_outputs_do_not_depend_on_the_wall_clock(self):
+        """A file whose mtime reads earlier than the step start (coarse kernel clock) is still an
+        output; an untouched pre-existing file is not."""
+        data = self.tmp / "data"
+        data.mkdir()
+        (data / "old.json").write_text("{}")
+        (data / "rewritten.json").write_text("{}")
+        before = C._stat_snapshot(data)
+        (data / "new.json").write_text('{"a": 1}')
+        os.utime(data / "new.json", (1, 1))  # mtime in 1970
+        (data / "rewritten.json").write_text('{"b": 2}')
+        os.utime(data / "rewritten.json", (1, 1))
+        self.assertEqual(sorted(C._outputs(data, before)), ["new.json", "rewritten.json"])
+
     def test_upstream_failure_is_exit_1_with_the_upstream_code(self):
         self.assertEqual(self.run_step("dbt"), C.FAILED)
         r = self.result("dbt")
@@ -276,6 +290,53 @@ class ShimTest(unittest.TestCase):
     def test_cloud_run_error_is_a_failure_not_success(self):
         be = S.CloudRunBackend({"payer-fhir-gateway": "s"}, "p", "r", lambda *a: (403, {}, b""), lambda: "t")
         self.assertEqual(self.call(["start", "payer-fhir-gateway"], be)[0], 1)
+
+    def test_cloud_run_verify_waits_for_the_operation_and_reads_back(self):
+        """ADR 0014 prototype (proposed): verify=True."""
+        state = {"count": 1, "polls": 0}
+
+        def transport(method, url, headers, body):
+            if method == "PATCH":
+                state["want"] = json.loads(body)["scaling"]["manualInstanceCount"]
+                return 200, {}, json.dumps({"name": "projects/p/locations/r/operations/op1"}).encode()
+            if "/operations/" in url:
+                state["polls"] += 1
+                done = state["polls"] % 2 == 0
+                if done:
+                    state["count"] = state["want"]
+                return 200, {}, json.dumps({"done": done}).encode()
+            return 200, {}, json.dumps({"scaling": {"manualInstanceCount": state["count"]}}).encode()
+
+        be = S.CloudRunBackend({"hapi": "pdr-hapi"}, "p", "r", transport, lambda: "t", verify=True, sleep=lambda s: None)
+        self.assertEqual(self.call(["stop", "hapi"], be)[0], 0)
+        self.assertEqual(state["count"], 0)
+
+    def test_cloud_run_verify_fails_on_mismatch_missing_operation_or_timeout(self):
+        def mismatch(method, url, headers, body):
+            if method == "PATCH":
+                return 200, {}, b'{"name": "op"}'
+            if url.endswith("/op"):
+                return 200, {}, b'{"done": true}'
+            return 200, {}, b'{"scaling": {"manualInstanceCount": 1}}'
+
+        def no_op(method, url, headers, body):
+            return 200, {}, b"{}"
+
+        def never_done(method, url, headers, body):
+            return 200, {}, b'{"name": "op", "done": false}'
+
+        for t in (mismatch, no_op, never_done):
+            with self.subTest(t=t.__name__):
+                be = S.CloudRunBackend({"hapi": "pdr-hapi"}, "p", "r", t, lambda: "t", verify=True,
+                                       sleep=lambda s: None, timeout_s=9)
+                self.assertEqual(self.call(["stop", "hapi"], be)[0], 1)
+
+    def test_profile_selects_verification_and_unknown_is_refused(self):
+        env = {"PDR_SHIM_BACKEND": "cloudrun", "PDR_SHIM_MAP": '{"hapi": "pdr-hapi"}', "PDR_PROJECT": "p", "PDR_REGION": "r"}
+        self.assertFalse(S.backend_from_env(env).run.verify)
+        self.assertTrue(S.backend_from_env(dict(env, PDR_SHIM_PROFILE="s03")).run.verify)
+        with self.assertRaises(S.Refused):
+            S.backend_from_env(dict(env, PDR_SHIM_PROFILE="fast"))
 
     # --- Cloud SQL adapter for failure checks 6-7 (S-03, fifth brief §7), request shapes mocked ---
     class FakeSql:

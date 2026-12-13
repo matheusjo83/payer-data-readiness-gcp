@@ -1,0 +1,3 @@
+#!/bin/sh
+# LOCAL HAPI regression only (tools/bench/regression_docker.py).
+exec python3 -I "$(dirname "$0")/../regression_docker.py" "$@"

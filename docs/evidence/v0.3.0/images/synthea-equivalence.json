@@ -5,6 +5,136 @@
   "after": "openjdk-21-jre-headless 21.0.13.1 (generator image)",
   "before": "openjdk-21-jre-headless (Debian trixie, in the pipeline image)"
  },
+ "multiset_check": {
+  "all_equal_3_runs": true,
+  "class": "measured (local, 2026-12-11, A-10 \u00a713)",
+  "duplicate_occurrences_total": 0,
+  "method": "per file: collections.Counter over raw lines (bytes, newline stripped); equality of Counters means equal multisets, multiplicity included",
+  "note": "No record occurs twice in any file, so multiplicity was not exercised by real duplicates; the Counter comparison (and the earlier sorted-list hash) would detect a changed multiplicity.",
+  "per_file": {
+   "AllergyIntolerance.ndjson": {
+    "distinct": 700,
+    "duplicate_occurrences": 0,
+    "records": 700
+   },
+   "CarePlan.ndjson": {
+    "distinct": 1699,
+    "duplicate_occurrences": 0,
+    "records": 1699
+   },
+   "CareTeam.ndjson": {
+    "distinct": 1699,
+    "duplicate_occurrences": 0,
+    "records": 1699
+   },
+   "Claim.ndjson": {
+    "distinct": 53738,
+    "duplicate_occurrences": 0,
+    "records": 53738
+   },
+   "Condition.ndjson": {
+    "distinct": 17694,
+    "duplicate_occurrences": 0,
+    "records": 17694
+   },
+   "Device.ndjson": {
+    "distinct": 685,
+    "duplicate_occurrences": 0,
+    "records": 685
+   },
+   "DiagnosticReport.ndjson": {
+    "distinct": 58018,
+    "duplicate_occurrences": 0,
+    "records": 58018
+   },
+   "DocumentReference.ndjson": {
+    "distinct": 31262,
+    "duplicate_occurrences": 0,
+    "records": 31262
+   },
+   "Encounter.ndjson": {
+    "distinct": 31262,
+    "duplicate_occurrences": 0,
+    "records": 31262
+   },
+   "ExplanationOfBenefit.ndjson": {
+    "distinct": 53738,
+    "duplicate_occurrences": 0,
+    "records": 53738
+   },
+   "ImagingStudy.ndjson": {
+    "distinct": 455,
+    "duplicate_occurrences": 0,
+    "records": 455
+   },
+   "Immunization.ndjson": {
+    "distinct": 8559,
+    "duplicate_occurrences": 0,
+    "records": 8559
+   },
+   "Location.1790553600000.ndjson": {
+    "distinct": 228,
+    "duplicate_occurrences": 0,
+    "records": 228
+   },
+   "Medication.ndjson": {
+    "distinct": 6323,
+    "duplicate_occurrences": 0,
+    "records": 6323
+   },
+   "MedicationAdministration.ndjson": {
+    "distinct": 6323,
+    "duplicate_occurrences": 0,
+    "records": 6323
+   },
+   "MedicationRequest.ndjson": {
+    "distinct": 22476,
+    "duplicate_occurrences": 0,
+    "records": 22476
+   },
+   "Observation.ndjson": {
+    "distinct": 244809,
+    "duplicate_occurrences": 0,
+    "records": 244809
+   },
+   "Organization.1790553600000.ndjson": {
+    "distinct": 227,
+    "duplicate_occurrences": 0,
+    "records": 227
+   },
+   "Patient.ndjson": {
+    "distinct": 556,
+    "duplicate_occurrences": 0,
+    "records": 556
+   },
+   "Practitioner.1790553600000.ndjson": {
+    "distinct": 227,
+    "duplicate_occurrences": 0,
+    "records": 227
+   },
+   "PractitionerRole.1790553600000.ndjson": {
+    "distinct": 227,
+    "duplicate_occurrences": 0,
+    "records": 227
+   },
+   "Procedure.ndjson": {
+    "distinct": 63361,
+    "duplicate_occurrences": 0,
+    "records": 63361
+   },
+   "Provenance.ndjson": {
+    "distinct": 556,
+    "duplicate_occurrences": 0,
+    "records": 556
+   },
+   "SupplyDelivery.ndjson": {
+    "distinct": 4256,
+    "duplicate_occurrences": 0,
+    "records": 4256
+   }
+  },
+  "records_total": 609078
+ },
  "question": "does moving Synthea to the generator image change the generated data?",
  "result": {
   "byte_identical_before_vs_after": false,

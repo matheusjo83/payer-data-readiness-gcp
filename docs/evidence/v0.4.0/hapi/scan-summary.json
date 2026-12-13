@@ -1,0 +1,288 @@
+{
+ "rc1": {
+  "sbom": {
+   "packages": 427,
+   "by_ecosystem": {
+    "maven": 401,
+    "deb": 25,
+    "oci": 1
+   },
+   "licenses_top": {
+    "Apache-2.0": 166,
+    "NOASSERTION": 122,
+    "Apache-2.0 AND BSD-3-Clause": 15,
+    "BSD-3-Clause": 10,
+    "Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ICU AND MIT": 10,
+    "MIT": 9,
+    "LicenseRef-Apache-License--Version-2.0": 8,
+    "LicenseRef-Apache-2.0": 7,
+    "(EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0)": 6,
+    "LicenseRef-MIT-License": 5,
+    "LicenseRef-cbe57001c861adfae59886f1b9d5cb5a1d7872e31d8b7e758878ea749b286425": 4,
+    "LicenseRef--Apache-2.0-": 4
+   },
+   "licenses_noassertion": 122,
+   "licenses_distinct": 54
+  },
+  "scan": {
+   "by_severity": {
+    "Critical": 3,
+    "High": 53,
+    "Medium": 50,
+    "Low": 17,
+    "Negligible": 21,
+    "Unknown": 1
+   },
+   "fixable_by_severity": {
+    "Critical": 0,
+    "High": 32,
+    "Medium": 32,
+    "Low": 12,
+    "Negligible": 0,
+    "Unknown": 1
+   },
+   "critical": [
+    {
+     "id": "GHSA-j9f9-w8pj-32f8",
+     "package": "spring-webmvc",
+     "version": "6.2.19",
+     "type": "java-archive",
+     "fix": []
+    },
+    {
+     "id": "GHSA-pc63-qcmh-9cmg",
+     "package": "spring-webmvc",
+     "version": "6.2.19",
+     "type": "java-archive",
+     "fix": []
+    },
+    {
+     "id": "CVE-2026-133325",
+     "package": "tomcat-embed-core",
+     "version": "10.1.62",
+     "type": "java-archive",
+     "fix": []
+    }
+   ],
+   "grype_db_built": "2026-12-11T06:24:32Z"
+  }
+ },
+ "upstream": {
+  "sbom": {
+   "packages": 428,
+   "by_ecosystem": {
+    "maven": 402,
+    "deb": 25,
+    "oci": 1
+   },
+   "licenses_top": {
+    "Apache-2.0": 166,
+    "NOASSERTION": 123,
+    "Apache-2.0 AND BSD-3-Clause": 15,
+    "BSD-3-Clause": 10,
+    "Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ICU AND MIT": 10,
+    "MIT": 9,
+    "LicenseRef-Apache-License--Version-2.0": 8,
+    "LicenseRef-Apache-2.0": 7,
+    "(EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0)": 6,
+    "LicenseRef-MIT-License": 5,
+    "LicenseRef-cbe57001c861adfae59886f1b9d5cb5a1d7872e31d8b7e758878ea749b286425": 4,
+    "LicenseRef--Apache-2.0-": 4
+   },
+   "licenses_noassertion": 123,
+   "licenses_distinct": 54
+  },
+  "scan": {
+   "by_severity": {
+    "Critical": 11,
+    "High": 68,
+    "Medium": 55,
+    "Low": 18,
+    "Negligible": 21,
+    "Unknown": 1
+   },
+   "fixable_by_severity": {
+    "Critical": 9,
+    "High": 47,
+    "Medium": 37,
+    "Low": 13,
+    "Negligible": 0,
+    "Unknown": 1
+   },
+   "critical": [
+    {
+     "id": "CVE-2026-111497",
+     "package": "libbrotli1",
+     "version": "1.1.0-2+b7",
+     "type": "deb",
+     "fix": [
+      "1.1.0-2+deb13u1"
+     ]
+    },
+    {
+     "id": "GHSA-xw7x-h9fj-p2c7",
+     "package": "opentelemetry-javaagent",
+     "version": "2.24.0",
+     "type": "java-archive",
+     "fix": [
+      "2.26.1"
+     ]
+    },
+    {
+     "id": "GHSA-j9f9-w8pj-32f8",
+     "package": "spring-webmvc",
+     "version": "6.2.19",
+     "type": "java-archive",
+     "fix": []
+    },
+    {
+     "id": "GHSA-pc63-qcmh-9cmg",
+     "package": "spring-webmvc",
+     "version": "6.2.19",
+     "type": "java-archive",
+     "fix": []
+    },
+    {
+     "id": "CVE-2026-101296",
+     "package": "tomcat-embed-core",
+     "version": "10.1.59",
+     "type": "java-archive",
+     "fix": [
+      "9.0.123",
+      "10.1.61",
+      "11.0.27"
+     ]
+    },
+    {
+     "id": "CVE-2026-101356",
+     "package": "tomcat-embed-core",
+     "version": "10.1.59",
+     "type": "java-archive",
+     "fix": [
+      "9.0.123",
+      "10.1.61",
+      "11.0.27"
+     ]
+    },
+    {
+     "id": "CVE-2026-116561",
+     "package": "tomcat-embed-core",
+     "version": "10.1.59",
+     "type": "java-archive",
+     "fix": [
+      "9.0.124",
+      "10.1.62",
+      "11.0.29"
+     ]
+    },
+    {
+     "id": "CVE-2026-118028",
+     "package": "tomcat-embed-core",
+     "version": "10.1.59",
+     "type": "java-archive",
+     "fix": [
+      "9.0.0-M0",
+      "9.0.124",
+      "10.1.62",
+      "11.0.29"
+     ]
+    },
+    {
+     "id": "CVE-2026-86248",
+     "package": "tomcat-embed-core",
+     "version": "10.1.59",
+     "type": "java-archive",
+     "fix": [
+      "9.0.122",
+      "10.1.60",
+      "11.0.26"
+     ]
+    },
+    {
+     "id": "CVE-2026-86350",
+     "package": "tomcat-embed-core",
+     "version": "10.1.59",
+     "type": "java-archive",
+     "fix": [
+      "9.0.122",
+      "10.1.60",
+      "11.0.26"
+     ]
+    },
+    {
+     "id": "CVE-2026-76183",
+     "package": "tomcat-embed-websocket",
+     "version": "10.1.59",
+     "type": "java-archive",
+     "fix": [
+      "9.0.122",
+      "10.1.60",
+      "11.0.26"
+     ]
+    }
+   ],
+   "grype_db_built": "2026-12-11T06:24:32Z"
+  }
+ },
+ "rc2": {
+  "sbom": {
+   "packages": 427,
+   "by_ecosystem": {
+    "maven": 401,
+    "deb": 25,
+    "oci": 1
+   },
+   "licenses_top": {
+    "Apache-2.0": 166,
+    "NOASSERTION": 122,
+    "Apache-2.0 AND BSD-3-Clause": 15,
+    "BSD-3-Clause": 10,
+    "Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ICU AND MIT": 10,
+    "MIT": 9,
+    "LicenseRef-Apache-License--Version-2.0": 8,
+    "LicenseRef-Apache-2.0": 7,
+    "(EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0)": 6,
+    "LicenseRef-MIT-License": 5,
+    "LicenseRef-cbe57001c861adfae59886f1b9d5cb5a1d7872e31d8b7e758878ea749b286425": 4,
+    "LicenseRef--Apache-2.0-": 4
+   },
+   "licenses_noassertion": 122,
+   "licenses_distinct": 54
+  },
+  "scan": {
+   "by_severity": {
+    "Critical": 2,
+    "High": 53,
+    "Medium": 50,
+    "Low": 17,
+    "Negligible": 21,
+    "Unknown": 1
+   },
+   "fixable_by_severity": {
+    "Critical": 0,
+    "High": 32,
+    "Medium": 32,
+    "Low": 12,
+    "Negligible": 0,
+    "Unknown": 1
+   },
+   "critical": [
+    {
+     "id": "GHSA-j9f9-w8pj-32f8",
+     "package": "spring-webmvc",
+     "version": "6.2.19",
+     "type": "java-archive",
+     "fix": []
+    },
+    {
+     "id": "GHSA-pc63-qcmh-9cmg",
+     "package": "spring-webmvc",
+     "version": "6.2.19",
+     "type": "java-archive",
+     "fix": []
+    }
+   ],
+   "grype_db_built": "2026-12-11T06:24:32Z"
+  }
+ }
+}

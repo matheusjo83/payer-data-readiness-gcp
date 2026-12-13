@@ -243,3 +243,132 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - §7 stop-new vs cleanup tests; 4h30 scenarios labelled (doc 06). §8–§11 doc 29: S-02 plan,
   S-03 A vs B (recommendation A), Cloud SQL adapter post-condition, audited claim abandonment.
 - Ledger: S-01 entry pending; authorized exposure 2.17; nothing recorded as zero.
+
+## 2026-12-11 23:04–23:30Z — Claude Code (Opus 5.5), seventh brief (A-10)
+
+- State re-verified (main `8f7a94e`, v0.4.0-offline `3936ceb`, clean tree). Pre-push review: full
+  history scan (all branches, tags, 23 historical `.gz` blobs): only the known spike id in
+  `65b4eaa`; low-severity home path in two early main commits. `v0.4.0-offline` pushed; CI trigger
+  extended to `v*-offline`.
+- Incidents registered (doc 31) without repeating the id or any token fragment. Credential guard
+  (`tools/security/credential_guard.py`) and S-01 client: HTTP log off by default, redacted before
+  disk, output/exception sanitizing, argv/env/temp scans; local-server regression test.
+- §6 token renewal module + 13 tests; §7 multipart cleanup + 8 tests, cleanup integration test,
+  watchdog report-only; bulk-delete probe (simulation) and H1 for the 400.
+- HAPI: v9.0.0-1 rejected (19 Critical); derived image prototype removes the KEV only; OTel agent
+  not loaded. Synthea Counter multiset check (0 duplicates; method preserves multiplicity).
+- ADR 0014 proposed; `CloudRunBackend(verify=True)` prototype. 0.4-01, 0.4-02, 0.4-04 offline.
+  Doc 32 reviews. No GCP call; reconciliation waits for 2026-12-12T22:42Z.
+
+
+## 2026-12-11 23:30Z – 2026-12-12 — Claude Code (Opus 5.5), eighth brief (A-11)
+
+- State re-verified at the start: main `8f7a94e`, `v0.4.0-offline` = origin `f988a63`, clean
+  tree, PR #1 merged, 416 tests.
+- §6 tokens: skew was double-counted (fresh token covered 3 165 s while the refusal started at
+  3 225 s). Fixed: one cumulative budget of 3 225 s. Unknown durations are refused; overruns are
+  recorded. 10 new tests.
+- §7 guard: SQL normalization (case, comments, quoting, alternative settings), encoded and case
+  variants of tokens, failure before the guard. The 12-character limit is documented. 4 new tests.
+- §9 multipart: an explicit completion verdict; the bucket is kept unless complete. Storage
+  estimate is now parts × size × time; the USD 192 figure is the extreme scenario (doc 33 §3).
+- §10 multiset module and 10 tests, including XXY vs XYY. §11: sql.backups and sql.operations
+  adapters; coverage matrix (doc 33 §5).
+- §5 HAPI:
+  - rc1 (Tomcat 10.1.62) introduced CVE-2026-133325;
+  - rc2 (10.1.63, PGP and SHA-512 verified): Critical 11 → 2 (Spring MVC, no fix), no new
+    finding;
+  - Spring features not referenced (bytecode);
+  - OTel agent physically removed;
+  - local full regression, original vs rc2: through the docker-verb guard
+    (`tools/bench/regression_docker.py`), pdrbench only.
+- §4 ADR 0014 accepted as direction; `PDR_SHIM_PROFILE=s03`; S-03 plan (doc 33 §7, not
+  authorized).
+- §3 S-02 tooling offline (`tools/s02/`: spike, cases, deadline, cleanup; 5 tests); Cloud SQL Auth
+  Proxy v2.28.2 pinned by SHA-256. §2 `tools/cost/reconcile.py` (validation, 6 tests);
+  reconciliation not before 2026-12-12T22:42Z.
+- §15 SD-02 unchanged (Checkov 3.4.14 pins asteval 1.0.6). §8 doc 31 A-11 review.
+- No GCP call so far in A-11.
+- Complement A-11 §1, regression [M]:
+  - original 560/560, rc2 559/560. The only difference is the export-restart race (doc 33 §6.5).
+  - 8 fresh preparations: all 175/175.
+  - Restart check: original 6/6, rc2 5/6. Transient Binary copies were seen on both images.
+  - The provider check is not re-runnable on the same state (method finding).
+- Complement §2:
+  - Spring CVE analysis completed: doc 33 §6.4, plus the §6.4.1 exception scope proposal (not
+    approved; policy unchanged).
+  - Negative probes (`tools/images/spring_probe.py`, local only, temporary `pdrbench-hapi-probe`
+    container, removed): 12 requests, no SSE or XSLT response. Errors now count as
+    inconclusive.
+- Full suite: 464 tests OK (5 skipped).
+  - One unidentified failure in the first of 41 runs. It did not reproduce in 40 more runs,
+    sequential and parallel. Its output was not kept.
+- `check_repo` and `check_provenance`: 0 findings.
+- No pdrbench residue. Third-party containers untouched.
+
+## 2026-12-12 — Claude Code (Opus 5.5), waiting for the reconciliation window (owner: "siga em frente")
+
+- **Flaky test found.** `test_pdr_step` output detection failed 4 times in 80 suite runs. Cause:
+  file mtime (coarse kernel clock) was compared with `time.time()`. Fixed with a stat snapshot:
+  0 failures in 120 runs, and a regression test was added (`a8e266d`). This also explains the
+  unidentified failure recorded earlier.
+- **S-02 offline rehearsal** (`d00e187`, doc 33 §8.6):
+  - the budget now comes before the instance, fail closed;
+  - the inventory lists the budget;
+  - the watcher validates the project id and has test hooks that can only shorten deadlines;
+  - cleanup and watcher are tested against a fake gcloud.
+  No GCP call.
+- **Release preparation** (`da637bd`):
+  - `tools/release/check16.py`. Its run on `d00e187` failed, as expected, on CI (head not yet
+    pushed) and on pdrbench residue (the regression was running); everything else passed or was
+    manual.
+  - Release notes draft.
+  - CI green on `da637bd` (ci, images).
+- Fresh HAPI samples, second batch (10 per image): all 20 at 175/175, with transient Binary
+  copies on both images. Restart check overall: original 16/16, rc2 15/16. Evidence in
+  `regression/fresh2/`. No residue.
+
+## 2026-12-12 23:13Z – 2026-12-13 — provisional reconciliation and S-02 (owner's decision)
+
+- **Reconciliation.** The owner read Cloud Billing Reports: no charge identified for G-08 or
+  S-01. Recorded with reconcile.py as provisional (`0f2248b`); both entries stay pending.
+- **S-02 run.** T0 23:19:03Z; preflight 13/13; cleanup verified at +34.2 min; watcher exited at
+  +34.5 min.
+- **Fixed during the run:**
+  - budget propagation, handled by a retry (fail closed held);
+  - `--labels` is not supported by `sql instances create` (`bc47c11`);
+  - the proxy needed gcloud on PATH.
+- **Cases:**
+  - passed: C01, C02, C04, C07, C08, C09, C11;
+  - observed: C05, C06, C10;
+  - failed: C03 (Admin-API users carry CREATEROLE);
+  - not measured: C12 revocation time (method artifact) and C13 (real error masked). Both
+    methods fixed offline with tests.
+- Evidence redacted. `check_repo` 0. 478 tests OK, also with DuckDB 1.5.6.
+- Cost about USD 0.04 [E]; billed amount pending.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-12: S-02 closure and next-step preparation
+
+- `main`: the active ruleset `protect-main` covers deletion, non-fast-forward, required PR
+  (0 approvals, threads resolved) and required checks python/terraform/checkov (strict), with no
+  bypass actors. The `images` check is not required. The classic protection API says "not
+  protected"; check16 item 14 now evaluates rulesets, with tests.
+- S-02 classified as owner-decided (doc 33 §8.7).
+- WAL rate recorded, measurement vs extrapolation (§8.8). Finding: the minimum
+  `max_slot_wal_keep_size` on Cloud SQL is 100 GiB, so it is no cap on a 10 GiB instance.
+- S-02B planned (§8.9), not authorized.
+- Evidence framework requirements (§8.10), not implemented. S-02 artifacts kept unchanged.
+- Backlog 0.4-05, 0.4-06, S-02B, PG-WAL-01, EEF-00.
+- No GCP call, no resource, no merge, tag or release.
+
+## 2026-12-13 — A-13: v0.4.0 integration and release
+
+- Re-verified before any change:
+  - `protect-main` active, no bypass actors, required python/terraform/checkov (GitHub Actions,
+    strict);
+  - PR head 971ce52, mergeable and clean, all checks green;
+  - main unchanged at 8f7a94e.
+- Release notes finalized (`docs/collaboration/release-v0.4.0.md`). EEF-00 marked as the next
+  priority. This changes the PR head, so the acceptance checks are repeated before the merge.
+- 2026-12-13T00:29Z: the owner confirmed the `pdr-s02-spike` budget is gone (console). Recorded in doc 33 §8.7
+  and `docs/evidence/v0.4.0/s02/budget-confirmation.json`.

@@ -1,0 +1,183 @@
+{
+ "kind": "local regression (not GCP)",
+ "upstream_sha": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+ "images": {
+  "original": {
+   "ref": "hapiproject/hapi:v8.12.0-2",
+   "id": "sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e"
+  },
+  "candidate": {
+   "ref": "pdrgcp/hapi-derived:rc2",
+   "id": "sha256:6fc3d846198af0b3540f99962095d991fb5206cd5da67c8e34773fa0cfcbf0bc"
+  }
+ },
+ "runs": [
+  {
+   "label": "original",
+   "image": "hapiproject/hapi:v8.12.0-2",
+   "steps": {
+    "start": {
+     "ok": true,
+     "s": 17.0
+    },
+    "data": {
+     "ok": true,
+     "s": 114.2
+    },
+    "wait": {
+     "ok": true,
+     "s": 4.7
+    },
+    "fhir-publish": {
+     "ok": true,
+     "s": 118.8
+    },
+    "reference-audit-initial": {
+     "ok": true,
+     "s": 85.1
+    },
+    "fhir-api-check": {
+     "ok": true,
+     "s": 47.4
+    },
+    "fhir-provider-api-check": {
+     "ok": true,
+     "s": 359.8
+    },
+    "fhir-security-check": {
+     "ok": true,
+     "s": 44.9
+    },
+    "fhir-prior-auth-check": {
+     "ok": true,
+     "s": 135.0
+    },
+    "fhir-failure-check": {
+     "ok": true,
+     "s": 116.2
+    },
+    "fhir-validate": {
+     "ok": true,
+     "s": 496.8
+    },
+    "incremental-publish-restart": {
+     "ok": true,
+     "s": 94.3
+    },
+    "reference-audit-incremental": {
+     "ok": true,
+     "s": 82.8
+    }
+   },
+   "ok": true,
+   "software": {
+    "name": "HAPI FHIR Server",
+    "version": "8.12.0"
+   },
+   "residue_after": {
+    "containers": [],
+    "volumes": []
+   },
+   "checks_total": 560,
+   "checks_passed": 560
+  },
+  {
+   "label": "candidate",
+   "image": "pdrgcp/hapi-derived:rc2",
+   "steps": {
+    "start": {
+     "ok": true,
+     "s": 17.3
+    },
+    "data": {
+     "ok": true,
+     "s": 95.4
+    },
+    "wait": {
+     "ok": true,
+     "s": 4.4
+    },
+    "fhir-publish": {
+     "ok": true,
+     "s": 116.7
+    },
+    "reference-audit-initial": {
+     "ok": true,
+     "s": 78.6
+    },
+    "fhir-api-check": {
+     "ok": true,
+     "s": 43.3
+    },
+    "fhir-provider-api-check": {
+     "ok": false,
+     "s": 422.5,
+     "error": "make fhir-provider-api-check PY=<scratch>/benchvenv/bin/python exited 2"
+    },
+    "fhir-security-check": {
+     "ok": true,
+     "s": 50.6
+    },
+    "fhir-prior-auth-check": {
+     "ok": true,
+     "s": 136.0
+    },
+    "fhir-failure-check": {
+     "ok": true,
+     "s": 114.1
+    },
+    "fhir-validate": {
+     "ok": true,
+     "s": 475.2
+    },
+    "incremental-publish-restart": {
+     "ok": true,
+     "s": 113.4
+    },
+    "reference-audit-incremental": {
+     "ok": true,
+     "s": 100.8
+    }
+   },
+   "ok": false,
+   "software": {
+    "name": "HAPI FHIR Server",
+    "version": "8.12.0"
+   },
+   "residue_after": {
+    "containers": [],
+    "volumes": []
+   },
+   "checks_total": 560,
+   "checks_passed": 559
+  }
+ ],
+ "check_differences": [
+  "fhir_provider_api.json|export jobs: restart|no copy left on the FHIR server, the interrupted run's included (Binary count)",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-b6a63753595b4efd: Coverage IDs",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-b6a63753595b4efd: Coverage equal to gold apart from meta",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-b6a63753595b4efd: ExplanationOfBenefit IDs",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-b6a63753595b4efd: ExplanationOfBenefit equal to gold apart from meta",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-b6a63753595b4efd: Organization IDs",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-b6a63753595b4efd: Organization equal to gold apart from meta",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-b6a63753595b4efd: Patient IDs",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-b6a63753595b4efd: Patient equal to gold apart from meta",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-b6a63753595b4efd: no amount on any claim",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-f81e3b355dcd47cd: Coverage IDs",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-f81e3b355dcd47cd: Coverage equal to gold apart from meta",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-f81e3b355dcd47cd: ExplanationOfBenefit IDs",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-f81e3b355dcd47cd: ExplanationOfBenefit equal to gold apart from meta",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-f81e3b355dcd47cd: Organization IDs",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-f81e3b355dcd47cd: Organization equal to gold apart from meta",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-f81e3b355dcd47cd: Patient IDs",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-f81e3b355dcd47cd: Patient equal to gold apart from meta",
+  "fhir_provider_api.json|export: payertopayer|p2p-match-f81e3b355dcd47cd: no amount on any claim"
+ ],
+ "same_check_set": false,
+ "equivalent": false,
+ "other_containers_unchanged": true,
+ "checks_digest": {
+  "original": "fb35ee55bdc4dc5d84e7ccd881e641fb19b07e7e1a801e2d3677d4d430a8da78",
+  "candidate": "5fb0f25f778606f41167541ade8114824b624f72b9b7cd2a6ae2de9619cb81b4"
+ }
+}

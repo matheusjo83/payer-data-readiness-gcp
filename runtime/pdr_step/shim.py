@@ -11,6 +11,8 @@ Configuration (environment):
   PDR_SHIM_MAP      JSON {"<upstream container name>": "<local container | Cloud Run service>"}
   PDR_SHIM_DOCKER   local backend: path of the real docker binary
   PDR_PROJECT, PDR_REGION   cloudrun backend
+  PDR_SHIM_PROFILE  default | s03 (ADR 0014: Cloud Run scaling waits for the operation and reads
+                    the service back; anything else is refused)
 Cloud Run mapping [H until an authenticated spike]: kill/stop -> manual scaling to 0 instances,
 start -> 1, restart -> 0 then 1, through `PATCH services/<name>?updateMask=scaling` (Admin API v2).
 Cloud SQL mapping (S-03 checks 6-7, fifth brief §7) [H until an authenticated spike]: a map value
@@ -60,18 +62,58 @@ class LocalBackend:
 
 
 class CloudRunBackend:
+    """`verify=True` (ADR 0014 prototype, proposed, off by default): wait for the PATCH's
+    long-running operation to be done and read the service back; success only if the requested
+    `manualInstanceCount` is shown. Without it, a 2xx PATCH is taken as success (previous
+    behaviour, kept until ADR 0014 is decided)."""
+
     API = "https://run.googleapis.com/v2"
 
-    def __init__(self, mapping: dict, project: str, region: str, transport: Transport, token: Callable[[], str]):
+    def __init__(self, mapping: dict, project: str, region: str, transport: Transport, token: Callable[[], str],
+                 verify: bool = False, sleep: Callable[[float], None] = None, timeout_s: float = 300,
+                 poll_s: float = 3):
+        import time
         self.mapping, self.project, self.region, self.transport, self.token = mapping, project, region, transport, token
+        self.verify, self.sleep, self.timeout_s, self.poll_s = verify, sleep or time.sleep, timeout_s, poll_s
+
+    def _get(self, url: str):
+        st, _h, body = self.transport("GET", url, {"Authorization": f"Bearer {self.token()}"}, None)
+        if st != 200:
+            return st, None
+        try:
+            return st, json.loads(body or b"{}")
+        except ValueError:
+            return st, None
 
     def _scale(self, service: str, count: int) -> int:
-        url = (f"{self.API}/projects/{self.project}/locations/{self.region}/services/{service}"
-               "?updateMask=scaling")
+        svc_url = f"{self.API}/projects/{self.project}/locations/{self.region}/services/{service}"
         body = json.dumps({"scaling": {"scalingMode": "MANUAL", "manualInstanceCount": count}}).encode()
-        status, _, _ = self.transport("PATCH", url, {"Authorization": f"Bearer {self.token()}",
-                                                      "Content-Type": "application/json"}, body)
-        return 0 if 200 <= status < 300 else 1
+        status, _, resp = self.transport("PATCH", svc_url + "?updateMask=scaling",
+                                         {"Authorization": f"Bearer {self.token()}",
+                                          "Content-Type": "application/json"}, body)
+        if not 200 <= status < 300:
+            return 1
+        if not self.verify:
+            return 0
+        try:
+            op = json.loads(resp or b"{}")["name"]
+        except (ValueError, KeyError):
+            return 1  # no operation to follow: outcome unknown, never reported as done
+        waited = 0.0
+        while True:
+            st, doc = self._get(f"{self.API}/{op}")
+            if st == 200 and doc is not None and doc.get("done"):
+                if doc.get("error"):
+                    return 1
+                break
+            if st not in (200, 429, 500, 502, 503, 504) or waited >= self.timeout_s:
+                return 1
+            self.sleep(self.poll_s)
+            waited += self.poll_s
+        st, doc = self._get(svc_url)
+        if st != 200 or doc is None:
+            return 1
+        return 0 if (doc.get("scaling") or {}).get("manualInstanceCount", 0) == count else 1
 
     def __call__(self, verb: str, name: str) -> int:
         if name not in self.mapping:
@@ -191,9 +233,13 @@ def backend_from_env(env: dict):
             raise Refused("local backend without PDR_SHIM_DOCKER")
         return LocalBackend(mapping, real)
     if kind == "cloudrun":
+        profile = env.get("PDR_SHIM_PROFILE", "default")
+        if profile not in ("default", "s03"):
+            raise Refused(f"profile {profile!r}")
+        verify = profile == "s03"
         return RoutingBackend(
             mapping,
-            lambda m: CloudRunBackend(m, env["PDR_PROJECT"], env["PDR_REGION"], _http, _metadata_token),
+            lambda m: CloudRunBackend(m, env["PDR_PROJECT"], env["PDR_REGION"], _http, _metadata_token, verify=verify),
             lambda m: CloudSqlBackend(m, env["PDR_PROJECT"], _http, _metadata_token))
     raise Refused(f"backend {kind!r}")
 

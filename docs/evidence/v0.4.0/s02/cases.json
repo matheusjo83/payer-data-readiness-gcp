@@ -1,0 +1,473 @@
+{
+  "cases": [
+    {
+      "id": "C01",
+      "level": "M",
+      "observed": {
+        "max_replication_slots": "10",
+        "max_slot_wal_keep_size": "-1",
+        "max_wal_senders": "10",
+        "postgres_member_of": [
+          "cloudsqlsuperuser"
+        ],
+        "postgres_rolsuper": false,
+        "server_version": "16.16",
+        "wal_keep_size": "0",
+        "wal_level": "logical"
+      },
+      "s": 2.2,
+      "started": "2026-12-12T23:30:08Z",
+      "status": "passed",
+      "title": "server version and replication settings"
+    },
+    {
+      "id": "C02",
+      "level": "M",
+      "observed": {
+        "database_owner": "ok",
+        "membership_for_owner_change": "ok",
+        "replication_attribute": "ok",
+        "tables": [
+          "clm_hdr",
+          "clm_ln",
+          "elig_span",
+          "mbr_cnsnt",
+          "mbr_mstr",
+          "mbr_p2p_rvk",
+          "pa_doc",
+          "pa_req",
+          "pdr_s02_probe",
+          "pln",
+          "prv"
+        ]
+      },
+      "s": 2.7,
+      "started": "2026-12-12T23:30:10Z",
+      "status": "passed",
+      "title": "replication attribute, owner, upstream schema"
+    },
+    {
+      "expectation": "every operation denied to the identities that lack the right",
+      "id": "C03",
+      "level": "M",
+      "observed": {
+        "legacy_alter_system": {
+          "error": "permission denied to set parameter \"wal_level\"",
+          "ok": false,
+          "sqlstate": "42501"
+        },
+        "legacy_create_role": {
+          "ok": true,
+          "rows": []
+        },
+        "norepl_create_slot": {
+          "error": "must be superuser or replication role to use replication slots",
+          "ok": false,
+          "sqlstate": "42501"
+        },
+        "norepl_read_probe": {
+          "error": "permission denied for table pdr_s02_probe",
+          "ok": false,
+          "sqlstate": "42501"
+        }
+      },
+      "s": 4.0,
+      "started": "2026-12-12T23:30:13Z",
+      "status": "failed",
+      "title": "operations denied to identities without the right"
+    },
+    {
+      "id": "C04",
+      "level": "M",
+      "local_reference": "same options and actions on local PostgreSQL 16.16 + wal2json 2.7 (L, drill evidence)",
+      "observed": {
+        "actions": [
+          "B",
+          "I",
+          "I",
+          "U",
+          "C",
+          "B",
+          "D",
+          "C"
+        ],
+        "advanced": true,
+        "consumed": 8,
+        "created_at_lsn": "<lsn>",
+        "dropped": true,
+        "lsn_non_decreasing": true,
+        "peek_after_advance": 0,
+        "peek_after_get": 0,
+        "sample_change": {
+          "action": "I",
+          "columns": [
+            {
+              "name": "id",
+              "type": "integer",
+              "value": 1
+            },
+            {
+              "name": "v",
+              "type": "text",
+              "value": "a"
+            }
+          ],
+          "lsn": "0/2369500",
+          "schema": "public",
+          "table": "pdr_s02_probe",
+          "timestamp": "2026-12-12 23:30:19.04176+00"
+        },
+        "slot": [
+          "wal2json",
+          "logical",
+          "reserved"
+        ]
+      },
+      "s": 2.9,
+      "started": "2026-12-12T23:30:17Z",
+      "status": "passed",
+      "title": "wal2json format-version 2: create, peek, get, advance, drop; ordering"
+    },
+    {
+      "id": "C05",
+      "level": "M",
+      "note": "the upstream drill needs pg_switch_wal (superuser locally); the outcome decides the drill's adaptation",
+      "observed": {
+        "checkpoint_as_legacy": {
+          "ok": true,
+          "rows": []
+        },
+        "checkpoint_as_postgres": "ok",
+        "emit_message_as_legacy": {
+          "ok": true,
+          "rows": [
+            [
+              "0/236A628"
+            ]
+          ]
+        },
+        "grant_pg_checkpoint": "ok",
+        "grant_switch_wal": "refused 42501: permission denied for function pg_switch_wal",
+        "switch_wal_as_legacy": {
+          "error": "permission denied for function pg_switch_wal",
+          "ok": false,
+          "sqlstate": "42501"
+        },
+        "switch_wal_as_postgres": "refused 42501: permission denied for function pg_switch_wal"
+      },
+      "s": 4.5,
+      "started": "2026-12-12T23:30:19Z",
+      "status": "observed",
+      "title": "pg_switch_wal, CHECKPOINT, pg_checkpoint without superuser"
+    },
+    {
+      "id": "C06",
+      "level": "M (Admin API flag list)",
+      "observed": {
+        "cloudsql.logical_decoding": {
+          "name": "cloudsql.logical_decoding",
+          "requiresRestart": true,
+          "type": "BOOLEAN"
+        },
+        "max_replication_slots": {
+          "maxValue": "8192",
+          "minValue": "10",
+          "name": "max_replication_slots",
+          "requiresRestart": true,
+          "type": "INTEGER"
+        },
+        "max_slot_wal_keep_size": {
+          "maxValue": "10485760",
+          "minValue": "102400",
+          "name": "max_slot_wal_keep_size",
+          "requiresRestart": false,
+          "type": "INTEGER"
+        },
+        "max_wal_senders": {
+          "maxValue": "8192",
+          "minValue": "10",
+          "name": "max_wal_senders",
+          "requiresRestart": true,
+          "type": "INTEGER"
+        },
+        "wal_keep_size": "not settable",
+        "wal_sender_timeout": {
+          "maxValue": "2147483647",
+          "minValue": "0",
+          "name": "wal_sender_timeout",
+          "requiresRestart": false,
+          "type": "INTEGER"
+        }
+      },
+      "s": 1.0,
+      "started": "2026-12-12T23:30:24Z",
+      "status": "observed",
+      "title": "settable flags (max_slot_wal_keep_size and others)"
+    },
+    {
+      "id": "C07",
+      "level": "M",
+      "observed": {
+        "after_restart_inserts": [
+          101,
+          102
+        ],
+        "lag_bytes": 352,
+        "no_loss_no_duplicate": true,
+        "transactions": 3
+      },
+      "s": 3.1,
+      "started": "2026-12-12T23:30:25Z",
+      "status": "passed",
+      "title": "consumer interrupted and restarted: no loss, no duplicate"
+    },
+    {
+      "id": "C08",
+      "level": "M (upstream code unchanged, Cloud SQL through the proxy)",
+      "observed": {
+        "steps": [
+          {
+            "cmd": "legacy_db/seed/generate_legacy_data.py",
+            "rc": 0,
+            "s": 9.7,
+            "tail": "Loaded: 5094 member rows (94 duplicates), 300 providers, 25000 claims, 62795 claim lines (312 orphans), 3000 prior auths (483 moved into coverage), 132 Provider Access opt-outs, as of 2026-09-28.\n"
+          },
+          {
+            "cmd": "ingestion/cdc_legacy.py snapshot",
+            "rc": 0,
+            "s": 18.3,
+            "tail": ".19s)\n[success] legacy.snapshot.prv -> bronze.legacy_prv_changes (300 rows, 1.04s)\n[success] legacy.snapshot.clm_hdr -> bronze.legacy_clm_hdr_changes (25000 rows, 2.22s)\n[success] legacy.snapshot.clm_ln -> bronze.legacy_clm_ln_changes (62795 rows, 2.33s)\n[success] legacy.snapshot.pa_req -> bronze.legacy_pa_req_changes (3000 rows, 1.10s)\n[success] legacy.snapshot.pa_doc -> bronze.legacy_pa_doc_changes (0 rows, 1.04s)\n[success] legacy.snapshot.mbr_cnsnt -> bronze.legacy_mbr_cnsnt_changes (132 rows, 0.97s)\n[success] legacy.snapshot.mbr_p2p_rvk -> bronze.legacy_mbr_p2p_rvk_changes (0 rows, 1.04s)\n"
+          },
+          {
+            "cmd": "legacy_db/seed/simulate_changes.py --events 200 --duration 20",
+            "rc": 0,
+            "s": 164.7,
+            "tail": "Events committed: decide_prior_auth=50, new_prior_auth=18, adjudicate_claim=53, new_claim=38, move_member=19, purge_void_claim=13, change_opt_out=9\n"
+          },
+          {
+            "cmd": "ingestion/cdc_legacy.py sync",
+            "rc": 0,
+            "s": 3.5,
+            "tail": "[success] legacy.cdc.mbr_mstr -> bronze.legacy_mbr_mstr_changes (19 rows, 0.15s)\n[success] legacy.cdc.clm_hdr -> bronze.legacy_clm_hdr_changes (104 rows, 0.15s)\n[success] legacy.cdc.clm_ln -> bronze.legacy_clm_ln_changes (242 rows, 0.15s)\n[success] legacy.cdc.pa_req -> bronze.legacy_pa_req_changes (68 rows, 0.15s)\n[success] legacy.cdc.mbr_cnsnt -> bronze.legacy_mbr_cnsnt_changes (9 rows, 0.15s)\nApplied 442 changes.\n"
+          },
+          {
+            "cmd": "ingestion/cdc_legacy.py slot-status",
+            "rc": 0,
+            "s": 1.3,
+            "tail": "slot=lakehouse_cdc active=False wal_status=reserved retained=0.0 MB pending=0.0 MB safe_wal_size=n/a\nOK\n"
+          }
+        ]
+      },
+      "s": 200.4,
+      "started": "2026-12-12T23:30:28Z",
+      "status": "passed",
+      "title": "upstream seed, snapshot, changes, sync, slot-status unchanged"
+    },
+    {
+      "id": "C09",
+      "level": "M",
+      "observed": {
+        "confirmed_flush_lsn_kept": true,
+        "operation_s": 12.6,
+        "reachable_after_s": 0.9,
+        "restart_operation_ok": true,
+        "slot_kept": true,
+        "sync_after_restart_rc": 0,
+        "total_s": 18.6
+      },
+      "s": 19.6,
+      "started": "2026-12-12T23:33:48Z",
+      "status": "passed",
+      "title": "instance restart: slot and confirmed_flush_lsn kept; sync continues"
+    },
+    {
+      "id": "C10",
+      "level": "M",
+      "limits": {
+        "seconds": 600,
+        "wal_bytes": 1073741824
+      },
+      "observed": {
+        "duration_s": 604,
+        "retained_after_sync": 25976,
+        "retained_growth_gib_per_h": 4.05,
+        "samples": [
+          {
+            "retained_bytes": 4217504,
+            "t_s": 7,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 37885296,
+            "t_s": 34,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 75809720,
+            "t_s": 64,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 109477560,
+            "t_s": 92,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 147354216,
+            "t_s": 124,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 185230464,
+            "t_s": 154,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 219147800,
+            "t_s": 182,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 257023992,
+            "t_s": 212,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 294900264,
+            "t_s": 243,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 328568048,
+            "t_s": 274,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 362236040,
+            "t_s": 302,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 400112272,
+            "t_s": 333,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 438029992,
+            "t_s": 364,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 475906184,
+            "t_s": 394,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 513782824,
+            "t_s": 424,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 547450608,
+            "t_s": 451,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 585326872,
+            "t_s": 483,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 618994656,
+            "t_s": 512,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 656870872,
+            "t_s": 541,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 690538688,
+            "t_s": 572,
+            "wal_status": "reserved"
+          },
+          {
+            "retained_bytes": 728415080,
+            "t_s": 602,
+            "wal_status": "reserved"
+          }
+        ],
+        "sync_rc": 0,
+        "wal_status_end": "reserved",
+        "written_bytes": 725614592
+      },
+      "s": 726.1,
+      "started": "2026-12-12T23:34:08Z",
+      "status": "observed",
+      "title": "stalled slot: WAL retention under a bounded write loop"
+    },
+    {
+      "id": "C11",
+      "level": "M",
+      "observed": {
+        "connection_while_stopped": {
+          "error": "connection timeout expired",
+          "ok": false,
+          "sqlstate": null
+        },
+        "reachable_after_start_s": 0.8,
+        "slot_after": true,
+        "start_rc": 0,
+        "start_s": 213.3,
+        "stop_rc": 0,
+        "stop_s": 49.1
+      },
+      "s": 274.3,
+      "started": "2026-12-12T23:46:14Z",
+      "status": "passed",
+      "title": "Cloud SQL adapter (S-03 checks 6-7): stop and start with post-condition"
+    },
+    {
+      "id": "C13",
+      "level": "M",
+      "observed": {
+        "reachable": false
+      },
+      "s": 1.1,
+      "started": "2026-12-12T23:50:48Z",
+      "status": "not verifiable: the instance is deleted in cleanup",
+      "title": "drop every slot, verify none left (before access is revoked)"
+    },
+    {
+      "id": "C12",
+      "level": "M",
+      "note": "connector authorization propagation measured up to 300 s; beyond it, recorded as not observed",
+      "observed": {
+        "create_slot_without_replication": {
+          "error": "must be superuser or replication role to use replication slots",
+          "ok": false,
+          "sqlstate": "42501"
+        },
+        "existing_proxy_right_after": true,
+        "new_proxy_denied_after_s": 1.0,
+        "norepl_after_revoke": null,
+        "within_limit": true
+      },
+      "s": 5.4,
+      "started": "2026-12-12T23:50:50Z",
+      "status": "passed",
+      "title": "revocation: NOREPLICATION and cloudsql.client removed"
+    },
+    {
+      "id": "C13b",
+      "level": "M",
+      "observed": {
+        "reachable": false
+      },
+      "status": "not verifiable: the instance is deleted in cleanup",
+      "title": "drop every slot (best effort)"
+    }
+  ],
+  "generated": "2026-12-12T23:50:55Z"
+}

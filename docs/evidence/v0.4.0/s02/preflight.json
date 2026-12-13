@@ -1,0 +1,79 @@
+{
+  "at": "2026-12-12T23:19:10Z",
+  "checks": [
+    {
+      "check": "isolated gcloud configuration",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "authenticated account is the confirmed one",
+      "detail": "<owner-account>",
+      "ok": true
+    },
+    {
+      "check": "no default project",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "billing account open",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "billing currency BRL",
+      "detail": "BRL",
+      "ok": true
+    },
+    {
+      "check": "existing projects recorded, never touched",
+      "detail": "1 visible",
+      "ok": true
+    },
+    {
+      "check": "S-02 id unused",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "earlier spike projects not restored",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "no other S-02 project active",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "proxy binary pinned",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "psycopg available",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "local port free",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "check": "deadline watcher running (T0 file)",
+      "detail": "",
+      "ok": true
+    }
+  ],
+  "deadlines_s_from_t0": {
+    "cleanup_start": 4800,
+    "emergency_end": 9000,
+    "planned_end": 6000,
+    "provision_by": 1500,
+    "stop_new_tests": 4500,
+    "watcher_cleanup": 5400,
+    "window": 7200
+  }
+}

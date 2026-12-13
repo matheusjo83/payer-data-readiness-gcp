@@ -1,0 +1,40 @@
+# Candidate rc1 (A-11 §5, offline, reversible). From the pinned upstream HAPI image, exactly:
+#   1. libbrotli1 -> 1.1.0-2+deb13u1 (Debian security update; CVE-2026-111497, KEV)      [A-10 prototype]
+#   2. /app/opentelemetry-javaagent.jar removed (shipped, never loaded by the entrypoint)  [A-11 §5.2]
+#   3. tomcat-embed-{core,el,websocket} 10.1.59 -> 10.1.62 inside main.war (same 10.1 line,
+#      jars pinned by SHA-256, verified against Maven Central SHA-512)                  [A-11 §5.3]
+# The final stage is FROM scratch with the edited root filesystem, so removed files are absent
+# (not hidden under an upper layer); user, environment, working directory and entrypoint are the
+# upstream image's, restated below. Nothing else changes.
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS brotli
+RUN apt-get update && cd /tmp && apt-get download libbrotli1=1.1.0-2+deb13u1 \
+ && mkdir -p /stage/var/lib/dpkg/status.d && dpkg-deb -x libbrotli1_*.deb /stage \
+ && dpkg-deb -f libbrotli1_*.deb > /stage/var/lib/dpkg/status.d/libbrotli1 \
+ && printf 'Status: install ok installed\n' >> /stage/var/lib/dpkg/status.d/libbrotli1 \
+ && (cd /stage && find usr -type f -exec md5sum {} + > /stage/var/lib/dpkg/status.d/libbrotli1.md5sums)
+
+FROM hapiproject/hapi:v8.12.0-2@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e AS upstream
+
+FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS edit
+ADD --checksum=sha256:cda7ac26ff25345653f2aabcd38a53076fd2f2a305ae30c7fcaf55d38090903e https://repo1.maven.org/maven2/org/apache/tomcat/embed/tomcat-embed-core/10.1.62/tomcat-embed-core-10.1.62.jar /jars/
+ADD --checksum=sha256:ce5ef174b1767429fa1fa7b0edd18a2382adf012b6832237dbf38a7619c6da34 https://repo1.maven.org/maven2/org/apache/tomcat/embed/tomcat-embed-el/10.1.62/tomcat-embed-el-10.1.62.jar /jars/
+ADD --checksum=sha256:332cdf85e4a13be7902e1f4ca5c1f59249ed1a036a217cbca935a21371cd8f9c https://repo1.maven.org/maven2/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.62/tomcat-embed-websocket-10.1.62.jar /jars/
+COPY --from=upstream / /rootfs/
+COPY --from=brotli /stage/usr/lib/x86_64-linux-gnu/ /rootfs/usr/lib/x86_64-linux-gnu/
+COPY --from=brotli /stage/var/lib/dpkg/status.d/ /rootfs/var/lib/dpkg/status.d/
+COPY patch_war.py /patch_war.py
+RUN python3 -I /patch_war.py /rootfs/app/main.war /tmp/main.war 10.1.59 10.1.62 /jars \
+ && mv /tmp/main.war /rootfs/app/main.war && chmod 644 /rootfs/app/main.war && chown 65532:65532 /rootfs/app/main.war \
+ && rm /rootfs/app/opentelemetry-javaagent.jar
+
+FROM scratch
+COPY --from=edit /rootfs/ /
+USER 65532:65532
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt LANG=C.UTF-8 JAVA_VERSION=21.0.12.1
+WORKDIR /app
+ENTRYPOINT ["java", "--class-path", "/app/main.war", "-Dloader.path=main.war!/WEB-INF/classes/,main.war!/WEB-INF/,/app/extra-classes", "org.springframework.boot.loader.PropertiesLauncher"]
+LABEL org.opencontainers.image.title="pdrgcp hapi candidate rc1 (libbrotli1 update, OTel agent removed, Tomcat 10.1.62)" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      pdr.derived-from="hapiproject/hapi:v8.12.0-2@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e" \
+      pdr.status="candidate, not approved for deployment"
