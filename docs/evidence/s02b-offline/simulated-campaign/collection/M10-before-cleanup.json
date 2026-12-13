@@ -50,6 +50,7 @@
  },
  "errors": [],
  "id": "M10",
+ "identity": "evidence",
  "limitations": [],
  "methods": [
   "logging.entries.list"

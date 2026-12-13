@@ -20,7 +20,6 @@ import argparse
 import datetime as dt
 import json
 import os
-import shutil
 import sys
 from pathlib import Path
 
@@ -33,7 +32,9 @@ from tools.s02b import api as A  # noqa: E402
 from tools.s02b import collectors as C  # noqa: E402
 from tools.s02b import errors as E  # noqa: E402
 from tools.s02b import evidence, synthetic  # noqa: E402
+from tools.s02b import stop_confirm as SC  # noqa: E402
 from tools.s02b import wal_metrics as WM  # noqa: E402
+from tools.security import safe_publish as SP  # noqa: E402
 from tools.security.evidence_sanitizer import EvidenceSanitizer  # noqa: E402
 
 GIB = 1 << 30
@@ -62,6 +63,7 @@ class World:
         self.clock = clock
         self.s = _sensitive()
         self.calls: dict[str, int] = {}
+        self.by_identity: dict[str, int] = {}
         self.deleted = False
 
     def t(self) -> float:
@@ -76,11 +78,14 @@ class World:
         return self.calls[key]
 
     # -- Google APIs ------------------------------------------------------------------------------
-    def transport(self, method: str, url: str, params: dict, timeout_s: float):
+    def transport(self, method: str, url: str, params: dict, timeout_s: float, identity: str = "evidence"):
         t = self.t()
         s = self.s
+        self.by_identity[identity] = self.by_identity.get(identity, 0) + 1
+        if identity == "evidence" and self.deleted:
+            return A.Response(401, {"error": {"code": 401}})          # the evidence identity is gone with the project
         if self.deleted and "sqladmin" in url:
-            return A.Response(404, {"error": {"code": 404}})
+            return A.Response(403, {"error": {"code": 403}})          # Cloud SQL Admin refuses reads on a project pending deletion [H]
         if url.endswith(f"/projects/{PROJECT}") and "cloudresourcemanager" in url:
             return A.Response(200, {"name": f"projects/{PROJECT}", "state": "DELETE_REQUESTED" if self.deleted else "ACTIVE",
                                     "labels": {"campaign": "s02b", "ttl": "2h"}, "parent": ""})
@@ -95,6 +100,8 @@ class World:
                                                      {"config": {"name": "monitoring.googleapis.com"}}], "nextPageToken": "p2"})
             return A.Response(200, {"services": [{"config": {"name": "logging.googleapis.com"}}, {"config": {"name": "iam.googleapis.com"}}]})
         if "billingbudgets" in url:
+            if self.deleted:
+                return A.Response(200, {})                                   # campaign budget deleted in cleanup
             return A.Response(200, {"budgets": [{"name": f"billingAccounts/{BILLING}/budgets/{s['budget']}",
                                                  "budgetFilter": {"projects": [f"projects/{PROJECT}"]},
                                                  "thresholdRules": [{"thresholdPercent": 0.5}, {"thresholdPercent": 1.0}]}]})
@@ -124,7 +131,7 @@ class World:
             return self._audit(params)
         if url.endswith("/serviceAccounts"):
             if self.deleted:
-                return A.Response(200, {})
+                return A.Response(403, {"error": {"code": 403}})          # IAM refuses listings on a project pending deletion [H]
             return A.Response(200, {"accounts": [{"email": s["sa"], "displayName": "S-02B evidence reader (keyless)"}]})
         if url.endswith("/keys"):
             return A.Response(200, {"keys": [{"name": "k1", "keyType": "SYSTEM_MANAGED"}][:0]})
@@ -134,8 +141,10 @@ class World:
         f = params["filter"]
         t = self.t()
         n = self._n("ts")
-        if "cpu" in f or "memory" in f or "num_backends" in f:
-            return A.Response(403, {"error": {"code": 403, "status": "PERMISSION_DENIED"}})   # optional metrics not granted
+        if "cpu" in f or "memory" in f or "num_backends" in f:                             # M09 (A-21 §7): same permission as M08
+            v = {"cpu": 0.42, "memory": 0.61}.get(next((k for k in ("cpu", "memory") if k in f), ""), 7.0)
+            pts = [{"interval": {"endTime": _iso(i * 60)}, "value": {"doubleValue": v}} for i in range(int((t - 150) // 60), int((t - 150) // 60) - 3, -1)]
+            return A.Response(200, {"timeSeries": [{"metric": {"type": "x"}, "points": pts}]})
         if n == 3:
             return A.Response(429, {"error": {"code": 429}}, {"Retry-After": "2"})
         if n == 7:
@@ -202,15 +211,67 @@ class World:
         return E.OTHER, []
 
 
-def run(out: Path | None = None) -> dict:
+WRITER_APP = SC.WRITER_APP_PREFIX + "sim0001"
+WRITER_PID = 4242
+
+
+def _stop_drill(world: World) -> dict:
+    """Stop confirmation for the planned end of the write loop (WRITER[1]); offline, executed False.
+    One pg_stat_activity read fails on purpose; samples come from the world's retained WAL."""
+    stop_at = WRITER[1]
+    obs = []
+    for i in range(7):                                       # every 30 s for 3 min after the stop request
+        t = stop_at + 30 * i
+        writer_row = {"pid": WRITER_PID, "application_name": WRITER_APP, "state": "active", "backend_type": "client backend"}
+        other = {"pid": 5150, "application_name": "pdr-s02b-probe", "state": "idle", "backend_type": "client backend"}
+        rows = ([writer_row] if i < 1 else []) + [other]
+        obs.append(SC.Observation(t=30.0 * i, client_exited=i >= 1, activity_ok=(i != 2), activity=rows if i != 2 else [],
+                                  retained_bytes=int(world.written(t - 150)) if i != 3 else None, sample_age_s=150.0 if i != 3 else None))
+    return SC.assess(obs, WRITER_APP, WRITER_PID)
+
+
+def _isolated_ok(arg, cancel):
+    return {"answer": arg["n"] * 2}
+
+
+def _isolated_blocked(arg, cancel):
+    import time
+    time.sleep(60)
+    return {"late": True}
+
+
+def _isolated_cooperative(arg, cancel):
+    import time
+    while not cancel.is_set():
+        time.sleep(0.01)
+    return {"late": True}
+
+
+def isolation_drill() -> dict:
+    """Real child processes (not simulated): a normal read, a blocked one past its window and one
+    that stops cooperatively. Statuses only; timings are not recorded (they vary by machine)."""
+    from tools.s02b import isolation as ISO
+    out = {}
+    for name, fn in (("completes", _isolated_ok), ("blocked", _isolated_blocked), ("cooperative", _isolated_cooperative)):
+        r = ISO.run_isolated(fn, {"n": 21}, timeout_s=0.3, grace_s=0.5)
+        out[name] = {k: r[k] for k in ("status", "late_result", "survivors")}
+        out[name]["stopped_by"] = None if r["status"] == "ok" else ("SIGKILL after grace" if r["sigkill"] else "SIGTERM (cooperative)")
+    return {"kind": "real local processes (no cloud call)", "runs": out}
+
+
+def run(out: Path | None = None, isolation: bool = True) -> dict:
     clock = A.FakeClock(0.0)
     world = World(clock)
     ckclock = CK.Clock(monotonic=clock.monotonic, sleep=clock.sleep, now=lambda: dt.datetime.fromtimestamp(T0 + clock.t, dt.UTC))
     runner = CK.Runner(deadline_s=120 * 60, cleanup_reserve_s=15 * 60, clock=ckclock, source="S-02B simulated campaign (A-20)")
     transport = A.ScriptedTransport(world.transport, clock=clock)
+    audit_transport = A.ScriptedTransport(lambda m, u, p, to: world.transport(m, u, p, to, identity="audit"), clock=clock)
     policy = A.Policy(timeout_s=10, max_attempts=4, backoff_base_s=0.5, backoff_max_s=8)
+    local = {"watcher": {"verdict": "stopped", "detail": "simulated: watcher status file final, exit code 0"},
+             "credentials": {"verdict": "revoked", "detail": "simulated: impersonation configuration and token cache removed; identity deleted"}}
     ctx = C.Ctx(client=lambda: A.ApiClient(transport, deadline_s=60, policy=policy, clock=clock),
-                level="simulated", project=PROJECT, instance=INSTANCE, billing_account=BILLING, now=lambda: T0 + clock.t, pg=world.pg)
+                level="simulated", project=PROJECT, instance=INSTANCE, billing_account=BILLING, now=lambda: T0 + clock.t, pg=world.pg,
+                audit_client=lambda: A.ApiClient(audit_transport, deadline_s=60, policy=policy, clock=clock), local_audit=lambda: local)
     results: dict[str, dict] = {}
 
     def col(cid: str, *args, key: str | None = None, timeout_s: float = 90) -> CK.Collector:
@@ -244,8 +305,13 @@ def run(out: Path | None = None) -> dict:
         runner.records.remove(rec)
         pairs.append((clock.t, results.get(f"M06@{k}", {"status": "not_collected", "data": {}}), results.get(f"M08@{k}")))
     runner.records.append(_merge_sampling(runner, pairs))
+    stop = _stop_drill(world)                                  # planned stop of the writer at 22:00, confirmed offline
     advance_to(23)
-    runner.run("functional_tests", [col("M05"), col("M09", T0 + clock.t - 600, T0 + clock.t)])
+    m09_ok, m09_why = C.m09_allowed(runner.remaining() - runner.reserve_s, guard_level=None, security_ok=True)
+    runner.run("functional_tests", [col("M05")] + ([col("M09", T0 + clock.t - 600, T0 + clock.t)] if m09_ok else []))
+    if not m09_ok:
+        results["M09"] = {"id": "M09", "source_kind": "gcp_api", "status": "not_collected", "methods": [], "errors": [],
+                          "data": {"series": None, "reason": m09_why}, "limitations": [f"skipped: {m09_why}"]}
     advance_to(48)
 
     def cleanup():
@@ -256,7 +322,7 @@ def run(out: Path | None = None) -> dict:
     runner.run_cleanup(cleanup, export=[col("M10", T0, T0 + clock.t, key="M10-before-cleanup"),
                                         col("M03", key="M03-before-cleanup")])
     advance_to(57)
-    runner.run("post_cleanup_audit", [col("M13"), col("M10", T0, T0 + clock.t, key="M10-after-deletion")])
+    runner.run("post_cleanup_audit", [col("M13"), col("M10", T0, T0 + clock.t, True, key="M10-after-deletion")])
     results["M11"] = C.m11_data_access(ctx)            # deliberately not collected: not a failure of the run
     results["M14"] = C.m14_cost(ctx)
     expected = [{"action": "instance created", "method": "cloudsql.instances.create", "at": _iso(530)},
@@ -267,7 +333,10 @@ def run(out: Path | None = None) -> dict:
     budget = WM.safety_budget()
     record = _run_record(runner, wal, results, verification)
     collection = {"results": results, "verification": verification, "wal": wal, "budget": budget,
-                  "api_attempts": len(transport.calls)}
+                  "api_attempts": len(transport.calls) + len(audit_transport.calls), "stop": stop,
+                  "stop_budget": SC.stop_budget(), "audit": {"identity_calls": dict(sorted(world.by_identity.items())),
+                                                              "evidence_identity_after_cleanup": "refused (401): never relied on"},
+                  "isolation": isolation_drill() if isolation else None}
     doc = evidence.build(record, None, collection)
     if out is not None:
         _write(out, world, doc, collection)
@@ -321,24 +390,31 @@ def _run_record(runner: CK.Runner, wal: dict, results: dict, verification: list)
     return rec
 
 
-def _write(out: Path, world: World, doc: dict, collection: dict) -> None:
+def _write(out: Path, world: World, doc: dict, collection: dict, cancel=None, staging_root=None) -> dict:
+    """Everything is produced in private staging (A201-F1): summaries through EEF-20 `persist()`,
+    the kit report from the sanitized `cec.json`; the whole tree is then verified and published at
+    once by `tools/security/safe_publish.py`, or not at all."""
     from tools.eef import eef as cli
     s = world.s
     san = EvidenceSanitizer(secrets=[s["token"]])
-    if out.exists():
-        shutil.rmtree(out)
-    (out / "collection").mkdir(parents=True)
-    for cid, r in sorted(collection["results"].items()):
-        san.persist(r, out / "collection" / f"{cid.replace('@', '_at_')}.json")
-    san.persist({"verification": collection["verification"], "wal": collection["wal"], "budget": collection["budget"],
-                 "api_attempts": collection["api_attempts"]}, out / "collection" / "summary.json")
-    san.persist(doc, out / "cec.json")
-    clean = json.loads((out / "cec.json").read_text())
-    errs = cli.write_report(clean, out / "report", "gcp", ["tools/s02b/campaign_sim.py"])
-    if errs:
-        raise RuntimeError(f"report refused: {errs}")
-    san.persist({"sanitization": san.report(), "note": "counts per kind only; the pseudonym map is never written"},
-                out / "SANITIZATION-REPORT.json")
+
+    def gen(stage: Path) -> None:
+        (stage / "collection").mkdir(parents=True)
+        for cid, r in sorted(collection["results"].items()):
+            san.persist(r, stage / "collection" / f"{cid.replace('@', '_at_')}.json")
+        san.persist({"verification": collection["verification"], "wal": collection["wal"], "budget": collection["budget"],
+                     "api_attempts": collection["api_attempts"], "stop": collection.get("stop"),
+                     "audit": collection.get("audit"), "isolation": collection.get("isolation")},
+                    stage / "collection" / "summary.json")
+        san.persist(doc, stage / "cec.json")
+        clean = json.loads((stage / "cec.json").read_text())
+        errs = cli.write_report(clean, stage / "report", "gcp", ["tools/s02b/campaign_sim.py"])
+        if errs:
+            raise SP.PublishRefused(f"report generation refused by the kit ({len(errs)} contract error(s))")
+        san.persist({"sanitization": san.report(), "note": "counts per kind only; the pseudonym map is never written"},
+                    stage / "SANITIZATION-REPORT.json")
+
+    return SP.publish(gen, out, san, cancel=cancel, staging_root=staging_root, manifest_dirs=("report",))
 
 
 def main(argv=None) -> int:

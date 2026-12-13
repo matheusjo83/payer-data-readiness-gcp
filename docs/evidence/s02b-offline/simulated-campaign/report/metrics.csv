@@ -3,7 +3,7 @@ wal.retained,bytes,simulated,sample,30,21,see samples,pg_replication_slots (read
 wal.retained_growth,GiB/h,simulated,rate,,0,7.035 GiB/h [simulated],least-squares slope over the samples,"window [720.0, 1320.0] s, this workload only"
 wal.minutes_to_cleanup_line,min,hypothesis,last,,0,42.5 min [hypothesis]; constant-rate extrapolation; not a measurement,tools/s02b/wal_guard.py estimate,
 db.disk.bytes_used,bytes,simulated,sample,30,19,see samples,Google API: Cloud Monitoring cloudsql.googleapis.com/database/disk/bytes_used (M08),"newest point of each read; stale or missing points are left out (unknown, never zero)"
-db.cpu.utilization,percent,not_collected,,,0,unavailable (not collected),"Google API: Cloud Monitoring (M09, optional)","collection failed (authorization); not zero, not absent"
-db.memory.utilization,percent,not_collected,,,0,unavailable (not collected),"Google API: Cloud Monitoring (M09, optional)","collection failed (authorization); not zero, not absent"
-db.postgresql.num_backends,count,not_collected,,,0,unavailable (not collected),"Google API: Cloud Monitoring (M09, optional)","collection failed (authorization); not zero, not absent"
+db.cpu.utilization,percent,simulated,,,0,unavailable (simulated),"Google API: Cloud Monitoring (M09, optional)",optional metric
+db.memory.utilization,percent,simulated,,,0,unavailable (simulated),"Google API: Cloud Monitoring (M09, optional)",optional metric
+db.postgresql.num_backends,count,simulated,,,0,unavailable (simulated),"Google API: Cloud Monitoring (M09, optional)",optional metric
 revocation.connector_denial,s,simulated,sample,5.0,3,see samples,"fresh-proxy probes, confirmed denials",t is the repetition index; values are seconds from the role removal to a confirmed refusal

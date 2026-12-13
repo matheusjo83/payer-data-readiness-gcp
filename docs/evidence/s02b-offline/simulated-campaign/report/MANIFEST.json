@@ -1,8 +1,8 @@
 {
- "content_sha256": "a8b7ecbd4d89cc3c7171fec3bd19f7422b43b41e41eabbce508b87425ec83050",
+ "content_sha256": "989389c065e0f4a2cfeda44ea06d86f96a32ed9fb4a75d59762f372b5bc494ff",
  "entries": [
   {
-   "bytes": 36023,
+   "bytes": 36907,
    "derived_from": [
     "tools/s02b/campaign_sim.py"
    ],
@@ -12,7 +12,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "e919f0a4996afedfc2ee7aad079e50ba6470356a90dbed548bf3797489776f7c",
+   "sha256": "3409be1a27055340b56fe82d2599487f3d41d50bd4a94ca8728a1fcccce006c6",
    "transformation": "eef.core.report contract document"
   },
   {
@@ -40,7 +40,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "55e2e016b56f2fec172f09189cb17f0f0f9639e55da2139851b833471f2286d5",
+   "sha256": "4a123d1a9ce96220f38922ec5700f3612b3775f1e5982efc612c480721b45599",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -110,11 +110,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "168129e32ad90d75b76a50f1384680ec29ba345ef6da40d7e40ea131d9bfb4ea",
+   "sha256": "f9cf43a1e18f95598448e15ab7b20231dc1ea1d486863d34f5156a5a425562de",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 2022,
+   "bytes": 1846,
    "derived_from": [
     "cec.json"
    ],
@@ -124,7 +124,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "14441a181547da81bd3ea2d7ff0135141e44a139adcee9d775005b102424cec2",
+   "sha256": "d20dba89ab083f318febe9b8c3912b1eaf4b5d86535f7b21c37fe13eb141b0cd",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -142,7 +142,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 1536,
+   "bytes": 1386,
    "derived_from": [
     "cec.json"
    ],
@@ -152,11 +152,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "f7157f286b320fb2c0b4c811ef1663b882004a4d8d34e2e39fd87b6dd0ec4a3d",
+   "sha256": "fbbd45c8fd008fa68af7aa4660e0d6d99856a7224a746c7e715d3b295ddc34f4",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 39149,
+   "bytes": 38675,
    "derived_from": [
     "cec.json"
    ],
@@ -166,11 +166,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "700726d11368fdf0875c159b8cae45543d41c5756925f241c233a4c9e301bc29",
+   "sha256": "95a7efd67740bab0184f1221d9770cdb44289be067631e81eb612f4e2745db5e",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 12536,
+   "bytes": 12079,
    "derived_from": [
     "cec.json"
    ],
@@ -180,7 +180,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "5d5b2874898eb037cd75d79d79c3bbd77303c24a8deb6c4cbe6eaf986df3f342",
+   "sha256": "2557f223642a20ff638846388d0b7085ba5c4b17c6d186a3e3cf5b6bb22247e9",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {

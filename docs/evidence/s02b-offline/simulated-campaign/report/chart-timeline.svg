@@ -29,7 +29,7 @@
 <rect x="333.2" y="192" width="86" height="18" fill="#c05621"/>
 <text x="425.1" y="205" fill="#616e7c" font-size="10">10 min</text>
 <text x="222" y="229" text-anchor="end" fill="#1f2933">functional tests</text>
-<rect x="427.7" y="216" width="2" height="18" fill="#c05621"/>
+<rect x="427.7" y="216" width="2" height="18" fill="#718096"/>
 <text x="435.7" y="229" fill="#616e7c" font-size="10">0 min</text>
 <text x="222" y="253" text-anchor="end" fill="#1f2933">cleanup</text>
 <rect x="642.6" y="240" width="60.2" height="18" fill="#c05621"/>

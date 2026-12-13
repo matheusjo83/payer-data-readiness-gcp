@@ -1,5 +1,18 @@
 # Project status
 
+**Update 2026-12-13 (A-21).** Offline hardening on `pre-g14-hardening` (one PR, not merged):
+safe report publication (A201-F1), process isolation and cancellation (A201-F2), independent
+post-cleanup audit as the owner (A201-F3), PG-WAL-01 stop confirmation, M09 in scope at lowest
+priority, FinOps ledger methodology with the 2026-12-12 console observation (preliminary,
+unattributed). Definitive runbook and pre-G-14 review in doc 39; G-14 proposal in doc 40. 789
+tests. G-14 not authorized; earlier costs pending (not before 2026-12-15T23:13Z).
+
+**Update 2026-12-13 (A-20.1).** PR #8 squash-merged as `d468ed8` and accepted on the integrated
+tree: ci and manual `images` green on `main`; 737 tests (731 passed, 5 CI-mode skips, 1 expected
+failure; 0 skips with DuckDB 1.5.6, with and without `pytz`); K1–K9 pass; kit 1.0.0 intact;
+adapter 1.0.1. Three findings (A201-F1..F3) must be fixed before any authenticated use. Next
+activity: pre-G-14 operational review, not started. G-14 not authorized; earlier costs pending.
+
 **Update 2026-12-13 (A-20).** EEF-19 collectors and EEF-20 sanitization implemented **offline** on
 `eef19-20-offline` (one PR, not merged), with the A-19.1 record. S-01 test failure root-caused (a
 silent `pytz`-dependent log dump) and fixed. Simulated S-02B campaign: 13 checkpoints, injected

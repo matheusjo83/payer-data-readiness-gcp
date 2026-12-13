@@ -553,3 +553,27 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   check_provenance, IAM, Terraform policy, workflows 0 findings; conformance K1–K9 on the retro and
   simulated documents; dictionary and kit up to date; scan 0 findings; cost estimate unchanged.
 - No GCP, AWS or Azure call; no merge, tag or release; history not rewritten.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-20.1: acceptance of PR #8 (post-merge review)
+
+- PR #8 found already squash-merged by the owner as `d468ed8`; tree equal to `42a0664`; no review
+  thread or comment; cherry-pick `0e1150f` diff identical to `7e43caf`.
+- Review of `1552a55`, EEF-19, EEF-20 and PG-WAL-01 on `main`; three findings recorded
+  (doc 38 §10.2); M09 recommendation, FinOps review and pre-G-14 decision list written.
+- Manual `images` on `main` green; push ci green; suites in three modes green; check16 reviewed.
+- Records committed locally on `docs/a20-1-close`, not pushed. No cloud call, billing query, tag,
+  release or change to other repositories.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-21: offline hardening and pre-G-14 review
+
+- Preflight: `main` = `d468ed8`, clean, one worktree, no PR, ruleset with four checks and no
+  bypass, v0.4.0 Latest, kit tar `70718580…`, adapter 1.0.1. Branch `pre-g14-hardening`.
+- `06a42b2` reviewed and cherry-picked (`589a7e9`, identical diff).
+- Implemented A201-F1..F3, stop confirmation, M09 priority; simulated campaign regenerated through
+  safe publication (deterministic). Two A-20 assertions adapted to the new audit verdicts; a
+  matrix vocabulary regression fixed in its own commit (`7d8222f`).
+- FinOps ledger methodology and the owner's console observation (preliminary).
+- Online check of IAM permission names not possible (fetch refused in this session); recorded.
+- Effort: only observed timestamps and CI durations recorded (doc 39 §10); agent and human
+  durations not measured.
+- No cloud call, API, identity, grant, billing query, tag, release or change to other repositories.
