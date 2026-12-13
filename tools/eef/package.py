@@ -25,19 +25,21 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 EEF = REPO / "eef"
-INCLUDE = ["VERSION", "__init__.py", "core", "contracts", "templates", "fixtures/synthetic", "conformance",
+INCLUDE = ["VERSION", "__init__.py", "GOVERNANCE.md", "LICENSE", "core", "contracts", "templates", "fixtures/synthetic", "conformance",
            "providers/__init__.py", "providers/_template"]
 README = """EEF transfer kit {version}
 
 Experimental Evidence Framework, provider-neutral parts, from payer-data-readiness-gcp (ADR 0015).
-Contract pdr.cec/1.0. Standard library only (Python 3.11+).
+Contract pdr.cec/1.0.
 
-Contents: eef/contracts (schema, conventions, compatibility, field dictionary, platform
-placeholders), eef/core, eef/templates, eef/fixtures/synthetic, eef/conformance,
+Contents: eef/LICENSE (MIT, same text as the source repository's LICENSE), eef/GOVERNANCE.md (versions, compatibility, propagation), eef/contracts
+(schema, conventions, compatibility, field dictionary, platform placeholders), eef/core,
+eef/templates, eef/fixtures/synthetic (including minimal AWS and Azure documents), eef/conformance,
 eef/providers/_template (with ADOPTION.md). KIT-MANIFEST.json lists every file with its SHA-256.
+Python 3.12 or later (tested on 3.12, 3.13 and 3.14); standard library only.
 
 Start with eef/providers/_template/ADOPTION.md, then run:
-    python3 eef/conformance/run.py
+    python3 -I eef/conformance/run.py eef/fixtures/synthetic/valid
 Integrity is not authenticity: verify the tar's SHA-256 against the value published with the
 source repository's commit.
 """

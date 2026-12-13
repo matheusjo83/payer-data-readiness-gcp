@@ -3,8 +3,8 @@
 A provider implementation (GCP, AWS, Azure or another) is **conformant** when, in its own
 repository, with the transfer kit vendored unchanged:
 
-1. `python3 eef/conformance/run.py <its documents dir> --json conformance.json` exits 0
-   (checks K1–K8, see `run.py`).
+1. `python3 -I eef/conformance/run.py eef/fixtures/synthetic/valid <its documents dir> --json conformance.json`
+   exits 0 (checks K1–K9, see `run.py`; K9 proves the vendored shared parts are unmodified).
 2. Every experiment it reports has a `pdr.cec/1.0` document with `provider.name` set to its cloud,
    and its cloud-specific fields only under `platform.<cloud>` (validated by its own
    `contracts/platform/<cloud>-v1.schema.json` when it publishes one).
@@ -22,7 +22,8 @@ repository, with the transfer kit vendored unchanged:
 9. Its diagrams use `eef.core.diagram` with its own style pack: same editorial structure, its own
    colours and icon slots; nothing drawn without evidence.
 10. It does not modify `eef/core`, `eef/contracts`, `eef/templates` or `eef/conformance`. Changes
-    to those go through the owner as a new kit version (see `contracts/compatibility.md`).
+    to those go through the owner as a new kit version (see `contracts/compatibility.md` and
+    `GOVERNANCE.md`), and it keeps an `eef.lock` that matches the vendored `KIT-MANIFEST.json`.
 
 Conformance proves the evidence follows the contract. It does not prove the measurements are
 true, and it does not authorize any cloud operation.

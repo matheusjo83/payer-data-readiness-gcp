@@ -2,6 +2,16 @@
  "contract": "pdr.cec/1.0",
  "files": [
   {
+   "bytes": 7255,
+   "path": "eef/GOVERNANCE.md",
+   "sha256": "49d01ea161ba6baa8fa23627ef295581c39609d7d11a986fd5c6cca2c059e5e7"
+  },
+  {
+   "bytes": 1082,
+   "path": "eef/LICENSE",
+   "sha256": "03b178f09035e4ee5af2182b8790eafb2ce7045e3aca8d206fb592d5fd20c075"
+  },
+  {
    "bytes": 6,
    "path": "eef/VERSION",
    "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03"
@@ -17,14 +27,14 @@
    "sha256": "4f728cb5c9296619f7aeb21c1c2c521fe6464fa0e8f92035a3e13a56328dd988"
   },
   {
-   "bytes": 1862,
+   "bytes": 2044,
    "path": "eef/conformance/acceptance.md",
-   "sha256": "abf9d0d119f77ab3c31d35a2b0d7cd606f931e63d0cf26af8329214fa86ce275"
+   "sha256": "f837410f5bae06d69ce9070fa9e2811d2f381abcffac8f21d826f959070af644"
   },
   {
-   "bytes": 5453,
+   "bytes": 7993,
    "path": "eef/conformance/run.py",
-   "sha256": "3ed6e0d937fb214c9db17cc74e41bd552a2f259bc26ad6f5d9974dbdd6ca9d9a"
+   "sha256": "1ed1799ef59f6334c74ed4a6a8e28798719fb33595ee1c970b678477054d3e25"
   },
   {
    "bytes": 19231,
@@ -72,14 +82,14 @@
    "sha256": "b51bdb846d17eeee911a1d0b74af9bfe9eb9605e9dd25486a6e222947d121ba6"
   },
   {
-   "bytes": 9095,
+   "bytes": 9894,
    "path": "eef/core/charts.py",
-   "sha256": "791dadb00c218353b222f3c92df401af7926b63e4c65e4d5926a23ed3a53e796"
+   "sha256": "f5c49be0a12b406eb3d17159cefc130e90ee69e0c0c56f25406bc79238b64059"
   },
   {
-   "bytes": 7424,
+   "bytes": 9983,
    "path": "eef/core/checkpoints.py",
-   "sha256": "6991d481a7dce81873326700a6fc1f3bbf8d1a6fda2154b5c0c7edc870e5e9dd"
+   "sha256": "4d14de2866022ec0d91538698037cb80107b07940c61277b9d5d5efc47dacc3f"
   },
   {
    "bytes": 6958,
@@ -87,44 +97,44 @@
    "sha256": "d5f75e5e251c0173b3cd298806fb3692b48173c48aee1445cb99fc72c63455ee"
   },
   {
-   "bytes": 4098,
+   "bytes": 4086,
    "path": "eef/core/devprocess.py",
-   "sha256": "d86cd19d2a0071a7a3c4df26ccbc72e87dfb2e089db9c06246bc3f4ee816a1ad"
+   "sha256": "72d10454a8e14e40643f0736cec91fd8d84276e6a024a639671e2d7b7f447533"
   },
   {
-   "bytes": 7575,
+   "bytes": 8437,
    "path": "eef/core/diagram.py",
-   "sha256": "d84aa6792572d5936cdaecebb1a67c4cc795e35087237c06fc262d8994a323db"
+   "sha256": "7cd502a2397b1c88030938fd681321c3c8fda0844df39eec842e2c5be741eb59"
   },
   {
-   "bytes": 2613,
+   "bytes": 2682,
    "path": "eef/core/dictionary.py",
-   "sha256": "da31ed47fd1016cba7a93843b42dc793af24de7f19bdd8e1574e84aff83212eb"
+   "sha256": "7ca834188c367aaf9372805677286cd4088f7edac3de9ba7a8972c450d7f4d72"
   },
   {
    "bytes": 6524,
    "path": "eef/core/finance.py",
-   "sha256": "a4dd5d192d552102fa62f3d6b2092ecb2426a16f4c64fcf6d6a7005e26ddeeb5"
+   "sha256": "a27854e14b54e4b1651df991b5f9fdd2a87809400be20797c404a9196e67b6a6"
   },
   {
-   "bytes": 5519,
+   "bytes": 5560,
    "path": "eef/core/manifest.py",
-   "sha256": "739d078f6d789e54c2594380694c4e59d8a1bf75669841edcf66fbd3e1e7a51d"
+   "sha256": "e0c7c68558447ea8c9156994ba13af7149f103b01ecf99ac741b5e16cc7107df"
   },
   {
-   "bytes": 18809,
+   "bytes": 19061,
    "path": "eef/core/report.py",
-   "sha256": "e52008f1b1fae7c0f62dec6fcf9eeec985f55a8d4c017421a6dffb1cd6c76dcd"
+   "sha256": "5694900c4265cc9c8726e5fd4c012eccd4958352c06f4733abed407103858cdc"
   },
   {
-   "bytes": 10820,
+   "bytes": 21891,
    "path": "eef/core/sanitize.py",
-   "sha256": "2aa2795d579954b0d86c850c35a3ec8c11635c5bd545b2e9f83de98d38d69973"
+   "sha256": "82f78711f58188a5c656f5acbe1977eeaf517f2fa82432827a6568219d873db8"
   },
   {
-   "bytes": 4511,
+   "bytes": 4525,
    "path": "eef/core/schema.py",
-   "sha256": "92e39c0a2a5f6ca4b1204bef0d72629d883a0f1fc58a25230186b525dd28dd19"
+   "sha256": "a4a9dffe74db176818baa7726fb8cbb2f08eec382662e9629b1701004b683346"
   },
   {
    "bytes": 1944,
@@ -227,6 +237,26 @@
    "sha256": "cedd7549542cf1ce08e24fee4d198f90ef70ae62a0c22772b3b58f4efe2d22f2"
   },
   {
+   "bytes": 281,
+   "path": "eef/fixtures/synthetic/styles/aws-example.json",
+   "sha256": "a4494a545b0ff0381d936e967a3503e3598c97fe37adeeacb4ba6e3307ed9ffe"
+  },
+  {
+   "bytes": 285,
+   "path": "eef/fixtures/synthetic/styles/azure-example.json",
+   "sha256": "37302b80a4a2b63a95b680115f95c4282551d78aa0caf249afac0fe976fdb898"
+  },
+  {
+   "bytes": 7012,
+   "path": "eef/fixtures/synthetic/valid/aws-minimal.json",
+   "sha256": "98ae889fc4fbdf48ed406b5e9477e420b1bd9d45571de3f72963892538d1986a"
+  },
+  {
+   "bytes": 7104,
+   "path": "eef/fixtures/synthetic/valid/azure-minimal.json",
+   "sha256": "5dd04202b8f06fadc853ae546b985196ff6d8d6ed84c02ba1623d053b2091377"
+  },
+  {
    "bytes": 5452,
    "path": "eef/fixtures/synthetic/valid/full.json",
    "sha256": "0efd5cd58f5ab9db7147a5c17d5e636c9fbb1342fc551a87e2545c0855e8bdc8"
@@ -242,9 +272,9 @@
    "sha256": "834ecaf630d463cc3fd1b6633fd317647748ab8c8349877171deb1b2dacedda0"
   },
   {
-   "bytes": 3903,
+   "bytes": 5748,
    "path": "eef/providers/_template/ADOPTION.md",
-   "sha256": "92806aa8fae4c77f75f61c44f871e6caa9f8119c3e9c2522bbc9e63f114d120a"
+   "sha256": "64709f2130f60fbccb74150f1c659f87f28c028c834297ddbe5afd094d116ffc"
   },
   {
    "bytes": 151,
@@ -252,9 +282,9 @@
    "sha256": "f5e7c0d32062670f224c2fc79733cf2c6d8c1d5669c9f8ae80f8df7b614287a5"
   },
   {
-   "bytes": 66,
+   "bytes": 180,
    "path": "eef/providers/_template/__init__.py",
-   "sha256": "dc08e5397df2a14092ec897c3304b782b73c8e0f0a5d2f8a3ec874e5cd57494d"
+   "sha256": "b36cc899071e3462d6e8bda1322c3a67fc8354431411770fde874e18876e97ae"
   },
   {
    "bytes": 555,
@@ -277,9 +307,9 @@
    "sha256": "cf3659114d1fa0041b5617d844e0aaa306590f7ed27b660e9a2f972f99a98bf0"
   },
   {
-   "bytes": 1062,
+   "bytes": 1050,
    "path": "eef/templates/diagram-layout.json",
-   "sha256": "75c64b8215ad841f60d15e0ae7e5ebbe54a95acb66b36ce1847bd3f7d7d3d517"
+   "sha256": "b4f35506b9229fe62bc275b375622b3347aef780492772a6abc29182182718fb"
   },
   {
    "bytes": 904,
@@ -287,17 +317,17 @@
    "sha256": "3d8e6f230da60ee0c89ee81975df851cfbb93c4bf399527f512cb66f9a0d3b00"
   },
   {
-   "bytes": 1031,
+   "bytes": 1045,
    "path": "eef/templates/style.json",
-   "sha256": "61981c2fbd3c8f2254835cfabf6b720bd0e2386618a1d4cf86b83dbda902aa03"
+   "sha256": "5799eb3c8d82b8d08f6816959600b69506335e4b30bdc219fd1f16c3f8219504"
   }
  ],
  "integrity_note": "SHA-256 proves integrity, not authenticity",
  "kit": "eef",
  "tar": {
-  "bytes": 317440,
+  "bytes": 358400,
   "name": "eef-kit-1.0.0.tar",
-  "sha256": "4f2375c4405e2ce6ce59e4156ec07eba8318f1766468006ab8dce976352275ea"
+  "sha256": "70718580dc69b2d28c3659f6094426a7eb27850d141d4e6fcf8534206805e7ad"
  },
  "version": "1.0.0"
 }

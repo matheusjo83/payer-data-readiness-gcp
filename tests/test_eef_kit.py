@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import os
 import subprocess
 import sys
 import tarfile
@@ -68,6 +69,9 @@ class TransferKit(unittest.TestCase):
             self.assertFalse(any("/providers/gcp/" in n or "fixtures/gcp" in n for n in names))
             self.assertIn("eef/providers/_template/ADOPTION.md", names)
             self.assertIn("eef/conformance/run.py", names)
+            self.assertIn("eef/GOVERNANCE.md", names)
+            self.assertIn("eef/LICENSE", names)
+            self.assertEqual((ROOT / "eef" / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
             with tarfile.open(Path(t) / m["tar"]["name"]) as tf:
                 for ti in tf.getmembers():
                     self.assertEqual((ti.mtime, ti.uid, ti.gid, ti.uname, ti.gname), (0, 0, 0, "", ""))
@@ -125,7 +129,8 @@ class ImagesWorkflowConclusive(unittest.TestCase):
         self.assertNotIn("paths", on_block)
         self.assertIn("pull_request:", on_block)
         self.assertIn("id: changes", self.text)
-        self.assertIn("git diff --name-only HEAD^1 HEAD", self.text)
+        self.assertIn("tools/workflows/image_inputs.py", self.text)
+        self.assertIn("HEAD^1:tools/workflows/image_inputs.py", self.text)
 
     def test_every_build_step_is_gated_on_the_change_detection(self):
         steps = self.text.split("    steps:\n", 1)[1].split("\n      - ")[1:]
@@ -134,13 +139,148 @@ class ImagesWorkflowConclusive(unittest.TestCase):
                 continue
             self.assertIn("steps.changes.outputs.build == 'true'", st, st.splitlines()[0])
 
-    def test_documented_inputs_match_the_detection_regex(self):
+    def test_fail_safe_paths_in_the_step(self):
+        step = self.text.split("id: changes", 1)[1].split("\n      - ", 1)[0]
+        self.assertIn("HEAD^2", step)                          # not a merge commit -> build
+        self.assertIn('|| out="build=true"', step)             # classifier error -> build
+        self.assertIn('if [ "$out" = "build=false" ]', step)   # only an explicit false skips
+        self.assertIn("fetch-depth: 2", self.text)
+
+
+class ImageInputClassifier(unittest.TestCase):
+    """A-15 §8: docs-only classification cannot hide a security-relevant change."""
+
+    def setUp(self):
+        from tools.workflows import image_inputs
+        self.m = image_inputs
+
+    def test_inputs(self):
+        for path, build in (("runtime/images/hapi-derived/Dockerfile.rc2", True), ("runtime/pdr_step/shim.py", True),
+                            ("runtime/bin/entry.sh", True), ("tools/images/build_and_scan.py", True),
+                            ("tools/images/policy.json", True), ("tools/requirements/dev.txt", True), ("upstream.lock", True),
+                            (".github/workflows/images.yml", True), (".github/workflows/ci.yml", True), (".github/dependabot.yml", True),
+                            ("tools/workflows/image_inputs.py", True),
+                            ("docs/34.md", False), ("eef/core/x.py", False), ("README.md", False), ("runtime/README.md", False),
+                            ("tools/images-notes.md", False), ("upstream.lock.bak", False)):
+            self.assertEqual(self.m.is_input(path), build, path)
+
+    def test_docs_mixed_with_an_input_builds(self):
+        self.assertTrue(self.m.decide(["docs/a.md", "docs/b.md", "runtime/images/x/Dockerfile"])[0])
+        self.assertTrue(self.m.decide(["README.md", "tools/requirements/dev.txt"])[0])
+
+    def test_docs_only_does_not_build(self):
+        build, reason = self.m.decide(["docs/a.md", "eef/core/report.py", "README.md"])
+        self.assertFalse(build)
+        self.assertIn("conclusive", reason)
+
+    def test_fail_safe(self):
+        self.assertTrue(self.m.decide(None)[0])
+        self.assertTrue(self.m.decide([])[0])
+        self.assertTrue(self.m.decide(["", "  "])[0])
+
+    def test_real_git_rename_out_of_an_input_dir_builds(self):
+        import shutil
+        import subprocess
+        import tempfile
+        if not shutil.which("git"):
+            self.skipTest("git not available")
+        with tempfile.TemporaryDirectory() as d:
+            def git(*a):
+                return subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@example.com", *a],
+                                      check=True, capture_output=True, text=True).stdout
+            git("init", "-q")
+            (Path(d) / "runtime" / "images").mkdir(parents=True)
+            (Path(d) / "docs").mkdir()
+            (Path(d) / "runtime" / "images" / "Dockerfile").write_text("FROM scratch\n" * 20)
+            git("add", "-A")
+            git("commit", "-qm", "base")
+            git("mv", "runtime/images/Dockerfile", "docs/Dockerfile.md")
+            git("commit", "-qm", "rename looks docs-only")
+            cwd = os.getcwd()
+            try:
+                os.chdir(d)
+                paths = self.m.changed("HEAD^1", "HEAD")
+                bad = self.m.changed("HEAD~5", "HEAD")
+            finally:
+                os.chdir(cwd)
+            self.assertIn("runtime/images/Dockerfile", paths)   # old path visible (--no-renames)
+            self.assertTrue(self.m.decide(paths)[0])
+            self.assertIsNone(bad)                              # unknown revision -> None -> build
+            self.assertTrue(self.m.decide(bad)[0])
+
+
+class MulticloudFixtures(unittest.TestCase):
+    """A-15 §1: AWS and Azure documents use the same core without provider code."""
+
+    FIX = ROOT / "eef" / "fixtures" / "synthetic"
+
+    def test_aws_and_azure_validate_and_render_without_gcp_traces(self):
+        from eef.core import contract, report
+        for name, style in (("aws-minimal", "aws-example"), ("azure-minimal", "azure-example")):
+            doc = json.loads((self.FIX / "valid" / f"{name}.json").read_text())
+            self.assertEqual(contract.validate(doc), [], name)
+            self.assertEqual(doc["provider"]["name"], name.split("-")[0])
+            st = json.loads((self.FIX / "styles" / f"{style}.json").read_text())
+            with tempfile.TemporaryDirectory() as d:
+                report.generate(doc, Path(d), provider_style=st)
+                text = "".join(p.read_text() for p in Path(d).iterdir() if p.suffix in (".html", ".md", ".svg", ".csv", ".json"))
+                for gcp in ("Google", "googleapis", "gcloud", "Cloud SQL", "BigQuery", "GCP"):
+                    self.assertNotIn(gcp, text, (name, gcp))
+                self.assertIn("example style", text)
+
+    def test_azure_costs_keep_their_currency(self):
+        from eef.core import report
+        doc = json.loads((self.FIX / "valid" / "azure-minimal.json").read_text())
+        with tempfile.TemporaryDirectory() as d:
+            report.generate(doc, Path(d))
+            svg = (Path(d) / "chart-costs.svg").read_text() if (Path(d) / "chart-costs.svg").exists() else ""
+            if svg:
+                self.assertIn("EUR", svg)
+                self.assertNotIn("USD", svg)
+
+    def test_conformance_document_checks_pass_on_all_valid_fixtures(self):
+        res, n = conformance.k5_to_k8([str(self.FIX / "valid")])
+        self.assertEqual(n, 4)
+        self.assertTrue(all(v == [] for v in res.values()), res)
+
+    def test_core_and_shared_parts_have_no_provider_specific_names(self):
         import re
-        rx = re.search(r"grep -Eq '([^']+)'", self.text).group(1)
-        for path, build in (("runtime/images/x", True), ("runtime/pdr_step/x", True), ("runtime/bin/x", True), ("tools/images/x", True),
-                            ("upstream.lock", True), (".github/workflows/images.yml", True), ("docs/34.md", False), ("eef/core/x.py", False),
-                            (".github/workflows/ci.yml", False)):
-            self.assertEqual(bool(re.search(rx, path)), build, path)
+        rx = re.compile(r"\b(?:gcloud|googleapis|bigquery|cloud sql|firestore|boto3|azure-identity)\b", re.I)
+        for d in ("core", "contracts", "templates", "conformance"):
+            for f in (ROOT / "eef" / d).rglob("*"):
+                if "platform" in f.parts:  # per-provider namespaces (platform.gcp/aws/azure) by design
+                    continue
+                if f.is_file() and f.suffix in (".py", ".json", ".css") and "__pycache__" not in f.parts:
+                    self.assertIsNone(rx.search(f.read_text()), f)
+
+
+class SharedPartIntegrity(unittest.TestCase):
+    """A-15 §3: a provider cannot silently evolve the common core (conformance K9)."""
+
+    def test_k9_clean_on_the_source_tree(self):
+        self.assertEqual(conformance.k9(), [])
+
+    def test_k9_detects_edit_addition_and_lock_mismatch(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            pkg = _load("eef_package3", ROOT / "tools" / "eef" / "package.py")
+            m = pkg.build(Path(d) / "dist")
+            with tarfile.open(Path(d) / "dist" / m["tar"]["name"]) as tf:
+                tf.extractall(Path(d) / "x", filter="data")
+            kit = Path(d) / "x"
+            run = [sys.executable, "-I", str(kit / "eef" / "conformance" / "run.py")]
+            self.assertEqual(subprocess.run(run, capture_output=True, cwd=d).returncode, 0)
+            core = kit / "eef" / "core" / "status.py"
+            core.write_text(core.read_text() + "\n# local tweak\n")
+            r = subprocess.run(run, capture_output=True, text=True, cwd=d)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("shared file modified: eef/core/status.py", r.stdout)
+            shutil.copy(kit / "KIT-MANIFEST.json", kit / "eef" / "core" / "extra.py")
+            r = subprocess.run(run, capture_output=True, text=True, cwd=d)
+            self.assertIn("file added to a shared part: eef/core/extra.py", r.stdout)
+            (kit / "eef.lock").write_text(json.dumps({"kit_manifest_sha256": "0" * 64}))
+            r = subprocess.run(run, capture_output=True, text=True, cwd=d)
+            self.assertIn("eef.lock kit_manifest_sha256", r.stdout)
 
 
 class ExistingComponentsUntouched(unittest.TestCase):
