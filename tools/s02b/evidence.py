@@ -207,8 +207,9 @@ def build(run: dict, raw: dict | None = None, collection: dict | None = None) ->
     post = ((res.get("M13") or {}).get("data") or {}).get("checks")
     if post and doc["cleanup"].get("residuals") is not None:
         for k, v in sorted(post.items()):
-            val = V(v["verdict"], st, source="Google API (M13)") if v["verdict"] != "unverified" else \
-                not_collected(f"post-cleanup read failed ({v.get('reason')}): not proof of deletion")
+            val = V(v["verdict"], st, source="M13 independent post-cleanup audit (owner identity)") \
+                if v["verdict"] not in ("unverified", "unverifiable", "unavailable", "implied_by_project_deletion") else \
+                not_collected(f"post-cleanup check {v['verdict']} ({v.get('reason') or v.get('detail') or 'no answer'}): not proof of deletion")
             doc["cleanup"]["residuals"].append({"key": f"post_cleanup.{k}", "value": val})
     if col:
         doc["extensions"]["pdr.gcp.s02b.collection/1.0"] = {
@@ -219,7 +220,14 @@ def build(run: dict, raw: dict | None = None, collection: dict | None = None) ->
             "wal_guard": {"mode": "simulate", "executed": False,
                           "levels": [a["level"] for a in (col.get("wal") or {}).get("assessments", [])]},
             "safety_budget": {k: (col.get("budget") or {}).get(k) for k in ("lead_time_min", "time_threshold_covers_lead", "findings", "status")},
-            "sanitization": "EEF-20 (tools/security/evidence_sanitizer.py) before persistence"}
+            "sanitization": "EEF-20 (tools/security/evidence_sanitizer.py) before persistence; reports published through "
+                            "tools/security/safe_publish.py (A201-F1)",
+            "stop_confirmation": {k: (col.get("stop") or {}).get(k) for k in ("status", "action", "criteria", "residual_retained_bytes",
+                                                                               "executed")} if col.get("stop") else None,
+            "post_cleanup_audit": {"identity": (res.get("M13") or {}).get("identity"),
+                                   "audit_status": ((res.get("M13") or {}).get("data") or {}).get("audit_status"),
+                                   "open": ((res.get("M13") or {}).get("data") or {}).get("open")} if res.get("M13") else None,
+            "isolation": col.get("isolation")}
     est = (run.get("costs") or {}).get("estimate_usd")
     doc["costs"] = {"original_currency": "USD", "reconciliation": {"status": "pending"}, "entries": [
         {"kind": "authorized_envelope", "currency": "USD", "value": pending("proposed USD 0.50 for S-02B; not authorized", unit="USD"),
@@ -229,7 +237,7 @@ def build(run: dict, raw: dict | None = None, collection: dict | None = None) ->
         [{"kind": k, "currency": "USD", "value": pending("read by the owner after the billing delay; never zero", unit="USD"),
           "source": "Cloud Billing Reports (owner)"} for k in ("billed_gross", "credits", "discounts", "net")]}
     doc["provenance"] = {"sources": [dict(x, role=x.get("role", "original")) for x in run.get("sources", [])],
-                         "generator": {"name": "tools.s02b.evidence", "version": "0.2.0"},
+                         "generator": {"name": "tools.s02b.evidence", "version": "0.3.0"},
                          "transformations": ["run record mapped to pdr.cec/1.0 with eef kit 1.0.0 (unchanged)",
                                              "Cloud SQL, Monitoring, IAM and audit fragments through eef.providers.gcp.collectors",
                                              "EEF-19 collector summaries (tools/s02b/collectors.py) when given: Google API and PostgreSQL sources kept apart",

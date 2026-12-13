@@ -60,6 +60,7 @@
  },
  "errors": [],
  "id": "M10",
+ "identity": "audit (owner)",
  "limitations": [],
  "methods": [
   "logging.entries.list"

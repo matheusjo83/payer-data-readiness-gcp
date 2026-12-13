@@ -1,43 +1,69 @@
 {
- "api_attempts": 4,
+ "api_attempts": 5,
  "data": {
+  "audit_status": "audit-incomplete",
   "checks": {
    "billing": {
     "enabled": false,
     "verdict": "disabled"
    },
+   "budgets": {
+    "count": 0,
+    "verdict": "absent"
+   },
+   "credentials": {
+    "detail": "simulated: impersonation configuration and token cache removed; identity deleted",
+    "verdict": "revoked"
+   },
    "instances": {
     "count": null,
-    "reason": "not_found",
-    "verdict": "unverified"
+    "reason": "authorization",
+    "verdict": "implied_by_project_deletion"
    },
    "project": {
     "state": "DELETE_REQUESTED",
     "verdict": "delete_requested"
    },
    "service_accounts": {
-    "count": 0,
-    "verdict": "none_listed"
+    "count": null,
+    "reason": "authorization",
+    "verdict": "implied_by_project_deletion"
+   },
+   "watcher": {
+    "detail": "simulated: watcher status file final, exit code 0",
+    "verdict": "stopped"
    }
-  }
+  },
+  "open": [
+   "instances",
+   "service_accounts"
+  ]
  },
  "errors": [
   {
    "attempts": 1,
-   "kind": "not_found",
+   "kind": "authorization",
    "method": "sqladmin.instances.list",
-   "status": 404
+   "status": 403
+  },
+  {
+   "attempts": 1,
+   "kind": "authorization",
+   "method": "iam.serviceAccounts.list",
+   "status": 403
   }
  ],
  "id": "M13",
+ "identity": "audit (owner)",
  "limitations": [
-  "unverified after cleanup: ['instances'] (a failed read is not proof of deletion)"
+  "not positively verified after cleanup: ['instances', 'service_accounts'] (no access or a failed read is not proof of deletion)"
  ],
  "methods": [
   "cloudresourcemanager.projects.get",
   "cloudbilling.projects.getBillingInfo",
   "sqladmin.instances.list",
-  "iam.serviceAccounts.list"
+  "iam.serviceAccounts.list",
+  "billingbudgets.budgets.list"
  ],
  "source_kind": "gcp_api",
  "status": "partial"

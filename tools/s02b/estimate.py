@@ -22,7 +22,7 @@ SCENARIOS_MIN = {                                  # instance-alive minutes per 
 REPROVISION_MIN = 60                               # a failed first instance kept up to one hour before reprovisioning
 MONITORING_SERIES = 2 * 150                        # M08: 2 metric series read once a minute for up to 150 min
 OPTIONAL_SERIES = 3 * 150                          # M09 (optional): CPU, memory, backends, once a minute for up to 150 min
-OTHER_API_CALLS = {"M01": 5, "M02": 1, "M03": 4, "M04": 1, "M10": 6, "M12": 4, "M13": 4}  # upper bounds per run, retries included [E]
+OTHER_API_CALLS = {"M01": 5, "M02": 1, "M03": 4, "M04": 1, "M10": 6, "M12": 4, "M13": 10}  # upper bounds per run [E]; M13: 5 audit reads x 2 (A-21)
 MONITORING_PRICE_PER_SERIES = 0.50 / 1_000_000     # stackdriver_pricing.txt snapshot 2026-12-11 [D]; free allotment not assumed
 ENVELOPE_PROPOSAL = 0.50
 EXPOSURE_BEFORE = 2.67                             # cost/ledger.json authorized exposure (G-08, S-01, S-02); not spending
@@ -58,7 +58,7 @@ def estimate() -> dict:
         "extra_runtime_usd": round(h * 6 / 60, 4),
         "extra_runtime_note": "6 min of evidence export before cleanup, included in the planned scenario",
         "optional_monitoring_read_usd": round(opt, 6),
-        "optional_monitoring_note": "M09 only if the owner grants it; included in the worst case",
+        "optional_monitoring_note": "M09 in scope since A-21 (lowest priority, same permission as M08); included in the worst case",
         "collector_calls": {"monitoring_series_returned": MONITORING_SERIES + OPTIONAL_SERIES, "other_api_calls_upper_bound": sum(OTHER_API_CALLS.values()),
                             "other_api_calls_note": "Resource Manager, Service Usage, Cloud SQL Admin, IAM and Logging reads: no list price found "
                                                     "in the snapshot [P]; not itemized, never recorded as zero",

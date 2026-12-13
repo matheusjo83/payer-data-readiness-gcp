@@ -52,6 +52,26 @@ OWNER_METHODS = {
     "billingbudgets.budgets.list": "budgets live on the billing account; read by the owner",
 }
 
+# A201-F3: which identity runs each collector, by phase. The evidence identity is used only while
+# the project and the identity exist; everything after cleanup starts runs as the owner (audit).
+COLLECTOR_IDENTITY = {
+    "M01": ("evidence (project, services); owner (billing link)", "preflight"),
+    "M02": ("owner", "preflight: budgets live on the billing account"),
+    "M03": ("evidence", "provisioning to cleanup"),
+    "M04": ("evidence", "provisioning to cleanup"),
+    "M05": ("PostgreSQL role through the connector (campaign database user, read-only statements)", "execution"),
+    "M06": ("PostgreSQL role through the connector (read-only statements)", "execution"),
+    "M07": ("PostgreSQL role through the connector (SELECT 1)", "execution"),
+    "M08": ("evidence", "execution"),
+    "M09": ("evidence (same permission as M08)", "execution, lowest priority"),
+    "M10-before-cleanup": ("evidence", "export before cleanup"),
+    "M10-after-deletion": ("audit (owner)", "after deletion request"),
+    "M11": ("none", "Data Access logs stay disabled; not collected"),
+    "M12": ("evidence", "after provisioning"),
+    "M13": ("audit (owner)", "after cleanup"),
+    "M14": ("owner (manual, Cloud Billing Reports)", "after the billing delay"),
+}
+
 RECOMMENDATION = ("custom project-level role pdrS02bEvidenceReader with exactly the permissions above, bound to the keyless evidence "
                   "service account; predefined viewer roles as the fallback if a permission name cannot be verified in the dry run")
 

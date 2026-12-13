@@ -36,7 +36,7 @@ _Not drawn (no evidence for that variant): Planned conceptual architecture; Arch
 | effective_configuration | simulated | 2026-01-01T00:09:00Z | 2026-01-01T00:09:00Z | 0 s [simulated] | S-02B simulated campaign (A-20) |  |  |
 | execution_start | simulated | 2026-01-01T00:10:00Z | 2026-01-01T00:10:00Z | 0 s [simulated] | S-02B simulated campaign (A-20) |  |  |
 | execution_sampling | partial | 2026-01-01T00:12:00Z | 2026-01-01T00:22:00Z | 600 s [simulated] | M06 and M08, every 30 s |  | 2 of 42 sample reads incomplete, stale or failed (recorded as unknown, never zero) |
-| functional_tests | partial | 2026-01-01T00:23:00Z | 2026-01-01T00:23:00Z | 0 s [simulated] | S-02B simulated campaign (A-20) | M09 attempt 1: CollectorError: M09: nothing collected (['authorization', 'authorization', 'authorization']) | some collectors failed or were not run; this checkpoint is incomplete |
+| functional_tests | simulated | 2026-01-01T00:23:00Z | 2026-01-01T00:23:00Z | 0 s [simulated] | S-02B simulated campaign (A-20) |  |  |
 | failure_recovery_tests | not_applicable |  |  | unavailable (not recorded) | S-02B run record |  | restart cases are not in S-02B scope (measured in S-02) |
 | evidence_export_before_cleanup | simulated | 2026-01-01T00:48:00Z | 2026-01-01T00:48:00Z | 0 s [simulated] | S-02B simulated campaign (A-20) |  |  |
 | cleanup | partial | 2026-01-01T00:48:00Z | 2026-01-01T00:55:00Z | 420 s [simulated] | S-02B simulated campaign (A-20) |  | cleanup ran but was not verified by an inventory |
@@ -55,9 +55,9 @@ _Not drawn (no evidence for that variant): Planned conceptual architecture; Arch
 | wal.retained_growth | GiB/h | simulated | rate |  | 0 | 7.035 GiB/h [simulated] | least-squares slope over the samples | window [720.0, 1320.0] s, this workload only |
 | wal.minutes_to_cleanup_line | min | hypothesis | last |  | 0 | 42.5 min [hypothesis]; constant-rate extrapolation; not a measurement | tools/s02b/wal_guard.py estimate |  |
 | db.disk.bytes_used | bytes | simulated | sample | 30 | 19 | see samples | Google API: Cloud Monitoring cloudsql.googleapis.com/database/disk/bytes_used (M08) | newest point of each read; stale or missing points are left out (unknown, never zero) |
-| db.cpu.utilization | percent | not_collected |  |  | 0 | unavailable (not collected) | Google API: Cloud Monitoring (M09, optional) | collection failed (authorization); not zero, not absent |
-| db.memory.utilization | percent | not_collected |  |  | 0 | unavailable (not collected) | Google API: Cloud Monitoring (M09, optional) | collection failed (authorization); not zero, not absent |
-| db.postgresql.num_backends | count | not_collected |  |  | 0 | unavailable (not collected) | Google API: Cloud Monitoring (M09, optional) | collection failed (authorization); not zero, not absent |
+| db.cpu.utilization | percent | simulated |  |  | 0 | unavailable (simulated) | Google API: Cloud Monitoring (M09, optional) | optional metric |
+| db.memory.utilization | percent | simulated |  |  | 0 | unavailable (simulated) | Google API: Cloud Monitoring (M09, optional) | optional metric |
+| db.postgresql.num_backends | count | simulated |  |  | 0 | unavailable (simulated) | Google API: Cloud Monitoring (M09, optional) | optional metric |
 | revocation.connector_denial | s | simulated | sample | 5.0 | 3 | see samples | fresh-proxy probes, confirmed denials | t is the repetition index; values are seconds from the role removal to a confirmed refusal |
 
 ![metric-db-disk-bytes_used](chart-metric-db-disk-bytes_used.svg)
@@ -114,10 +114,8 @@ _Not drawn (no evidence for that variant): Planned conceptual architecture; Arch
 | id | description | status | recovery | recovery time |
 |---|---|---|---|---|
 | S02B-SIMC-M06@013.5-1 | simulated collection error in M06@013.5: timeout on sql:slots after 1 attempt(s) | simulated | recorded; collection continued; cleanup not affected | unavailable (not recorded) |
-| S02B-SIMC-M09-1 | simulated collection error in M09: authorization on monitoring.timeSeries.list after 1 attempt(s) | simulated | recorded; collection continued; cleanup not affected | unavailable (not recorded) |
-| S02B-SIMC-M09-2 | simulated collection error in M09: authorization on monitoring.timeSeries.list after 1 attempt(s) | simulated | recorded; collection continued; cleanup not affected | unavailable (not recorded) |
-| S02B-SIMC-M09-3 | simulated collection error in M09: authorization on monitoring.timeSeries.list after 1 attempt(s) | simulated | recorded; collection continued; cleanup not affected | unavailable (not recorded) |
-| S02B-SIMC-M13-1 | simulated collection error in M13: not_found on sqladmin.instances.list after 1 attempt(s) | simulated | recorded; collection continued; cleanup not affected | unavailable (not recorded) |
+| S02B-SIMC-M13-1 | simulated collection error in M13: authorization on sqladmin.instances.list after 1 attempt(s) | simulated | recorded; collection continued; cleanup not affected | unavailable (not recorded) |
+| S02B-SIMC-M13-2 | simulated collection error in M13: authorization on iam.serviceAccounts.list after 1 attempt(s) | simulated | recorded; collection continued; cleanup not affected | unavailable (not recorded) |
 
 ## 9. Cost analysis
 
@@ -145,9 +143,12 @@ Reconciliation: pending.
 | residual: instances_left | 0 [simulated] |
 | residual: service_accounts_left | 0 [simulated] |
 | residual: post_cleanup.billing | disabled [simulated] |
-| residual: post_cleanup.instances | unavailable (not collected; post-cleanup read failed (not_found): not proof of deletion) |
+| residual: post_cleanup.budgets | absent [simulated] |
+| residual: post_cleanup.credentials | revoked [simulated] |
+| residual: post_cleanup.instances | unavailable (not collected; post-cleanup check implied_by_project_deletion (authorization): not proof of deletion) |
 | residual: post_cleanup.project | delete_requested [simulated] |
-| residual: post_cleanup.service_accounts | none_listed [simulated] |
+| residual: post_cleanup.service_accounts | unavailable (not collected; post-cleanup check implied_by_project_deletion (authorization): not proof of deletion) |
+| residual: post_cleanup.watcher | stopped [simulated] |
 
 ## 11. Limitations
 
@@ -158,7 +159,7 @@ Reconciliation: pending.
 
 ## 12. Evidence manifest
 
-Generator tools.s02b.evidence 0.2.0. Every file of this report, with its SHA-256, role and origin, is listed in MANIFEST.json next to it. A hash proves integrity, not that a measurement is true.
+Generator tools.s02b.evidence 0.3.0. Every file of this report, with its SHA-256, role and origin, is listed in MANIFEST.json next to it. A hash proves integrity, not that a measurement is true.
 
 | source | role | sha256 |
 |---|---|---|

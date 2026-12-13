@@ -1,5 +1,12 @@
 {
- "api_attempts": 67,
+ "api_attempts": 68,
+ "audit": {
+  "evidence_identity_after_cleanup": "refused (401): never relied on",
+  "identity_calls": {
+   "audit": 6,
+   "evidence": 62
+  }
+ },
  "budget": {
   "cleanup_time_threshold_min": 20.0,
   "components": {
@@ -64,6 +71,49 @@
   ],
   "status": "hypothesis",
   "time_threshold_covers_lead": true
+ },
+ "isolation": {
+  "kind": "real local processes (no cloud call)",
+  "runs": {
+   "blocked": {
+    "late_result": "discarded",
+    "status": "timeout",
+    "stopped_by": "SIGKILL after grace",
+    "survivors": 0
+   },
+   "completes": {
+    "late_result": null,
+    "status": "ok",
+    "stopped_by": null,
+    "survivors": 0
+   },
+   "cooperative": {
+    "late_result": "discarded",
+    "status": "timeout",
+    "stopped_by": "SIGTERM (cooperative)",
+    "survivors": 0
+   }
+  }
+ },
+ "stop": {
+  "action": "continue_to_export",
+  "criteria": {
+   "client_exited": true,
+   "retained_stable": true,
+   "session_absent": true
+  },
+  "deadline_s": 180.0,
+  "executed": false,
+  "last_pair_delta_bytes": 0,
+  "mode": "simulate",
+  "observations": 7,
+  "other_sessions": [
+   "pdr-s02b-probe"
+  ],
+  "residual_note": "stopping the writer does not release retained WAL; it stays until the slot is consumed or dropped (gated) or the instance is deleted",
+  "residual_retained_bytes": 1252698794,
+  "stale_or_missing_samples": 1,
+  "status": "confirmed"
  },
  "verification": [
   {

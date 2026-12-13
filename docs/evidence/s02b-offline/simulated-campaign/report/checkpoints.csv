@@ -6,7 +6,7 @@ post_provision_inventory,simulated,2026-01-01T00:09:00Z,2026-01-01T00:09:00Z,0 s
 effective_configuration,simulated,2026-01-01T00:09:00Z,2026-01-01T00:09:00Z,0 s [simulated],S-02B simulated campaign (A-20),,
 execution_start,simulated,2026-01-01T00:10:00Z,2026-01-01T00:10:00Z,0 s [simulated],S-02B simulated campaign (A-20),,
 execution_sampling,partial,2026-01-01T00:12:00Z,2026-01-01T00:22:00Z,600 s [simulated],"M06 and M08, every 30 s",,"2 of 42 sample reads incomplete, stale or failed (recorded as unknown, never zero)"
-functional_tests,partial,2026-01-01T00:23:00Z,2026-01-01T00:23:00Z,0 s [simulated],S-02B simulated campaign (A-20),"M09 attempt 1: CollectorError: M09: nothing collected (['authorization', 'authorization', 'authorization'])",some collectors failed or were not run; this checkpoint is incomplete
+functional_tests,simulated,2026-01-01T00:23:00Z,2026-01-01T00:23:00Z,0 s [simulated],S-02B simulated campaign (A-20),,
 failure_recovery_tests,not_applicable,,,unavailable (not recorded),S-02B run record,,restart cases are not in S-02B scope (measured in S-02)
 evidence_export_before_cleanup,simulated,2026-01-01T00:48:00Z,2026-01-01T00:48:00Z,0 s [simulated],S-02B simulated campaign (A-20),,
 cleanup,partial,2026-01-01T00:48:00Z,2026-01-01T00:55:00Z,420 s [simulated],S-02B simulated campaign (A-20),,cleanup ran but was not verified by an inventory

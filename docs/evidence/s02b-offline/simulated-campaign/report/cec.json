@@ -28,15 +28,31 @@
    {
     "key": "post_cleanup.billing",
     "value": {
-     "source": "Google API (M13)",
+     "source": "M13 independent post-cleanup audit (owner identity)",
      "status": "simulated",
      "value": "disabled"
     }
    },
    {
+    "key": "post_cleanup.budgets",
+    "value": {
+     "source": "M13 independent post-cleanup audit (owner identity)",
+     "status": "simulated",
+     "value": "absent"
+    }
+   },
+   {
+    "key": "post_cleanup.credentials",
+    "value": {
+     "source": "M13 independent post-cleanup audit (owner identity)",
+     "status": "simulated",
+     "value": "revoked"
+    }
+   },
+   {
     "key": "post_cleanup.instances",
     "value": {
-     "note": "post-cleanup read failed (not_found): not proof of deletion",
+     "note": "post-cleanup check implied_by_project_deletion (authorization): not proof of deletion",
      "status": "not_collected",
      "value": null
     }
@@ -44,7 +60,7 @@
    {
     "key": "post_cleanup.project",
     "value": {
-     "source": "Google API (M13)",
+     "source": "M13 independent post-cleanup audit (owner identity)",
      "status": "simulated",
      "value": "delete_requested"
     }
@@ -52,9 +68,17 @@
    {
     "key": "post_cleanup.service_accounts",
     "value": {
-     "source": "Google API (M13)",
+     "note": "post-cleanup check implied_by_project_deletion (authorization): not proof of deletion",
+     "status": "not_collected",
+     "value": null
+    }
+   },
+   {
+    "key": "post_cleanup.watcher",
+    "value": {
+     "source": "M13 independent post-cleanup audit (owner identity)",
      "status": "simulated",
-     "value": "none_listed"
+     "value": "stopped"
     }
    }
   ],
@@ -695,18 +719,14 @@
      "status": "simulated"
     },
     {
-     "errors": [
-      "authorization",
-      "authorization",
-      "authorization"
-     ],
+     "errors": [],
      "id": "M09",
      "limitations": [],
      "methods": [
       "monitoring.timeSeries.list"
      ],
      "source_kind": "gcp_api",
-     "status": "not_collected"
+     "status": "simulated"
     },
     {
      "errors": [],
@@ -751,13 +771,15 @@
     },
     {
      "errors": [
-      "not_found"
+      "authorization",
+      "authorization"
      ],
      "id": "M13",
      "limitations": [
-      "unverified after cleanup: ['instances'] (a failed read is not proof of deletion)"
+      "not positively verified after cleanup: ['instances', 'service_accounts'] (no access or a failed read is not proof of deletion)"
      ],
      "methods": [
+      "billingbudgets.budgets.list",
       "cloudbilling.projects.getBillingInfo",
       "cloudresourcemanager.projects.get",
       "iam.serviceAccounts.list",
@@ -801,6 +823,37 @@
      "verdict": "confirmed"
     }
    ],
+   "isolation": {
+    "kind": "real local processes (no cloud call)",
+    "runs": {
+     "blocked": {
+      "late_result": "discarded",
+      "status": "timeout",
+      "stopped_by": "SIGKILL after grace",
+      "survivors": 0
+     },
+     "completes": {
+      "late_result": null,
+      "status": "ok",
+      "stopped_by": null,
+      "survivors": 0
+     },
+     "cooperative": {
+      "late_result": "discarded",
+      "status": "timeout",
+      "stopped_by": "SIGTERM (cooperative)",
+      "survivors": 0
+     }
+    }
+   },
+   "post_cleanup_audit": {
+    "audit_status": "audit-incomplete",
+    "identity": "audit (owner)",
+    "open": [
+     "instances",
+     "service_accounts"
+    ]
+   },
    "safety_budget": {
     "findings": [
      "at 8.1 GiB/h, acting only at the 80% line could fill the disk before the instance is deleted (10.54 GiB): stop the writer at 65% (stop_new_activity), not at the cleanup line"
@@ -809,7 +862,18 @@
     "status": "hypothesis",
     "time_threshold_covers_lead": true
    },
-   "sanitization": "EEF-20 (tools/security/evidence_sanitizer.py) before persistence",
+   "sanitization": "EEF-20 (tools/security/evidence_sanitizer.py) before persistence; reports published through tools/security/safe_publish.py (A201-F1)",
+   "stop_confirmation": {
+    "action": "continue_to_export",
+    "criteria": {
+     "client_exited": true,
+     "retained_stable": true,
+     "session_absent": true
+    },
+    "executed": false,
+    "residual_retained_bytes": 1252698794,
+    "status": "confirmed"
+   },
    "wal_guard": {
     "executed": false,
     "levels": [
@@ -848,30 +912,16 @@
    "status": "simulated"
   },
   {
-   "description": "simulated collection error in M09: authorization on monitoring.timeSeries.list after 1 attempt(s)",
-   "evidence": "collection/M09.json",
-   "id": "S02B-SIMC-M09-1",
-   "recovery": "recorded; collection continued; cleanup not affected",
-   "status": "simulated"
-  },
-  {
-   "description": "simulated collection error in M09: authorization on monitoring.timeSeries.list after 1 attempt(s)",
-   "evidence": "collection/M09.json",
-   "id": "S02B-SIMC-M09-2",
-   "recovery": "recorded; collection continued; cleanup not affected",
-   "status": "simulated"
-  },
-  {
-   "description": "simulated collection error in M09: authorization on monitoring.timeSeries.list after 1 attempt(s)",
-   "evidence": "collection/M09.json",
-   "id": "S02B-SIMC-M09-3",
-   "recovery": "recorded; collection continued; cleanup not affected",
-   "status": "simulated"
-  },
-  {
-   "description": "simulated collection error in M13: not_found on sqladmin.instances.list after 1 attempt(s)",
+   "description": "simulated collection error in M13: authorization on sqladmin.instances.list after 1 attempt(s)",
    "evidence": "collection/M13.json",
    "id": "S02B-SIMC-M13-1",
+   "recovery": "recorded; collection continued; cleanup not affected",
+   "status": "simulated"
+  },
+  {
+   "description": "simulated collection error in M13: authorization on iam.serviceAccounts.list after 1 attempt(s)",
+   "evidence": "collection/M13.json",
+   "id": "S02B-SIMC-M13-2",
    "recovery": "recorded; collection continued; cleanup not affected",
    "status": "simulated"
   }
@@ -982,16 +1032,12 @@
      "value": 0
     },
     "ended_at": "2026-01-01T00:23:00Z",
-    "errors": [
-     "M09 attempt 1: CollectorError: M09: nothing collected (['authorization', 'authorization', 'authorization'])"
-    ],
-    "limitations": [
-     "some collectors failed or were not run; this checkpoint is incomplete"
-    ],
+    "errors": [],
+    "limitations": [],
     "name": "functional_tests",
     "source": "S-02B simulated campaign (A-20)",
     "started_at": "2026-01-01T00:23:00Z",
-    "status": "partial"
+    "status": "simulated"
    },
    {
     "errors": [],
@@ -1294,24 +1340,24 @@
    "unit": "bytes"
   },
   {
-   "context": "collection failed (authorization); not zero, not absent",
+   "context": "optional metric",
    "name": "db.cpu.utilization",
    "source": "Google API: Cloud Monitoring (M09, optional)",
-   "status": "not_collected",
+   "status": "simulated",
    "unit": "percent"
   },
   {
-   "context": "collection failed (authorization); not zero, not absent",
+   "context": "optional metric",
    "name": "db.memory.utilization",
    "source": "Google API: Cloud Monitoring (M09, optional)",
-   "status": "not_collected",
+   "status": "simulated",
    "unit": "percent"
   },
   {
-   "context": "collection failed (authorization); not zero, not absent",
+   "context": "optional metric",
    "name": "db.postgresql.num_backends",
    "source": "Google API: Cloud Monitoring (M09, optional)",
-   "status": "not_collected",
+   "status": "simulated",
    "unit": "count"
   },
   {
@@ -1348,7 +1394,7 @@
  "provenance": {
   "generator": {
    "name": "tools.s02b.evidence",
-   "version": "0.2.0"
+   "version": "0.3.0"
   },
   "sources": [
    {

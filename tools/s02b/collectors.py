@@ -24,6 +24,7 @@ from typing import Callable
 
 from tools.s02b import api as A
 from tools.s02b import errors as E
+from tools.s02b import post_cleanup as PC
 from tools.s02b import privileges as P
 from tools.s02b import wal_guard as W
 
@@ -78,10 +79,15 @@ class Ctx:
 
     def __init__(self, client: Callable[[], A.ApiClient], level: str = "simulated", project: str = "<s02b-project>",
                  instance: str = "<instance>", billing_account: str = "<billing-account>", now: Callable[[], float] | None = None,
-                 pg: Callable[[str, str], tuple[str, list]] | None = None):
+                 pg: Callable[[str, str], tuple[str, list]] | None = None,
+                 audit_client: Callable[[], A.ApiClient] | None = None, local_audit: Callable[[], dict] | None = None):
         self.client, self.level, self.project, self.instance, self.billing = client, level, project, instance, billing_account
         self.now = now or (lambda: dt.datetime.now(dt.UTC).timestamp())
         self.pg = pg
+        # A201-F3: post-cleanup reads run as the audit identity (the owner), never as the evidence
+        # identity. Without one, M13 still runs but can never report audit-complete.
+        self.audit_client = audit_client
+        self.local_audit = local_audit or (lambda: {})
 
 
 def _result(cid: str, kind: str, ctx: Ctx) -> dict:
@@ -249,10 +255,34 @@ def m09_optional(ctx: Ctx, start: float, end: float) -> dict:
     return _finish(r, ctx, ok, len(series), any(s["status"] == "partial" for s in series))
 
 
-def m10_audit(ctx: Ctx, start: float, end: float) -> dict:
-    """Admin Activity entries, summarized. Raw entries are never kept (INC-2026-12-13-02)."""
+M09_MIN_COLLECTION_S = 600.0   # below this much collection time left, M09 is skipped (A-21 §7)
+
+
+def m09_allowed(collection_remaining_s: float | None, guard_level: str | None = None, security_ok: bool = True,
+                cleanup_started: bool = False) -> tuple[bool, str]:
+    """M09 runs at the lowest priority: after M08, never under time pressure, never once the guard
+    asks to stop new activity, never after a security failure, never during cleanup. Skipping it
+    leaves the metrics `not_collected` (never zero) and does not affect the main results."""
+    if cleanup_started:
+        return False, "cleanup started"
+    if not security_ok:
+        return False, "security failure (sanitization or identity check)"
+    if guard_level in ("stop_new_activity", "start_cleanup"):
+        return False, f"guard at {guard_level}"
+    if collection_remaining_s is None or collection_remaining_s < M09_MIN_COLLECTION_S:
+        return False, "time pressure (less than 10 min of collection time left)"
+    return True, "allowed (lowest priority, after M08)"
+
+
+def m10_audit(ctx: Ctx, start: float, end: float, after_cleanup: bool = False) -> dict:
+    """Admin Activity entries, summarized. Raw entries are never kept (INC-2026-12-13-02).
+    After cleanup starts the read runs as the audit identity (A201-F3); the evidence identity is
+    deleted with the project and must not be relied on."""
     r = _result("M10", "gcp_api", ctx)
-    c = ctx.client()
+    if after_cleanup and ctx.audit_client is None:
+        r["limitations"].append("post-cleanup audit read without an independent audit identity")
+    c = (ctx.audit_client or ctx.client)() if after_cleanup else ctx.client()
+    r["identity"] = "audit (owner)" if after_cleanup and ctx.audit_client is not None else "evidence"
     flt = f'logName="projects/{ctx.project}/logs/{AUDIT_LOG}" AND timestamp>="{_iso(start)}" AND timestamp<="{_iso(end)}"'
     ok, got = _call(r, lambda: c.list(f"{LOGGING}/entries:list", "entries",
                                       {"resourceNames": f"projects/{ctx.project}", "filter": flt, "orderBy": "timestamp asc", "pageSize": 1000},
@@ -314,33 +344,26 @@ def m12_identities(ctx: Ctx) -> dict:
 
 
 def m13_post_cleanup(ctx: Ctx) -> dict:
-    """Inventory after cleanup. Only positive evidence counts: a 403/404 is `unverified`, never
-    `absent` (a failed read does not prove deletion)."""
+    """Independent post-cleanup audit (A201-F3, tools/s02b/post_cleanup.py), as the audit identity.
+    Only positive evidence counts: 401/403 and a 404 on the project are `unverifiable`, throttling,
+    5xx and timeouts `unavailable`; a failed read is never `absent`."""
     r = _result("M13", "gcp_api", ctx)
-    c = ctx.client()
-    checks = {}
-    ok1, proj = _call(r, lambda: c.get(f"{CRM}/projects/{ctx.project}", api_method="cloudresourcemanager.projects.get"),
-                      "cloudresourcemanager.projects.get")
-    checks["project"] = {"state": proj.get("state"), "verdict": "delete_requested" if proj.get("state") == "DELETE_REQUESTED" else "still_active"} \
-        if ok1 else {"state": None, "verdict": "unverified", "reason": r["errors"][-1]["kind"]}
-    ok2, bill = _call(r, lambda: c.get(f"{BILLING}/projects/{ctx.project}/billingInfo", api_method="cloudbilling.projects.getBillingInfo"),
-                      "cloudbilling.projects.getBillingInfo")
-    checks["billing"] = {"enabled": bill.get("billingEnabled"), "verdict": "disabled" if bill.get("billingEnabled") is False else "enabled"} \
-        if ok2 else {"enabled": None, "verdict": "unverified", "reason": r["errors"][-1]["kind"]}
-    ok3, inst = _call(r, lambda: c.list(f"{SQLADMIN}/projects/{ctx.project}/instances", "items", api_method="sqladmin.instances.list"),
-                      "sqladmin.instances.list")
-    checks["instances"] = {"count": len(inst[0]), "verdict": "none_listed" if not inst[0] and inst[1]["complete"] else "present"} \
-        if ok3 else {"count": None, "verdict": "unverified", "reason": r["errors"][-1]["kind"]}
-    ok4, sas = _call(r, lambda: c.list(f"{IAM}/projects/{ctx.project}/serviceAccounts", "accounts", api_method="iam.serviceAccounts.list"),
-                     "iam.serviceAccounts.list")
-    checks["service_accounts"] = {"count": len(sas[0]), "verdict": "none_listed" if not sas[0] else "present"} \
-        if ok4 else {"count": None, "verdict": "unverified", "reason": r["errors"][-1]["kind"]}
-    r["data"] = {"checks": checks}
-    unverified = [k for k, v in checks.items() if v["verdict"] == "unverified"]
-    if unverified:
-        r["limitations"].append(f"unverified after cleanup: {unverified} (a failed read is not proof of deletion)")
-    r["api_attempts"] = c.attempts
-    return _finish(r, ctx, sum((ok1, ok2, ok3, ok4)), 4)
+    independent = ctx.audit_client is not None
+    rec = PC.audit(ctx.audit_client or ctx.client, ctx.project, ctx.billing, independent=independent, local=ctx.local_audit())
+    r["methods"], r["errors"], r["api_attempts"] = rec["methods"], rec["errors"], rec["api_attempts"]
+    r["identity"] = rec["identity"]
+    r["data"] = {"checks": rec["checks"], "audit_status": rec["audit_status"], "open": rec["open"]}
+    if not independent:
+        r["limitations"].append("post-cleanup audit ran without an independent audit identity: it cannot be audit-complete")
+    weak = [k for k, v in rec["checks"].items() if v["verdict"] in PC.NOT_POSITIVE]
+    if weak:
+        r["limitations"].append(f"not positively verified after cleanup: {weak} (no access or a failed read is not proof of deletion)")
+    api_checks = [k for k in rec["checks"] if k in PC.AUDIT_METHODS]
+    ok = sum(1 for k in api_checks if rec["checks"][k]["verdict"] not in PC.NOT_POSITIVE)
+    _finish(r, ctx, ok, len(api_checks))
+    if r["status"] == ctx.level and rec["audit_status"] != "audit-complete":
+        r["status"] = "partial"
+    return r
 
 
 def m14_cost(ctx: Ctx) -> dict:

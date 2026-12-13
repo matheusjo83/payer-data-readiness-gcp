@@ -26,7 +26,7 @@
 <rect x="230" y="168" width="440" height="18" fill="#c05621"/>
 <text x="676" y="181" fill="#1f2933">10 min</text>
 <text x="222" y="205" text-anchor="end" fill="#1f2933">functional tests</text>
-<rect x="230" y="192" width="1" height="18" fill="#c05621"/>
+<rect x="230" y="192" width="1" height="18" fill="#718096"/>
 <text x="237" y="205" fill="#1f2933">0 min</text>
 <text x="222" y="229" text-anchor="end" fill="#1f2933">evidence export before cleanup</text>
 <rect x="230" y="216" width="1" height="18" fill="#718096"/>

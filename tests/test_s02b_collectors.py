@@ -218,9 +218,10 @@ class Collectors(unittest.TestCase):
         self.assertEqual((m10["status"], m10["data"]["events"]), ("not_collected", None))
         m12 = C.m12_identities(ctx)
         self.assertEqual(m12["status"], "not_collected")
-        m13 = C.m13_post_cleanup(ctx)
-        self.assertTrue(all(v["verdict"] == "unverified" for v in m13["data"]["checks"].values()))
+        m13 = C.m13_post_cleanup(ctx)   # A-21: verdicts from tools/s02b/post_cleanup.py; 403 is never "absent"
+        self.assertTrue(all(v["verdict"] == "unverifiable" for v in m13["data"]["checks"].values()))
         self.assertEqual(m13["status"], "not_collected")
+        self.assertEqual(m13["data"]["audit_status"], "audit-incomplete")
 
     def test_key_listing_failure_gives_null_total(self):
         def script(m, u, p, t):
@@ -372,8 +373,10 @@ class SimulatedCampaign(unittest.TestCase):
 
     def test_injected_failures_recorded_and_cleanup_ran(self):
         res = self.result["collection"]["results"]
-        self.assertEqual(res["M09"]["status"], "not_collected")
-        self.assertTrue(any(x["verdict"] == "unverified" for x in res["M13"]["data"]["checks"].values()))
+        self.assertEqual(res["M09"]["status"], "simulated")          # A-21 §7: M09 in scope, same permission as M08
+        checks = res["M13"]["data"]["checks"]                          # A-21: child reads refused after deletion
+        self.assertEqual(checks["instances"]["verdict"], "implied_by_project_deletion")
+        self.assertEqual(res["M13"]["data"]["audit_status"], "audit-incomplete")
         self.assertFalse(res["M10-before-cleanup"]["data"]["complete"])
         self.assertTrue(self.result["world"].deleted)
         ext = self.result["doc"]["extensions"]["pdr.gcp.s02b.collection/1.0"]
