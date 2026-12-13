@@ -1,5 +1,24 @@
 # Handoff
 
+## A-21 (2026-12-13): offline hardening and pre-G-14 review (PR open, not merged)
+
+- Branch `pre-g14-hardening` from `main` `d468ed8`. `589a7e9` = A-20.1 record (cherry-pick of
+  `06a42b2`, identical diff; branch `docs/a20-1-close` kept until integration).
+- A201-F1 `tools/security/safe_publish.py` (staging outside the tree, full verification, publish
+  verified bytes, atomic swap); A201-F2 `tools/s02b/isolation.py` (process groups, deadlines,
+  cooperative then forced stop, late results discarded, no orphans); A201-F3
+  `tools/s02b/post_cleanup.py` (owner as audit identity; audit-complete / -incomplete / -failed);
+  PG-WAL-01 `tools/s02b/stop_confirm.py` (name + pid + two fresh stable samples, 180 s, escalate).
+- M09 in scope at lowest priority (`collectors.m09_allowed`); matrix cost aligned to 0.000225 [E].
+- FinOps: `cost/ledger.json` `methodology` + `manual_observations` (BRL 0.001592 on 2026-12-12,
+  preliminary, unattributed, not converted, no file).
+- Docs: 39 (definitive runbook §8, identities §7, stop and emergency options §5, effort §10),
+  40 (G-14 proposal, decisions §20). Permission names could not be re-read online in this session:
+  classified [D, recorded] or [verify].
+- Tests 789 (737 + 52). Kit 1.0.0 and adapter 1.0.1 unchanged. No cloud call, no cost.
+- **Next:** owner review of the PR and of doc 40; G-14 not authorized; reconciliation of earlier
+  costs not before 2026-12-15T23:13Z.
+
 ## A-20.1 (2026-12-13): EEF-19 + EEF-20 accepted; PR #8 integrated
 
 - PR #8 was squash-merged by the owner as `d468ed87ef86ea894dd9372b8d41154889d035c6` at 22:23:19Z,

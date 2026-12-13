@@ -212,7 +212,7 @@ kit's own sanitizer (an import failure refuses the write); pseudonyms are per-ru
 first-seen order, not hashes, so they cannot be reversed by enumeration or hashing; the map is
 never written; metrics and provenance preserved. Adversarial and EEF-17 regression tests pass.
 
-Findings to fix in the next code PR, **before any authenticated use** (not blocking offline):
+Findings to fix in the next code PR, **before any authenticated use** (not blocking offline). **Implemented offline in A-21** (doc 39 §2–§4):
 
 | Id | Finding | Required change |
 |---|---|---|

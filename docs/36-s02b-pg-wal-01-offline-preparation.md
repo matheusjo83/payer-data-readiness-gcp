@@ -285,6 +285,8 @@ No alternative envelope is needed. If the owner wants a smaller one, USD 0.30 st
 
 ## 8. S-02B runbook (NOT authorized)
 
+> **Superseded by the definitive runbook in doc 39 §8 (A-21).** This section is kept as the A-17/A-20 design record.
+
 **Objectives:** C03 with a passing variant; the C12 time distribution; C13 verified; the WAL rate at upstream's workload; the guard thresholds observed in report-only mode; and EEF evidence exported before cleanup.
 
 **Hypotheses to test:** the variant B and C behaviours (§2), the connector propagation time ≤ 300 s, and upstream's rate below 4.05 GiB/h.
