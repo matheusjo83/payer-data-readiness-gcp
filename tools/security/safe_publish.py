@@ -22,7 +22,11 @@ EEF-20 verification:
    memory into a private sibling directory of the destination; the staged files are never copied
    after verification, so a change to them after verification cannot reach the public tree. The
    written files are re-hashed, then the directory is swapped in with renames: readers see the old
-   complete directory, the new complete directory, or (for an instant) none, never a mix.
+   complete directory or the new complete directory: on Linux the swap is one atomic
+   `renameat2(RENAME_EXCHANGE)`. Where that is unsupported, a **non-atomic** two-step rename is
+   used: the destination is absent for an instant, never partial. A failed post-swap check
+   restores the previous version, and `recover()` (run at the start of every publication) moves a
+   complete previous version back if a process died between the two renames.
 5. **Re-check after the swap**; any difference removes the published directory and refuses.
 6. **Always clean up** staging and intermediate directories, on success, failure or cancellation.
 
@@ -36,6 +40,8 @@ The kit core (`eef/`) is not modified; this is a GCP-repository wrapper around i
 
 from __future__ import annotations
 
+import ctypes
+import errno
 import hashlib
 import html
 import json
@@ -44,6 +50,7 @@ import re
 import secrets
 import shutil
 import stat
+import sys
 import tempfile
 import threading
 from pathlib import Path
@@ -131,7 +138,15 @@ def _inventory(root: Path, san: EvidenceSanitizer) -> tuple[dict[str, bytes], li
             if st.st_size > MAX_FILE_BYTES:
                 problems.append(f"{label}: too large")
                 continue
-            with open(p, "rb") as fh:
+            try:
+                fd = os.open(p, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            except OSError:
+                problems.append(f"{label}: changed while reading (symbolic link or removed)")
+                continue
+            with os.fdopen(fd, "rb") as fh:
+                if not stat.S_ISREG(os.fstat(fh.fileno()).st_mode):
+                    problems.append(f"{label}: not a regular file")
+                    continue
                 files[rel] = fh.read(MAX_FILE_BYTES + 1)
             if len(files) > MAX_FILES:
                 problems.append("too many files")
@@ -200,6 +215,55 @@ def _kit_scan(root: Path) -> list[str]:
     return sorted({f"{f.get('kind')}" for f in scan_path(root, Sanitizer(packs=[PACK]), root)})
 
 
+_RENAME_EXCHANGE = 2  # linux/fs.h
+
+
+def _exchange(a: Path, b: Path) -> bool:
+    """Atomically swap two directory entries with renameat2(RENAME_EXCHANGE) (Linux 3.15+, on
+    ext4, tmpfs, xfs, btrfs). Returns False when unsupported, so the caller falls back."""
+    if not sys.platform.startswith("linux"):
+        return False
+    try:
+        libc = ctypes.CDLL(None, use_errno=True)
+        fn = libc.renameat2
+    except (OSError, AttributeError):
+        return False
+    fn.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+    at_fdcwd = -100
+    if fn(at_fdcwd, os.fsencode(a), at_fdcwd, os.fsencode(b), _RENAME_EXCHANGE) == 0:
+        return True
+    err = ctypes.get_errno()
+    if err in (errno.ENOSYS, errno.EINVAL, errno.EOPNOTSUPP):
+        return False
+    raise OSError(err, "renameat2 exchange failed")
+
+
+def recover(dest: Path | str) -> str | None:
+    """Repair an interrupted publication (process killed between two renames).
+
+    A `.<name>.old-*` directory always holds a complete, previously verified tree. If the
+    destination is missing and exactly one such directory exists, it is moved back; stale ones
+    are removed once the destination exists. `.<name>.publishing-*` directories may be incomplete
+    and are only removed, never restored. Returns what was done, or None."""
+    dest = Path(dest)
+    if not dest.parent.is_dir():
+        return None
+    olds = sorted(dest.parent.glob(f".{dest.name}.old-*"))
+    partial = sorted(dest.parent.glob(f".{dest.name}.publishing-*")) + sorted(dest.parent.glob(f".{dest.name}.bad-*"))
+    done = None
+    if not os.path.lexists(dest) and len(olds) == 1 and olds[0].is_dir() and not olds[0].is_symlink():
+        os.rename(olds[0], dest)
+        olds, done = [], "previous version restored after an interrupted publication"
+    if os.path.lexists(dest):
+        for o in olds:
+            _rmtree(o)
+    elif len(olds) > 1:
+        raise PublishRefused("several previous versions and no destination: manual recovery needed; nothing changed")
+    for d in partial:
+        _rmtree(d)
+    return done or ("leftovers removed" if (olds or partial) else None)
+
+
 def _rmtree(p: Path | None) -> None:
     if p is not None and os.path.lexists(p):
         shutil.rmtree(p, ignore_errors=True)
@@ -215,6 +279,7 @@ def publish(generate: Callable[[Path], None], dest: Path | str, sanitizer: Evide
     PublishCancelled); staging and intermediate directories are removed in every case."""
     dest = Path(dest)
     hooks = _hooks or {}
+    recovered = recover(dest)
     root = Path(staging_root) if staging_root is not None else Path(tempfile.gettempdir())
     if _inside(root, Path(public_root)):
         raise PublishRefused("staging root is inside the public tree; nothing generated")
@@ -279,23 +344,39 @@ def publish(generate: Callable[[Path], None], dest: Path | str, sanitizer: Evide
         os.chmod(pub_tmp, 0o755)
         _check_cancel(cancel, "publication")
 
+        swap = "rename"
         if os.path.lexists(dest):
-            old = dest.with_name(f".{dest.name}.old-{secrets.token_hex(4)}")
-            os.rename(dest, old)
-        try:
-            os.rename(pub_tmp, dest)
-        except OSError:
-            if old is not None:
-                os.rename(old, dest)
-                old = None
-            raise PublishRefused("could not move the verified directory into place; previous content kept") from None
-        pub_tmp = None
+            if (_hooks or {}).get("no_exchange") is None and _exchange(pub_tmp, dest):
+                swap = "exchange"            # atomic: readers see the old tree or the new one, never neither
+                old = dest.with_name(f".{dest.name}.old-{secrets.token_hex(4)}")
+                os.rename(pub_tmp, old)      # the previous tree, under an unambiguous recovery name
+                pub_tmp = None
+            else:
+                swap = "two-step rename"     # fallback: the destination is briefly absent, never partial
+                old = dest.with_name(f".{dest.name}.old-{secrets.token_hex(4)}")
+                os.rename(dest, old)
+        if pub_tmp is not None:
+            try:
+                os.rename(pub_tmp, dest)
+            except OSError:
+                if old is not None:
+                    os.rename(old, dest)
+                    old = None
+                raise PublishRefused("could not move the verified directory into place; previous content kept") from None
+            pub_tmp = None
+        if "after_swap" in hooks:
+            hooks["after_swap"](dest)
 
         final, _ = _inventory(dest, sanitizer)
         if {k: _sha(v) for k, v in final.items()} != {k: d for k, (_b, d) in verified.items()}:
-            _rmtree(dest)
-            raise PublishRefused("published directory differs from the verified content; removed")
-        return {"files": len(verified), "bytes": sum(len(b) for b, _d in verified.values()),
+            bad = dest.with_name(f".{dest.name}.bad-{secrets.token_hex(4)}")
+            os.rename(dest, bad)
+            if old is not None:                    # restore the previous valid version
+                os.rename(old, dest)
+                old = None
+            _rmtree(bad)
+            raise PublishRefused("published directory differed from the verified content; previous version restored")
+        return {"files": len(verified), "bytes": sum(len(b) for b, _d in verified.values()), "swap": swap, "recovered": recovered,
                 "sha256": {k: d for k, (_b, d) in sorted(verified.items())}}
     finally:
         _rmtree(staging)

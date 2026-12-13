@@ -43,20 +43,25 @@ any widening comes back for specific approval (no automatic broad fallback). Nev
 for automation, never privateLogViewer, never billing permissions for SAs.
 
 ## 8. Financial envelope
-USD 0.50 (proposed). Worst case USD 0.245 [E] at gross list prices with one reprovision and M08 +
+USD 0.50 (proposed). Worst case USD 0.245 [E] (0.3185 with 30 % contingency; nominal margin
+0.1815; doc 39 §13.3) at gross list prices with one reprovision and M08 +
 M09 reads; items without a list price are pending, never free. Global cap USD 50 cumulative;
 exposure if approved USD 3.17; reserve USD 10 not authorized. Budget alerts are notifications, not
 caps. A financial limit never stops cleanup.
 
 ## 9. Duration
-Window 120 min from T0 (watcher start), cleanup and audit included; no new case after +74;
-planned cleanup +80; automatic cleanup +90; emergency end +150 (cleanup retries only; an
-incident).
+Operational deadline +120 from T0 (watcher start), cleanup and audit included: experimental
+activity ends at +74; export to +80; planned cleanup +80; **escalation deadline** +90 (watcher
+starts cleanup); audit to +115; 5 min margin. +120 to +150 is a cleanup-only extension recorded as
+an incident; +150 ends the watcher's automatic retries, not the cleanup, which continues manually
+until the audit shows removal. Nothing experimental is ever authorized after +74 (doc 39 §12.5).
 
 ## 10. Watcher
-Independent local process (`setsid`), owner credentials, outside the agent session, no evidence
-identity; deadlines as §9; may run cleanup automatically at +90 and retry until +150; loss for
-5 min interrupts the campaign.
+Local process (`setsid`) with the owner's credentials: independent of the agent session and of
+the temporary identity, **but not of the owner's workstation**. Suspension, reboot, power loss and
+watcher crash are not covered; connectivity loss and credential expiry only partly (doc 39 §12.6).
+Deadlines as §9; cleanup automatically at +90, retries until +150; loss for 5 min interrupts the
+campaign.
 
 ## 11. Reprovisioning limit
 At most one reprovision, only if the first attempt fails before +20; otherwise cleanup.
@@ -76,9 +81,9 @@ writer: escalate to early cleanup. This is a non-destructive action on the workl
 5. Watcher automatic cleanup at +90 (same steps).
 6. Early cleanup on escalation (same steps, earlier).
 7. Local: removal of the campaign gcloud configuration, impersonation settings and token cache.
-8. **Option B (separate decision, not proposed as default):** emergency drop of the campaign-only
-   slot under WAL pressure (doc 39 §5.2). Recommended: not authorized; option A (stop and delete
-   early) is the default.
+8. Emergency slot drop (option B): **not authorized** by the owner (A-21.1 §5). Option A (stop
+   the load and delete the instance early) is the emergency strategy. The C13 slot drop (item 2)
+   is a functional case, distinct from any emergency measure.
 
 ## 14. Emergency strategy
 Order: stop the writer → confirm → if unconfirmed or growing, early cleanup (export only what
@@ -116,18 +121,24 @@ the owner's reading. Success, failure and inconclusive criteria: doc 39 §8.9.
 - Permission names marked [verify] may fail at first use, ending the campaign early.
 - Earlier costs remain pending until after 2026-12-15T23:13Z; the console observation of
   2026-12-12 is preliminary and unattributed.
-- The watcher runs on the owner's workstation: a workstation failure leaves cleanup to the owner
-  (project TTL label is informative only; no organization policy exists).
+- The watcher depends on the owner's workstation: suspension, reboot, power loss or a watcher crash
+  leave cleanup to the owner (doc 39 §12.6); the TTL label is informative only; no organization
+  policy exists.
+- A cleanup that runs past +150 continues manually; each further instance hour is about USD 0.07
+  [E] (doc 39 §12.5).
 
-## 20. Decisions required from the owner
-1. Approve G-14 for this scope, project, region and window.
+## 20. Decisions required from the owner (revised in A-21.1)
+1. Approve G-14 for this scope, project, region and operational deadline (§9).
 2. Approve enabling monitoring and logging in the temporary project.
-3. Approve the identities, the custom role and the impersonation grant (or the predefined
-   alternative explicitly).
-4. Confirm M09 at lowest priority (approved conceptually in A-21).
-5. Approve the stop rule and name who performs the stop (operator) and confirms it.
-6. Reconcile earlier costs after 2026-12-15T23:13Z, or waive explicitly.
-7. Decide option B (emergency slot drop): recommended **no**.
-8. Accept `audit-incomplete` (children implied by project deletion) as non-failure, or require
-   additional manual verification.
-9. Approve the envelope USD 0.50 and the reprovisioning limit.
+3. Approve the identities, the custom role and the impersonation grant (the predefined alternative
+   only by explicit choice; never an automatic fallback).
+4. Approve the minimal permission validation before provisioning (doc 39 §12.7) as the first
+   authenticated step.
+5. Confirm M09 at lowest priority (approved conceptually in A-21).
+6. Approve the stop rule and name who performs and confirms the stop.
+7. **Watcher:** accept the workstation dependence with the manual mitigations, or require one
+   first (doc 39 §12.6). Mandatory before G-14.
+8. Reconcile earlier costs after 2026-12-15T23:13Z, or waive explicitly.
+9. Approve the envelope USD 0.50 and the reprovisioning limit; no financial extension.
+10. Already decided: `audit-incomplete` accepted as a possible result under the conditions of
+    A-21.1 §4 (doc 39 §12.3); option B not authorized.

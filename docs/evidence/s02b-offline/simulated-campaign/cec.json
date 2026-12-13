@@ -848,6 +848,7 @@
    },
    "post_cleanup_audit": {
     "audit_status": "audit-incomplete",
+    "cleanup_claim": "cleanup NOT fully verified: unknown items stay unknown",
     "identity": "audit (owner)",
     "open": [
      "instances",

@@ -112,8 +112,10 @@
   ],
   "residual_note": "stopping the writer does not release retained WAL; it stays until the slot is consumed or dropped (gated) or the instance is deleted",
   "residual_retained_bytes": 1252698794,
+  "samples_source": "retained WAL from pg_replication_slots through the connector (seconds old), not Cloud Monitoring",
   "stale_or_missing_samples": 1,
-  "status": "confirmed"
+  "status": "confirmed",
+  "writer_restarted": false
  },
  "verification": [
   {
