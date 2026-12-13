@@ -496,3 +496,23 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - This record was added to PR #6 before merge because `main` accepts changes only through a PR
   and A-18 allows no other PR; the squash SHA is recorded in local memory.
 - EEF-17 decided: option A. Resumption sequence in HANDOFF. No cloud operation, tag or release.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-19: EEF-17 remediation, option A (offline)
+
+- Session end about 21:45Z (start not recorded). Preflight: `main` = `d3b731b`, clean; branch
+  `eef-17-sanitization` created from it.
+- Work: `tools/evidence/sanitize_eef17.py` applied once with `--original-commit d3b731b…`; five
+  files redacted (20 replacements, 18 lines), two `SANITIZATION.json` records; `retro.py` marks
+  redacted files and records as `derived`, adds an EEF-17 transformation, generator version from
+  `ADAPTER_VERSION` (now 1.0.1); `eef retro all` regenerated with `SOURCE_DATE_EPOCH`.
+- Files: the five evidence files and two records, `eef/providers/gcp/{__init__,retro}.py`,
+  `docs/evidence/eef/retro/{g08,s01,s02}/{MANIFEST.json,cec.json,report.md,report.html}`,
+  `tests/test_eef17_sanitization.py` (new), `tests/test_s02b.py` (scope guard), docs 04, 05, 31,
+  35, 37, status, HANDOFF, this log.
+- Checks: suite 682 OK (5 skips, 1 expected failure); `sanitize_eef17.py --check` ok;
+  check_repo and check_provenance 0 findings; conformance K3/K4/K9 pass; `package.py --check`
+  kit 1.0.0 up to date (tar `70718580…`); `eef scan` on the retro outputs and the two evidence
+  directories 0 findings.
+- No value was printed into the repository, commits or this log. No GCP, AWS or Azure call. No
+  merge, tag or release; history not rewritten.
+- Next: owner review of the PR; then EEF-19 offline (own brief).

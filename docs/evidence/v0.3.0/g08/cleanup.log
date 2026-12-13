@@ -68,7 +68,7 @@ title: pdrG08AuditorFs (g08 spike)
 [2026-12-11T20:39:45Z] gcloud firestore databases delete --database=pdr-g08-leases --project=<spike-project> --quiet
 metadata:
   '@type': type.googleapis.com/google.firestore.admin.v1.DeleteDatabaseMetadata
-name: projects/<spike-project>/databases/pdr-g08-leases/operations/ApiogNAQBtjxwcEIDBoHEAOlv6XQEAbY8bb7CAwKHho
+name: projects/<spike-project>/databases/pdr-g08-leases/operations/<operation-id>
 response:
   '@type': type.googleapis.com/google.firestore.admin.v1.Database
   appEngineIntegrationMode: DISABLED
@@ -81,12 +81,12 @@ response:
   etag: IOi6gYybzJgDMJKPgYybzJgD
   freeTier: false
   locationId: us-central1
-  name: projects/<spike-project>/databases/cedf49d6-6e9b-490a-b0ff-5d1241d06b43
+  name: projects/<spike-project>/databases/<resource-uuid>
   pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_DISABLED
   previousId: pdr-g08-leases
   realtimeUpdatesMode: REALTIME_UPDATES_MODE_ENABLED
   type: FIRESTORE_NATIVE
-  uid: cedf49d6-6e9b-490a-b0ff-5d1241d06b43
+  uid: <resource-uuid>
   updateTime: '2026-12-11T20:22:19.883938Z'
   versionRetentionPeriod: 3600s
   rc=0
@@ -166,8 +166,8 @@ Removing gs://<spike-bucket>/...
 ERROR: gs://<spike-bucket> not found: 404.
 ..
   rc=1
-[2026-12-11T20:40:16Z] gcloud billing budgets delete billingAccounts/<billing-account>/budgets/c68742e9-d6a5-42b4-9dca-51dfd53d1166 --billing-project=<spike-project> --quiet
-Deleted budget [c68742e9-d6a5-42b4-9dca-51dfd53d1166].
+[2026-12-11T20:40:16Z] gcloud billing budgets delete billingAccounts/<billing-account>/budgets/<resource-uuid> --billing-project=<spike-project> --quiet
+Deleted budget [<resource-uuid>].
   rc=0
 [2026-12-11T20:40:20Z] gcloud projects delete <spike-project> --quiet
 Deleted [https://cloudresourcemanager.googleapis.com/v1/projects/<spike-project>].

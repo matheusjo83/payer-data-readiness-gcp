@@ -460,7 +460,11 @@ class Scope(unittest.TestCase):
                            cwd=ROOT, capture_output=True, text=True)
         if r.returncode != 0:
             self.skipTest("git origin/main not available")
-        self.assertEqual(r.stdout.strip(), "")
+        # A-19 (EEF-17, option A) redacts five preserved files and adds one record per directory;
+        # tests/test_eef17_sanitization.py proves that only identifiers changed. Nothing else may change.
+        eef17 = {f"docs/evidence/{d}/{n}" for d, ns in {"v0.3.0/g08": ["cleanup.log", "gcloud-journal.jsonl", "iam-snapshot.json"],
+                                                         "v0.4.0/s02": ["cleanup.log", "gcloud-journal.jsonl"]}.items() for n in ns + ["SANITIZATION.json"]}
+        self.assertEqual(set(r.stdout.split()) - eef17, set())
 
 
 if __name__ == "__main__":

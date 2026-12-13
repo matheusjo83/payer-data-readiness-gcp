@@ -1,0 +1,70 @@
+{
+ "authorization": "A-19",
+ "decision": "A-18 option A",
+ "files": [
+  {
+   "lines_changed": 1,
+   "lines_total": 30,
+   "original_commit": "d3b731b7a3f3c51b069e25df22ab3e965a024c8f",
+   "original_sha256": "39b565d5a8b598ebc3cb4ecd23066a9b4b63ba016b5a74c359902532aefb9cb8",
+   "path": "docs/evidence/v0.4.0/s02/cleanup.log",
+   "replacements": {
+    "resource uuid": 1
+   },
+   "sanitized_sha256": "353321b396358071fa8c3fab44bc635b8d1d422c27a072d76286c734273691ae"
+  },
+  {
+   "lines_changed": 4,
+   "lines_total": 38,
+   "original_commit": "d3b731b7a3f3c51b069e25df22ab3e965a024c8f",
+   "original_sha256": "8eaa1ff6acec76ddbc82d33e4fcc9c34207c3a77ffa85486eead29beedd9b6f5",
+   "path": "docs/evidence/v0.4.0/s02/gcloud-journal.jsonl",
+   "replacements": {
+    "operation id": 1,
+    "operation id (Cloud SQL)": 1,
+    "operation id (project creation)": 1,
+    "operation id (service enablement)": 1,
+    "resource uuid": 1
+   },
+   "sanitized_sha256": "a376d561c2573c27b651c35bdd0a325ead68b7535cbb64f3a1ee19ed5b3cbbd6"
+  }
+ ],
+ "item": "EEF-17",
+ "reason": "EEF-17 (doc 37 section 2, option A): incidents INC-2026-12-13-01 (resource identifiers, low) and INC-2026-12-13-02 (caller IP, low to moderate), doc 31; owner decision A-18, implementation authorized by A-19",
+ "rules": [
+  {
+   "applies_to": "numeric suffix of a project-creation operation name",
+   "placeholder": "<operation-id>",
+   "rule": "operation id (project creation)"
+  },
+  {
+   "applies_to": "UUID suffix of a service-enablement operation name",
+   "placeholder": "<operation-id>",
+   "rule": "operation id (service enablement)"
+  },
+  {
+   "applies_to": "name field of a Cloud SQL operation printed by gcloud",
+   "placeholder": "<operation-id>",
+   "rule": "operation id (Cloud SQL)"
+  },
+  {
+   "applies_to": "opaque long-running operation name (Firestore, Cloud SQL)",
+   "placeholder": "<operation-id>",
+   "rule": "operation id"
+  },
+  {
+   "applies_to": "random UUID-shaped resource id (budget, Firestore database uid)",
+   "placeholder": "<resource-uuid>",
+   "rule": "resource uuid"
+  },
+  {
+   "applies_to": "globally routable IPv4 address (audit-log callerIp); private, reserved and version-like strings kept",
+   "placeholder": "<caller-ip>",
+   "rule": "caller ip"
+  }
+ ],
+ "schema": "pdr.sanitization/1.0",
+ "scope": "current tree only: Git history, tags v0.3.0 and v0.4.0, their source archives, forks and caches keep the original values; history is not rewritten. Measured fields (timestamps, durations, return codes, statuses, counts) are unchanged",
+ "tool": "tools/evidence/sanitize_eef17.py",
+ "verification": "python3 tools/evidence/sanitize_eef17.py --check; git show <original_commit>:<path> | sha256sum gives original_sha256"
+}

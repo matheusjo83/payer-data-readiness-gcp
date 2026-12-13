@@ -1,10 +1,11 @@
 {
- "content_sha256": "b7a045c00698258444659b951d76ce8c59836346d390fead84d2abddf82b76b2",
+ "content_sha256": "d70bf0081bbf8d0779409951b1a24767d4140f2182210606e845242e7a761a72",
  "entries": [
   {
-   "bytes": 39722,
+   "bytes": 41114,
    "derived_from": [
     "repo:cost/ledger.json",
+    "repo:docs/evidence/v0.3.0/g08/SANITIZATION.json",
     "repo:docs/evidence/v0.3.0/g08/audit-summary.json",
     "repo:docs/evidence/v0.3.0/g08/cases-202645.json",
     "repo:docs/evidence/v0.3.0/g08/cases-202715.json",
@@ -26,7 +27,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "38f12ef1e232fc9fbef7aadac910422a85d0d1c3bd0a7aa89348867f16b4ca9f",
+   "sha256": "320b976d06b55eafcc1ce6175acdbc16f1a454743eab50d308e285df6cb3435f",
    "transformation": "eef.core.report contract document"
   },
   {
@@ -198,7 +199,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 53977,
+   "bytes": 54346,
    "derived_from": [
     "cec.json"
    ],
@@ -208,11 +209,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "e100a73c6ef369ff4cf41921ce1c87b8b9afead383e9e1a7ccc273a2bbf88b3f",
+   "sha256": "e3fe3def5e6a8014018719b97fcabec478174063ec9437279ad80d03838337b8",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 18627,
+   "bytes": 18965,
    "derived_from": [
     "cec.json"
    ],
@@ -222,7 +223,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "b531a39ecd3f8ed252e76d2e0b14496226a23a8ad962968e62947ab89e02042d",
+   "sha256": "25d02fc3901286fff7ae1ce615a8a4b0bf185d2a3a3c8e9a90f10fdcecf1a609",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -254,7 +255,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   }
  ],
- "generated_at": "2026-12-13T01:24:18Z",
+ "generated_at": "2026-12-13T21:40:59Z",
  "generator": {
   "name": "eef",
   "version": "1.0.0"

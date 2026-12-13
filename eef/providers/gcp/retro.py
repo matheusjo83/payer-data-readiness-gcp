@@ -23,12 +23,15 @@ from pathlib import Path
 from eef.core import assemble, finance
 from eef.core.manifest import sha256_file
 from eef.core.status import V, not_collected
+from eef.providers.gcp import ADAPTER_VERSION
 from eef.providers.gcp.collectors import outcome_of
 
 REPO = Path(__file__).resolve().parents[3]
 EVID = REPO / "docs" / "evidence"
 APP = {"repository": "matheusjo83/payer-data-readiness-gcp",
        "upstream": {"tag": "v3.10.0", "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa"}}
+EEF17_NOTE = ("EEF-17 (A-19): read the redacted copies of the files listed in SANITIZATION.json (identifiers and caller IP replaced by "
+              "placeholders); no measured field changed; originals stay in Git history at the recorded commit")
 RETRO_NOTE = ("retrospective: rebuilt in A-14 from preserved evidence; not collected by the framework during the original run")
 
 
@@ -76,8 +79,36 @@ def _costs(match: str, next_reading: str) -> dict:
     return c
 
 
+SANITIZATION = "SANITIZATION.json"   # EEF-17 record (doc 37 section 2; tools/evidence/sanitize_eef17.py)
+
+
+def _sanitized(paths: list[Path]) -> dict[str, dict]:
+    """Files redacted in the current tree under EEF-17, keyed by repository path."""
+    out = {}
+    for rec in sorted({p.parent / SANITIZATION for p in paths}):
+        if rec.is_file():
+            for e in json.loads(rec.read_text())["files"]:
+                out[e["path"]] = {**e, "record": rec.relative_to(REPO).as_posix()}
+    return out
+
+
+def _source(p: Path, san: dict[str, dict]) -> dict:
+    rel = p.relative_to(REPO).as_posix()
+    s = {"path": rel, "sha256": sha256_file(p), "role": "original"}
+    if rel in san:
+        e = san[rel]
+        s["role"] = "derived"
+        s["note"] = (f"EEF-17 redacted copy of the preserved original (identifiers and caller IP replaced by placeholders; measured fields unchanged); "
+                     f"original SHA-256 {e['original_sha256']} at commit {e['original_commit'][:12]}; record {e['record']}")
+    elif p.name == SANITIZATION:
+        s["role"] = "derived"
+        s["note"] = "EEF-17 sanitization record: rules, counts and original/new SHA-256 of the redacted files"
+    return s
+
+
 def _sources(paths: list[Path], derived: list[Path] = ()) -> list[dict]:
-    out = [{"path": p.relative_to(REPO).as_posix(), "sha256": sha256_file(p), "role": "original"} for p in paths]
+    san = _sanitized(paths)
+    out = [_source(p, san) for p in paths]
     out += [{"path": p.relative_to(REPO).as_posix(), "sha256": sha256_file(p), "role": "derived",
              "note": "owner-reviewed results document, used only for points absent from the original files"} for p in derived]
     return out
@@ -92,7 +123,7 @@ def _resource(rid, cat, ntype, layer, prov, after, src_prov, src_after, note_aft
 
 
 def _gen(commit: str | None) -> dict:
-    g = {"name": "eef.providers.gcp.retro", "version": "1.0.0"}
+    g = {"name": "eef.providers.gcp.retro", "version": ADAPTER_VERSION}
     if commit:
         g["commit"] = commit
     return g
@@ -209,7 +240,7 @@ def build_g08(commit: str | None = None) -> dict:
     files = sorted(p for p in d.iterdir() if p.is_file())
     doc["provenance"] = {"sources": _sources(files), "generator": _gen(commit),
                          "transformations": ["read the preserved G-08 files", "mapped timeline, cases, latency, inventories, IAM snapshot and audit summary to pdr.cec/1.0",
-                                             "costs from cost/ledger.json through eef.core.finance", "no value changed; no case reclassified"]}
+                                             "costs from cost/ledger.json through eef.core.finance", "no value changed; no case reclassified", EEF17_NOTE]}
     doc["limitations"] = [RETRO_NOTE, "per-request latencies are summarized (p50/p95/max) as recorded; raw requests stay in requests-*.jsonl",
                           "no CPU, memory or network metrics: serverless stores and no Monitoring collection",
                           "after-cleanup inventory lists the project only; deletion of inner resources comes from cleanup.log and timeline.json",
@@ -501,7 +532,7 @@ def build_s02(commit: str | None = None) -> dict:
     doc["provenance"] = {"sources": _sources(files, [doc33]), "generator": _gen(commit),
                          "transformations": ["read the preserved S-02 files", "case outcomes as classified by the owner in A-12 (doc 33 §8.7): C03 failed, C12 and C13 not measured; raw statuses kept in findings; C13b folded into C13",
                                              "C10 samples copied unchanged; growth rate copied; extrapolation marked hypothesis",
-                                             "costs from cost/ledger.json through eef.core.finance"]}
+                                             "costs from cost/ledger.json through eef.core.finance", EEF17_NOTE]}
     doc["limitations"] = [RETRO_NOTE, "finding severities are unknown: the original evidence assigns none, and the builder does not invent one",
                           "Monitoring metrics and audit events were not collected (APIs not enabled; not authorized)",
                           "4.05 GiB/h describes the C10 write loop on that instance only; it is not a Cloud SQL property",

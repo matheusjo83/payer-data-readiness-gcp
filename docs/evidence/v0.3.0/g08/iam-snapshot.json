@@ -48,7 +48,7 @@
     "pointInTimeRecoveryEnablement": "POINT_IN_TIME_RECOVERY_DISABLED",
     "realtimeUpdatesMode": "REALTIME_UPDATES_MODE_ENABLED",
     "type": "FIRESTORE_NATIVE",
-    "uid": "cedf49d6-6e9b-490a-b0ff-5d1241d06b43",
+    "uid": "<resource-uuid>",
     "updateTime": "2026-12-11T20:22:19.883938Z",
     "versionRetentionPeriod": "3600s"
   },

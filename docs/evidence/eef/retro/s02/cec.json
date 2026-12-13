@@ -796,9 +796,15 @@
  "provenance": {
   "generator": {
    "name": "eef.providers.gcp.retro",
-   "version": "1.0.0"
+   "version": "1.0.1"
   },
   "sources": [
+   {
+    "note": "EEF-17 sanitization record: rules, counts and original/new SHA-256 of the redacted files",
+    "path": "docs/evidence/v0.4.0/s02/SANITIZATION.json",
+    "role": "derived",
+    "sha256": "26088c610f52824d151c1043dcaf2bbf6ee7b4d98f17fa30586ab6c6e690a6ac"
+   },
    {
     "path": "docs/evidence/v0.4.0/s02/budget-confirmation.json",
     "role": "original",
@@ -815,9 +821,10 @@
     "sha256": "0dd91957fdedcfd7c6f654f92c23cf946eace378ce5911b3c710052abaefdeb8"
    },
    {
+    "note": "EEF-17 redacted copy of the preserved original (identifiers and caller IP replaced by placeholders; measured fields unchanged); original SHA-256 39b565d5a8b598ebc3cb4ecd23066a9b4b63ba016b5a74c359902532aefb9cb8 at commit d3b731b7a3f3; record docs/evidence/v0.4.0/s02/SANITIZATION.json",
     "path": "docs/evidence/v0.4.0/s02/cleanup.log",
-    "role": "original",
-    "sha256": "39b565d5a8b598ebc3cb4ecd23066a9b4b63ba016b5a74c359902532aefb9cb8"
+    "role": "derived",
+    "sha256": "353321b396358071fa8c3fab44bc635b8d1d422c27a072d76286c734273691ae"
    },
    {
     "path": "docs/evidence/v0.4.0/s02/deadline.log",
@@ -825,9 +832,10 @@
     "sha256": "0d5ce209bfddb0e44966370ae406c107616d830dc43a80cb3e6030340b6977eb"
    },
    {
+    "note": "EEF-17 redacted copy of the preserved original (identifiers and caller IP replaced by placeholders; measured fields unchanged); original SHA-256 8eaa1ff6acec76ddbc82d33e4fcc9c34207c3a77ffa85486eead29beedd9b6f5 at commit d3b731b7a3f3; record docs/evidence/v0.4.0/s02/SANITIZATION.json",
     "path": "docs/evidence/v0.4.0/s02/gcloud-journal.jsonl",
-    "role": "original",
-    "sha256": "8eaa1ff6acec76ddbc82d33e4fcc9c34207c3a77ffa85486eead29beedd9b6f5"
+    "role": "derived",
+    "sha256": "a376d561c2573c27b651c35bdd0a325ead68b7535cbb64f3a1ee19ed5b3cbbd6"
    },
    {
     "path": "docs/evidence/v0.4.0/s02/instance-describe-before-cleanup.json",
@@ -870,7 +878,8 @@
    "read the preserved S-02 files",
    "case outcomes as classified by the owner in A-12 (doc 33 \u00a78.7): C03 failed, C12 and C13 not measured; raw statuses kept in findings; C13b folded into C13",
    "C10 samples copied unchanged; growth rate copied; extrapolation marked hypothesis",
-   "costs from cost/ledger.json through eef.core.finance"
+   "costs from cost/ledger.json through eef.core.finance",
+   "EEF-17 (A-19): read the redacted copies of the files listed in SANITIZATION.json (identifiers and caller IP replaced by placeholders); no measured field changed; originals stay in Git history at the recorded commit"
   ]
  },
  "provider": {

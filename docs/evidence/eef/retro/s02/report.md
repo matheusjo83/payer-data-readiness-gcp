@@ -176,16 +176,17 @@ Reconciliation: pending. Next reading: after the billing delay; with G-08/S-01 n
 
 ## 12. Evidence manifest
 
-Generator eef.providers.gcp.retro 1.0.0. Every file of this report, with its SHA-256, role and origin, is listed in MANIFEST.json next to it. A hash proves integrity, not that a measurement is true.
+Generator eef.providers.gcp.retro 1.0.1. Every file of this report, with its SHA-256, role and origin, is listed in MANIFEST.json next to it. A hash proves integrity, not that a measurement is true.
 
 | source | role | sha256 |
 |---|---|---|
+| docs/evidence/v0.4.0/s02/SANITIZATION.json | derived | 26088c610f52824d151c1043dcaf2bbf6ee7b4d98f17fa30586ab6c6e690a6ac |
 | docs/evidence/v0.4.0/s02/budget-confirmation.json | original | 14b42c414c2262217495436a46d7330a624ccada25895164a9bef49d1f004ca6 |
 | docs/evidence/v0.4.0/s02/cases.json | original | ef2586aa454f9df7f0bac555936d517fecead9d8a69111bc79edb0be91195fd3 |
 | docs/evidence/v0.4.0/s02/cleanup-intents.jsonl | original | 0dd91957fdedcfd7c6f654f92c23cf946eace378ce5911b3c710052abaefdeb8 |
-| docs/evidence/v0.4.0/s02/cleanup.log | original | 39b565d5a8b598ebc3cb4ecd23066a9b4b63ba016b5a74c359902532aefb9cb8 |
+| docs/evidence/v0.4.0/s02/cleanup.log | derived | 353321b396358071fa8c3fab44bc635b8d1d422c27a072d76286c734273691ae |
 | docs/evidence/v0.4.0/s02/deadline.log | original | 0d5ce209bfddb0e44966370ae406c107616d830dc43a80cb3e6030340b6977eb |
-| docs/evidence/v0.4.0/s02/gcloud-journal.jsonl | original | 8eaa1ff6acec76ddbc82d33e4fcc9c34207c3a77ffa85486eead29beedd9b6f5 |
+| docs/evidence/v0.4.0/s02/gcloud-journal.jsonl | derived | a376d561c2573c27b651c35bdd0a325ead68b7535cbb64f3a1ee19ed5b3cbbd6 |
 | docs/evidence/v0.4.0/s02/instance-describe-before-cleanup.json | original | f2a86a2bacb3ba9bd5f21226c2577e9941100c49a3a12c344a5fcfcbcb92e6ae |
 | docs/evidence/v0.4.0/s02/instance-settings.json | original | 97cf6e54b8f221710ad071c7bdf232f2e3c4794c0fded94d183aa2ab4ffacd7d |
 | docs/evidence/v0.4.0/s02/inventory-after-cleanup.json | original | b67d2ba8c163b6371c844d4e1a9d9cddc3adc8b4807f3e79425cd81de07de412 |
@@ -200,3 +201,4 @@ Transformations:
 - case outcomes as classified by the owner in A-12 (doc 33 §8.7): C03 failed, C12 and C13 not measured; raw statuses kept in findings; C13b folded into C13
 - C10 samples copied unchanged; growth rate copied; extrapolation marked hypothesis
 - costs from cost/ledger.json through eef.core.finance
+- EEF-17 (A-19): read the redacted copies of the files listed in SANITIZATION.json (identifiers and caller IP replaced by placeholders); no measured field changed; originals stay in Git history at the recorded commit
