@@ -1,0 +1,35 @@
+id,title,outcome,status,duration,finding
+main-1,main run case 1,passed,observed,unavailable (not recorded),
+main-2,main run case 2,passed,observed,unavailable (not recorded),
+main-3,main run case 3,passed,observed,unavailable (not recorded),
+main-4,main run case 4,passed,observed,unavailable (not recorded),
+main-5,main run case 5,passed,observed,unavailable (not recorded),
+main-16a,main run case 16a,passed,observed,unavailable (not recorded),
+main-15,main run case 15,passed,observed,unavailable (not recorded),
+main-6,main run case 6,not_measured,not_collected,unavailable (not recorded),recorded classification: not provoked
+main-19,main run case 19,observed,observed,unavailable (not recorded),recorded classification: recorded
+main-20,main run case 20,failed,failed,unavailable (not recorded),recorded classification: fail
+main-9,main run case 9,passed,observed,unavailable (not recorded),
+main-10,main run case 10,passed,observed,unavailable (not recorded),
+main-7,main run case 7,passed,observed,unavailable (not recorded),
+main-8,main run case 8,passed,observed,unavailable (not recorded),
+main-14,main run case 14,passed,observed,unavailable (not recorded),
+main-12,main run case 12,passed,observed,unavailable (not recorded),
+main-17,main run case 17,passed,observed,unavailable (not recorded),
+main-18,main run case 18,observed,observed,unavailable (not recorded),recorded classification: recorded
+main-16,main run case 16,not_measured,not_collected,unavailable (not recorded),recorded classification: not provoked
+main-11,main run case 11,passed,observed,unavailable (not recorded),
+main-13,main run case 13,passed,observed,unavailable (not recorded),
+supplement-16,interrupted multipart upload (writer process killed after 35 s),passed,observed,unavailable (not recorded),
+supplement-17b,orphan multipart identification,passed,observed,unavailable (not recorded),
+supplement-18b,safe removal of incomplete uploads,passed,observed,unavailable (not recorded),
+supplement-18c,safe removal of DuckLake orphan files,passed,observed,unavailable (not recorded),
+supplement-E,exact acceptance of an expired token by Cloud Storage,observed,observed,unavailable (not recorded),recorded classification: recorded
+supplement-6,expiry during a read (statement starts 30 s before exp; no cache),passed,observed,unavailable (not recorded),
+supplement-19,cache-served read after rejection,observed,observed,unavailable (not recorded),recorded classification: recorded
+supplement-20,read that must reach Cloud Storage after rejection,passed,observed,unavailable (not recorded),
+supplement-9b,"renewal after rejection, same connection",passed,observed,unavailable (not recorded),
+supplement-11,recovery through a new connection,failed,failed,unavailable (not recorded),recorded classification: fail
+supplement-13,integrity of the persisted objects,failed,failed,unavailable (not recorded),recorded classification: fail
+supplement-22,negative permissions and invalid credentials,passed,observed,unavailable (not recorded),
+supplement-21,no credential in logs or outputs,passed,observed,unavailable (not recorded),recorded classification: pass (outputs) / finding (HTTP debug log)

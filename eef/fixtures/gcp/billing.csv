@@ -1,0 +1,3 @@
+service,gross,credits,discounts,net,currency,period_from,period_to
+Cloud SQL,0.04,,,,USD,2026-01-01,2026-01-31
+Cloud Storage,0.00,,,,USD,2026-01-01,2026-01-31

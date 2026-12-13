@@ -1,0 +1,18 @@
+{
+ "_synthetic": true,
+ "images": [
+  {
+   "imageSizeBytes": "104857600",
+   "tags": [
+    "v0.0.0"
+   ],
+   "uploadTime": "2026-01-01T00:00:00Z",
+   "uri": "<registry>/pdr/app@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  }
+ ],
+ "repository": {
+  "format": "DOCKER",
+  "location": "us-central1",
+  "name": "pdr"
+ }
+}

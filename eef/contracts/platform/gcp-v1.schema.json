@@ -1,0 +1,22 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "pdr.cec.platform.gcp/1.0",
+ "title": "Common Evidence Contract: platform.gcp extension v1",
+ "description": "Google Cloud specifics that have no place in the provider-neutral core. Identifiers are placeholders (<project-1>, <sa-email-1>, ...) after sanitization; real project numbers, service-account emails and endpoints never appear.",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "schema": {"const": "pdr.cec.platform.gcp/1.0"},
+  "project_ref": {"type": "string", "pattern": "^<[a-z0-9-]+>$|^pdr-[a-z0-9-]+$"},
+  "organization": {"enum": ["none", "present", "unknown"]},
+  "apis_enabled": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9.-]+\\.googleapis\\.com$"}},
+  "labels": {"type": "object", "additionalProperties": {"type": "string"}},
+  "asset_types": {"type": "array", "items": {"type": "string"}},
+  "audit_log_methods": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["method", "count"],
+    "properties": {"method": {"type": "string"}, "status": {"type": "string"}, "count": {"type": "integer", "minimum": 0}}}},
+  "cloud_sql": {"type": "object"},
+  "collectors": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "status"],
+    "properties": {"id": {"type": "string"}, "status": {"type": "string"}, "note": {"type": "string"}}}},
+  "notes": {"type": "array", "items": {"type": "string"}}
+ }
+}

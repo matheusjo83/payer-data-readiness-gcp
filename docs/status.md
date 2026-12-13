@@ -1,5 +1,15 @@
 # Project status
 
+**Update 2026-12-13 (A-14).** v0.4.0 released: squash merge of PR #2 as `024d9ee` on `main`,
+tag `v0.4.0`, release https://github.com/matheusjo83/payer-data-readiness-gcp/releases/tag/v0.4.0
+(2026-12-13T00:39:27Z). Experimental Evidence Framework implemented **offline** on branch
+`eef-offline` (ADR 0015 proposed, doc 34): Common Evidence Contract `pdr.cec/1.0`, provider-neutral
+core, GCP reference provider (17 offline collectors), retrospective reports for G-08, S-01 and
+S-02, conformance suite and transfer kit 1.0.0 for later AWS/Azure adoption. No GCP call, API,
+resource or cost in A-14. Costs of G-08, S-01 and S-02 stay **pending** (reading not before
+2026-12-15T23:13Z and after the December close). S-02B, PG-WAL-01, S-03, bootstrap, WIF, C1 and
+HAPI deployment stay blocked. The paragraphs below are the earlier status, kept as history.
+
 Status: updated 2026-12-11T23:30Z. **v0.3.0 published (main `8f7a94e`, tag, release). v0.4.0
 offline in progress on branch `v0.4.0-offline` (pushed, no PR): 0.4-01..0.4-04 done offline
 (A-10); incidents in doc 31; reviews in doc 32.** **Two authenticated activities so far, both in temporary projects now

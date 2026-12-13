@@ -1,0 +1,19 @@
+{
+ "_synthetic": true,
+ "db_date": "2026-01-01",
+ "findings": [
+  {
+   "component": "libsyn",
+   "fixed": "1.2.4",
+   "id": "SYN-CVE-0001",
+   "severity": "HIGH"
+  },
+  {
+   "component": "libsyn2",
+   "fixed": null,
+   "id": "SYN-CVE-0002",
+   "severity": "LOW"
+  }
+ ],
+ "scanner": "synthetic"
+}

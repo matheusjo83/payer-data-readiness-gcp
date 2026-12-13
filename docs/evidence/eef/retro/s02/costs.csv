@@ -1,0 +1,9 @@
+kind,service,value,currency,period,exchange rate,source
+authorized_envelope,,"0.5 USD [observed]; an authorization, not spending",USD,,,cost/ledger.json
+estimate,,"0.15 USD [estimated]; nominal; estimate, gross list prices (doc 33 §8.3)",USD,,,cost/ledger.json
+estimate,,"0.25 USD [estimated]; failure_case; estimate, gross list prices (doc 33 §8.3)",USD,,,cost/ledger.json
+estimate,,"0.04 USD [estimated]; run; estimate, gross list prices (doc 33 §8.3)",USD,,,cost/ledger.json
+billed_gross,,unavailable (pending; definitive billing not reconciled),USD,,,cost/ledger.json
+credits,,unavailable (pending; definitive billing not reconciled),USD,,,cost/ledger.json
+discounts,,unavailable (pending; definitive billing not reconciled),USD,,,cost/ledger.json
+net,,unavailable (pending; definitive billing not reconciled),USD,,,cost/ledger.json

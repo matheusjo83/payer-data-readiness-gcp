@@ -1,0 +1,14 @@
+id,title,outcome,status,duration,finding
+C01,server version and replication settings,passed,observed,2.2 s [observed],
+C02,"replication attribute, owner, upstream schema",passed,observed,2.7 s [observed],
+C03,operations denied to identities without the right,failed,failed,4 s [observed],an Admin-API user could CREATE ROLE (cloudsqlsuperuser membership); the three other operations were denied (42501)
+C04,"wal2json format-version 2: create, peek, get, advance, drop; ordering",passed,observed,2.9 s [observed],
+C05,"pg_switch_wal, CHECKPOINT, pg_checkpoint without superuser",observed,observed,4.5 s [observed],
+C06,settable flags (max_slot_wal_keep_size and others),observed,observed,1 s [observed],
+C07,"consumer interrupted and restarted: no loss, no duplicate",passed,observed,3.1 s [observed],
+C08,"upstream seed, snapshot, changes, sync, slot-status unchanged",passed,observed,200.4 s [observed],
+C09,instance restart: slot and confirmed_flush_lsn kept; sync continues,passed,observed,19.6 s [observed],
+C10,stalled slot: WAL retention under a bounded write loop,observed,observed,726.1 s [observed],
+C11,Cloud SQL adapter (S-03 checks 6-7): stop and start with post-condition,passed,observed,274.3 s [observed],
+C13,"drop every slot, verify none left (before access is revoked)",not_measured,not_collected,1.1 s [observed],not verified: the case treated every database error as unreachable (raw case status: not verifiable: the instance is deleted in cleanup; classification per doc 33 §8.7); sub-step C13b (best effort): not verifiable: the instance is deleted in cleanup
+C12,revocation: NOREPLICATION and cloudsql.client removed,not_measured,partial,5.4 s [observed],partly measured: NOREPLICATION took effect; revocation time not measured (method artifact) (raw case status: passed; classification per doc 33 §8.7)

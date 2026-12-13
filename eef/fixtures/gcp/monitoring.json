@@ -1,0 +1,65 @@
+{
+ "_synthetic": true,
+ "timeSeries": [
+  {
+   "metric": {
+    "type": "cloudsql.googleapis.com/database/cpu/utilization"
+   },
+   "points": [
+    {
+     "interval": {
+      "endTime": "2026-01-01T00:12:00Z"
+     },
+     "value": {
+      "doubleValue": 0.42
+     }
+    },
+    {
+     "interval": {
+      "endTime": "2026-01-01T00:11:00Z"
+     },
+     "value": {
+      "doubleValue": 0.31
+     }
+    },
+    {
+     "interval": {
+      "endTime": "2026-01-01T00:10:00Z"
+     },
+     "value": {
+      "doubleValue": 0.12
+     }
+    }
+   ],
+   "resource": {
+    "type": "cloudsql_database"
+   }
+  },
+  {
+   "metric": {
+    "type": "cloudsql.googleapis.com/database/memory/utilization"
+   },
+   "points": [
+    {
+     "interval": {
+      "endTime": "2026-01-01T00:11:00Z"
+     },
+     "value": {
+      "doubleValue": 0.55
+     }
+    },
+    {
+     "interval": {
+      "endTime": "2026-01-01T00:10:00Z"
+     },
+     "value": {
+      "doubleValue": 0.5
+     }
+    }
+   ],
+   "resource": {
+    "type": "cloudsql_database"
+   }
+  }
+ ]
+}

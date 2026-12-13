@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="316" viewBox="0 0 760 316" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-01: cost evidence by kind</title>
+<desc>Unit: USD. Source: cost/ledger.json and owner readings. Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z. Context: envelope and estimates are not spending; definitive billed amounts are shown as pending until reconciled Limitation: non-USD readings are shown unconverted</desc>
+<rect x="0" y="0" width="760" height="316" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-01: cost evidence by kind</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">authorized envelope</text>
+<rect x="230" y="48" width="440" height="18" fill="#5b7fa3"/>
+<text x="676" y="61" fill="#1f2933">0.5 USD</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">estimate</text>
+<rect x="230" y="72" width="44" height="18" fill="#b7791f"/>
+<text x="280" y="85" fill="#1f2933">0.05 USD</text>
+<text x="222" y="109" text-anchor="end" fill="#1f2933">estimate</text>
+<rect x="230" y="96" width="88" height="18" fill="#b7791f"/>
+<text x="324" y="109" fill="#1f2933">0.1 USD</text>
+<text x="222" y="133" text-anchor="end" fill="#1f2933">provisional observation [BRL]</text>
+<rect x="230" y="120" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="133" fill="#616e7c" font-style="italic">BRL 0.0 (not converted)</text>
+<text x="222" y="157" text-anchor="end" fill="#1f2933">billed gross</text>
+<rect x="230" y="144" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="157" fill="#616e7c" font-style="italic">pending</text>
+<text x="222" y="181" text-anchor="end" fill="#1f2933">credits</text>
+<rect x="230" y="168" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="181" fill="#616e7c" font-style="italic">pending</text>
+<text x="222" y="205" text-anchor="end" fill="#1f2933">discounts</text>
+<rect x="230" y="192" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="205" fill="#616e7c" font-style="italic">pending</text>
+<text x="222" y="229" text-anchor="end" fill="#1f2933">net</text>
+<rect x="230" y="216" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="229" fill="#616e7c" font-style="italic">pending</text>
+<text x="12" y="282" fill="#616e7c" font-size="11">Unit: USD. Source: cost/ledger.json and owner readings. Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z.</text>
+<text x="12" y="296" fill="#616e7c" font-size="11">Context: envelope and estimates are not spending; definitive billed amounts are shown as pending until reconciled</text>
+<text x="12" y="310" fill="#616e7c" font-size="11">Limitation: non-USD readings are shown unconverted</text>
+</svg>

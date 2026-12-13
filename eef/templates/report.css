@@ -1,0 +1,14 @@
+/* EEF report stylesheet: inlined into every HTML report (no external reference). */
+body{font-family:"DejaVu Sans","Liberation Sans",Arial,sans-serif;color:#1f2933;max-width:1040px;margin:2em auto;padding:0 1em;line-height:1.45}
+h1{font-size:1.6em;border-bottom:2px solid #3e4c59;padding-bottom:.3em}
+h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #d9e2ec}
+table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:.92em}
+th,td{border:1px solid #d9e2ec;padding:.3em .5em;text-align:left;vertical-align:top}
+th{background:#f0f4f8}
+.status{font-family:monospace;font-size:.9em;padding:0 .3em;border-radius:3px;background:#f0f4f8}
+.unavailable{color:#616e7c;font-style:italic}
+.note{color:#616e7c;font-size:.9em}
+.banner{border-left:4px solid #c05621;background:#fffaf0;padding:.6em 1em;margin:1em 0}
+figure{margin:1em 0}
+figcaption{color:#616e7c;font-size:.88em}
+code{font-size:.92em}

@@ -36,6 +36,12 @@ jobs:
           python tools/iam/check_policy.py
           python tools/checks/check_terraform.py
           python tools/checks/check_workflows.py
+      - name: EEF conformance, field dictionary, transfer kit and evidence scan (offline)
+        run: |
+          python eef/conformance/run.py eef/fixtures/synthetic/valid docs/evidence/eef/retro
+          python tools/eef/eef.py dictionary --check
+          python tools/eef/package.py --check
+          python tools/eef/eef.py scan docs/evidence/eef
       - name: Cost estimate is reproducible (committed output matches)
         run: |
           python tools/cost/estimate.py --json /tmp/estimate.json

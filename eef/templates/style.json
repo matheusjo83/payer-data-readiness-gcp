@@ -1,0 +1,22 @@
+{
+ "_comment": "EEF visual standard shared by every provider (ADR 0015 §5). Provider style packs may override 'accent' and 'diagram' only, so charts stay comparable across clouds.",
+ "font_family": "DejaVu Sans, Liberation Sans, Arial, sans-serif",
+ "font_size": 12,
+ "title_size": 15,
+ "ink": "#1f2933",
+ "muted": "#616e7c",
+ "grid": "#d9e2ec",
+ "background": "#ffffff",
+ "accent": "#3e4c59",
+ "status_colors": {
+  "observed": "#2f6f4f", "validated_authenticated": "#1d5b8f", "validated_offline": "#5b7fa3",
+  "estimated": "#b7791f", "hypothesis": "#9f7aea", "simulated": "#718096",
+  "pending": "#a0aec0", "not_collected": "#cbd2d9", "not_applicable": "#e4e7eb",
+  "failed": "#b83232", "partial": "#c05621"
+ },
+ "outcome_colors": {
+  "passed": "#2f6f4f", "observed": "#5b7fa3", "failed": "#b83232", "not_measured": "#a0aec0",
+  "partial": "#c05621", "error": "#7b341e", "not_run": "#e4e7eb"
+ },
+ "chart": {"width": 760, "bar_height": 18, "gap": 6, "margin_left": 230, "margin_right": 90, "margin_top": 48, "line_height": 300}
+}

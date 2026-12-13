@@ -1,0 +1,20 @@
+{
+ "_synthetic": true,
+ "executions": [
+  {
+   "endTime": "2026-01-01T00:20:00Z",
+   "name": "exec-1",
+   "startTime": "2026-01-01T00:09:00Z",
+   "state": "SUCCEEDED"
+  },
+  {
+   "endTime": "2026-01-01T00:22:00Z",
+   "error": {
+    "payload": "synthetic step failure"
+   },
+   "name": "exec-2",
+   "startTime": "2026-01-01T00:21:00Z",
+   "state": "FAILED"
+  }
+ ]
+}

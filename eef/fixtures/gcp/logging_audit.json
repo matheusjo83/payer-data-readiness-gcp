@@ -1,0 +1,37 @@
+{
+ "_synthetic": true,
+ "entries": [
+  {
+   "protoPayload": {
+    "authenticationInfo": {
+     "principalEmail": "<owner-account>"
+    },
+    "methodName": "cloudsql.instances.create",
+    "status": {}
+   },
+   "timestamp": "2026-01-01T00:02:00Z"
+  },
+  {
+   "protoPayload": {
+    "authenticationInfo": {
+     "principalEmail": "<owner-account>"
+    },
+    "methodName": "cloudsql.instances.delete",
+    "status": {}
+   },
+   "timestamp": "2026-01-01T00:50:00Z"
+  },
+  {
+   "protoPayload": {
+    "authenticationInfo": {
+     "principalEmail": "<sa-email-1>"
+    },
+    "methodName": "SetIamPolicy",
+    "status": {
+     "code": 7
+    }
+   },
+   "timestamp": "2026-01-01T00:30:00Z"
+  }
+ ]
+}

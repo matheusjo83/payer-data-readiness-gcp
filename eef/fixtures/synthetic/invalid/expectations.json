@@ -1,0 +1,74 @@
+[
+ {
+  "file": "missing-zero-pending.json",
+  "expect": "must have value null"
+ },
+ {
+  "file": "observed-without-value.json",
+  "expect": "needs a value"
+ },
+ {
+  "file": "unknown-core-field.json",
+  "expect": "unknown field 'cloud_specific'"
+ },
+ {
+  "file": "bad-timestamp.json",
+  "expect": "does not match"
+ },
+ {
+  "file": "bad-unit.json",
+  "expect": "not in"
+ },
+ {
+  "file": "extrapolation-not-hypothesis.json",
+  "expect": "an extrapolation is a hypothesis"
+ },
+ {
+  "file": "failed-test-marked-passed.json",
+  "expect": "outcome passed with status failed"
+ },
+ {
+  "file": "not-measured-as-observed.json",
+  "expect": "outcome not_measured with status observed"
+ },
+ {
+  "file": "billed-zero-without-evidence.json",
+  "expect": "billed zero needs explicit evidence"
+ },
+ {
+  "file": "estimate-as-observed.json",
+  "expect": "an estimate has status estimated"
+ },
+ {
+  "file": "failed-checkpoint-without-errors.json",
+  "expect": "lists its errors"
+ },
+ {
+  "file": "not-collected-without-reason.json",
+  "expect": "needs a limitation"
+ },
+ {
+  "file": "duplicate-checkpoint.json",
+  "expect": "duplicate checkpoint"
+ },
+ {
+  "file": "relation-without-resource.json",
+  "expect": "not in the inventory"
+ },
+ {
+  "file": "retrospective-unlabelled.json",
+  "expect": "must say so"
+ },
+ {
+  "file": "unknown-status.json",
+  "expect": "not in"
+ },
+ {
+  "file": "unknown-provider.json",
+  "expect": "not in"
+ },
+ {
+  "file": "reconciled-without-billing.json",
+  "expect": "validated without a validated billed figure"
+ }
+]

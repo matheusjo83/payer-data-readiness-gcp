@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="808" height="172" viewBox="0 0 808 172" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-01: durations and recovery times (s)</title>
+<desc>Unit: s. Source: S-01 contract document (retrospective). Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z. Context: summary values as recorded (aggregation in brackets) Limitation: single run; not a distribution across runs</desc>
+<rect x="0" y="0" width="808" height="172" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-01: durations and recovery times (s)</text>
+<text x="270" y="61" text-anchor="end" fill="#1f2933">token.accepted_after_expiry (max)</text>
+<rect x="278" y="48" width="350" height="18" fill="#5b7fa3"/>
+<text x="634" y="61" fill="#1f2933">20.6 s</text>
+<text x="270" y="85" text-anchor="end" fill="#1f2933">token.first_refusal_after_expiry (mi…</text>
+<rect x="278" y="72" width="440" height="18" fill="#5b7fa3"/>
+<text x="724" y="85" fill="#1f2933">25.9 s</text>
+<text x="12" y="138" fill="#616e7c" font-size="11">Unit: s. Source: S-01 contract document (retrospective). Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z.</text>
+<text x="12" y="152" fill="#616e7c" font-size="11">Context: summary values as recorded (aggregation in brackets)</text>
+<text x="12" y="166" fill="#616e7c" font-size="11">Limitation: single run; not a distribution across runs</text>
+</svg>

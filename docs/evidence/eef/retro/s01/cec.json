@@ -1,0 +1,1011 @@
+{
+ "application": {
+  "commit": "8f7a94e",
+  "repository": "matheusjo83/payer-data-readiness-gcp",
+  "upstream": {
+   "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+   "tag": "v3.10.0"
+  },
+  "version": "v0.3.0"
+ },
+ "cleanup": {
+  "finished_at": "2026-12-11T22:41:45Z",
+  "residuals": [
+   {
+    "key": "project.delete_requested",
+    "value": {
+     "note": "recoverable for about 30 days; not restored",
+     "status": "observed",
+     "value": true
+    }
+   },
+   {
+    "key": "multipart.incomplete_uploads_aborted",
+    "value": {
+     "note": "aborted in cleanup",
+     "source": "doc 28 \u00a79.2 case 17",
+     "status": "observed",
+     "unit": "count",
+     "value": 48
+    }
+   }
+  ],
+  "started_at": "2026-12-11T22:40:46Z",
+  "status": "observed",
+  "verified_by": "inventory-after-cleanup.json: DELETE_REQUESTED, billing disabled"
+ },
+ "configuration": [
+  {
+   "key": "token.lifetime",
+   "value": {
+    "source": "cases-215820.json",
+    "status": "observed",
+    "unit": "s",
+    "value": 300
+   }
+  },
+  {
+   "key": "client",
+   "value": {
+    "source": "cases supplement class",
+    "status": "observed",
+    "value": "DuckDB 1.5.6 (local)"
+   }
+  }
+ ],
+ "costs": {
+  "entries": [
+   {
+    "currency": "USD",
+    "kind": "authorized_envelope",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "an authorization, not spending",
+     "source": "ledger: authorized envelope",
+     "status": "observed",
+     "unit": "USD",
+     "value": 0.5
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "estimate",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "nominal; estimate (gross list prices, doc 28 \u00a74)",
+     "status": "estimated",
+     "unit": "USD",
+     "value": 0.05
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "estimate",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "failure_case; estimate (gross list prices, doc 28 \u00a74)",
+     "status": "estimated",
+     "unit": "USD",
+     "value": 0.1
+    }
+   },
+   {
+    "currency": "BRL",
+    "fx": {
+     "date": "2026-12-12",
+     "pair": "USD per BRL",
+     "rate": 0.2,
+     "source": "hypothesis [H]: 5.0 BRL/USD, the rate used for the spike budgets; no conversion applies to an observation of no charge",
+     "status": "hypothesis"
+    },
+    "kind": "provisional_observation",
+    "period_note": "2026-12-10 to 2026-12-12",
+    "source": "Cloud Billing Reports, read manually by the owner in the console (no export, no API, no infrastructure)",
+    "value": {
+     "evidence": "Cloud Billing Reports, read manually by the owner in the console (no export, no API, no infrastructure)",
+     "note": "provisional reading 2026-12-12T23:13:00Z: R$ 0.00 and no detailed charge for either experiment; credits and discounts not identified; no service rows; not a definitive cost",
+     "status": "observed",
+     "unit": "BRL",
+     "value": 0.0
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "billed_gross",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "definitive billing not reconciled",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "credits",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "definitive billing not reconciled",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "discounts",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "definitive billing not reconciled",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "net",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "definitive billing not reconciled",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   }
+  ],
+  "original_currency": "BRL",
+  "reconciliation": {
+   "next_reading": "not before 2026-12-15T23:13Z (72 h) and after the December 2026 billing period closes",
+   "note": "owner, 2026-12-12: provisional reconciliation accepted as sufficient for the S-02 financial gate only; the definitive cost stays pending Definitive cost pending; never recorded as zero.",
+   "status": "pending"
+  }
+ },
+ "dataset": {
+  "generator": "synthetic rows (doc 28 \u00a73)",
+  "synthetic": true
+ },
+ "experiment": {
+  "authorization": "A-09",
+  "classification": {
+   "status": "observed",
+   "summary": "concluded; per-case consolidated results in doc 28 \u00a79.2; findings on orphan multipart uploads, GCS bulk delete and HTTP debug logging"
+  },
+  "collection_mode": "retrospective",
+  "id": "S-01",
+  "kind": "spike",
+  "title": "DuckDB/DuckLake on Cloud Storage with short-lived tokens",
+  "window": {
+   "end": "2026-12-11T22:42:45Z",
+   "start": "2026-12-11T21:54:10Z"
+  }
+ },
+ "extensions": {},
+ "failures": [
+  {
+   "description": "stopped before any case: impersonation refused (IAM_PERMISSION_DENIED, iam.serviceAccounts.getAccessToken) about 1 min after the token-creator grant: propagation",
+   "evidence": "cases-215820.json attempts",
+   "id": "S01-A1",
+   "recovery": "runner fixed offline and the run restarted",
+   "status": "observed"
+  },
+  {
+   "description": "phase A steps missing: DuckDB 1.5.6 rejects the deprecated setting http_logging_output (client fixed to enable_logging('HTTP')); then reader impersonation not yet propagated",
+   "evidence": "cases-215820.json attempts",
+   "id": "S01-A2",
+   "recovery": "runner fixed offline and the run restarted",
+   "status": "observed"
+  }
+ ],
+ "lifecycle": {
+  "checkpoints": [
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 0.0
+    },
+    "ended_at": "2026-12-11T21:54:13Z",
+    "errors": [],
+    "limitations": [
+     "10/10 checks ok"
+    ],
+    "name": "preflight",
+    "source": "preflight.json",
+    "started_at": "2026-12-11T21:54:13Z",
+    "status": "observed"
+   },
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 126.0
+    },
+    "ended_at": "2026-12-11T21:56:34Z",
+    "errors": [],
+    "limitations": [
+     "times from the owner-reviewed results document; 17 commands, all rc 0"
+    ],
+    "name": "provisioning",
+    "source": "doc 28 \u00a79.1 (derived)",
+    "started_at": "2026-12-11T21:54:28Z",
+    "status": "observed"
+   },
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 0.0
+    },
+    "ended_at": "2026-12-11T21:56:40Z",
+    "errors": [],
+    "limitations": [],
+    "name": "post_provision_inventory",
+    "source": "inventory-after-provision.json",
+    "started_at": "2026-12-11T21:56:40Z",
+    "status": "observed"
+   },
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 2503.0
+    },
+    "ended_at": "2026-12-11T22:40:03Z",
+    "errors": [],
+    "limitations": [
+     "main-run evidence was reconstructed from the console log after the program stopped in case 22 (truncated observations)",
+     "two earlier attempts stopped before any case (IAM propagation, DuckDB setting)"
+    ],
+    "name": "functional_tests",
+    "source": "cases-215820.json, cases-215820-supplement.json, doc 28 \u00a79.1",
+    "started_at": "2026-12-11T21:58:20Z",
+    "status": "partial"
+   },
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 59.0
+    },
+    "ended_at": "2026-12-11T22:41:45Z",
+    "errors": [],
+    "limitations": [
+     "no cleanup log preserved in the evidence folder; times from the results document"
+    ],
+    "name": "cleanup",
+    "source": "doc 28 \u00a79.1 (derived)",
+    "started_at": "2026-12-11T22:40:46Z",
+    "status": "observed"
+   },
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 0.0
+    },
+    "ended_at": "2026-12-11T22:42:45Z",
+    "errors": [],
+    "limitations": [
+     "project DELETE_REQUESTED (not final deletion), billing disabled"
+    ],
+    "name": "post_cleanup_audit",
+    "source": "inventory-after-cleanup.json",
+    "started_at": "2026-12-11T22:42:45Z",
+    "status": "observed"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "definitive billing pending"
+    ],
+    "name": "financial_reconciliation",
+    "source": "cost/ledger.json",
+    "status": "pending"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "no separate record for this checkpoint in the S-01 evidence"
+    ],
+    "name": "lease_acquisition",
+    "source": "retrospective builder",
+    "status": "not_collected"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "no separate record for this checkpoint in the S-01 evidence"
+    ],
+    "name": "effective_configuration",
+    "source": "retrospective builder",
+    "status": "not_collected"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "no separate record for this checkpoint in the S-01 evidence"
+    ],
+    "name": "execution_start",
+    "source": "retrospective builder",
+    "status": "not_collected"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "no separate record for this checkpoint in the S-01 evidence"
+    ],
+    "name": "execution_sampling",
+    "source": "retrospective builder",
+    "status": "not_collected"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "no separate record for this checkpoint in the S-01 evidence"
+    ],
+    "name": "failure_recovery_tests",
+    "source": "retrospective builder",
+    "status": "not_collected"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "no separate record for this checkpoint in the S-01 evidence"
+    ],
+    "name": "evidence_export_before_cleanup",
+    "source": "retrospective builder",
+    "status": "not_collected"
+   }
+  ],
+  "events": []
+ },
+ "limitations": [
+  "retrospective: rebuilt in A-14 from preserved evidence; not collected by the framework during the original run",
+  "main-run cases were reconstructed from the console log (observations truncated to 200 characters)",
+  "the consolidated per-case result is in doc 28 \u00a79.2; this document lists each run's recorded outcome",
+  "the after-cleanup inventory lists the project only; inner resources are not_collected there",
+  "no resource metrics were collected",
+  "definitive cost pending"
+ ],
+ "metrics": [
+  {
+   "aggregation": "sample",
+   "context": "1 = request accepted (HTTP 200), 0 = refused; t is seconds relative to the token's exp (tokeninfo)",
+   "interval_s": null,
+   "name": "token.http_status_vs_expiry",
+   "samples": [
+    {
+     "t": -299.1,
+     "value": 1
+    },
+    {
+     "t": -278.1,
+     "value": 1
+    },
+    {
+     "t": -257.7,
+     "value": 1
+    },
+    {
+     "t": -237.3,
+     "value": 1
+    },
+    {
+     "t": -216.9,
+     "value": 1
+    },
+    {
+     "t": -196.4,
+     "value": 1
+    },
+    {
+     "t": -176.1,
+     "value": 1
+    },
+    {
+     "t": -155.0,
+     "value": 1
+    },
+    {
+     "t": -134.0,
+     "value": 1
+    },
+    {
+     "t": -113.7,
+     "value": 1
+    },
+    {
+     "t": -93.4,
+     "value": 1
+    },
+    {
+     "t": -72.7,
+     "value": 1
+    },
+    {
+     "t": -52.4,
+     "value": 1
+    },
+    {
+     "t": -32.1,
+     "value": 1
+    },
+    {
+     "t": -11.7,
+     "value": 1
+    },
+    {
+     "t": -6.3,
+     "value": 1
+    },
+    {
+     "t": -0.8,
+     "value": 1
+    },
+    {
+     "t": 4.5,
+     "value": 1
+    },
+    {
+     "t": 9.9,
+     "value": 1
+    },
+    {
+     "t": 15.3,
+     "value": 1
+    },
+    {
+     "t": 20.6,
+     "value": 1
+    },
+    {
+     "t": 25.9,
+     "value": 0
+    },
+    {
+     "t": 31.9,
+     "value": 0
+    },
+    {
+     "t": 37.2,
+     "value": 0
+    }
+   ],
+   "source": "cases-215820-supplement.json expiry_probes",
+   "status": "observed",
+   "unit": "count"
+  },
+  {
+   "aggregation": "max",
+   "context": "one token, one run; acceptance after expiry is not documented and varies",
+   "name": "token.accepted_after_expiry",
+   "source": "expiry_probes",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "s",
+    "value": 20.6
+   },
+   "unit": "s"
+  },
+  {
+   "aggregation": "min",
+   "name": "token.first_refusal_after_expiry",
+   "source": "expiry_probes",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "s",
+    "value": 25.9
+   },
+   "unit": "s"
+  }
+ ],
+ "platform": {
+  "gcp": {
+   "labels": {
+    "pdr-spike": "s01",
+    "purpose": "duckdb-gcs-spike",
+    "temporary": "true"
+   },
+   "organization": "none",
+   "project_ref": "<s01-project>",
+   "schema": "pdr.cec.platform.gcp/1.0"
+  }
+ },
+ "provenance": {
+  "generator": {
+   "name": "eef.providers.gcp.retro",
+   "version": "1.0.0"
+  },
+  "sources": [
+   {
+    "path": "docs/evidence/v0.3.0/s01/cases-215820-supplement.json",
+    "role": "original",
+    "sha256": "ca2cf25c02de0180076332082b13c05737e6141f9e65da6f349a0a11bd9adaaa"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/s01/cases-215820.json",
+    "role": "original",
+    "sha256": "e42b30d7905cf4e2b244cdc671c1a95a02ab6fe92470ca04b3f0d5d53c73387e"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/s01/client-results-cases-215820-supplement.json",
+    "role": "original",
+    "sha256": "411e020dfd155b475b335c33bb8e32d433297cef1e8faeb88a32e5db9a103d48"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/s01/http-log-summary.json",
+    "role": "original",
+    "sha256": "17a79cf7dde5116899d33c1219c0394d3130e9877b742d7760ccb6140e02e3e6"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/s01/inventory-after-cleanup.json",
+    "role": "original",
+    "sha256": "3233397d98240b012a51f946d918221ef69271d81f54aa04d178fdf0b0fb3f8e"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/s01/inventory-after-provision.json",
+    "role": "original",
+    "sha256": "8c2ca2531068ee7f8ebb8bdb22f53b49547e8422a0651c973cad6f21d482614a"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/s01/inventory-before-cleanup.json",
+    "role": "original",
+    "sha256": "55c34435b0b9ea5fbb52cafe7cdbc8c175da6ad5c7cad5fcb25777e059cbef11"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/s01/preflight.json",
+    "role": "original",
+    "sha256": "1ada5af981734e510f1fe6451c343d432e51efe5a82487dc66951628d44c857d"
+   },
+   {
+    "note": "owner-reviewed results document, used only for points absent from the original files",
+    "path": "docs/28-s01-authenticated.md",
+    "role": "derived",
+    "sha256": "ea62ed936534513ea021a3dc6af0c1c57a979ebf2aa9ff0a5f01ff1190ca0186"
+   }
+  ],
+  "transformations": [
+   "read the preserved S-01 files",
+   "timeline points absent from the files taken from doc 28 \u00a79.1 (derived source)",
+   "main run and supplement listed separately; no consolidation, no reclassification",
+   "costs from cost/ledger.json through eef.core.finance"
+  ]
+ },
+ "provider": {
+  "name": "gcp",
+  "region": {
+   "source": "doc 28 \u00a71 (bucket location)",
+   "status": "observed",
+   "value": "us-central1"
+  }
+ },
+ "relations": [],
+ "resources": [
+  {
+   "category": "project_or_account",
+   "id": "campaign-project",
+   "layer": "campaign",
+   "native_type": "cloudresourcemanager.Project",
+   "phases": {
+    "after_cleanup": {
+     "note": "DELETE_REQUESTED, billing disabled; not final deletion",
+     "source": "inventory-after-cleanup.json",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "object_store",
+   "id": "spike-bucket",
+   "layer": "persistence",
+   "native_type": "storage.Bucket",
+   "phases": {
+    "after_cleanup": {
+     "note": "not in the after-cleanup inventory",
+     "status": "not_collected",
+     "value": null
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "identity",
+   "id": "service-account-1",
+   "layer": "identity_security",
+   "native_type": "iam.ServiceAccount",
+   "phases": {
+    "after_cleanup": {
+     "note": "not in the after-cleanup inventory",
+     "status": "not_collected",
+     "value": null
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "identity",
+   "id": "service-account-2",
+   "layer": "identity_security",
+   "native_type": "iam.ServiceAccount",
+   "phases": {
+    "after_cleanup": {
+     "note": "not in the after-cleanup inventory",
+     "status": "not_collected",
+     "value": null
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "identity",
+   "id": "service-account-3",
+   "layer": "identity_security",
+   "native_type": "iam.ServiceAccount",
+   "phases": {
+    "after_cleanup": {
+     "note": "not in the after-cleanup inventory",
+     "status": "not_collected",
+     "value": null
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "access_policy",
+   "id": "custom-role-1",
+   "layer": "identity_security",
+   "native_type": "iam.Role",
+   "phases": {
+    "after_cleanup": {
+     "note": "not in the after-cleanup inventory",
+     "status": "not_collected",
+     "value": null
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "access_policy",
+   "id": "custom-role-2",
+   "layer": "identity_security",
+   "native_type": "iam.Role",
+   "phases": {
+    "after_cleanup": {
+     "note": "not in the after-cleanup inventory",
+     "status": "not_collected",
+     "value": null
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  }
+ ],
+ "schema": "pdr.cec/1.0",
+ "security": {
+  "controls": [
+   {
+    "key": "user_managed_keys",
+    "value": {
+     "evidence": "inventory-after-provision.json",
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "unit": "count",
+     "value": 0
+    }
+   }
+  ],
+  "findings": [
+   {
+    "component": "DuckDB 1.5.6 HTTP logging",
+    "id": "S01-F21",
+    "note": "writes the Authorization header in clear; logs were summarized without tokens and deleted; HTTP logging must stay off",
+    "severity": "high",
+    "status": "observed"
+   },
+   {
+    "component": "DuckDB multipart uploads",
+    "id": "S01-F17",
+    "note": "failed statements leave incomplete multipart uploads; abort by prefix and lifecycle backstop",
+    "severity": "medium",
+    "status": "observed"
+   },
+   {
+    "component": "ducklake_delete_orphaned_files on GCS",
+    "id": "S01-F18",
+    "note": "bulk-delete POST refused (HTTP 400); per-object deletion used",
+    "severity": "low",
+    "status": "observed"
+   },
+   {
+    "component": "impersonated access tokens",
+    "id": "S01-F22",
+    "note": "the revoke endpoint returned 400; tokens stay valid until expiry",
+    "severity": "medium",
+    "status": "observed"
+   }
+  ],
+  "identities": []
+ },
+ "tests": [
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-1",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 1"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-2",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 2"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-3",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 3"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-4",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 4"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-5",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 5"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-16a",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 16a"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-15",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 15"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "finding": "recorded classification: not provoked",
+   "id": "main-6",
+   "outcome": "not_measured",
+   "status": "not_collected",
+   "title": "main run case 6"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "finding": "recorded classification: recorded",
+   "id": "main-19",
+   "outcome": "observed",
+   "status": "observed",
+   "title": "main run case 19"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "finding": "recorded classification: fail",
+   "id": "main-20",
+   "outcome": "failed",
+   "status": "failed",
+   "title": "main run case 20"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-9",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 9"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-10",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 10"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-7",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 7"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-8",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 8"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-14",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 14"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-12",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 12"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-17",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 17"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "finding": "recorded classification: recorded",
+   "id": "main-18",
+   "outcome": "observed",
+   "status": "observed",
+   "title": "main run case 18"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "finding": "recorded classification: not provoked",
+   "id": "main-16",
+   "outcome": "not_measured",
+   "status": "not_collected",
+   "title": "main run case 16"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-11",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 11"
+  },
+  {
+   "evidence": "cases-215820.json",
+   "id": "main-13",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "main run case 13"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "id": "supplement-16",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "interrupted multipart upload (writer process killed after 35 s)"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "id": "supplement-17b",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "orphan multipart identification"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "id": "supplement-18b",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "safe removal of incomplete uploads"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "id": "supplement-18c",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "safe removal of DuckLake orphan files"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "finding": "recorded classification: recorded",
+   "id": "supplement-E",
+   "outcome": "observed",
+   "status": "observed",
+   "title": "exact acceptance of an expired token by Cloud Storage"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "id": "supplement-6",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "expiry during a read (statement starts 30 s before exp; no cache)"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "finding": "recorded classification: recorded",
+   "id": "supplement-19",
+   "outcome": "observed",
+   "status": "observed",
+   "title": "cache-served read after rejection"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "id": "supplement-20",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "read that must reach Cloud Storage after rejection"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "id": "supplement-9b",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "renewal after rejection, same connection"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "finding": "recorded classification: fail",
+   "id": "supplement-11",
+   "outcome": "failed",
+   "status": "failed",
+   "title": "recovery through a new connection"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "finding": "recorded classification: fail",
+   "id": "supplement-13",
+   "outcome": "failed",
+   "status": "failed",
+   "title": "integrity of the persisted objects"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "id": "supplement-22",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "negative permissions and invalid credentials"
+  },
+  {
+   "evidence": "cases-215820-supplement.json",
+   "finding": "recorded classification: pass (outputs) / finding (HTTP debug log)",
+   "id": "supplement-21",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "no credential in logs or outputs"
+  }
+ ]
+}

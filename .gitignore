@@ -32,3 +32,7 @@ data/
 # Local run outputs (sanitized evidence is copied into docs/evidence/ explicitly)
 results/
 out/
+
+# EEF transfer kit build outputs (the manifest with the tar digest is committed)
+dist/eef/*.tar
+dist/eef/*.tar.sha256

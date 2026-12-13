@@ -1,0 +1,30 @@
+{
+ "_synthetic": true,
+ "format_version": "1.2",
+ "planned_values": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "google_sql_database_instance.pg",
+     "type": "google_sql_database_instance",
+     "values": {
+      "database_version": "POSTGRES_16",
+      "region": "us-central1"
+     }
+    },
+    {
+     "address": "google_storage_bucket.raw",
+     "type": "google_storage_bucket",
+     "values": {
+      "location": "US-CENTRAL1"
+     }
+    },
+    {
+     "address": "google_service_account.client",
+     "type": "google_service_account",
+     "values": {}
+    }
+   ]
+  }
+ }
+}

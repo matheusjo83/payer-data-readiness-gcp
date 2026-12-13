@@ -1,0 +1,14 @@
+checkpoint,status,started,ended,duration,source,errors,limitations
+preflight,observed,2026-12-11T21:54:13Z,2026-12-11T21:54:13Z,0 s [observed],preflight.json,,10/10 checks ok
+provisioning,observed,2026-12-11T21:54:28Z,2026-12-11T21:56:34Z,126 s [observed],doc 28 §9.1 (derived),,"times from the owner-reviewed results document; 17 commands, all rc 0"
+post_provision_inventory,observed,2026-12-11T21:56:40Z,2026-12-11T21:56:40Z,0 s [observed],inventory-after-provision.json,,
+functional_tests,partial,2026-12-11T21:58:20Z,2026-12-11T22:40:03Z,"2,503.0 s [observed]","cases-215820.json, cases-215820-supplement.json, doc 28 §9.1",,"main-run evidence was reconstructed from the console log after the program stopped in case 22 (truncated observations); two earlier attempts stopped before any case (IAM propagation, DuckDB setting)"
+cleanup,observed,2026-12-11T22:40:46Z,2026-12-11T22:41:45Z,59 s [observed],doc 28 §9.1 (derived),,no cleanup log preserved in the evidence folder; times from the results document
+post_cleanup_audit,observed,2026-12-11T22:42:45Z,2026-12-11T22:42:45Z,0 s [observed],inventory-after-cleanup.json,,"project DELETE_REQUESTED (not final deletion), billing disabled"
+financial_reconciliation,pending,,,unavailable (not recorded),cost/ledger.json,,definitive billing pending
+lease_acquisition,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the S-01 evidence
+effective_configuration,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the S-01 evidence
+execution_start,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the S-01 evidence
+execution_sampling,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the S-01 evidence
+failure_recovery_tests,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the S-01 evidence
+evidence_export_before_cleanup,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the S-01 evidence

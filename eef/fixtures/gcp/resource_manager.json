@@ -1,0 +1,27 @@
+{
+ "_synthetic": true,
+ "iamPolicy": {
+  "bindings": [
+   {
+    "members": [
+     "serviceAccount:<sa-email-1>"
+    ],
+    "role": "roles/cloudsql.client"
+   },
+   {
+    "members": [
+     "user:<owner-account>"
+    ],
+    "role": "roles/owner"
+   }
+  ]
+ },
+ "project": {
+  "labels": {
+   "pdr-spike": "syn",
+   "temporary": "true"
+  },
+  "lifecycleState": "ACTIVE",
+  "projectId": "<project-1>"
+ }
+}

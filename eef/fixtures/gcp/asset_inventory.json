@@ -1,0 +1,29 @@
+{
+ "_synthetic": true,
+ "results": [
+  {
+   "assetType": "sqladmin.googleapis.com/Instance",
+   "labels": {
+    "pdr-spike": "syn",
+    "temporary": "true"
+   },
+   "location": "us-central1",
+   "name": "//sqladmin.googleapis.com/projects/<project-1>/instances/pdr-syn-pg",
+   "state": "RUNNABLE"
+  },
+  {
+   "assetType": "storage.googleapis.com/Bucket",
+   "labels": {
+    "pdr-spike": "syn",
+    "temporary": "true"
+   },
+   "location": "us-central1",
+   "name": "//storage.googleapis.com/pdr-syn-bucket"
+  },
+  {
+   "assetType": "iam.googleapis.com/ServiceAccount",
+   "location": "global",
+   "name": "//iam.googleapis.com/projects/<project-1>/serviceAccounts/<sa-1>"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+id,category,native type,layer,provisioned,after cleanup
+campaign-project,project_or_account,cloudresourcemanager.Project,campaign,True [observed],"False [observed]; DELETE_REQUESTED, billing disabled; not final deletion"
+pdr-s02-pg,database,sqladmin.Instance,persistence,True [observed],False [observed]
+service-account-1,identity,iam.ServiceAccount,identity_security,True [observed],False [observed]
+service-account-2,identity,iam.ServiceAccount,identity_security,True [observed],False [observed]
+spike-budget,budget,billingbudgets.Budget,lifecycle,True [observed],False [observed]

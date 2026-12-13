@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1078" viewBox="0 0 1080 1078" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>Architecture effectively provisioned: G-08</title>
+<desc>Only resources and relations present in the evidence are drawn. Icons: Google Cloud icon slots named per resource; official icons not embedded (licence review pending)</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a73e8"/></marker></defs>
+<rect width="1080" height="1078" fill="#ffffff"/>
+<text x="20" y="28" font-size="16" font-weight="bold" fill="#1f2933">Architecture effectively provisioned: G-08</text>
+<rect x="20" y="44" width="1040" height="978" rx="8" fill="none" stroke="#5f6368" stroke-width="2"/>
+<text x="32" y="64" font-weight="bold" fill="#1a73e8">Google Cloud boundary</text>
+<rect x="32" y="74" width="1016" height="940" rx="6" fill="none" stroke="#5f6368" stroke-dasharray="6 4"/>
+<text x="44" y="94" fill="#616e7c">Region: us-central1</text>
+<rect x="44" y="110" width="992" height="114" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="128" font-weight="bold" fill="#1f2933">Persistent control plane</text>
+<text x="60" y="160" fill="#616e7c" font-style="italic">no control-plane resource in the evidence</text>
+<rect x="44" y="244" width="992" height="630" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="262" font-weight="bold" fill="#1f2933">Temporary campaign environment — cloudresourcemanager.Project campaign-project</text>
+<text x="58" y="284" fill="#616e7c" font-size="11">Identity and security</text>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="296" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="316" font-weight="bold" fill="#1f2933">iam.ServiceAccount</text><text x="68" y="334" fill="#616e7c" font-size="11">service-account-1 (identity)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="366" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="386" font-weight="bold" fill="#1f2933">iam.ServiceAccount</text><text x="68" y="404" fill="#616e7c" font-size="11">service-account-2 (identity)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="436" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="456" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="474" fill="#616e7c" font-size="11">custom-role-1 (access policy)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="506" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="526" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="544" fill="#616e7c" font-size="11">custom-role-2 (access policy)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="576" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="596" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="614" fill="#616e7c" font-size="11">custom-role-3 (access policy)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="646" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="666" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="684" fill="#616e7c" font-size="11">custom-role-4 (access policy)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="716" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="736" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="754" fill="#616e7c" font-size="11">custom-role-5 (access policy)</text></g>
+<g><desc>icon slot: Identity and Access Management</desc><rect x="60" y="786" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="806" font-weight="bold" fill="#1f2933">iam.Role</text><text x="68" y="824" fill="#616e7c" font-size="11">custom-role-6 (access policy)</text></g>
+<text x="258" y="284" fill="#616e7c" font-size="11">Orchestration</text>
+<text x="458" y="284" fill="#616e7c" font-size="11">Processing</text>
+<text x="658" y="284" fill="#616e7c" font-size="11">Persistence</text>
+<g><desc>icon slot: Firestore</desc><rect x="660" y="296" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="668" y="316" font-weight="bold" fill="#1f2933">firestore.Database</text><text x="668" y="334" fill="#616e7c" font-size="11">lease-firestore (document store)</text></g>
+<g><desc>icon slot: Cloud Storage</desc><rect x="660" y="366" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="668" y="386" font-weight="bold" fill="#1f2933">storage.Bucket</text><text x="668" y="404" fill="#616e7c" font-size="11">lease-bucket (object store)</text></g>
+<text x="858" y="284" fill="#616e7c" font-size="11">Observability</text>
+<rect x="44" y="894" width="992" height="114" rx="5" fill="none" stroke="#d9e2ec"/>
+<text x="56" y="912" font-weight="bold" fill="#1f2933">Operational lifecycle</text>
+<g><desc>icon slot: Billing</desc><rect x="60" y="922" width="180" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="68" y="942" font-weight="bold" fill="#1f2933">billingbudgets.Budget</text><text x="68" y="960" fill="#616e7c" font-size="11">spike-budget (budget)</text></g>
+<text x="20" y="1048" fill="#616e7c" font-size="11">Drawn from the evidence only: 12 resource(s) and 0 relation(s). Source: G-08 contract document.</text>
+<text x="20" y="1064" fill="#616e7c" font-size="11">Icons: Google Cloud icon slots named per resource; official icons not embedded (licence review pending)</text>
+</svg>

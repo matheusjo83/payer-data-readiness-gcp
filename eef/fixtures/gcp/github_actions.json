@@ -1,0 +1,19 @@
+{
+ "_synthetic": true,
+ "workflow_runs": [
+  {
+   "conclusion": "success",
+   "head_sha": "0000000000000000000000000000000000000000",
+   "name": "ci",
+   "run_started_at": "2026-01-01T00:00:00Z",
+   "updated_at": "2026-01-01T00:06:00Z"
+  },
+  {
+   "conclusion": "failure",
+   "head_sha": "0000000000000000000000000000000000000000",
+   "name": "images",
+   "run_started_at": "2026-01-01T00:00:00Z",
+   "updated_at": "2026-01-01T00:09:00Z"
+  }
+ ]
+}

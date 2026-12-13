@@ -1,0 +1,7 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "pdr.cec.platform.azure/0.1",
+ "title": "Common Evidence Contract: platform.azure extension (placeholder)",
+ "description": "Placeholder for the Microsoft Azure implementation. Owned by payer-data-readiness-azure; this repository does not define its fields. Until that repository publishes v1, any object is accepted and conformance checks only the core. See eef/providers/_template/ADOPTION.md.",
+ "type": "object"
+}

@@ -20,3 +20,4 @@ validations still required). Acceptance never authorizes a GCP action: gates do.
 | [0012](0012-budget-governance.md) | Cumulative budget, campaign limits and incident rule | accepted (Q-07, Q-08) |
 | [0013](0013-lease-store.md) | Lease store: hybrid — Firestore lease, GCS create-only genesis records (doc 26); GCS-only lease kept as reference | accepted as direction (A-09); implementation offline, real validation pending |
 | [0014](0014-s03-hapi-separate-service.md) | S-03 alternative A: HAPI FHIR as a separate Cloud Run service (amends 0001) | accepted as direction (A-11 §4); offline only; S-03 authenticated not authorized |
+| [0015](0015-experimental-evidence-framework.md) | Experimental Evidence Framework and the Common Evidence Contract (core, providers, templates, contracts, fixtures; GCP first reference, multicloud adoption later) | proposed (A-14); offline only |

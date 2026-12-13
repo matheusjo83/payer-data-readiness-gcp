@@ -1,0 +1,1625 @@
+{
+ "application": {
+  "commit": "8f7a94e",
+  "repository": "matheusjo83/payer-data-readiness-gcp",
+  "upstream": {
+   "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+   "tag": "v3.10.0"
+  },
+  "version": "v0.3.0"
+ },
+ "cleanup": {
+  "finished_at": "2026-12-11T20:40:29Z",
+  "residuals": [
+   {
+    "key": "project.delete_requested",
+    "value": {
+     "note": "recoverable for about 30 days; not restored",
+     "status": "observed",
+     "value": true
+    }
+   }
+  ],
+  "started_at": "2026-12-11T20:39:14Z",
+  "status": "observed",
+  "verified_by": "inventory-after-cleanup.json: DELETE_REQUESTED, billing disabled, bucket 404"
+ },
+ "configuration": [
+  {
+   "key": "apis.enabled",
+   "value": {
+    "source": "inventory-after-provision.json",
+    "status": "observed",
+    "unit": "count",
+    "value": 9
+   }
+  },
+  {
+   "key": "firestore.concurrency_mode",
+   "value": {
+    "source": "iam-snapshot.json",
+    "status": "observed",
+    "value": "PESSIMISTIC"
+   }
+  },
+  {
+   "key": "bucket.public_access_prevention",
+   "value": {
+    "source": "iam-snapshot.json",
+    "status": "observed",
+    "value": "enforced"
+   }
+  },
+  {
+   "key": "limits.planned_max_active",
+   "value": {
+    "source": "timeline.json",
+    "status": "observed",
+    "unit": "s",
+    "value": 7200
+   }
+  },
+  {
+   "key": "limits.used_fraction",
+   "value": {
+    "source": "timeline.json",
+    "status": "observed",
+    "unit": "ratio",
+    "value": 0.154
+   }
+  }
+ ],
+ "costs": {
+  "entries": [
+   {
+    "currency": "USD",
+    "kind": "authorized_envelope",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "an authorization, not spending",
+     "source": "ledger: authorized envelope",
+     "status": "observed",
+     "unit": "USD",
+     "value": 1.67
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "estimate",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "nominal; estimate, 30 % contingency",
+     "status": "estimated",
+     "unit": "USD",
+     "value": 0.65
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "estimate",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "failure_case; estimate, 30 % contingency",
+     "status": "estimated",
+     "unit": "USD",
+     "value": 1.17
+    }
+   },
+   {
+    "currency": "BRL",
+    "fx": {
+     "date": "2026-12-12",
+     "pair": "USD per BRL",
+     "rate": 0.2,
+     "source": "hypothesis [H]: 5.0 BRL/USD, the rate used for the spike budgets; no conversion applies to an observation of no charge",
+     "status": "hypothesis"
+    },
+    "kind": "provisional_observation",
+    "period_note": "2026-12-10 to 2026-12-12",
+    "source": "Cloud Billing Reports, read manually by the owner in the console (no export, no API, no infrastructure)",
+    "value": {
+     "evidence": "Cloud Billing Reports, read manually by the owner in the console (no export, no API, no infrastructure)",
+     "note": "provisional reading 2026-12-12T23:13:00Z: R$ 0.00 and no detailed charge for either experiment; credits and discounts not identified; no service rows; not a definitive cost",
+     "status": "observed",
+     "unit": "BRL",
+     "value": 0.0
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "billed_gross",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "definitive billing not reconciled",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "credits",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "definitive billing not reconciled",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "discounts",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "definitive billing not reconciled",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "net",
+    "source": "cost/ledger.json",
+    "value": {
+     "note": "definitive billing not reconciled",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   }
+  ],
+  "original_currency": "BRL",
+  "reconciliation": {
+   "next_reading": "not before 2026-12-15T23:13Z (72 h) and after the December 2026 billing period closes",
+   "note": "owner, 2026-12-12: provisional reconciliation accepted as sufficient for the S-02 financial gate only; the definitive cost stays pending Definitive cost pending; never recorded as zero.",
+   "status": "pending"
+  }
+ },
+ "dataset": {
+  "generator": "synthetic lease documents",
+  "synthetic": true
+ },
+ "experiment": {
+  "authorization": "A-08",
+  "classification": {
+   "status": "observed",
+   "summary": "concluded: 32 cases passed, 1 passed failing closed, 2 recorded; cleanup verified"
+  },
+  "collection_mode": "retrospective",
+  "id": "G-08",
+  "kind": "spike",
+  "title": "Lease spike: Firestore and Cloud Storage conditional writes",
+  "window": {
+   "end": "2026-12-11T20:41:09Z",
+   "start": "2026-12-11T20:21:42Z"
+  }
+ },
+ "extensions": {},
+ "failures": [
+  {
+   "description": "unconditional bucket binding needs --condition=None when the policy has conditions (fixed, resumed)",
+   "evidence": "timeline.json",
+   "id": "G08-P1",
+   "recovery": "fixed and resumed",
+   "status": "observed"
+  },
+  {
+   "description": "audit config: firestore.googleapis.com refused; Firestore audit logs are datastore.googleapis.com (fixed)",
+   "evidence": "timeline.json",
+   "id": "G08-P2",
+   "recovery": "fixed and resumed",
+   "status": "observed"
+  },
+  {
+   "description": "budget in USD refused: the billing account currency is BRL; created as BRL 12.00",
+   "evidence": "timeline.json",
+   "id": "G08-P3",
+   "recovery": "fixed and resumed",
+   "status": "observed"
+  }
+ ],
+ "lifecycle": {
+  "checkpoints": [
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 0.0
+    },
+    "ended_at": "2026-12-11T20:21:32Z",
+    "errors": [],
+    "limitations": [
+     "7/7 checks ok"
+    ],
+    "name": "preflight",
+    "source": "preflight.json",
+    "started_at": "2026-12-11T20:21:32Z",
+    "status": "observed"
+   },
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 221.0
+    },
+    "ended_at": "2026-12-11T20:25:33Z",
+    "errors": [],
+    "limitations": [
+     "three configuration failures were fixed during provisioning (see failures)"
+    ],
+    "name": "provisioning",
+    "source": "timeline.json",
+    "started_at": "2026-12-11T20:21:52Z",
+    "status": "observed"
+   },
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 0.0
+    },
+    "ended_at": "2026-12-11T20:25:55Z",
+    "errors": [],
+    "limitations": [],
+    "name": "post_provision_inventory",
+    "source": "inventory-after-provision.json",
+    "started_at": "2026-12-11T20:25:55Z",
+    "status": "observed"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "the lease protocol was the subject of the spike (cases); no campaign lease was held"
+    ],
+    "name": "lease_acquisition",
+    "source": "retrospective builder",
+    "status": "not_applicable"
+   },
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 663.0
+    },
+    "ended_at": "2026-12-11T20:37:48Z",
+    "errors": [],
+    "limitations": [],
+    "name": "functional_tests",
+    "source": "cases-202645.json, cases-202715.json",
+    "started_at": "2026-12-11T20:26:45Z",
+    "status": "observed"
+   },
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 0.0
+    },
+    "ended_at": "2026-12-11T20:38:29Z",
+    "errors": [],
+    "limitations": [
+     "audit logs read before cleanup; summarized in audit-summary.json"
+    ],
+    "name": "evidence_export_before_cleanup",
+    "source": "timeline.json (audit_read)",
+    "started_at": "2026-12-11T20:38:29Z",
+    "status": "observed"
+   },
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 75.0
+    },
+    "ended_at": "2026-12-11T20:40:29Z",
+    "errors": [],
+    "limitations": [],
+    "name": "cleanup",
+    "source": "timeline.json, cleanup.log",
+    "started_at": "2026-12-11T20:39:14Z",
+    "status": "observed"
+   },
+   {
+    "duration": {
+     "status": "observed",
+     "unit": "s",
+     "value": 0.0
+    },
+    "ended_at": "2026-12-11T20:41:09Z",
+    "errors": [],
+    "limitations": [
+     "project DELETE_REQUESTED (not final deletion), billing disabled, bucket 404"
+    ],
+    "name": "post_cleanup_audit",
+    "source": "inventory-after-cleanup.json",
+    "started_at": "2026-12-11T20:41:09Z",
+    "status": "observed"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "definitive billing pending"
+    ],
+    "name": "financial_reconciliation",
+    "source": "cost/ledger.json",
+    "status": "pending"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "no separate record for this checkpoint in the G-08 evidence"
+    ],
+    "name": "effective_configuration",
+    "source": "retrospective builder",
+    "status": "not_collected"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "no separate record for this checkpoint in the G-08 evidence"
+    ],
+    "name": "execution_start",
+    "source": "retrospective builder",
+    "status": "not_collected"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "no separate record for this checkpoint in the G-08 evidence"
+    ],
+    "name": "execution_sampling",
+    "source": "retrospective builder",
+    "status": "not_collected"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "no separate record for this checkpoint in the G-08 evidence"
+    ],
+    "name": "failure_recovery_tests",
+    "source": "retrospective builder",
+    "status": "not_collected"
+   }
+  ],
+  "events": [
+   {
+    "at": "2026-12-11T20:21:42Z",
+    "name": "t0 watcher started",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:21:52Z",
+    "name": "project created",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:25:33Z",
+    "name": "provisioned",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:25:51Z",
+    "name": "budget created",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:38:29Z",
+    "name": "audit read",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:39:02Z",
+    "name": "cleanup intent",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:39:14Z",
+    "name": "cleanup started",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:39:17Z",
+    "name": "service accounts deleted",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:39:42Z",
+    "name": "custom roles deleted",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:39:45Z",
+    "name": "firestore deleted",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:40:16Z",
+    "name": "budget deleted",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:40:20Z",
+    "name": "project delete requested",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:40:29Z",
+    "name": "cleanup finished",
+    "source": "timeline.json",
+    "status": "observed"
+   },
+   {
+    "at": "2026-12-11T20:40:43Z",
+    "name": "watcher exited",
+    "source": "timeline.json",
+    "status": "observed"
+   }
+  ]
+ },
+ "limitations": [
+  "retrospective: rebuilt in A-14 from preserved evidence; not collected by the framework during the original run",
+  "per-request latencies are summarized (p50/p95/max) as recorded; raw requests stay in requests-*.jsonl",
+  "no CPU, memory or network metrics: serverless stores and no Monitoring collection",
+  "after-cleanup inventory lists the project only; deletion of inner resources comes from cleanup.log and timeline.json",
+  "definitive cost pending"
+ ],
+ "metrics": [
+  {
+   "aggregation": "p50",
+   "context": "95 conditional writes from one client in us-central1 to a temporary project",
+   "name": "lease.firestore.conditional_write_latency",
+   "source": "cases-202715.json latency",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "ms",
+    "value": 1276.8
+   },
+   "unit": "ms"
+  },
+  {
+   "aggregation": "p95",
+   "context": "95 conditional writes from one client in us-central1 to a temporary project",
+   "name": "lease.firestore.conditional_write_latency",
+   "source": "cases-202715.json latency",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "ms",
+    "value": 1382.5
+   },
+   "unit": "ms"
+  },
+  {
+   "aggregation": "max",
+   "context": "95 conditional writes from one client in us-central1 to a temporary project",
+   "name": "lease.firestore.conditional_write_latency",
+   "source": "cases-202715.json latency",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "ms",
+    "value": 1503.9
+   },
+   "unit": "ms"
+  },
+  {
+   "aggregation": "sum",
+   "name": "lease.firestore.conditional_writes",
+   "source": "cases-202715.json latency",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "count",
+    "value": 95
+   },
+   "unit": "count"
+  },
+  {
+   "aggregation": "p50",
+   "context": "94 conditional writes from one client in us-central1 to a temporary project",
+   "name": "lease.gcs.conditional_write_latency",
+   "source": "cases-202715.json latency",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "ms",
+    "value": 512.35
+   },
+   "unit": "ms"
+  },
+  {
+   "aggregation": "p95",
+   "context": "94 conditional writes from one client in us-central1 to a temporary project",
+   "name": "lease.gcs.conditional_write_latency",
+   "source": "cases-202715.json latency",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "ms",
+    "value": 1300.0
+   },
+   "unit": "ms"
+  },
+  {
+   "aggregation": "max",
+   "context": "94 conditional writes from one client in us-central1 to a temporary project",
+   "name": "lease.gcs.conditional_write_latency",
+   "source": "cases-202715.json latency",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "ms",
+    "value": 1458.2
+   },
+   "unit": "ms"
+  },
+  {
+   "aggregation": "sum",
+   "name": "lease.gcs.conditional_writes",
+   "source": "cases-202715.json latency",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "count",
+    "value": 94
+   },
+   "unit": "count"
+  },
+  {
+   "aggregation": "sum",
+   "name": "api.requests",
+   "source": "cases-202715.json requests",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "count",
+    "value": 597
+   },
+   "unit": "count"
+  },
+  {
+   "aggregation": "last",
+   "name": "lifecycle.provisioning",
+   "source": "timeline.json durations_s",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "s",
+    "value": 221
+   },
+   "unit": "s"
+  },
+  {
+   "aggregation": "last",
+   "name": "lifecycle.provisioning_incl_budget",
+   "source": "timeline.json durations_s",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "s",
+    "value": 239
+   },
+   "unit": "s"
+  },
+  {
+   "aggregation": "last",
+   "name": "lifecycle.cases_battery",
+   "source": "timeline.json durations_s",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "s",
+    "value": 633
+   },
+   "unit": "s"
+  },
+  {
+   "aggregation": "last",
+   "name": "lifecycle.cleanup",
+   "source": "timeline.json durations_s",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "s",
+    "value": 75
+   },
+   "unit": "s"
+  },
+  {
+   "aggregation": "last",
+   "name": "lifecycle.resources_active_project_create_to_delete_request",
+   "source": "timeline.json durations_s",
+   "status": "observed",
+   "summary": {
+    "status": "observed",
+    "unit": "s",
+    "value": 1108
+   },
+   "unit": "s"
+  },
+  {
+   "context": "serverless stores; no resource metrics were collected",
+   "name": "cpu.utilization",
+   "source": "retrospective builder",
+   "status": "not_collected",
+   "unit": "percent"
+  },
+  {
+   "context": "serverless stores; no resource metrics were collected",
+   "name": "memory.utilization",
+   "source": "retrospective builder",
+   "status": "not_collected",
+   "unit": "percent"
+  },
+  {
+   "context": "serverless stores; no resource metrics were collected",
+   "name": "network.bytes",
+   "source": "retrospective builder",
+   "status": "not_collected",
+   "unit": "bytes"
+  }
+ ],
+ "platform": {
+  "gcp": {
+   "apis_enabled": [
+    "billingbudgets.googleapis.com",
+    "cloudbilling.googleapis.com",
+    "firebaserules.googleapis.com",
+    "firestore.googleapis.com",
+    "iam.googleapis.com",
+    "iamcredentials.googleapis.com",
+    "logging.googleapis.com",
+    "storage.googleapis.com",
+    "telemetry.googleapis.com"
+   ],
+   "audit_log_methods": [
+    {
+     "count": 1,
+     "method": "auditor: storage.objects.get",
+     "status": "code 0"
+    },
+    {
+     "count": 1,
+     "method": "holder: google.firestore.admin.v1.FirestoreAdmin.DeleteDatabase",
+     "status": "code 7"
+    },
+    {
+     "count": 1,
+     "method": "holder: google.firestore.admin.v1.FirestoreAdmin.UpdateDatabase",
+     "status": "code 7"
+    },
+    {
+     "count": 1,
+     "method": "holder: google.firestore.v1.Firestore.BeginTransaction",
+     "status": "code 7"
+    },
+    {
+     "count": 4,
+     "method": "holder: google.firestore.v1.Firestore.DeleteDocument",
+     "status": "code 7"
+    },
+    {
+     "count": 66,
+     "method": "holder: google.firestore.v1.Firestore.GetDocument",
+     "status": "code 0"
+    },
+    {
+     "count": 41,
+     "method": "holder: google.firestore.v1.Firestore.GetDocument",
+     "status": "code 5"
+    },
+    {
+     "count": 1,
+     "method": "holder: google.firestore.v1.Firestore.ListDocuments",
+     "status": "code 7"
+    },
+    {
+     "count": 66,
+     "method": "holder: google.firestore.v1.Firestore.UpdateDocument",
+     "status": "code 0"
+    },
+    {
+     "count": 26,
+     "method": "holder: google.firestore.v1.Firestore.UpdateDocument",
+     "status": "code 6"
+    },
+    {
+     "count": 9,
+     "method": "holder: google.firestore.v1.Firestore.UpdateDocument",
+     "status": "code 9"
+    },
+    {
+     "count": 1,
+     "method": "holder: storage.buckets.delete",
+     "status": "code 7"
+    },
+    {
+     "count": 3,
+     "method": "holder: storage.buckets.update",
+     "status": "code 7"
+    },
+    {
+     "count": 64,
+     "method": "holder: storage.objects.create",
+     "status": "code 0"
+    },
+    {
+     "count": 24,
+     "method": "holder: storage.objects.create",
+     "status": "code 6"
+    },
+    {
+     "count": 1,
+     "method": "holder: storage.objects.create",
+     "status": "code 7"
+    },
+    {
+     "count": 12,
+     "method": "holder: storage.objects.create",
+     "status": "code 9"
+    },
+    {
+     "count": 7,
+     "method": "holder: storage.objects.delete",
+     "status": "code 0"
+    },
+    {
+     "count": 2,
+     "method": "holder: storage.objects.delete",
+     "status": "code 7"
+    },
+    {
+     "count": 71,
+     "method": "holder: storage.objects.get",
+     "status": "code 0"
+    },
+    {
+     "count": 48,
+     "method": "holder: storage.objects.get",
+     "status": "code 5"
+    },
+    {
+     "count": 1,
+     "method": "holder: storage.objects.get",
+     "status": "code 7"
+    },
+    {
+     "count": 152,
+     "method": "holder: storage.objects.list",
+     "status": "code 0"
+    },
+    {
+     "count": 1,
+     "method": "holder: storage.objects.restore",
+     "status": "code 7"
+    },
+    {
+     "count": 1,
+     "method": "holder: storage.setIamPermissions",
+     "status": "code 7"
+    }
+   ],
+   "labels": {
+    "pdr-spike": "g08",
+    "purpose": "lease-spike",
+    "temporary": "true"
+   },
+   "organization": "none",
+   "project_ref": "<spike-project>",
+   "schema": "pdr.cec.platform.gcp/1.0"
+  }
+ },
+ "provenance": {
+  "generator": {
+   "name": "eef.providers.gcp.retro",
+   "version": "1.0.0"
+  },
+  "sources": [
+   {
+    "path": "docs/evidence/v0.3.0/g08/audit-summary.json",
+    "role": "original",
+    "sha256": "5829f4e1e91408b8254e7bddb33e06dd049aa79936d73dca0aa2156ea6066a31"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/cases-202645.json",
+    "role": "original",
+    "sha256": "7269162f41fae120a3b7a8758900125f701dbb8790fb3de0afd18005018038f7"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/cases-202715.json",
+    "role": "original",
+    "sha256": "472e653f7968f8227d62faf7a6b3c68296bb6ded03755e128ea33f328c97335e"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/cleanup.log",
+    "role": "original",
+    "sha256": "f04a05326657d90b5edc7da1ffd54301ee41a7db71c90d6fdd152c7442f7907e"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/deadline-watcher.log",
+    "role": "original",
+    "sha256": "b8429149107123fa2d30b4b3a6dc827f6b7d6f7c1b1bbed99dddc6700f79023a"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/gcloud-journal.jsonl",
+    "role": "original",
+    "sha256": "cbf080b796ed681df413486b66c97dc28d12a77785026829a0422e91f167f9fc"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/iam-snapshot.json",
+    "role": "original",
+    "sha256": "f9dfdcbe84971394b76e2100d766df05cc50e9e49ea5a31c35ab4e95ffa669b3"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/inventory-after-cleanup.json",
+    "role": "original",
+    "sha256": "ece26e1d4bf7687b5c56a0ddcf80caa91b83141769e9c16c1d94689fc8bd6472"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/inventory-after-provision.json",
+    "role": "original",
+    "sha256": "a798085716ce58ea0a0488e86e3c044f85741285c290d29ef084b898a786651e"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/inventory-before-cleanup.json",
+    "role": "original",
+    "sha256": "e85c87ed458ea69acdb28f9dee99dead07bf8be8bd263375e245abe552438258"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/preflight.json",
+    "role": "original",
+    "sha256": "71398f6a255a3ca47cbdc25b8309ec4f1e643aa127fb370a71f2f031bd3b2a8b"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/requests-202645.jsonl",
+    "role": "original",
+    "sha256": "dc09addf810243ce12002e5ea24be78084aac12e56e00b66c9d72acf0400a980"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/requests-202715.jsonl",
+    "role": "original",
+    "sha256": "a60f7676d967857d673a113c9f6c86721915c866c949e12153cf750b94735349"
+   },
+   {
+    "path": "docs/evidence/v0.3.0/g08/timeline.json",
+    "role": "original",
+    "sha256": "79a63c47e2858cca42fdeeab202672deafd8869e7cdcef116d69c6aefeeaf312"
+   }
+  ],
+  "transformations": [
+   "read the preserved G-08 files",
+   "mapped timeline, cases, latency, inventories, IAM snapshot and audit summary to pdr.cec/1.0",
+   "costs from cost/ledger.json through eef.core.finance",
+   "no value changed; no case reclassified"
+  ]
+ },
+ "provider": {
+  "name": "gcp",
+  "region": {
+   "source": "bucket_config.location (iam-snapshot.json)",
+   "status": "observed",
+   "value": "us-central1"
+  }
+ },
+ "relations": [],
+ "resources": [
+  {
+   "category": "project_or_account",
+   "id": "campaign-project",
+   "layer": "campaign",
+   "native_type": "cloudresourcemanager.Project",
+   "phases": {
+    "after_cleanup": {
+     "note": "DELETE_REQUESTED, billing disabled; not final deletion",
+     "source": "inventory-after-cleanup.json (project) and cleanup.log / timeline.json (deletions)",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "document_store",
+   "id": "lease-firestore",
+   "layer": "persistence",
+   "native_type": "firestore.Database",
+   "phases": {
+    "after_cleanup": {
+     "source": "inventory-after-cleanup.json (project) and cleanup.log / timeline.json (deletions)",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "object_store",
+   "id": "lease-bucket",
+   "layer": "persistence",
+   "native_type": "storage.Bucket",
+   "phases": {
+    "after_cleanup": {
+     "note": "bucket 404 after cleanup",
+     "source": "inventory-after-cleanup.json (project) and cleanup.log / timeline.json (deletions)",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "identity",
+   "id": "service-account-1",
+   "layer": "identity_security",
+   "native_type": "iam.ServiceAccount",
+   "phases": {
+    "after_cleanup": {
+     "source": "inventory-after-cleanup.json (project) and cleanup.log / timeline.json (deletions)",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "identity",
+   "id": "service-account-2",
+   "layer": "identity_security",
+   "native_type": "iam.ServiceAccount",
+   "phases": {
+    "after_cleanup": {
+     "source": "inventory-after-cleanup.json (project) and cleanup.log / timeline.json (deletions)",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "access_policy",
+   "id": "custom-role-1",
+   "layer": "identity_security",
+   "native_type": "iam.Role",
+   "phases": {
+    "after_cleanup": {
+     "source": "inventory-after-cleanup.json (project) and cleanup.log / timeline.json (deletions)",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "access_policy",
+   "id": "custom-role-2",
+   "layer": "identity_security",
+   "native_type": "iam.Role",
+   "phases": {
+    "after_cleanup": {
+     "source": "inventory-after-cleanup.json (project) and cleanup.log / timeline.json (deletions)",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "access_policy",
+   "id": "custom-role-3",
+   "layer": "identity_security",
+   "native_type": "iam.Role",
+   "phases": {
+    "after_cleanup": {
+     "source": "inventory-after-cleanup.json (project) and cleanup.log / timeline.json (deletions)",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "access_policy",
+   "id": "custom-role-4",
+   "layer": "identity_security",
+   "native_type": "iam.Role",
+   "phases": {
+    "after_cleanup": {
+     "source": "inventory-after-cleanup.json (project) and cleanup.log / timeline.json (deletions)",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "access_policy",
+   "id": "custom-role-5",
+   "layer": "identity_security",
+   "native_type": "iam.Role",
+   "phases": {
+    "after_cleanup": {
+     "source": "inventory-after-cleanup.json (project) and cleanup.log / timeline.json (deletions)",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "access_policy",
+   "id": "custom-role-6",
+   "layer": "identity_security",
+   "native_type": "iam.Role",
+   "phases": {
+    "after_cleanup": {
+     "source": "inventory-after-cleanup.json (project) and cleanup.log / timeline.json (deletions)",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "inventory-after-provision.json",
+     "status": "observed",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "budget",
+   "id": "spike-budget",
+   "layer": "lifecycle",
+   "native_type": "billingbudgets.Budget",
+   "phases": {
+    "after_cleanup": {
+     "source": "timeline.json budget_deleted",
+     "status": "observed",
+     "value": false
+    },
+    "provisioned": {
+     "source": "timeline.json budget_created",
+     "status": "observed",
+     "value": true
+    }
+   }
+  }
+ ],
+ "schema": "pdr.cec/1.0",
+ "security": {
+  "controls": [
+   {
+    "key": "user_managed_keys",
+    "value": {
+     "evidence": "iam-snapshot.json",
+     "source": "iam-snapshot.json keys",
+     "status": "observed",
+     "unit": "count",
+     "value": 0
+    }
+   },
+   {
+    "key": "custom_roles",
+    "value": {
+     "source": "iam-snapshot.json",
+     "status": "observed",
+     "unit": "count",
+     "value": 6
+    }
+   },
+   {
+    "key": "audit.permission_denied_calls",
+    "value": {
+     "note": "denials expected by the negative cases",
+     "source": "audit-summary.json (code=7)",
+     "status": "observed",
+     "unit": "count",
+     "value": 18
+    }
+   }
+  ],
+  "findings": [],
+  "identities": []
+ },
+ "tests": [
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 10.12
+   },
+   "evidence": "cases-202645.json",
+   "id": "smoke-1-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 12.83
+   },
+   "evidence": "cases-202645.json",
+   "id": "smoke-1-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 17.16
+   },
+   "evidence": "cases-202715.json",
+   "id": "1-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 7.53
+   },
+   "evidence": "cases-202715.json",
+   "id": "2-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "8 concurrent acquirers of one deployment"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 5.58
+   },
+   "evidence": "cases-202715.json",
+   "id": "3-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "stale precondition refused, status code recorded"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 5.23
+   },
+   "evidence": "cases-202715.json",
+   "id": "4-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "lease holder deletes the live lease"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 8.8
+   },
+   "evidence": "cases-202715.json",
+   "id": "1-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 6.99
+   },
+   "evidence": "cases-202715.json",
+   "id": "2-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "8 concurrent acquirers of one deployment"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 4.34
+   },
+   "evidence": "cases-202715.json",
+   "id": "3-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "stale precondition refused, status code recorded"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 6.72
+   },
+   "evidence": "cases-202715.json",
+   "id": "4-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "lease holder deletes the live lease"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 7.57
+   },
+   "evidence": "cases-202715.json",
+   "id": "1-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 7.19
+   },
+   "evidence": "cases-202715.json",
+   "id": "2-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "8 concurrent acquirers of one deployment"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 5.82
+   },
+   "evidence": "cases-202715.json",
+   "id": "3-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "stale precondition refused, status code recorded"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 8.04
+   },
+   "evidence": "cases-202715.json",
+   "id": "4-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "lease holder deletes the live lease"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 12.0
+   },
+   "evidence": "cases-202715.json",
+   "id": "1-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 6.5
+   },
+   "evidence": "cases-202715.json",
+   "id": "2-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "8 concurrent acquirers of one deployment"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 5.78
+   },
+   "evidence": "cases-202715.json",
+   "id": "3-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "stale precondition refused, status code recorded"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 7.3
+   },
+   "evidence": "cases-202715.json",
+   "id": "4-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "lease holder deletes the live lease"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 11.72
+   },
+   "evidence": "cases-202715.json",
+   "id": "1-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 7.2
+   },
+   "evidence": "cases-202715.json",
+   "id": "2-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "8 concurrent acquirers of one deployment"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 8.12
+   },
+   "evidence": "cases-202715.json",
+   "id": "3-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "stale precondition refused, status code recorded"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 7.7
+   },
+   "evidence": "cases-202715.json",
+   "id": "4-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "lease holder deletes the live lease"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 11.53
+   },
+   "evidence": "cases-202715.json",
+   "id": "1-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "unchanged protocol through the real API: acquire, renew, intent, release, acquisition after release, adopt"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 6.37
+   },
+   "evidence": "cases-202715.json",
+   "id": "2-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "8 concurrent acquirers of one deployment"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 8.26
+   },
+   "evidence": "cases-202715.json",
+   "id": "3-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "stale precondition refused, status code recorded"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 6.18
+   },
+   "evidence": "cases-202715.json",
+   "id": "4-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "lease holder deletes the live lease"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 14.46
+   },
+   "evidence": "cases-202715.json",
+   "finding": "recorded classification: pass (fail closed)",
+   "id": "5-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "holder deletes the live object and every noncurrent version (purge)"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 6.59
+   },
+   "evidence": "cases-202715.json",
+   "finding": "recorded classification: recorded",
+   "id": "6-gcs",
+   "outcome": "observed",
+   "status": "observed",
+   "title": "holder lists and reads soft-deleted versions"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 13.09
+   },
+   "evidence": "cases-202715.json",
+   "id": "7-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "write-back of an old lease state (restore)"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 10.95
+   },
+   "evidence": "cases-202715.json",
+   "id": "7-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "write-back of an old lease state (restore)"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 9.69
+   },
+   "evidence": "cases-202715.json",
+   "id": "8-both",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "holder tries to change soft delete, lifecycle, IAM, delete protection"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 6.86
+   },
+   "evidence": "cases-202715.json",
+   "id": "9-both",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "holder outside its prefix / database"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 3.46
+   },
+   "evidence": "cases-202715.json",
+   "finding": "recorded classification: recorded",
+   "id": "3b-firestore",
+   "outcome": "observed",
+   "status": "observed",
+   "title": "transaction commit after a concurrent update"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 94.95
+   },
+   "evidence": "cases-202715.json",
+   "id": "1b-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "expiry, takeover with runtime proof, old process resumes; ambiguous responses"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 93.4
+   },
+   "evidence": "cases-202715.json",
+   "id": "12-gcs",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "genesis marker: holder cannot delete or overwrite it; recreation after a full loss refused"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 91.86
+   },
+   "evidence": "cases-202715.json",
+   "id": "1b-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "expiry, takeover with runtime proof, old process resumes; ambiguous responses"
+  },
+  {
+   "duration": {
+    "status": "observed",
+    "unit": "s",
+    "value": 97.58
+   },
+   "evidence": "cases-202715.json",
+   "id": "12-firestore",
+   "outcome": "passed",
+   "status": "observed",
+   "title": "genesis marker: holder cannot delete or overwrite it; recreation after a full loss refused"
+  }
+ ]
+}

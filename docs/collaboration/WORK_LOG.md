@@ -372,3 +372,30 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   priority. This changes the PR head, so the acceptance checks are repeated before the merge.
 - 2026-12-13T00:29Z: the owner confirmed the `pdr-s02-spike` budget is gone (console). Recorded in doc 33 §8.7
   and `docs/evidence/v0.4.0/s02/budget-confirmation.json`.
+- After the merge (recorded in A-14): merge commit `024d9ee` on `main` (tree identical to the
+  approved head); ci and images green on `main`; release v0.4.0 published 2026-12-13T00:39:27Z,
+  https://github.com/matheusjo83/payer-data-readiness-gcp/releases/tag/v0.4.0.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-14: Experimental Evidence Framework (offline)
+
+- Pre-change checks: `main` = `origin/main` = `v0.4.0` = `024d9ee`; no open PR; one worktree; no
+  stray process or container; HANDOFF, WORK_LOG, AGENTS, CLAUDE, memory, ADRs, backlog and
+  approvals read. Exclusive branch `eef-offline`.
+- Brief plus mandatory complement (multicloud standardization): core, providers, templates,
+  contracts and fixtures separated; conformance suite; transfer kit; GCP as the first reference
+  implementation; no change to the AWS or Azure repositories.
+- Reused: sanitizer approach and GCP patterns (copied with an alignment test), credential-guard
+  fragment rule, deterministic archive approach of `tools/evidence/export.py`, ledger fields and
+  the "pending, never zero" rule of `tools/cost/reconcile.py`, preserved G-08/S-01/S-02 evidence.
+- New: ADR 0015 (proposed); `eef/` (contract `pdr.cec/1.0`, core, templates, synthetic and GCP
+  fixtures, GCP provider with 17 offline collectors, provider template and adoption guide,
+  conformance K1–K8); `tools/eef/` (CLI, kit builder); retrospective outputs
+  `docs/evidence/eef/retro/`; doc 34; backlog EEF-01…EEF-14; images workflow conclusive on every
+  PR; CI step for EEF checks.
+- Tests: 564 OK (480 + 84). check_repo, check_provenance, IAM, check_terraform, check_workflows,
+  EEF conformance/dictionary/kit/scan: 0 findings. Cost estimate unchanged.
+- Not done: PNG/PDF (no deterministic rasterizer without a new dependency); official icons (licence
+  not reviewed); ruleset (recommendation only).
+- Residual: a public v0.4.0 evidence file names one deleted budget's id (low sensitivity; history
+  not rewritten; not repeated in EEF outputs, whose GCP pack redacts UUIDs).
+- No GCP call, no API, no resource, no cost; no merge, tag or release.

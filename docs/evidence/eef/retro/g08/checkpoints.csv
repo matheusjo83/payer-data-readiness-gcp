@@ -1,0 +1,14 @@
+checkpoint,status,started,ended,duration,source,errors,limitations
+preflight,observed,2026-12-11T20:21:32Z,2026-12-11T20:21:32Z,0 s [observed],preflight.json,,7/7 checks ok
+provisioning,observed,2026-12-11T20:21:52Z,2026-12-11T20:25:33Z,221 s [observed],timeline.json,,three configuration failures were fixed during provisioning (see failures)
+post_provision_inventory,observed,2026-12-11T20:25:55Z,2026-12-11T20:25:55Z,0 s [observed],inventory-after-provision.json,,
+lease_acquisition,not_applicable,,,unavailable (not recorded),retrospective builder,,the lease protocol was the subject of the spike (cases); no campaign lease was held
+functional_tests,observed,2026-12-11T20:26:45Z,2026-12-11T20:37:48Z,663 s [observed],"cases-202645.json, cases-202715.json",,
+evidence_export_before_cleanup,observed,2026-12-11T20:38:29Z,2026-12-11T20:38:29Z,0 s [observed],timeline.json (audit_read),,audit logs read before cleanup; summarized in audit-summary.json
+cleanup,observed,2026-12-11T20:39:14Z,2026-12-11T20:40:29Z,75 s [observed],"timeline.json, cleanup.log",,
+post_cleanup_audit,observed,2026-12-11T20:41:09Z,2026-12-11T20:41:09Z,0 s [observed],inventory-after-cleanup.json,,"project DELETE_REQUESTED (not final deletion), billing disabled, bucket 404"
+financial_reconciliation,pending,,,unavailable (not recorded),cost/ledger.json,,definitive billing pending
+effective_configuration,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the G-08 evidence
+execution_start,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the G-08 evidence
+execution_sampling,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the G-08 evidence
+failure_recovery_tests,not_collected,,,unavailable (not recorded),retrospective builder,,no separate record for this checkpoint in the G-08 evidence

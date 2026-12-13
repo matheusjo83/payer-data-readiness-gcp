@@ -1,0 +1,62 @@
+{
+ "_synthetic": true,
+ "instance": {
+  "databaseVersion": "POSTGRES_16",
+  "gceZone": "us-central1-a",
+  "name": "pdr-syn-pg",
+  "region": "us-central1",
+  "settings": {
+   "availabilityType": "ZONAL",
+   "backupConfiguration": {
+    "enabled": false
+   },
+   "connectorEnforcement": "REQUIRED",
+   "dataDiskSizeGb": "10",
+   "dataDiskType": "PD_SSD",
+   "databaseFlags": [
+    {
+     "name": "cloudsql.logical_decoding",
+     "value": "on"
+    }
+   ],
+   "ipConfiguration": {
+    "authorizedNetworks": [],
+    "ipv4Enabled": true,
+    "sslMode": "ENCRYPTED_ONLY"
+   },
+   "storageAutoResize": false,
+   "tier": "db-custom-1-3840",
+   "userLabels": {
+    "pdr-spike": "syn",
+    "temporary": "true"
+   }
+  },
+  "state": "RUNNABLE"
+ },
+ "replication_slots": {
+  "interval_s": 30,
+  "samples": [
+   {
+    "active": false,
+    "retained_bytes": 1000000,
+    "slot": "pdr_syn",
+    "t_s": 0,
+    "wal_status": "reserved"
+   },
+   {
+    "active": false,
+    "retained_bytes": 2000000,
+    "slot": "pdr_syn",
+    "t_s": 30,
+    "wal_status": "reserved"
+   },
+   {
+    "active": false,
+    "retained_bytes": 3000000,
+    "slot": "pdr_syn",
+    "t_s": 60,
+    "wal_status": "reserved"
+   }
+  ]
+ }
+}

@@ -1,5 +1,32 @@
 # Handoff
 
+## A-14 (2026-12-13): Experimental Evidence Framework, offline
+
+State: branch `eef-offline` from `main` `024d9ee` (v0.4.0, released
+https://github.com/matheusjo83/payer-data-readiness-gcp/releases/tag/v0.4.0). One PR to `main`,
+**not merged** (merge, tag and release need the owner). ADR 0015 **proposed**. Spec: doc 34.
+
+- `eef/` is split into contracts, core (standard library only), templates, fixtures, providers
+  (`gcp` reference, `_template`) and conformance. `tools/eef/eef.py` is the CLI;
+  `tools/eef/package.py` builds the transfer kit (`dist/eef/KIT-MANIFEST.json` committed).
+- **Premise (A-14 complement):** the EEF must be adoptable later by the AWS and Azure projects
+  without GCP dependencies; GCP is the first reference implementation, not a universal
+  architecture; no change to the AWS or Azure repositories; no operational or financial scope
+  added.
+- Retrospective reports in `docs/evidence/eef/retro/{g08,s01,s02}/` (regenerate with
+  `SOURCE_DATE_EPOCH=<epoch in their MANIFEST> python3 tools/eef/eef.py retro all`; a test
+  compares bytes). Originals untouched.
+- S-02 stays: C03 failed, C12/C13 not measured, Monitoring and audit not collected, costs pending.
+- `images` workflow now reports on every PR (docs-only PRs end without building). Ruleset not
+  changed: recommendation in doc 34 §13 for the owner.
+- Tests: 564 (480 baseline + 84 EEF). Checks: repo, provenance, IAM, Terraform, workflows, EEF
+  conformance, dictionary, kit, evidence scan, all 0 findings.
+- Next, for the owner: review ADR 0015 and the PR; apply the ruleset recommendation if wanted;
+  definitive reconciliation after 2026-12-15T23:13Z. Nothing else is authorized (S-02B,
+  PG-WAL-01, S-03, bootstrap, WIF, C1, live collectors, v0.5.0).
+
+## Earlier state
+
 Last verified state: 2026-12-12 (Claude Code, Opus 5.5) — eighth brief (A-11), branch
 `v0.4.0-offline`. Offline work for A-11 is in doc 33:
 
