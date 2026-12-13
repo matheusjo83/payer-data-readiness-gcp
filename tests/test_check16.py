@@ -22,5 +22,27 @@ class Leaks(unittest.TestCase):
                                                   "service account e-mail"])
 
 
+class Rulesets(unittest.TestCase):
+    RS = {"name": "protect-main", "enforcement": "active", "target": "branch", "bypass_actors": [],
+          "conditions": {"ref_name": {"include": ["refs/heads/main"]}},
+          "rules": [{"type": "deletion"}, {"type": "non_fast_forward"}, {"type": "pull_request", "parameters": {}},
+                    {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "python"}]}}]}
+
+    def test_effective_ruleset_passes(self):
+        self.assertEqual(check16.evaluate_rulesets([self.RS])[0], "pass")
+
+    def test_gaps_fail(self):
+        import copy
+        no_pr = copy.deepcopy(self.RS)
+        no_pr["rules"] = [r for r in no_pr["rules"] if r["type"] != "pull_request"]
+        bypass = dict(copy.deepcopy(self.RS), bypass_actors=[{"actor_type": "RepositoryRole"}])
+        evaluate = dict(copy.deepcopy(self.RS), enforcement="evaluate")
+        other = copy.deepcopy(self.RS)
+        other["conditions"]["ref_name"]["include"] = ["refs/heads/dev"]
+        for rs in (no_pr, bypass, evaluate, other):
+            self.assertEqual(check16.evaluate_rulesets([rs])[0], "fail")
+        self.assertEqual(check16.evaluate_rulesets([])[0], "fail")
+
+
 if __name__ == "__main__":
     unittest.main()

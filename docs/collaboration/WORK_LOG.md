@@ -347,3 +347,17 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - Evidence redacted. `check_repo` 0. 478 tests OK, also with DuckDB 1.5.6.
 - Cost about USD 0.04 [E]; billed amount pending.
 
+## 2026-12-13 — Claude Code (Opus 5.5), A-12: S-02 closure and next-step preparation
+
+- `main`: the active ruleset `protect-main` covers deletion, non-fast-forward, required PR
+  (0 approvals, threads resolved) and required checks python/terraform/checkov (strict), with no
+  bypass actors. The `images` check is not required. The classic protection API says "not
+  protected"; check16 item 14 now evaluates rulesets, with tests.
+- S-02 classified as owner-decided (doc 33 §8.7).
+- WAL rate recorded, measurement vs extrapolation (§8.8). Finding: the minimum
+  `max_slot_wal_keep_size` on Cloud SQL is 100 GiB, so it is no cap on a 10 GiB instance.
+- S-02B planned (§8.9), not authorized.
+- Evidence framework requirements (§8.10), not implemented. S-02 artifacts kept unchanged.
+- Backlog 0.4-05, 0.4-06, S-02B, PG-WAL-01, EEF-00.
+- No GCP call, no resource, no merge, tag or release.
+

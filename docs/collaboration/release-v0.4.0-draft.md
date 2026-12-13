@@ -51,6 +51,9 @@ PENDING VALIDATION.
 ## Authenticated results
 
 - **S-02 (Cloud SQL PostgreSQL 16, logical decoding with wal2json), 2026-12-12** (doc 33 §8.7):
+  operationally concluded with partial technical validation: 7 passed, 3 observed, 1 failed
+  (C03), 2 not measured (C12, C13). A complementary campaign S-02B is in the backlog, not
+  authorized.
   - 34.5 min from T0 to verified cleanup;
   - wal2json and upstream's CDC code work unchanged through the Auth Proxy;
   - Admin-API users carry CREATEROLE;

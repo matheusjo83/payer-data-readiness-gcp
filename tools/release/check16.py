@@ -56,6 +56,42 @@ def leaks_in(text: str) -> list[str]:
     return sorted(set(found))
 
 
+NEEDED_RULES = {"deletion", "non_fast_forward", "pull_request", "required_status_checks"}
+
+
+def evaluate_rulesets(rulesets: list[dict]) -> tuple[str, str]:
+    """Rulesets (with rules and bypass actors) that target main. The classic branch-protection
+    API reports "not protected" for a branch covered only by a ruleset (found 2026-12-13)."""
+    active = [r for r in rulesets if r.get("enforcement") == "active" and r.get("target") == "branch"
+              and any(x in ("refs/heads/main", "~DEFAULT_BRANCH", "~ALL")
+                      for x in (r.get("conditions") or {}).get("ref_name", {}).get("include", []))]
+    if not active:
+        return "fail", "no active ruleset on main"
+    types = {rule["type"] for r in active for rule in r.get("rules", [])}
+    bypass = [b for r in active for b in r.get("bypass_actors") or []]
+    checks = sorted({c["context"] for r in active for rule in r.get("rules", []) if rule["type"] == "required_status_checks"
+                     for c in rule["parameters"]["required_status_checks"]})
+    missing = sorted(NEEDED_RULES - types)
+    ok = not missing and not bypass
+    return ("pass" if ok else "fail",
+            f"rulesets {[r.get('name') for r in active]}; rules {sorted(types)}; missing {missing or 'none'}; "
+            f"bypass actors {len(bypass)}; required checks {checks}")
+
+
+def main_protection() -> dict:
+    r = sh(["gh", "api", "repos/{owner}/{repo}/rulesets", "--jq", "[.[].id]"])
+    if r.returncode != 0:
+        return item(14, "main protection", "fail", "rulesets not readable")
+    full = []
+    for rid in json.loads(r.stdout or "[]"):
+        x = sh(["gh", "api", f"repos/{{owner}}/{{repo}}/rulesets/{rid}"])
+        if x.returncode == 0:
+            full.append(json.loads(x.stdout))
+    status, detail = evaluate_rulesets(full)
+    classic = sh(["gh", "api", "repos/{owner}/{repo}/branches/main/protection"]).returncode == 0
+    return item(14, "main protection", status, detail + f"; classic branch protection {'on' if classic else 'off'}")
+
+
 def item(n: int, name: str, status: str, detail: str = "") -> dict:
     return {"n": n, "item": name, "status": status, "detail": detail}
 
@@ -124,9 +160,7 @@ def run(base: str, s01_python: str | None) -> list[dict]:
     pending = sh(["git", "grep", "-c", r"\[P\]", "HEAD", "--", "docs/33-a11-reviews-and-plans.md"]).stdout.strip()
     out.append(item(13, "evidence", "manual", f"pending markers in doc 33: {pending.split(':')[-1] if pending else 0}"))
 
-    r = sh(["gh", "api", "repos/{owner}/{repo}/branches/main/protection"])
-    prot = "protected" if r.returncode == 0 else ("not protected" if "not protected" in (r.stdout + r.stderr).lower() else "unknown")
-    out.append(item(14, "main protection", "manual", f"main is {prot}; the setting is the owner's decision"))
+    out.append(main_protection())
 
     ps = sh(["docker", "ps", "-a", "--format", "{{.Names}}\t{{.Status}}"])
     names = ps.stdout.splitlines() if ps.returncode == 0 else []

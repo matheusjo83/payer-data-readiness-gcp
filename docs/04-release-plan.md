@@ -90,6 +90,17 @@ v0.2.0 security and operations review (owner's second brief §2–§4, done offl
 | 0.4-03 | Evidence export, outer package with upstream packages nested | sanitizer applied, SHA256SUMS | **done offline (A-09 §13)**: `tools/evidence/export.py` (sanitized text and `.gz` content, upstream nested unchanged, SHA256SUMS, deterministic archive; 3 tests). v0.3.0 export: 52 files; the 8 "project-number" replacements are Grype's 300 000 000 000 ns timeout (false positive), no identifier |
 | 0.4-04 | Emergency procedure scripted and rehearsed in dry-run | doc 11 §4 | **done offline (A-10)**: `tools/emergency/emergency.py` (ordered owner commands, guards, never executes; `cleanup.yml` and the local CLI flagged as planned entry points); rehearsal `docs/evidence/v0.4.0-emergency-dry-run.json` (10 steps, 0 problems); 4 tests |
 
+| 0.4-05 | S-02 authenticated (Cloud SQL PG16 logical decoding) | **operationally concluded, partial technical validation (A-12)**: 7 passed, 3 observed, 1 failed (C03), 2 not measured (C12, C13); cleanup verified; doc 33 §8.7 |
+| 0.4-06 | Definitive reconciliation of G-08, S-01 and S-02 | **pending**: owner reading not before 2026-12-15T23:13Z and after the December 2026 billing period closes; never recorded as zero without evidence (doc 33 §9.1) |
+
+## Post-S-02 backlog (A-12; none of it authorized)
+
+| ID | Item | Auth |
+|---|---|---|
+| S-02B | Complementary Cloud SQL campaign: least-privilege users, `cloudsqlsuperuser`/CREATEROLE, revocation time, slot removal, WAL growth protection; own estimate (envelope proposal USD 0.50) and acceptance (doc 33 §8.9) | owner decision (G-14) |
+| PG-WAL-01 | WAL retention guardrail and watchdog check: measured 4.05 GiB/h for the C10 loop [M], disk extrapolation [H]; `max_slot_wal_keep_size` minimum 100 GiB is no cap on 10 GiB; report-only slot check (doc 33 §8.8) | design offline; action under G-11 |
+| EEF-00 | Experimental Evidence Framework (multicloud): requirements gathered (metrics, audit events, billing, permissions, APIs, cost, sanitization, collection before deletion; doc 33 §8.10). S-02 artifacts kept as sources. **Not implemented** | later owner decision |
+
 ## v0.5.0 — Functional equivalence (local)
 
 | ID | Item | Acceptance |

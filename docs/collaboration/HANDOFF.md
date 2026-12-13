@@ -41,6 +41,19 @@ Work done while waiting (2026-12-12):
 - release notes draft;
 - second batch of fresh HAPI samples: 20/20 at 175/175 (doc 33 §6.5).
 
+A-12 (2026-12-13):
+
+- S-02 is classified **operationally concluded, partial technical validation**: 7 passed,
+  3 observed, 1 failed (C03), 2 not measured (C12, C13). Not reclassified.
+- Backlog (docs/04-release-plan.md), none authorized:
+  - S-02B, complementary campaign (doc 33 §8.9);
+  - PG-WAL-01, WAL guardrail and watchdog (§8.8);
+  - EEF-00, evidence framework requirements only (§8.10);
+  - 0.4-06, definitive reconciliation after 2026-12-15T23:13Z and the December close.
+- `main` is protected by the active ruleset `protect-main`, with no bypass actors. The classic
+  protection API reports "not protected"; check16 now reads the rulesets.
+- No merge, tag or release without the owner's explicit confirmation.
+
 S-02 ran 2026-12-12, 23:19–23:53Z, and is cleaned up (doc 33 §8.7; evidence
 `docs/evidence/v0.4.0/s02/`). C12's revocation time and C13 were not measured; repeating them
 is a new campaign and the owner's decision. G-08 and S-01 have a provisional reconciliation (no

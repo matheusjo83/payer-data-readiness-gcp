@@ -573,6 +573,15 @@ Offline rehearsal results [M]:
 
 ### 8.7 S-02 results (run 2026-12-12) [M unless marked]
 
+**Classification (owner, A-12):** operationally concluded, with partial technical validation.
+
+- 7 passed: C01, C02, C04, C07, C08, C09, C11;
+- 3 observed: C05, C06, C10;
+- 1 failed: C03;
+- 2 not measured: C12 (revocation time), C13.
+
+C03, C12 and C13 are not reclassified. The results and evidence below are the original ones.
+
 Evidence: `docs/evidence/v0.4.0/s02/`. All files are redacted: no project id, number, account,
 billing account, service account e-mail, IP or secret.
 
@@ -657,6 +666,80 @@ console.
 - metrics and audit events: they would need the Monitoring or Logging APIs, which were not
   enabled (not authorized to enable new APIs);
 - billing for S-02: pending.
+
+### 8.8 WAL retention under a stalled slot (C10): measurement and extrapolation
+
+**Measured [M].**
+
+- Setup: one logical slot not consumed, under the case's bounded write loop, on
+  db-custom-1-3840 with a 10 GiB SSD.
+- Retained WAL grew from about 4 MB to about 0.68 GB over 604 s, close to linear: about
+  **4.05 GiB/h** for that write rate.
+- `wal_status` stayed `reserved`. After one sync, 25 976 bytes remained retained.
+
+**Not measured.** Other write rates, longer durations, the disk-full behaviour, and the effect of
+`max_slot_wal_keep_size`.
+
+**Extrapolation [H], not measured.**
+
+- At the same rate, the 10 GiB disk (without auto-resize) would fill in roughly 2–2.5 h, after
+  data and base WAL. With auto-resize on, storage would grow without a bound and be billed.
+- The rate scales with the write workload: 4.05 GiB/h describes this loop, not upstream's
+  workload.
+
+**Guardrail and watchdog evaluation (proposal, not implemented).**
+
+- `max_slot_wal_keep_size` is settable without a restart (C06), but its minimum on Cloud SQL is
+  102 400 MB (100 GiB). On a 10 GiB instance it cannot cap retention below the disk size: it is
+  not a guardrail there.
+- Candidate guardrail: keep storage auto-resize off in spike and campaign instances (already the
+  plan), so a runaway hits a fixed ceiling instead of growing cost.
+- Candidate watchdog check: read `pg_replication_slots` (retained bytes, `wal_status`, `active`)
+  through the existing read-only path.
+  - Alert at a fraction of free disk.
+  - At a second threshold, propose dropping inactive slots: report-only first, an action only
+    under its own gate.
+  - Needs a database identity and connectivity for the watchdog, so it is part of S-02B and
+    G-11 planning.
+- To validate in S-02B: the rate at upstream's own write workload, and the free-disk threshold
+  timing.
+
+### 8.9 S-02B — complementary campaign (backlog, NOT authorized)
+
+Scope (owner, A-12):
+
+| Goal | Approach | Acceptance |
+|---|---|---|
+| Least-privilege PostgreSQL users | compare creation through the Admin API (cloudsqlsuperuser membership) with `CREATE ROLE … LOGIN REPLICATION` run by `postgres`, and with IAM database authentication | upstream's CDC user has no CREATEROLE/CREATEDB; C03 passes with every denial |
+| `cloudsqlsuperuser` and CREATEROLE | which attributes the role grants; whether membership can be revoked; what `postgres` can and cannot grant | documented attribute matrix [M] |
+| Revocation time | C12 with the fixed method (listener ready; denial counted only on an authorization refusal in the proxy log), repeated, IAM removal and NOREPLICATION separately | distribution of times [M]; within 300 s or recorded as not observed |
+| Slot removal | C13 with the real error recorded; drop as `postgres` and as the slot owner | no slot left, verified before access is revoked |
+| WAL growth protection | §8.8: upstream workload rate; disk-threshold watchdog check in report-only mode | rate [M]; alert fires before a set fraction of disk |
+| Evidence | §8.10 requirements decided before the run | collected before project deletion |
+
+Estimate [E], gross list prices (§8.3 rates):
+
+- one instance about 1 h: ≈ USD 0.08;
+- with a failure and reprovisioning: ≤ USD 0.20;
+- proposed envelope **USD 0.50**, window 2 h including cleanup;
+- line exposure if authorized: 2.67 + 0.50 = 3.17 of 7.00.
+
+Same controls as S-02: temporary project, watcher, budget first (fail closed), cleanup and
+inventory. Not authorized; needs its own owner decision.
+
+### 8.10 Evidence gaps: requirements for the future Experimental Evidence Framework (planning only)
+
+The S-02 artifacts in `docs/evidence/v0.4.0/s02/` are kept unchanged as source material for the
+framework. The framework is **not** implemented in this release.
+
+| Gap | Needs | Cost [P] | Sanitization | Timing |
+|---|---|---|---|---|
+| Utilization metrics (CPU, memory, disk, WAL, connections) | Cloud Monitoring API (`monitoring.googleapis.com`) enabled in the spike project; read role (`roles/monitoring.viewer`) for an impersonated identity | API read pricing and quotas to be checked; never assumed free | metric labels carry project id and instance name: redact | read before project deletion; a deleted project's metrics are not readable |
+| Audit events (admin activity: create, patch, delete, IAM) | Cloud Logging API; `roles/logging.viewer` (admin activity), `roles/logging.privateLogViewer` only if data-access logs are in scope (off by default, cost when on) | log storage and read pricing to be checked [P] | principal e-mails, caller IPs, user agents, resource names, request bodies: redact or drop | export or read before project deletion |
+| Definitive billing | owner reading in Cloud Billing Reports (no export, as now) | none to query | billing account, project ids | after the billing delay and the period close |
+
+Each new API or role is a change to the spike's permission set and needs the owner's approval
+before a campaign uses it.
 
 ## 9. Financial reconciliation procedure (A-11 §2)
 
