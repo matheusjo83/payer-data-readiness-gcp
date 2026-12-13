@@ -121,6 +121,12 @@ current tree with typed placeholders, with one `SANITIZATION.json` per evidence 
 are not repeated here. History, tags `v0.3.0`/`v0.4.0`, their source archives and release pages
 are unchanged and still carry the values; the residual risk above stands for them.
 
+**A-19.1 (2026-12-13).** PR #7 squash-merged as `94ffa0b`. The remediation fixes the current tree
+only. Git history, tags `v0.3.0`/`v0.4.0`, the source archives of those releases and the PR #7
+diff (its removed lines) still contain the original values; the merge does not remove that
+historical exposure, and no history rewrite is authorized. Recurrence prevention (EEF-20) is a
+mandatory requirement before the next authenticated campaign.
+
 ## A-11 review (2026-12-11)
 
 - **INC-01, current state.** `refs/pull/1/head` remains accessible on GitHub. Through it, and

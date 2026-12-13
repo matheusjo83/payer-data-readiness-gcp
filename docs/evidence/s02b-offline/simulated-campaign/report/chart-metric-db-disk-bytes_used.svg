@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02B-SIM-CAMPAIGN: db.disk.bytes_used</title>
+<desc>Unit: bytes. Source: Google API: Cloud Monitoring cloudsql.googleapis.com/database/disk/bytes_used (M08). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z. Context: newest point of each read; stale or missing points are left out (unknown, never zero)</desc>
+<rect x="0" y="0" width="760" height="430" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02B-SIM-CAMPAIGN: db.disk.bytes_used</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec"/>
+<line x1="80" y1="48" x2="80" y2="348" stroke="#d9e2ec"/>
+<text x="74" y="352" text-anchor="end" fill="#616e7c" font-size="10">0</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="277" text-anchor="end" fill="#616e7c" font-size="10">809,780,292</text>
+<line x1="80" y1="273" x2="730" y2="273" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="202" text-anchor="end" fill="#616e7c" font-size="10">1,619,560,584</text>
+<line x1="80" y1="198" x2="730" y2="198" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="127" text-anchor="end" fill="#616e7c" font-size="10">2,429,340,877</text>
+<line x1="80" y1="123" x2="730" y2="123" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="52" text-anchor="end" fill="#616e7c" font-size="10">3,239,121,169</text>
+<line x1="80" y1="48" x2="730" y2="48" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="80" y="364" text-anchor="middle" fill="#616e7c" font-size="10">0</text>
+<text x="242.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">150</text>
+<text x="405" y="364" text-anchor="middle" fill="#616e7c" font-size="10">300</text>
+<text x="567.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">450</text>
+<text x="730" y="364" text-anchor="middle" fill="#616e7c" font-size="10">600</text>
+<text x="405" y="380" text-anchor="middle" fill="#616e7c">time (s)</text>
+<text x="14" y="40" fill="#616e7c">bytes</text>
+<path d="M80,129.2 L115,129.2 L156.4,129.2 L177.5,129.2 L210,129.2 L242.5,129.2 L275,129.2 L307.5,117.6 L340,117.6 L372.5,106 L405,106 L437.5,94.4 L535,82.8 L567.5,71.2 L600,71.2 L632.5,59.6 L665,59.6 L697.5,48 L730,48" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="80" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="115" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="156.4" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="177.5" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="210" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="242.5" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="275" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="307.5" cy="117.6" r="2.5" fill="#718096"/>
+<circle cx="340" cy="117.6" r="2.5" fill="#718096"/>
+<circle cx="372.5" cy="106" r="2.5" fill="#718096"/>
+<circle cx="405" cy="106" r="2.5" fill="#718096"/>
+<circle cx="437.5" cy="94.4" r="2.5" fill="#718096"/>
+<circle cx="535" cy="82.8" r="2.5" fill="#718096"/>
+<circle cx="567.5" cy="71.2" r="2.5" fill="#718096"/>
+<circle cx="600" cy="71.2" r="2.5" fill="#718096"/>
+<circle cx="632.5" cy="59.6" r="2.5" fill="#718096"/>
+<circle cx="665" cy="59.6" r="2.5" fill="#718096"/>
+<circle cx="697.5" cy="48" r="2.5" fill="#718096"/>
+<circle cx="730" cy="48" r="2.5" fill="#718096"/>
+<text x="12" y="410" fill="#616e7c" font-size="11">Unit: bytes. Source: Google API: Cloud Monitoring cloudsql.googleapis.com/database/disk/bytes_used (M08). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</text>
+<text x="12" y="424" fill="#616e7c" font-size="11">Context: newest point of each read; stale or missing points are left out (unknown, never zero)</text>
+</svg>

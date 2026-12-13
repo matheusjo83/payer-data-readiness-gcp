@@ -1,0 +1,1412 @@
+{
+ "api_attempts": 67,
+ "budget": {
+  "cleanup_time_threshold_min": 20.0,
+  "components": {
+   "cleanup_to_instance_deleted": {
+    "basis": "[M] S-02: cleanup 2.3 min, instance deletion 1 min 42 s",
+    "s": 138.0
+   },
+   "collection_interval": {
+    "basis": "[D] matrix M08: one read per minute",
+    "s": 60.0
+   },
+   "evidence_export": {
+    "basis": "[P] doc 36 section 8.4 plans 6 min of export before cleanup",
+    "s": 360.0
+   },
+   "margin": {
+    "basis": "[H] operator reaction and one retry",
+    "s": 300.0
+   },
+   "metric_delay": {
+    "basis": "[D] Cloud SQL metrics can be visible up to about 210 s after sampling",
+    "s": 210.0
+   },
+   "stop_writer": {
+    "basis": "[H] the write loop is bounded by its own statement timeout; to be measured in S-02B",
+    "s": 60.0
+   }
+  },
+  "findings": [
+   "at 8.1 GiB/h, acting only at the 80% line could fill the disk before the instance is deleted (10.54 GiB): stop the writer at 65% (stop_new_activity), not at the cleanup line"
+  ],
+  "lead_time_min": 18.8,
+  "lead_time_s": 1128.0,
+  "note": "starting cleanup does not stop WAL growth; growth stops when the writer stops or the instance is deleted",
+  "rates": [
+   {
+    "basis": "[M] S-02 C10 loop only",
+    "growth_during_lead_gib": 1.27,
+    "rate_gib_h": 4.05,
+    "triggered_at_cleanup_fraction": {
+     "ends_at_gib": 9.27,
+     "fits": true
+    },
+    "triggered_at_stop_fraction": {
+     "ends_at_gib": 7.77,
+     "fits": true
+    }
+   },
+   {
+    "basis": "[H] planning rate (2x)",
+    "growth_during_lead_gib": 2.54,
+    "rate_gib_h": 8.1,
+    "triggered_at_cleanup_fraction": {
+     "ends_at_gib": 10.54,
+     "fits": false
+    },
+    "triggered_at_stop_fraction": {
+     "ends_at_gib": 9.04,
+     "fits": true
+    }
+   }
+  ],
+  "status": "hypothesis",
+  "time_threshold_covers_lead": true
+ },
+ "verification": [
+  {
+   "action": "instance created",
+   "at": "2026-01-01T00:08:50Z",
+   "audit_at": "2026-01-01T00:08:51Z",
+   "method": "cloudsql.instances.create",
+   "offset_s": 1.0,
+   "verdict": "confirmed"
+  },
+  {
+   "action": "C12 connector role removed",
+   "at": "2026-01-01T00:44:50Z",
+   "audit_at": "2026-01-01T00:45:00Z",
+   "method": "SetIamPolicy",
+   "offset_s": 10.0,
+   "verdict": "confirmed"
+  },
+  {
+   "action": "instance deleted",
+   "at": "2026-01-01T00:53:00Z",
+   "audit_at": "2026-01-01T00:53:05Z",
+   "method": "cloudsql.instances.delete",
+   "offset_s": 5.0,
+   "verdict": "confirmed"
+  }
+ ],
+ "wal": {
+  "assessments": [
+   {
+    "estimate": {
+     "basis": "no measured rate yet: the planning figure is informative; fraction limits apply",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": null,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 43.0,
+     "planning_rate_gib_h": 8.1,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "window too short for a rate",
+      "status": "not_collected",
+      "value": null
+     },
+     "retained_total_bytes": 0,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2362232012,
+     "used_fraction": 0.22
+    },
+    "level": "ok",
+    "mode": "simulate",
+    "reasons": [],
+    "recommendation": [],
+    "t": 720.0
+   },
+   {
+    "estimate": {
+     "basis": "no measured rate yet: the planning figure is informative; fraction limits apply",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": null,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 43.0,
+     "planning_rate_gib_h": 8.1,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "window too short for a rate",
+      "status": "not_collected",
+      "value": null
+     },
+     "retained_total_bytes": 62634939,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2362232012,
+     "used_fraction": 0.22
+    },
+    "level": "ok",
+    "mode": "simulate",
+    "reasons": [],
+    "recommendation": [],
+    "t": 752.27553748122
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 58.6,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 43.0,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 5.937,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 3,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 5.937,
+      "window_s": [
+       720.0,
+       790.568884370305
+      ]
+     },
+     "retained_total_bytes": 125269879,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2362232012,
+     "used_fraction": 0.22
+    },
+    "level": "alert",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 59 min to the cleanup line ≤ 90 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling"
+    ],
+    "t": 790.568884370305
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 58.6,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 43.0,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 5.937,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 3,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 5.937,
+      "window_s": [
+       720.0,
+       790.568884370305
+      ]
+     },
+     "retained_total_bytes": 0,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2362232012,
+     "used_fraction": 0.22
+    },
+    "level": "alert",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 59 min to the cleanup line ≤ 90 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling"
+    ],
+    "t": 810.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 50.4,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 43.0,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 6.909,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 4,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 6.909,
+      "window_s": [
+       720.0,
+       840.0
+      ]
+     },
+     "retained_total_bytes": 250539758,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2362232012,
+     "used_fraction": 0.22
+    },
+    "level": "alert",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 50 min to the cleanup line ≤ 90 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling"
+    ],
+    "t": 840.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 49.3,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 43.0,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.064,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 5,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.064,
+      "window_s": [
+       720.0,
+       870.0
+      ]
+     },
+     "retained_total_bytes": 313174698,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2362232012,
+     "used_fraction": 0.22
+    },
+    "level": "alert",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 49 min to the cleanup line ≤ 90 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling"
+    ],
+    "t": 870.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 49.0,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 43.0,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.105,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 6,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.105,
+      "window_s": [
+       720.0,
+       900.0
+      ]
+     },
+     "retained_total_bytes": 375809638,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2362232012,
+     "used_fraction": 0.22
+    },
+    "level": "alert",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 49 min to the cleanup line ≤ 90 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling"
+    ],
+    "t": 900.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 47.9,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 42.1,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.112,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 7,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.112,
+      "window_s": [
+       720.0,
+       930.0
+      ]
+     },
+     "retained_total_bytes": 438444578,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2487501892,
+     "used_fraction": 0.2317
+    },
+    "level": "alert",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 48 min to the cleanup line ≤ 90 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling"
+    ],
+    "t": 930.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 48.0,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 42.1,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.108,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 8,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.108,
+      "window_s": [
+       720.0,
+       960.0
+      ]
+     },
+     "retained_total_bytes": 501079517,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2487501892,
+     "used_fraction": 0.2317
+    },
+    "level": "alert",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 48 min to the cleanup line ≤ 90 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling"
+    ],
+    "t": 960.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 47.0,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 41.2,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.1,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 9,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.1,
+      "window_s": [
+       720.0,
+       990.0
+      ]
+     },
+     "retained_total_bytes": 563714457,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2612771771,
+     "used_fraction": 0.2433
+    },
+    "level": "alert",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 47 min to the cleanup line ≤ 90 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling"
+    ],
+    "t": 990.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 47.1,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 41.2,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.091,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 10,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.091,
+      "window_s": [
+       720.0,
+       1020.0
+      ]
+     },
+     "retained_total_bytes": 626349397,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2612771771,
+     "used_fraction": 0.2433
+    },
+    "level": "alert",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 47 min to the cleanup line ≤ 90 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling"
+    ],
+    "t": 1020.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 46.2,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 40.4,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.082,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 11,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.082,
+      "window_s": [
+       720.0,
+       1050.0
+      ]
+     },
+     "retained_total_bytes": 688984337,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2738041651,
+     "used_fraction": 0.255
+    },
+    "level": "alert",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 46 min to the cleanup line ≤ 90 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling"
+    ],
+    "t": 1050.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 42.4,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 37.0,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.074,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 12,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.074,
+      "window_s": [
+       720.0,
+       1080.0
+      ]
+     },
+     "retained_total_bytes": 751619276,
+     "used_basis": "estimated (pg_database_size + retained WAL + planning allowance; Monitoring not available)",
+     "used_bytes": 3221225471,
+     "used_fraction": 0.3
+    },
+    "level": "stop_new_activity",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 42 min to the cleanup line ≤ 45 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling",
+     "propose: start no new case or write loop",
+     "propose: drop inactive slot(s) ['lakehouse_cdc'] through C13's procedure (needs its own gate)"
+    ],
+    "t": 1080.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 42.0,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 36.6,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.067,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 13,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.067,
+      "window_s": [
+       720.0,
+       1110.0
+      ]
+     },
+     "retained_total_bytes": 814254216,
+     "used_basis": "estimated (pg_database_size + retained WAL + planning allowance; Monitoring not available)",
+     "used_bytes": 3283860411,
+     "used_fraction": 0.3058
+    },
+    "level": "stop_new_activity",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 42 min to the cleanup line ≤ 45 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling",
+     "propose: start no new case or write loop",
+     "propose: drop inactive slot(s) ['lakehouse_cdc'] through C13's procedure (needs its own gate)"
+    ],
+    "t": 1110.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 45.3,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 39.5,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.06,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 14,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.06,
+      "window_s": [
+       720.0,
+       1140.0
+      ]
+     },
+     "retained_total_bytes": 876889156,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2863311530,
+     "used_fraction": 0.2667
+    },
+    "level": "alert",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 45 min to the cleanup line ≤ 90 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling"
+    ],
+    "t": 1140.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 44.4,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 38.6,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.055,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 15,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.055,
+      "window_s": [
+       720.0,
+       1170.0
+      ]
+     },
+     "retained_total_bytes": 939524096,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2988581410,
+     "used_fraction": 0.2783
+    },
+    "level": "stop_new_activity",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 44 min to the cleanup line ≤ 45 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling",
+     "propose: start no new case or write loop",
+     "propose: drop inactive slot(s) ['lakehouse_cdc'] through C13's procedure (needs its own gate)"
+    ],
+    "t": 1170.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 44.4,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 38.6,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.05,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 16,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.05,
+      "window_s": [
+       720.0,
+       1200.0
+      ]
+     },
+     "retained_total_bytes": 1002159035,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 2988581410,
+     "used_fraction": 0.2783
+    },
+    "level": "stop_new_activity",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 44 min to the cleanup line ≤ 45 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling",
+     "propose: start no new case or write loop",
+     "propose: drop inactive slot(s) ['lakehouse_cdc'] through C13's procedure (needs its own gate)"
+    ],
+    "t": 1200.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 43.4,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 37.8,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.045,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 17,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.045,
+      "window_s": [
+       720.0,
+       1230.0
+      ]
+     },
+     "retained_total_bytes": 1064793975,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 3113851289,
+     "used_fraction": 0.29
+    },
+    "level": "stop_new_activity",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 43 min to the cleanup line ≤ 45 (extrapolation)"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling",
+     "propose: start no new case or write loop",
+     "propose: drop inactive slot(s) ['lakehouse_cdc'] through C13's procedure (needs its own gate)"
+    ],
+    "t": 1230.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 43.5,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 37.8,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.041,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 18,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.041,
+      "window_s": [
+       720.0,
+       1260.0
+      ]
+     },
+     "retained_total_bytes": 1127428915,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 3113851289,
+     "used_fraction": 0.29
+    },
+    "level": "stop_new_activity",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 43 min to the cleanup line ≤ 45 (extrapolation)",
+     "inactive slot lakehouse_cdc retains 1.05 GiB"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling",
+     "propose: start no new case or write loop",
+     "propose: drop inactive slot(s) ['lakehouse_cdc'] through C13's procedure (needs its own gate)"
+    ],
+    "t": 1260.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 42.5,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 36.9,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.038,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 19,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.038,
+      "window_s": [
+       720.0,
+       1290.0
+      ]
+     },
+     "retained_total_bytes": 1190063854,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 3239121169,
+     "used_fraction": 0.3017
+    },
+    "level": "stop_new_activity",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 42 min to the cleanup line ≤ 45 (extrapolation)",
+     "inactive slot lakehouse_cdc retains 1.11 GiB"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling",
+     "propose: start no new case or write loop",
+     "propose: drop inactive slot(s) ['lakehouse_cdc'] through C13's procedure (needs its own gate)"
+    ],
+    "t": 1290.0
+   },
+   {
+    "estimate": {
+     "basis": "measured window rate",
+     "extrapolation": true,
+     "minutes_to_cleanup_line": 42.5,
+     "note": "extrapolation under a constant rate; not a measurement",
+     "planning_minutes_to_cleanup_line": 36.9,
+     "planning_rate_gib_h": 8.1,
+     "rate_gib_h_used": 7.035,
+     "status": "hypothesis"
+    },
+    "executed": false,
+    "inputs": {
+     "disk_quota_bytes": 10737418240,
+     "rate": {
+      "note": "observed over this window and workload only",
+      "samples": 20,
+      "status": "observed",
+      "unit": "GiB/h",
+      "value": 7.035,
+      "window_s": [
+       720.0,
+       1320.0
+      ]
+     },
+     "retained_total_bytes": 1252698794,
+     "used_basis": "observed (Cloud Monitoring disk/bytes_used)",
+     "used_bytes": 3239121169,
+     "used_fraction": 0.3017
+    },
+    "level": "stop_new_activity",
+    "mode": "simulate",
+    "reasons": [
+     "estimated 43 min to the cleanup line ≤ 45 (extrapolation)",
+     "inactive slot lakehouse_cdc retains 1.17 GiB"
+    ],
+    "recommendation": [
+     "alert the operator; keep sampling",
+     "propose: start no new case or write loop",
+     "propose: drop inactive slot(s) ['lakehouse_cdc'] through C13's procedure (needs its own gate)"
+    ],
+    "t": 1320.0
+   }
+  ],
+  "executed": false,
+  "mode": "simulate",
+  "quality": [
+   {
+    "disk_quota": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 0,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 720.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 152.3,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 152.3,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 62634939,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 752.27553748122
+   },
+   {
+    "disk_quota": {
+     "age_s": 190.6,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 125269879,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 790.568884370305
+   },
+   {
+    "disk_quota": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": null,
+    "metric_max_age_s": 300.0,
+    "slots_read": false,
+    "slots_status": "partial",
+    "t": 810.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 250539758,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 840.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 313174698,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 870.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 375809638,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 900.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 438444578,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 930.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 501079517,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 960.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 563714457,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 990.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 626349397,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 1020.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 688984337,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 1050.0
+   },
+   {
+    "disk_quota": {
+     "age_s": null,
+     "basis": "configured disk size (Monitoring quota unavailable)"
+    },
+    "disk_used": {
+     "age_s": null,
+     "basis": "not collected",
+     "reason": "no data points in the window (metric delayed or not yet written); recorded as not collected, never zero"
+    },
+    "max_lag_bytes": 751619276,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 1080.0
+   },
+   {
+    "disk_quota": {
+     "age_s": null,
+     "basis": "configured disk size (Monitoring quota unavailable)"
+    },
+    "disk_used": {
+     "age_s": null,
+     "basis": "not collected",
+     "reason": "no data points in the window (metric delayed or not yet written); recorded as not collected, never zero"
+    },
+    "max_lag_bytes": 814254216,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 1110.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 876889156,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 1140.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 939524096,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 1170.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 1002159035,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 1200.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 1064793975,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 1230.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 1127428915,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 1260.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 150.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 1190063854,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 1290.0
+   },
+   {
+    "disk_quota": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "disk_used": {
+     "age_s": 180.0,
+     "basis": "Cloud Monitoring",
+     "complete": true
+    },
+    "max_lag_bytes": 1252698794,
+    "metric_max_age_s": 300.0,
+    "slots_read": true,
+    "slots_status": "simulated",
+    "t": 1320.0
+   }
+  ],
+  "rate": {
+   "note": "observed over this window and workload only",
+   "samples": 20,
+   "status": "observed",
+   "unit": "GiB/h",
+   "value": 7.035,
+   "window_s": [
+    720.0,
+    1320.0
+   ]
+  },
+  "samples": [
+   {
+    "disk_used_bytes": 2362232012,
+    "retained_bytes": 0,
+    "t": 720.0
+   },
+   {
+    "disk_used_bytes": 2362232012,
+    "retained_bytes": 62634939,
+    "t": 752.27553748122
+   },
+   {
+    "disk_used_bytes": 2362232012,
+    "retained_bytes": 125269879,
+    "t": 790.568884370305
+   },
+   {
+    "disk_used_bytes": 2362232012,
+    "retained_bytes": 0,
+    "t": 810.0
+   },
+   {
+    "disk_used_bytes": 2362232012,
+    "retained_bytes": 250539758,
+    "t": 840.0
+   },
+   {
+    "disk_used_bytes": 2362232012,
+    "retained_bytes": 313174698,
+    "t": 870.0
+   },
+   {
+    "disk_used_bytes": 2362232012,
+    "retained_bytes": 375809638,
+    "t": 900.0
+   },
+   {
+    "disk_used_bytes": 2487501892,
+    "retained_bytes": 438444578,
+    "t": 930.0
+   },
+   {
+    "disk_used_bytes": 2487501892,
+    "retained_bytes": 501079517,
+    "t": 960.0
+   },
+   {
+    "disk_used_bytes": 2612771771,
+    "retained_bytes": 563714457,
+    "t": 990.0
+   },
+   {
+    "disk_used_bytes": 2612771771,
+    "retained_bytes": 626349397,
+    "t": 1020.0
+   },
+   {
+    "disk_used_bytes": 2738041651,
+    "retained_bytes": 688984337,
+    "t": 1050.0
+   },
+   {
+    "disk_used_bytes": null,
+    "retained_bytes": 751619276,
+    "t": 1080.0
+   },
+   {
+    "disk_used_bytes": null,
+    "retained_bytes": 814254216,
+    "t": 1110.0
+   },
+   {
+    "disk_used_bytes": 2863311530,
+    "retained_bytes": 876889156,
+    "t": 1140.0
+   },
+   {
+    "disk_used_bytes": 2988581410,
+    "retained_bytes": 939524096,
+    "t": 1170.0
+   },
+   {
+    "disk_used_bytes": 2988581410,
+    "retained_bytes": 1002159035,
+    "t": 1200.0
+   },
+   {
+    "disk_used_bytes": 3113851289,
+    "retained_bytes": 1064793975,
+    "t": 1230.0
+   },
+   {
+    "disk_used_bytes": 3113851289,
+    "retained_bytes": 1127428915,
+    "t": 1260.0
+   },
+   {
+    "disk_used_bytes": 3239121169,
+    "retained_bytes": 1190063854,
+    "t": 1290.0
+   },
+   {
+    "disk_used_bytes": 3239121169,
+    "retained_bytes": 1252698794,
+    "t": 1320.0
+   }
+  ]
+ }
+}

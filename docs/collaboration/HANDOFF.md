@@ -1,5 +1,66 @@
 # Handoff
 
+## A-20 (2026-12-13): EEF-19 collectors, EEF-20 sanitization, A-19.1 record (offline)
+
+State: branch `eef19-20-offline` from `main` `94ffa0b`; **one PR to `main`, not merged**. No cloud
+call, API, identity, permission, billing query or cost. Kit 1.0.0 unchanged (`eef/` and `dist/`
+diff empty; tar `70718580…`; K1–K9 pass). Adapter `eef.providers.gcp` stays 1.0.1 (collectors
+live in `tools/s02b/`).
+
+- A-19.1 record: local commit `7e43caf` cherry-picked as `0e1150f` (same content). Branch
+  `docs/a19-1-close` kept until this PR is integrated.
+- S-01 failure: root cause `duckdb_logs()` TIMESTAMPTZ → Python needs `pytz`; the client swallowed
+  the error. Fix `1552a55` (cast in SQL, `dump_errors` reported, test asserts it). DuckDB 1.5.6 suite
+  green with and without `pytz`. Stays an S-02B entry check (doc 36 §8).
+- EEF-19: collectors M01–M14, bounded read-only client (pagination, timeouts, bounded retries,
+  backoff, 401/403/404/429/5xx, incomplete bodies, cancellation, deadline), Google API vs
+  PostgreSQL sources kept apart, independent verification, post-cleanup "unverified" never
+  "absent". `LiveTransport` refuses to be built (G-14).
+- EEF-20: `tools/security/evidence_sanitizer.py`, the only writer for S-02B evidence; fail safe;
+  consistent pseudonyms; EEF-17 regression; committed campaign evidence scanned clean.
+- PG-WAL-01: guard inputs with metric age and staleness; time budget 18.8 min [H]; finding: stop
+  the writer at `stop_new_activity` (cleanup line alone does not fit at 8.1 GiB/h). Runbook updated.
+- Identity: keyless evidence SA, custom role `pdrS02bEvidenceReader` (9 read permissions)
+  recommended, predefined viewers as fallback; billing reads stay with the owner. Proposal only.
+- Simulated campaign `docs/evidence/s02b-offline/simulated-campaign/`: 13 checkpoints, injected
+  failures, sanitized, deterministic, K1–K9 pass.
+- FinOps: worst case USD 0.245 [E] (envelope USD 0.50 proposed, not authorized); other API reads
+  [P], never zero.
+- Tests: 737 = 682 + 55 (20 EEF-20, 35 EEF-19); CI mode 5 skips, 1 expected failure (EEF-18); with
+  DuckDB 1.5.6: 0 skips.
+- Pending: G-14 (not authorized), M09 grant decision, kit 1.1.0 proposal for EEF-20 capabilities,
+  EEF-18 (kit 1.0.1), costs of G-08/S-01/S-02 (not before 2026-12-15T23:13Z; never zero).
+
+**Next:** owner review and merge decision on the A-20 PR; then the S-02B runbook final review
+(resumption step 3) and the G-14 request (step 4), each with its own brief.
+
+## A-19.1 (2026-12-13): EEF-17 accepted; PR #7 integrated
+
+- PR #7 was squash-merged by the owner as `94ffa0b34f719de7ac4a87e2ec7379c3540fb4f9` at
+  21:47:36Z, before the A-19.1 brief arrived; the acceptance review ran on the integrated tree.
+  Tree of `94ffa0b` == tree of the approved head `be50aa1`; parent `d3b731b`; no merge commit.
+- Review: check16 items 2–4 and 7–16 pass (protect-main: deletion, non-fast-forward, pull
+  request, required python/terraform/checkov/images, 0 bypass actors); items 1, 5, 12, 13 manual
+  and reviewed. Item 6 (suite with DuckDB 1.5.6): 1 error in
+  `test_credential_guard...test_http_log_is_redacted_before_disk_and_nothing_leaks` (HTTP log
+  file not written) with a fresh scratch venv; reproduced identically at the parent `d3b731b`, and
+  A-19 touches no S-01 code: environmental, not a regression. The other 681 tests ran with no skip.
+- Scope: only the five authorized files changed among the preserved evidence, plus the two
+  `SANITIZATION.json`; the records hold no exposed value (rules give 0 residual matches; scan 0
+  findings). CSV and SVG outputs byte-identical; retro `cec.json` differ only in `provenance`.
+  `test_s02b` guard: changes allowed only for the seven EEF-17 paths.
+- After merge: ci (push) and manual `images` green on `94ffa0b`. Suite 682 (676 passed, 5 CI-mode
+  skips, 1 expected failure EEF-18). Kit 1.0.0 tar `70718580…`, K1–K9 pass. Adapter 1.0.1 is
+  outside the kit. No tag or release; v0.4.0 stays Latest.
+- Residual exposure: history, tags, release source archives and the PR #7 diff keep the values;
+  no rewrite authorized.
+- Decision A-19.1: EEF-20 (sanitization rule for new evidence) is a mandatory entry requirement
+  for S-02B, implemented in the next EEF-19 PR.
+- This record was prepared as a local commit only: A-19.1 allows no other PR and `main` accepts
+  changes only through a PR. The owner decides how to integrate it.
+- Pending: EEF-18 (kit 1.0.1), EEF-19 + EEF-20 (next, own brief), G-14 not authorized, costs of
+  G-08/S-01/S-02 pending (not before 2026-12-15T23:13Z; never zero).
+
 ## A-19 (2026-12-13): EEF-17 remediation, option A
 
 State: branch `eef-17-sanitization` from `main` `d3b731b`; **one PR to `main`, not merged**. No

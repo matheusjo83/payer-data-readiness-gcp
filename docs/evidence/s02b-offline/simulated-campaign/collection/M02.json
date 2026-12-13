@@ -1,0 +1,19 @@
+{
+ "api_attempts": 1,
+ "data": {
+  "budgets_for_project": 1,
+  "listing_complete": true,
+  "thresholds": [
+   0.5,
+   1.0
+  ]
+ },
+ "errors": [],
+ "id": "M02",
+ "limitations": [],
+ "methods": [
+  "billingbudgets.budgets.list"
+ ],
+ "source_kind": "gcp_api",
+ "status": "simulated"
+}

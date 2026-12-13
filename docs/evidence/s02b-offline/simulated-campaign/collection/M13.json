@@ -1,0 +1,44 @@
+{
+ "api_attempts": 4,
+ "data": {
+  "checks": {
+   "billing": {
+    "enabled": false,
+    "verdict": "disabled"
+   },
+   "instances": {
+    "count": null,
+    "reason": "not_found",
+    "verdict": "unverified"
+   },
+   "project": {
+    "state": "DELETE_REQUESTED",
+    "verdict": "delete_requested"
+   },
+   "service_accounts": {
+    "count": 0,
+    "verdict": "none_listed"
+   }
+  }
+ },
+ "errors": [
+  {
+   "attempts": 1,
+   "kind": "not_found",
+   "method": "sqladmin.instances.list",
+   "status": 404
+  }
+ ],
+ "id": "M13",
+ "limitations": [
+  "unverified after cleanup: ['instances'] (a failed read is not proof of deletion)"
+ ],
+ "methods": [
+  "cloudresourcemanager.projects.get",
+  "cloudbilling.projects.getBillingInfo",
+  "sqladmin.instances.list",
+  "iam.serviceAccounts.list"
+ ],
+ "source_kind": "gcp_api",
+ "status": "partial"
+}

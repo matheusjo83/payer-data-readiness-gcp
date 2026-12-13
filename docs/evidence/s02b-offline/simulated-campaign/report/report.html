@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>S-02B-SIM-CAMPAIGN: S-02B Cloud SQL least privilege, revocation, slot removal and WAL guard</title><style>/* EEF report stylesheet: inlined into every HTML report (no external reference). */
+body{font-family:"DejaVu Sans","Liberation Sans",Arial,sans-serif;color:#1f2933;max-width:1040px;margin:2em auto;padding:0 1em;line-height:1.45}
+h1{font-size:1.6em;border-bottom:2px solid #3e4c59;padding-bottom:.3em}
+h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #d9e2ec}
+table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:.92em}
+th,td{border:1px solid #d9e2ec;padding:.3em .5em;text-align:left;vertical-align:top}
+th{background:#f0f4f8}
+.status{font-family:monospace;font-size:.9em;padding:0 .3em;border-radius:3px;background:#f0f4f8}
+.unavailable{color:#616e7c;font-style:italic}
+.note{color:#616e7c;font-size:.9em}
+.banner{border-left:4px solid #c05621;background:#fffaf0;padding:.6em 1em;margin:1em 0}
+figure{margin:1em 0}
+figcaption{color:#616e7c;font-size:.88em}
+code{font-size:.92em}
+</style></head><body>
+<h1>S-02B-SIM-CAMPAIGN: S-02B Cloud SQL least privilege, revocation, slot removal and WAL guard</h1>
+<p class="note">Common Evidence Contract pdr.cec/1.0; collection mode: simulated.</p>
+<h2>1. Executive summary</h2><p>Experiment S-02B-SIM-CAMPAIGN — S-02B Cloud SQL least privilege, revocation, slot removal and WAL guard (campaign, authorization &lt;redacted&gt;).</p><p>Classification: simulated S-02B campaign through the EEF-19 collectors with injected failures (simulated) [simulated].</p><p>Provider: gcp, region us-central1 [simulated].</p><p>Application matheusjo83/payer-data-readiness-gcp v0.4.0 at 94ffa0b; upstream v3.10.0 (659ffa0de138ac3d9293a1387317a6646c96acaa).</p><p>Test outcomes: observed 2, passed 3.</p><p>Cleanup: simulated; financial reconciliation: pending.</p>
+<h2>2. Experiment configuration</h2><p class="unavailable">No data in the evidence.</p><h3>Dataset</h3><p class="unavailable">No data in the evidence.</p>
+<h2>3. Resource inventory</h2><p class="unavailable">No data in the evidence.</p><p class="unavailable">Not drawn (no evidence for that variant): Planned conceptual architecture; Architecture defined in infrastructure as code; Architecture effectively provisioned; Architecture observed after cleanup.</p>
+<h2>4. Operational timeline</h2><table><thead><tr><th>checkpoint</th><th>status</th><th>started</th><th>ended</th><th>duration</th><th>source</th><th>errors</th><th>limitations</th></tr></thead><tbody><tr><td>preflight</td><td>simulated</td><td>2026-01-01T00:00:00Z</td><td>2026-01-01T00:00:00Z</td><td>0.569 s [simulated]</td><td>S-02B simulated campaign (A-20)</td><td></td><td></td></tr><tr><td>lease_acquisition</td><td>not_applicable</td><td></td><td></td><td>unavailable (not recorded)</td><td>S-02B run record</td><td></td><td>no lease in a temporary spike project</td></tr><tr><td>provisioning</td><td>simulated</td><td>2026-01-01T00:01:00Z</td><td>2026-01-01T00:09:00Z</td><td>480 s [simulated]</td><td>simulated journal</td><td></td><td>provisioning is a journal entry in the rehearsal; no collector</td></tr><tr><td>post_provision_inventory</td><td>simulated</td><td>2026-01-01T00:09:00Z</td><td>2026-01-01T00:09:00Z</td><td>0 s [simulated]</td><td>S-02B simulated campaign (A-20)</td><td></td><td></td></tr><tr><td>effective_configuration</td><td>simulated</td><td>2026-01-01T00:09:00Z</td><td>2026-01-01T00:09:00Z</td><td>0 s [simulated]</td><td>S-02B simulated campaign (A-20)</td><td></td><td></td></tr><tr><td>execution_start</td><td>simulated</td><td>2026-01-01T00:10:00Z</td><td>2026-01-01T00:10:00Z</td><td>0 s [simulated]</td><td>S-02B simulated campaign (A-20)</td><td></td><td></td></tr><tr><td>execution_sampling</td><td>partial</td><td>2026-01-01T00:12:00Z</td><td>2026-01-01T00:22:00Z</td><td>600 s [simulated]</td><td>M06 and M08, every 30 s</td><td></td><td>2 of 42 sample reads incomplete, stale or failed (recorded as unknown, never zero)</td></tr><tr><td>functional_tests</td><td>partial</td><td>2026-01-01T00:23:00Z</td><td>2026-01-01T00:23:00Z</td><td>0 s [simulated]</td><td>S-02B simulated campaign (A-20)</td><td>M09 attempt 1: CollectorError: M09: nothing collected (['authorization', 'authorization', 'authorization'])</td><td>some collectors failed or were not run; this checkpoint is incomplete</td></tr><tr><td>failure_recovery_tests</td><td>not_applicable</td><td></td><td></td><td>unavailable (not recorded)</td><td>S-02B run record</td><td></td><td>restart cases are not in S-02B scope (measured in S-02)</td></tr><tr><td>evidence_export_before_cleanup</td><td>simulated</td><td>2026-01-01T00:48:00Z</td><td>2026-01-01T00:48:00Z</td><td>0 s [simulated]</td><td>S-02B simulated campaign (A-20)</td><td></td><td></td></tr><tr><td>cleanup</td><td>partial</td><td>2026-01-01T00:48:00Z</td><td>2026-01-01T00:55:00Z</td><td>420 s [simulated]</td><td>S-02B simulated campaign (A-20)</td><td></td><td>cleanup ran but was not verified by an inventory</td></tr><tr><td>post_cleanup_audit</td><td>simulated</td><td>2026-01-01T00:57:00Z</td><td>2026-01-01T00:57:00Z</td><td>0 s [simulated]</td><td>S-02B simulated campaign (A-20)</td><td></td><td></td></tr><tr><td>financial_reconciliation</td><td>pending</td><td></td><td></td><td>unavailable (not recorded)</td><td>S-02B run record</td><td></td><td>definitive cost read by the owner after the billing delay</td></tr></tbody></table><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="464" viewBox="0 0 760 464" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02B-SIM-CAMPAIGN: operational timeline</title>
+<desc>Unit: minutes from the first recorded event. Source: S-02B-SIM-CAMPAIGN contract document (simulated). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z. Context: checkpoints (bars) and events (points) Limitation: times as recorded in the evidence</desc>
+<rect x="0" y="0" width="760" height="464" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02B-SIM-CAMPAIGN: operational timeline</text>
+<rect x="12" y="395" width="10" height="10" fill="#718096"/>
+<text x="26" y="404" fill="#616e7c" font-size="10">simulated</text>
+<rect x="97.8" y="395" width="10" height="10" fill="#c05621"/>
+<text x="111.8" y="404" fill="#616e7c" font-size="10">partial</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">preflight</text>
+<rect x="230" y="48" width="2" height="18" fill="#718096"/>
+<text x="238" y="61" fill="#616e7c" font-size="10">0 min</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">watcher started (T0)</text>
+<circle cx="230" cy="81" r="5" fill="#718096"/>
+<text x="239" y="85" fill="#616e7c" font-size="10">+0 min</text>
+<text x="222" y="109" text-anchor="end" fill="#1f2933">provisioning</text>
+<rect x="238.6" y="96" width="68.8" height="18" fill="#718096"/>
+<text x="313.4" y="109" fill="#616e7c" font-size="10">8 min</text>
+<text x="222" y="133" text-anchor="end" fill="#1f2933">effective configuration</text>
+<rect x="307.4" y="120" width="2" height="18" fill="#718096"/>
+<text x="315.4" y="133" fill="#616e7c" font-size="10">0 min</text>
+<text x="222" y="157" text-anchor="end" fill="#1f2933">post provision inventory</text>
+<rect x="307.4" y="144" width="2" height="18" fill="#718096"/>
+<text x="315.4" y="157" fill="#616e7c" font-size="10">0 min</text>
+<text x="222" y="181" text-anchor="end" fill="#1f2933">execution start</text>
+<rect x="316" y="168" width="2" height="18" fill="#718096"/>
+<text x="324" y="181" fill="#616e7c" font-size="10">0 min</text>
+<text x="222" y="205" text-anchor="end" fill="#1f2933">execution sampling</text>
+<rect x="333.2" y="192" width="86" height="18" fill="#c05621"/>
+<text x="425.1" y="205" fill="#616e7c" font-size="10">10 min</text>
+<text x="222" y="229" text-anchor="end" fill="#1f2933">functional tests</text>
+<rect x="427.7" y="216" width="2" height="18" fill="#c05621"/>
+<text x="435.7" y="229" fill="#616e7c" font-size="10">0 min</text>
+<text x="222" y="253" text-anchor="end" fill="#1f2933">cleanup</text>
+<rect x="642.6" y="240" width="60.2" height="18" fill="#c05621"/>
+<text x="708.8" y="253" fill="#616e7c" font-size="10">7 min</text>
+<text x="222" y="277" text-anchor="end" fill="#1f2933">evidence export before cleanup</text>
+<rect x="642.6" y="264" width="2" height="18" fill="#718096"/>
+<text x="650.6" y="277" fill="#616e7c" font-size="10">0 min</text>
+<text x="222" y="301" text-anchor="end" fill="#1f2933">cleanup started</text>
+<circle cx="685.6" cy="297" r="5" fill="#718096"/>
+<text x="694.6" y="301" fill="#616e7c" font-size="10">+53 min</text>
+<text x="222" y="325" text-anchor="end" fill="#1f2933">instance deletion requested</text>
+<circle cx="702.8" cy="321" r="5" fill="#718096"/>
+<text x="711.8" y="325" fill="#616e7c" font-size="10">+55 min</text>
+<text x="222" y="349" text-anchor="end" fill="#1f2933">post cleanup audit</text>
+<rect x="720" y="336" width="2" height="18" fill="#718096"/>
+<text x="728" y="349" fill="#616e7c" font-size="10">0 min</text>
+<line x1="230" y1="372" x2="720" y2="372" stroke="#d9e2ec"/>
+<text x="230" y="386" text-anchor="middle" fill="#616e7c" font-size="10">+0 min</text>
+<text x="352.5" y="386" text-anchor="middle" fill="#616e7c" font-size="10">+14.25 min</text>
+<text x="475" y="386" text-anchor="middle" fill="#616e7c" font-size="10">+28.5 min</text>
+<text x="597.5" y="386" text-anchor="middle" fill="#616e7c" font-size="10">+42.75 min</text>
+<text x="720" y="386" text-anchor="middle" fill="#616e7c" font-size="10">+57 min</text>
+<text x="12" y="430" fill="#616e7c" font-size="11">Unit: minutes from the first recorded event. Source: S-02B-SIM-CAMPAIGN contract document (simulated). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</text>
+<text x="12" y="444" fill="#616e7c" font-size="11">Context: checkpoints (bars) and events (points)</text>
+<text x="12" y="458" fill="#616e7c" font-size="11">Limitation: times as recorded in the evidence</text>
+</svg>
+</figure><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="354" viewBox="0 0 760 354" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02B-SIM-CAMPAIGN: duration per stage</title>
+<desc>Unit: min. Source: S-02B-SIM-CAMPAIGN contract document (simulated). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</desc>
+<rect x="0" y="0" width="760" height="354" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02B-SIM-CAMPAIGN: duration per stage</text>
+<rect x="12" y="289" width="10" height="10" fill="#718096"/>
+<text x="26" y="298" fill="#616e7c" font-size="10">simulated</text>
+<rect x="97.8" y="289" width="10" height="10" fill="#c05621"/>
+<text x="111.8" y="298" fill="#616e7c" font-size="10">partial</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">preflight</text>
+<rect x="230" y="48" width="1" height="18" fill="#718096"/>
+<text x="237" y="61" fill="#1f2933">0.009483 min</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">provisioning</text>
+<rect x="230" y="72" width="352" height="18" fill="#718096"/>
+<text x="588" y="85" fill="#1f2933">8 min</text>
+<text x="222" y="109" text-anchor="end" fill="#1f2933">post provision inventory</text>
+<rect x="230" y="96" width="1" height="18" fill="#718096"/>
+<text x="237" y="109" fill="#1f2933">0 min</text>
+<text x="222" y="133" text-anchor="end" fill="#1f2933">effective configuration</text>
+<rect x="230" y="120" width="1" height="18" fill="#718096"/>
+<text x="237" y="133" fill="#1f2933">0 min</text>
+<text x="222" y="157" text-anchor="end" fill="#1f2933">execution start</text>
+<rect x="230" y="144" width="1" height="18" fill="#718096"/>
+<text x="237" y="157" fill="#1f2933">0 min</text>
+<text x="222" y="181" text-anchor="end" fill="#1f2933">execution sampling</text>
+<rect x="230" y="168" width="440" height="18" fill="#c05621"/>
+<text x="676" y="181" fill="#1f2933">10 min</text>
+<text x="222" y="205" text-anchor="end" fill="#1f2933">functional tests</text>
+<rect x="230" y="192" width="1" height="18" fill="#c05621"/>
+<text x="237" y="205" fill="#1f2933">0 min</text>
+<text x="222" y="229" text-anchor="end" fill="#1f2933">evidence export before cleanup</text>
+<rect x="230" y="216" width="1" height="18" fill="#718096"/>
+<text x="237" y="229" fill="#1f2933">0 min</text>
+<text x="222" y="253" text-anchor="end" fill="#1f2933">cleanup</text>
+<rect x="230" y="240" width="308" height="18" fill="#c05621"/>
+<text x="544" y="253" fill="#1f2933">7 min</text>
+<text x="222" y="277" text-anchor="end" fill="#1f2933">post cleanup audit</text>
+<rect x="230" y="264" width="1" height="18" fill="#718096"/>
+<text x="237" y="277" fill="#1f2933">0 min</text>
+<text x="12" y="348" fill="#616e7c" font-size="11">Unit: min. Source: S-02B-SIM-CAMPAIGN contract document (simulated). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</text>
+</svg>
+</figure>
+<h2>5. Performance metrics</h2><table><thead><tr><th>name</th><th>unit</th><th>status</th><th>aggregation</th><th>interval_s</th><th>samples</th><th>summary</th><th>source</th><th>context</th></tr></thead><tbody><tr><td>wal.retained</td><td>bytes</td><td>simulated</td><td>sample</td><td>30</td><td>21</td><td>see samples</td><td>pg_replication_slots (read-only query)</td><td>simulated: invented rate; M06 slot rows and M08 disk series through tools/s02b/wal_metrics.py</td></tr><tr><td>wal.retained_growth</td><td>GiB/h</td><td>simulated</td><td>rate</td><td></td><td>0</td><td>7.035 GiB/h [simulated]</td><td>least-squares slope over the samples</td><td>window [720.0, 1320.0] s, this workload only</td></tr><tr><td>wal.minutes_to_cleanup_line</td><td>min</td><td>hypothesis</td><td>last</td><td></td><td>0</td><td>42.5 min [hypothesis]; constant-rate extrapolation; not a measurement</td><td>tools/s02b/wal_guard.py estimate</td><td></td></tr><tr><td>db.disk.bytes_used</td><td>bytes</td><td>simulated</td><td>sample</td><td>30</td><td>19</td><td>see samples</td><td>Google API: Cloud Monitoring cloudsql.googleapis.com/database/disk/bytes_used (M08)</td><td>newest point of each read; stale or missing points are left out (unknown, never zero)</td></tr><tr><td>db.cpu.utilization</td><td>percent</td><td>not_collected</td><td></td><td></td><td>0</td><td>unavailable (not collected)</td><td>Google API: Cloud Monitoring (M09, optional)</td><td>collection failed (authorization); not zero, not absent</td></tr><tr><td>db.memory.utilization</td><td>percent</td><td>not_collected</td><td></td><td></td><td>0</td><td>unavailable (not collected)</td><td>Google API: Cloud Monitoring (M09, optional)</td><td>collection failed (authorization); not zero, not absent</td></tr><tr><td>db.postgresql.num_backends</td><td>count</td><td>not_collected</td><td></td><td></td><td>0</td><td>unavailable (not collected)</td><td>Google API: Cloud Monitoring (M09, optional)</td><td>collection failed (authorization); not zero, not absent</td></tr><tr><td>revocation.connector_denial</td><td>s</td><td>simulated</td><td>sample</td><td>5.0</td><td>3</td><td>see samples</td><td>fresh-proxy probes, confirmed denials</td><td>t is the repetition index; values are seconds from the role removal to a confirmed refusal</td></tr></tbody></table><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02B-SIM-CAMPAIGN: db.disk.bytes_used</title>
+<desc>Unit: bytes. Source: Google API: Cloud Monitoring cloudsql.googleapis.com/database/disk/bytes_used (M08). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z. Context: newest point of each read; stale or missing points are left out (unknown, never zero)</desc>
+<rect x="0" y="0" width="760" height="430" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02B-SIM-CAMPAIGN: db.disk.bytes_used</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec"/>
+<line x1="80" y1="48" x2="80" y2="348" stroke="#d9e2ec"/>
+<text x="74" y="352" text-anchor="end" fill="#616e7c" font-size="10">0</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="277" text-anchor="end" fill="#616e7c" font-size="10">809,780,292</text>
+<line x1="80" y1="273" x2="730" y2="273" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="202" text-anchor="end" fill="#616e7c" font-size="10">1,619,560,584</text>
+<line x1="80" y1="198" x2="730" y2="198" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="127" text-anchor="end" fill="#616e7c" font-size="10">2,429,340,877</text>
+<line x1="80" y1="123" x2="730" y2="123" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="52" text-anchor="end" fill="#616e7c" font-size="10">3,239,121,169</text>
+<line x1="80" y1="48" x2="730" y2="48" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="80" y="364" text-anchor="middle" fill="#616e7c" font-size="10">0</text>
+<text x="242.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">150</text>
+<text x="405" y="364" text-anchor="middle" fill="#616e7c" font-size="10">300</text>
+<text x="567.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">450</text>
+<text x="730" y="364" text-anchor="middle" fill="#616e7c" font-size="10">600</text>
+<text x="405" y="380" text-anchor="middle" fill="#616e7c">time (s)</text>
+<text x="14" y="40" fill="#616e7c">bytes</text>
+<path d="M80,129.2 L115,129.2 L156.4,129.2 L177.5,129.2 L210,129.2 L242.5,129.2 L275,129.2 L307.5,117.6 L340,117.6 L372.5,106 L405,106 L437.5,94.4 L535,82.8 L567.5,71.2 L600,71.2 L632.5,59.6 L665,59.6 L697.5,48 L730,48" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="80" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="115" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="156.4" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="177.5" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="210" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="242.5" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="275" cy="129.2" r="2.5" fill="#718096"/>
+<circle cx="307.5" cy="117.6" r="2.5" fill="#718096"/>
+<circle cx="340" cy="117.6" r="2.5" fill="#718096"/>
+<circle cx="372.5" cy="106" r="2.5" fill="#718096"/>
+<circle cx="405" cy="106" r="2.5" fill="#718096"/>
+<circle cx="437.5" cy="94.4" r="2.5" fill="#718096"/>
+<circle cx="535" cy="82.8" r="2.5" fill="#718096"/>
+<circle cx="567.5" cy="71.2" r="2.5" fill="#718096"/>
+<circle cx="600" cy="71.2" r="2.5" fill="#718096"/>
+<circle cx="632.5" cy="59.6" r="2.5" fill="#718096"/>
+<circle cx="665" cy="59.6" r="2.5" fill="#718096"/>
+<circle cx="697.5" cy="48" r="2.5" fill="#718096"/>
+<circle cx="730" cy="48" r="2.5" fill="#718096"/>
+<text x="12" y="410" fill="#616e7c" font-size="11">Unit: bytes. Source: Google API: Cloud Monitoring cloudsql.googleapis.com/database/disk/bytes_used (M08). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</text>
+<text x="12" y="424" fill="#616e7c" font-size="11">Context: newest point of each read; stale or missing points are left out (unknown, never zero)</text>
+</svg>
+</figure><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02B-SIM-CAMPAIGN: revocation.connector_denial</title>
+<desc>Unit: s. Source: fresh-proxy probes, confirmed denials. Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z. Context: t is the repetition index; values are seconds from the role removal to a confirmed refusal</desc>
+<rect x="0" y="0" width="760" height="430" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02B-SIM-CAMPAIGN: revocation.connector_denial</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec"/>
+<line x1="80" y1="48" x2="80" y2="348" stroke="#d9e2ec"/>
+<text x="74" y="352" text-anchor="end" fill="#616e7c" font-size="10">0</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="277" text-anchor="end" fill="#616e7c" font-size="10">20</text>
+<line x1="80" y1="273" x2="730" y2="273" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="202" text-anchor="end" fill="#616e7c" font-size="10">40</text>
+<line x1="80" y1="198" x2="730" y2="198" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="127" text-anchor="end" fill="#616e7c" font-size="10">60</text>
+<line x1="80" y1="123" x2="730" y2="123" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="52" text-anchor="end" fill="#616e7c" font-size="10">80</text>
+<line x1="80" y1="48" x2="730" y2="48" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="80" y="364" text-anchor="middle" fill="#616e7c" font-size="10">0</text>
+<text x="242.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">0.5</text>
+<text x="405" y="364" text-anchor="middle" fill="#616e7c" font-size="10">1</text>
+<text x="567.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">1.5</text>
+<text x="730" y="364" text-anchor="middle" fill="#616e7c" font-size="10">2</text>
+<text x="405" y="380" text-anchor="middle" fill="#616e7c">time (s)</text>
+<text x="14" y="40" fill="#616e7c">s</text>
+<path d="M80,104.2 L405,48 L730,85.5" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="80" cy="104.2" r="2.5" fill="#718096"/>
+<circle cx="405" cy="48" r="2.5" fill="#718096"/>
+<circle cx="730" cy="85.5" r="2.5" fill="#718096"/>
+<text x="12" y="410" fill="#616e7c" font-size="11">Unit: s. Source: fresh-proxy probes, confirmed denials. Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</text>
+<text x="12" y="424" fill="#616e7c" font-size="11">Context: t is the repetition index; values are seconds from the role removal to a confirmed refusal</text>
+</svg>
+</figure><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02B-SIM-CAMPAIGN: wal.retained</title>
+<desc>Unit: bytes. Source: pg_replication_slots (read-only query). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z. Context: simulated: invented rate; M06 slot rows and M08 disk series through tools/s02b/wal_metrics.py</desc>
+<rect x="0" y="0" width="760" height="430" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02B-SIM-CAMPAIGN: wal.retained</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec"/>
+<line x1="80" y1="48" x2="80" y2="348" stroke="#d9e2ec"/>
+<text x="74" y="352" text-anchor="end" fill="#616e7c" font-size="10">0</text>
+<line x1="80" y1="348" x2="730" y2="348" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="277" text-anchor="end" fill="#616e7c" font-size="10">313,174,698</text>
+<line x1="80" y1="273" x2="730" y2="273" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="202" text-anchor="end" fill="#616e7c" font-size="10">626,349,397</text>
+<line x1="80" y1="198" x2="730" y2="198" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="127" text-anchor="end" fill="#616e7c" font-size="10">939,524,096</text>
+<line x1="80" y1="123" x2="730" y2="123" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="74" y="52" text-anchor="end" fill="#616e7c" font-size="10">1,252,698,794</text>
+<line x1="80" y1="48" x2="730" y2="48" stroke="#d9e2ec" stroke-width="0.5"/>
+<text x="80" y="364" text-anchor="middle" fill="#616e7c" font-size="10">0</text>
+<text x="242.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">150</text>
+<text x="405" y="364" text-anchor="middle" fill="#616e7c" font-size="10">300</text>
+<text x="567.5" y="364" text-anchor="middle" fill="#616e7c" font-size="10">450</text>
+<text x="730" y="364" text-anchor="middle" fill="#616e7c" font-size="10">600</text>
+<text x="405" y="380" text-anchor="middle" fill="#616e7c">time (s)</text>
+<text x="14" y="40" fill="#616e7c">bytes</text>
+<path d="M80,348 L115,333 L156.4,318 L177.5,348 L210,288 L242.5,273 L275,258 L307.5,243 L340,228 L372.5,213 L405,198 L437.5,183 L470,168 L502.5,153 L535,138 L567.5,123 L600,108 L632.5,93 L665,78 L697.5,63 L730,48" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="80" cy="348" r="2.5" fill="#718096"/>
+<circle cx="115" cy="333" r="2.5" fill="#718096"/>
+<circle cx="156.4" cy="318" r="2.5" fill="#718096"/>
+<circle cx="177.5" cy="348" r="2.5" fill="#718096"/>
+<circle cx="210" cy="288" r="2.5" fill="#718096"/>
+<circle cx="242.5" cy="273" r="2.5" fill="#718096"/>
+<circle cx="275" cy="258" r="2.5" fill="#718096"/>
+<circle cx="307.5" cy="243" r="2.5" fill="#718096"/>
+<circle cx="340" cy="228" r="2.5" fill="#718096"/>
+<circle cx="372.5" cy="213" r="2.5" fill="#718096"/>
+<circle cx="405" cy="198" r="2.5" fill="#718096"/>
+<circle cx="437.5" cy="183" r="2.5" fill="#718096"/>
+<circle cx="470" cy="168" r="2.5" fill="#718096"/>
+<circle cx="502.5" cy="153" r="2.5" fill="#718096"/>
+<circle cx="535" cy="138" r="2.5" fill="#718096"/>
+<circle cx="567.5" cy="123" r="2.5" fill="#718096"/>
+<circle cx="600" cy="108" r="2.5" fill="#718096"/>
+<circle cx="632.5" cy="93" r="2.5" fill="#718096"/>
+<circle cx="665" cy="78" r="2.5" fill="#718096"/>
+<circle cx="697.5" cy="63" r="2.5" fill="#718096"/>
+<circle cx="730" cy="48" r="2.5" fill="#718096"/>
+<text x="12" y="410" fill="#616e7c" font-size="11">Unit: bytes. Source: pg_replication_slots (read-only query). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</text>
+<text x="12" y="424" fill="#616e7c" font-size="11">Context: simulated: invented rate; M06 slot rows and M08 disk series through tools/s02b/wal_metrics.py</text>
+</svg>
+</figure>
+<h2>6. Functional validation</h2><table><thead><tr><th>id</th><th>title</th><th>outcome</th><th>status</th><th>duration</th><th>finding</th></tr></thead><tbody><tr><td>C03</td><td>least privilege of the CDC user (variants A Admin API, B SQL CREATE ROLE, C IAM database authentication)</td><td>passed</td><td>simulated</td><td>unavailable (not recorded)</td><td>recommended variant B; A: failed; B: passed; C: passed</td></tr><tr><td>C10b</td><td>retained WAL rate under upstream's own write workload (stalled slot)</td><td>observed</td><td>simulated</td><td>unavailable (not recorded)</td><td>guard level stop_new_activity; guard mode observe/simulate, nothing executed</td></tr><tr><td>C13</td><td>replication slot removal verified before access is revoked</td><td>passed</td><td>simulated</td><td>unavailable (not recorded)</td><td>passed: left []</td></tr><tr><td>C12-sql</td><td>revocation of the REPLICATION attribute (new and existing sessions)</td><td>passed</td><td>simulated</td><td>unavailable (not recorded)</td><td>simulated: new session slot creation refused 42501; existing session refused at its next decoding call</td></tr><tr><td>C12-connector</td><td>revocation of the connector role: time until new connections are refused</td><td>observed</td><td>simulated</td><td>unavailable (not recorded)</td><td>results {'measured': 3}; denial after 65.0-80.0 s (median 70.0)</td></tr></tbody></table><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="176" viewBox="0 0 760 176" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02B-SIM-CAMPAIGN: test outcomes</title>
+<desc>Unit: cases. Source: S-02B-SIM-CAMPAIGN contract document (simulated). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z. Context: outcomes as recorded; failed and not measured cases are not reclassified</desc>
+<rect x="0" y="0" width="760" height="176" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02B-SIM-CAMPAIGN: test outcomes</text>
+<rect x="12" y="97" width="10" height="10" fill="#2f6f4f"/>
+<text x="26" y="106" fill="#616e7c" font-size="10">passed</text>
+<rect x="79.2" y="97" width="10" height="10" fill="#5b7fa3"/>
+<text x="93.2" y="106" fill="#616e7c" font-size="10">observed</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">passed</text>
+<rect x="230" y="48" width="440" height="18" fill="#2f6f4f"/>
+<text x="676" y="61" fill="#1f2933">3 cases</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">observed</text>
+<rect x="230" y="72" width="293.3" height="18" fill="#5b7fa3"/>
+<text x="529.3" y="85" fill="#1f2933">2 cases</text>
+<text x="12" y="156" fill="#616e7c" font-size="11">Unit: cases. Source: S-02B-SIM-CAMPAIGN contract document (simulated). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</text>
+<text x="12" y="170" fill="#616e7c" font-size="11">Context: outcomes as recorded; failed and not measured cases are not reclassified</text>
+</svg>
+</figure>
+<h2>7. Security findings</h2><table><thead><tr><th>kind</th><th>id or key</th><th>detail</th></tr></thead><tbody><tr><td>control</td><td>pg.cdc_role.variant_a.super</td><td>False [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_a.createrole</td><td>True [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_a.createdb</td><td>True [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_a.replication</td><td>True [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_a.bypassrls</td><td>False [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_a.forbidden_memberships</td><td>1 count [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_b.super</td><td>False [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_b.createrole</td><td>False [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_b.createdb</td><td>False [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_b.replication</td><td>True [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_b.bypassrls</td><td>False [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_b.forbidden_memberships</td><td>0 count [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_c.super</td><td>False [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_c.createrole</td><td>False [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_c.createdb</td><td>False [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_c.replication</td><td>True [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_c.bypassrls</td><td>False [simulated]</td></tr><tr><td>control</td><td>pg.cdc_role.variant_c.forbidden_memberships</td><td>0 count [simulated]</td></tr><tr><td>control</td><td>replication_slots.left</td><td>0 count [simulated]</td></tr><tr><td>control</td><td>audit.events</td><td>5 count [simulated]</td></tr><tr><td>control</td><td>audit.denied_or_failed_calls</td><td>0 count [simulated]</td></tr><tr><td>control</td><td>user_managed_keys</td><td>0 count [simulated]</td></tr><tr><td>finding</td><td>S02B-C03-A-1</td><td>unknown [simulated] CDC role, variant A forbidden attribute rolcreaterole</td></tr><tr><td>finding</td><td>S02B-C03-A-2</td><td>unknown [simulated] CDC role, variant A forbidden attribute rolcreatedb</td></tr><tr><td>finding</td><td>S02B-C03-A-3</td><td>unknown [simulated] CDC role, variant A forbidden membership cloudsqlsuperuser (direct)</td></tr><tr><td>finding</td><td>S02B-C03-A-4</td><td>unknown [simulated] CDC role, variant A operation allowed: create_role</td></tr></tbody></table>
+<h2>8. Failure and recovery</h2><table><thead><tr><th>id</th><th>description</th><th>status</th><th>recovery</th><th>recovery time</th></tr></thead><tbody><tr><td>S02B-SIMC-M06@013.5-1</td><td>simulated collection error in M06@013.5: timeout on sql:slots after 1 attempt(s)</td><td>simulated</td><td>recorded; collection continued; cleanup not affected</td><td>unavailable (not recorded)</td></tr><tr><td>S02B-SIMC-M09-1</td><td>simulated collection error in M09: authorization on monitoring.timeSeries.list after 1 attempt(s)</td><td>simulated</td><td>recorded; collection continued; cleanup not affected</td><td>unavailable (not recorded)</td></tr><tr><td>S02B-SIMC-M09-2</td><td>simulated collection error in M09: authorization on monitoring.timeSeries.list after 1 attempt(s)</td><td>simulated</td><td>recorded; collection continued; cleanup not affected</td><td>unavailable (not recorded)</td></tr><tr><td>S02B-SIMC-M09-3</td><td>simulated collection error in M09: authorization on monitoring.timeSeries.list after 1 attempt(s)</td><td>simulated</td><td>recorded; collection continued; cleanup not affected</td><td>unavailable (not recorded)</td></tr><tr><td>S02B-SIMC-M13-1</td><td>simulated collection error in M13: not_found on sqladmin.instances.list after 1 attempt(s)</td><td>simulated</td><td>recorded; collection continued; cleanup not affected</td><td>unavailable (not recorded)</td></tr></tbody></table>
+<h2>9. Cost analysis</h2><p>Reconciliation: pending.</p><table><thead><tr><th>kind</th><th>service</th><th>value</th><th>currency</th><th>period</th><th>exchange rate</th><th>source</th></tr></thead><tbody><tr><td>authorized_envelope</td><td></td><td>unavailable (pending; proposed USD 0.50 for S-02B; not authorized)</td><td>USD</td><td></td><td></td><td>doc 36 §7</td></tr><tr><td>estimate</td><td></td><td>0.12 USD [estimated]; gross list prices, doc 36 §7</td><td>USD</td><td></td><td></td><td>doc 36 §7</td></tr><tr><td>billed_gross</td><td></td><td>unavailable (pending; read by the owner after the billing delay; never zero)</td><td>USD</td><td></td><td></td><td>Cloud Billing Reports (owner)</td></tr><tr><td>credits</td><td></td><td>unavailable (pending; read by the owner after the billing delay; never zero)</td><td>USD</td><td></td><td></td><td>Cloud Billing Reports (owner)</td></tr><tr><td>discounts</td><td></td><td>unavailable (pending; read by the owner after the billing delay; never zero)</td><td>USD</td><td></td><td></td><td>Cloud Billing Reports (owner)</td></tr><tr><td>net</td><td></td><td>unavailable (pending; read by the owner after the billing delay; never zero)</td><td>USD</td><td></td><td></td><td>Cloud Billing Reports (owner)</td></tr></tbody></table><figure><svg xmlns="http://www.w3.org/2000/svg" width="760" height="286" viewBox="0 0 760 286" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02B-SIM-CAMPAIGN: cost evidence by kind</title>
+<desc>Unit: USD. Source: Cloud Billing Reports (owner); doc 36 §7. Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z. Context: envelope and estimates are not spending; definitive billed amounts are shown as pending until reconciled Limitation: amounts in other currencies than USD are shown unconverted</desc>
+<rect x="0" y="0" width="760" height="286" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02B-SIM-CAMPAIGN: cost evidence by kind</text>
+<rect x="12" y="193" width="10" height="10" fill="#b7791f"/>
+<text x="26" y="202" fill="#616e7c" font-size="10">estimated</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">authorized envelope</text>
+<rect x="230" y="48" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="61" fill="#616e7c" font-style="italic">pending</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">estimate</text>
+<rect x="230" y="72" width="440" height="18" fill="#b7791f"/>
+<text x="676" y="85" fill="#1f2933">0.12 USD</text>
+<text x="222" y="109" text-anchor="end" fill="#1f2933">billed gross</text>
+<rect x="230" y="96" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="109" fill="#616e7c" font-style="italic">pending</text>
+<text x="222" y="133" text-anchor="end" fill="#1f2933">credits</text>
+<rect x="230" y="120" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="133" fill="#616e7c" font-style="italic">pending</text>
+<text x="222" y="157" text-anchor="end" fill="#1f2933">discounts</text>
+<rect x="230" y="144" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="157" fill="#616e7c" font-style="italic">pending</text>
+<text x="222" y="181" text-anchor="end" fill="#1f2933">net</text>
+<rect x="230" y="168" width="110" height="18" fill="none" stroke="#616e7c" stroke-dasharray="4 3"/>
+<text x="236" y="181" fill="#616e7c" font-style="italic">pending</text>
+<text x="12" y="252" fill="#616e7c" font-size="11">Unit: USD. Source: Cloud Billing Reports (owner); doc 36 §7. Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</text>
+<text x="12" y="266" fill="#616e7c" font-size="11">Context: envelope and estimates are not spending; definitive billed amounts are shown as pending until reconciled</text>
+<text x="12" y="280" fill="#616e7c" font-size="11">Limitation: amounts in other currencies than USD are shown unconverted</text>
+</svg>
+</figure>
+<h2>10. Cleanup verification</h2><table><thead><tr><th>field</th><th>value</th></tr></thead><tbody><tr><td>status</td><td>simulated</td></tr><tr><td>verified by</td><td>M13 post-cleanup inventory (simulated): project DELETE_REQUESTED, billing disabled, no instance listed</td></tr><tr><td>started</td><td>2026-01-01T00:48:00Z</td></tr><tr><td>finished</td><td>2026-01-01T00:55:00Z</td></tr><tr><td>residual: instances_left</td><td>0 [simulated]</td></tr><tr><td>residual: service_accounts_left</td><td>0 [simulated]</td></tr><tr><td>residual: post_cleanup.billing</td><td>disabled [simulated]</td></tr><tr><td>residual: post_cleanup.instances</td><td>unavailable (not collected; post-cleanup read failed (not_found): not proof of deletion)</td></tr><tr><td>residual: post_cleanup.project</td><td>delete_requested [simulated]</td></tr><tr><td>residual: post_cleanup.service_accounts</td><td>none_listed [simulated]</td></tr></tbody></table>
+<h2>11. Limitations</h2><ul><li>simulated: offline rehearsal data, not a measurement; Cloud SQL behaviour is not shown by this document</li><li>every value is simulated: invented for the rehearsal and not a prediction of Cloud SQL behaviour</li><li>C03, C12 and C13 outcomes come from the A-17 synthetic decision code (tools/s02b/synthetic.py)</li><li>independent verification of actions: instance created confirmed, C12 connector role removed confirmed, instance deleted confirmed</li></ul>
+<h2>12. Evidence manifest</h2><p>Generator tools.s02b.evidence 0.2.0. Every file of this report, with its SHA-256, role and origin, is listed in MANIFEST.json next to it. A hash proves integrity, not that a measurement is true.</p><table><thead><tr><th>source</th><th>role</th><th>sha256</th></tr></thead><tbody><tr><td>tools/s02b/campaign_sim.py</td><td>original</td><td>0000000000000000000000000000000000000000000000000000000000000000</td></tr></tbody></table><p>Transformations:</p><ul><li>run record mapped to pdr.cec/1.0 with eef kit 1.0.0 (unchanged)</li><li>Cloud SQL, Monitoring, IAM and audit fragments through eef.providers.gcp.collectors</li><li>EEF-19 collector summaries (tools/s02b/collectors.py) when given: Google API and PostgreSQL sources kept apart</li><li>case outcomes copied; failed and not measured never upgraded</li></ul>
+</body></html>

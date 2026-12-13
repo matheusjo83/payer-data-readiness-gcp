@@ -1,0 +1,6 @@
+id,title,outcome,status,duration,finding
+C03,"least privilege of the CDC user (variants A Admin API, B SQL CREATE ROLE, C IAM database authentication)",passed,simulated,unavailable (not recorded),recommended variant B; A: failed; B: passed; C: passed
+C10b,retained WAL rate under upstream's own write workload (stalled slot),observed,simulated,unavailable (not recorded),"guard level stop_new_activity; guard mode observe/simulate, nothing executed"
+C13,replication slot removal verified before access is revoked,passed,simulated,unavailable (not recorded),passed: left []
+C12-sql,revocation of the REPLICATION attribute (new and existing sessions),passed,simulated,unavailable (not recorded),simulated: new session slot creation refused 42501; existing session refused at its next decoding call
+C12-connector,revocation of the connector role: time until new connections are refused,observed,simulated,unavailable (not recorded),results {'measured': 3}; denial after 65.0-80.0 s (median 70.0)

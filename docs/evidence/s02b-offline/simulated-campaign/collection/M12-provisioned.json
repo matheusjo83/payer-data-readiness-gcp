@@ -1,0 +1,24 @@
+{
+ "api_attempts": 2,
+ "data": {
+  "accounts": [
+   {
+    "account": "<service-account-1>",
+    "disabled": false,
+    "display": "S-02B evidence reader (keyless)",
+    "user_managed_keys": 0
+   }
+  ],
+  "complete": true,
+  "user_managed_keys_total": 0
+ },
+ "errors": [],
+ "id": "M12",
+ "limitations": [],
+ "methods": [
+  "iam.serviceAccounts.list",
+  "iam.serviceAccounts.keys.list"
+ ],
+ "source_kind": "gcp_api",
+ "status": "simulated"
+}

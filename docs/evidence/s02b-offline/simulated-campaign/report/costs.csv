@@ -1,0 +1,7 @@
+kind,service,value,currency,period,exchange rate,source
+authorized_envelope,,unavailable (pending; proposed USD 0.50 for S-02B; not authorized),USD,,,doc 36 §7
+estimate,,"0.12 USD [estimated]; gross list prices, doc 36 §7",USD,,,doc 36 §7
+billed_gross,,unavailable (pending; read by the owner after the billing delay; never zero),USD,,,Cloud Billing Reports (owner)
+credits,,unavailable (pending; read by the owner after the billing delay; never zero),USD,,,Cloud Billing Reports (owner)
+discounts,,unavailable (pending; read by the owner after the billing delay; never zero),USD,,,Cloud Billing Reports (owner)
+net,,unavailable (pending; read by the owner after the billing delay; never zero),USD,,,Cloud Billing Reports (owner)

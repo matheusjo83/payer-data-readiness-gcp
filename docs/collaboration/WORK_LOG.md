@@ -516,3 +516,40 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - No value was printed into the repository, commits or this log. No GCP, AWS or Azure call. No
   merge, tag or release; history not rewritten.
 - Next: owner review of the PR; then EEF-19 offline (own brief).
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-19.1: EEF-17 acceptance and PR #7 integration
+
+- Found PR #7 already squash-merged by the owner as `94ffa0b` (21:47:36Z); trees of `94ffa0b`
+  and `be50aa1` identical. Review run on the integrated tree (HANDOFF A-19.1).
+- check16 `--base d3b731b` with a scratch venv (DuckDB 1.5.6 from PyPI, outside the repository;
+  the AWS checkout was not used): automated items pass except item 6, one environmental error in
+  an S-01 credential-guard test, reproduced at `d3b731b` in a temporary worktree (removed).
+- Manual `images` run on `main` (workflow_dispatch) green; push ci green.
+- Local `main` synced (fast-forward); one worktree; no open PR; v0.4.0 Latest; no tag or release.
+- Documentation (approvals A-19.1, backlog EEF-17/19/20, status, docs 31 and 37, HANDOFF, this
+  log) committed locally on `docs/a19-1-close`, not pushed: another PR is not authorized.
+- No cloud call, billing query, or change to the AWS, Azure or upstream repositories.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-20: EEF-19, EEF-20, A-19.1 record (offline)
+
+- Preflight: `main` = `94ffa0b` = `origin/main`, clean, one worktree, no open PR, `protect-main`
+  active (four required checks, no bypass), v0.4.0 Latest, kit 1.0.0 `70718580…`, adapter 1.0.1.
+- Branch `eef19-20-offline`; `7e43caf` cherry-picked as `0e1150f`.
+- S-01: reproduced at `d3b731b` and `94ffa0b` with a scratch DuckDB 1.5.6 venv (no `pytz`): fails;
+  with `pytz`: passes. Root cause and fix in doc 38 §2 (`1552a55`). Scratch venvs live in the
+  session scratchpad, outside the repository; the AWS checkout and venv were not used.
+- New: `tools/s02b/{api,collectors,wal_metrics,identity,campaign_sim}.py`,
+  `tools/security/evidence_sanitizer.py`, tests `test_s02b_collectors.py` (35) and
+  `test_eef20_sanitizer.py` (20), doc 38, `docs/evidence/s02b-offline/simulated-campaign/`.
+- Changed: `tools/s02b/evidence.py` (optional collection summaries; generator 0.2.0),
+  `tools/s02b/estimate.py` (collector reads), `tools/s02b/collection_matrix.json`
+  (`implemented_by`), `tests/fixtures/s02b/cec-simulated.json` (regenerated), docs 04, 05, 36,
+  status, HANDOFF, this log.
+- Defects found while building and fixed before commit: an operation-id rule matching its own
+  placeholder; a billing placeholder accepted by the sanitizer but flagged by the verifiers (the
+  fail-safe refused to write; the rule now replaces every billing-id shape); evidence paths with
+  `@` read as e-mail addresses; planted literals in a test flagged by check_repo.
+- Checks: suite 737 OK (CI mode 5 skips, 1 expected failure; DuckDB venvs 0 skips); check_repo,
+  check_provenance, IAM, Terraform policy, workflows 0 findings; conformance K1–K9 on the retro and
+  simulated documents; dictionary and kit up to date; scan 0 findings; cost estimate unchanged.
+- No GCP, AWS or Azure call; no merge, tag or release; history not rewritten.

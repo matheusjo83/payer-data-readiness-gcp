@@ -223,7 +223,8 @@ The kit 1.0.0 core and the GCP adapters are used unchanged. The S-02B run record
 
 ## 6. Authenticated collection matrix
 
-The full matrix is in `tools/s02b/collection_matrix.json` (14 entries with every required column). Summary:
+The full matrix is in `tools/s02b/collection_matrix.json` (14 entries with every required column). Since A-20 every entry names
+its collector (`implemented_by`; offline, simulated transports; doc 38 §3). Summary:
 
 | Evidence | API | Permission | Identity | Level | Cost | Timing |
 |---|---|---|---|---|---|---|
@@ -295,7 +296,14 @@ No alternative envelope is needed. If the owner wants a smaller one, USD 0.30 st
 - an isolated gcloud configuration;
 - no credentials in the repository or chat;
 - the watcher ready;
-- the budget created before the instance (fail closed).
+- the budget created before the instance (fail closed);
+- (A-20) EEF-20 sanitization in place: every evidence file written through `EvidenceSanitizer.persist()` (doc 38 §4);
+- (A-20) the DuckDB 1.5.6 suite green in the campaign venv, `test_credential_guard` included (doc 38 §2);
+- (A-20) the evidence identity's permission names verified in a dry run (doc 38 §5).
+
+**Implemented components (A-20, offline):** collectors M01–M14 (`tools/s02b/collectors.py`), bounded API client
+(`tools/s02b/api.py`, live transport refused until G-14), guard inputs and time budget (`tools/s02b/wal_metrics.py`),
+evidence identity spec (`tools/s02b/identity.py`), simulated campaign (`tools/s02b/campaign_sim.py`). Doc 38.
 
 **Minimal resources:**
 - a temporary project, with no organization;
@@ -327,6 +335,10 @@ No alternative envelope is needed. If the owner wants a smaller one, USD 0.30 st
 - emergency end +150 min for cleanup only.
 
 **Financial limits:** envelope 0.50; budget alerts in the temporary project; cleanup never stops for a financial reason.
+
+**Stop the writer** (A-20 time budget, doc 38 §6) when the guard reaches `stop_new_activity`: at the planning rate the
+cleanup line alone leaves too little room before the disk is full, because cleanup does not stop WAL growth until the
+writer stops or the instance is deleted. Stale or missing disk metrics count as unknown capacity (stop new activity).
 
 **Interrupt and go to cleanup** on any of:
 - the guard reaching early cleanup;
@@ -364,7 +376,7 @@ No alternative envelope is needed. If the owner wants a smaller one, USD 0.30 st
 - C13 before C12, because slots must be dropped before access is revoked;
 - C12 last, because it removes access.
 
-**Controls kept:** isolation, sanitization of every output (fail-safe scan), no credential persistence, and journal redaction.
+**Controls kept:** isolation, sanitization of every output (fail-safe scan; EEF-20 before persistence since A-20), no credential persistence, journal redaction, and collection never blocking cleanup.
 
 ## 9. Sequencing proposal (no gate changed)
 

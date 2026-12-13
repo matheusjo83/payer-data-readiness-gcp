@@ -1,0 +1,25 @@
+{
+ "data": {
+  "memberships": [],
+  "roles": [
+   {
+    "rolbypassrls": false,
+    "rolcanlogin": true,
+    "rolcreatedb": false,
+    "rolcreaterole": false,
+    "rolname": "cdc_b",
+    "rolreplication": true,
+    "rolsuper": false
+   }
+  ]
+ },
+ "errors": [],
+ "id": "M05",
+ "limitations": [],
+ "methods": [
+  "sql:role_attributes",
+  "sql:memberships"
+ ],
+ "source_kind": "postgresql",
+ "status": "simulated"
+}

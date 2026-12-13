@@ -1,0 +1,15 @@
+{
+ "note": "counts per kind only; the pseudonym map is never written",
+ "sanitization": {
+  "policy": "eef-20/1.0",
+  "pseudonyms": {
+   "principal": 2,
+   "service-account": 1
+  },
+  "replacements": {
+   "e-mail": 10,
+   "secret field": 1,
+   "service account": 1
+  }
+ }
+}

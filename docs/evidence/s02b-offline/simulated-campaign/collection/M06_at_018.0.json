@@ -1,0 +1,37 @@
+{
+ "data": {
+  "database_bytes": 322122547,
+  "settings": [
+   [
+    "max_slot_wal_keep_size",
+    "-1",
+    "MB"
+   ],
+   [
+    "max_wal_size",
+    "1024",
+    "MB"
+   ]
+  ],
+  "slots": [
+   {
+    "active": false,
+    "lag_bytes": 751619276,
+    "retained_bytes": 751619276,
+    "slot_name": "lakehouse_cdc",
+    "wal_status": "reserved"
+   }
+  ],
+  "t": 1767226680.0
+ },
+ "errors": [],
+ "id": "M06",
+ "limitations": [],
+ "methods": [
+  "sql:slots",
+  "sql:database_sizes",
+  "sql:settings"
+ ],
+ "source_kind": "postgresql",
+ "status": "simulated"
+}

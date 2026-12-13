@@ -1,0 +1,69 @@
+{
+ "api_attempts": 1,
+ "data": {
+  "complete": true,
+  "duplicates_dropped": 1,
+  "events": [
+   {
+    "at": "2026-01-01T00:01:12Z",
+    "method": "cloudsql.instances.create",
+    "phase": "first",
+    "principal": "<principal-2>",
+    "resource": "projects/pdr-s02b-0f0f0f/instances/pdr-s02b-pg",
+    "resource_type": "cloudsql_database",
+    "service": "cloudsql.googleapis.com",
+    "status": 0
+   },
+   {
+    "at": "2026-01-01T00:08:51Z",
+    "method": "cloudsql.instances.create",
+    "phase": "last",
+    "principal": "<principal-2>",
+    "resource": "projects/pdr-s02b-0f0f0f/instances/pdr-s02b-pg",
+    "resource_type": "cloudsql_database",
+    "service": "cloudsql.googleapis.com",
+    "status": 0
+   },
+   {
+    "at": "2026-01-01T00:09:21Z",
+    "method": "cloudsql.users.create",
+    "phase": null,
+    "principal": "<principal-2>",
+    "resource": "projects/pdr-s02b-0f0f0f/instances/pdr-s02b-pg",
+    "resource_type": "cloudsql_database",
+    "service": "cloudsql.googleapis.com",
+    "status": 0
+   },
+   {
+    "at": "2026-01-01T00:45:00Z",
+    "method": "SetIamPolicy",
+    "phase": null,
+    "principal": "<principal-2>",
+    "resource": "projects/pdr-s02b-0f0f0f/instances/pdr-s02b-pg",
+    "resource_type": "cloudsql_database",
+    "service": "SetIamPolicy.googleapis.com",
+    "status": 0
+   },
+   {
+    "at": "2026-01-01T00:53:05Z",
+    "method": "cloudsql.instances.delete",
+    "phase": null,
+    "principal": "<principal-2>",
+    "resource": "projects/pdr-s02b-0f0f0f/instances/pdr-s02b-pg",
+    "resource_type": "cloudsql_database",
+    "service": "cloudsql.googleapis.com",
+    "status": 0
+   }
+  ],
+  "note": "Admin Activity only; Data Access logs are not enabled (M11). Entries can appear late: read before cleanup and after deletion",
+  "out_of_order": 1
+ },
+ "errors": [],
+ "id": "M10",
+ "limitations": [],
+ "methods": [
+  "logging.entries.list"
+ ],
+ "source_kind": "gcp_api",
+ "status": "simulated"
+}

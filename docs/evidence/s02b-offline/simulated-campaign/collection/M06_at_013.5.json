@@ -1,0 +1,37 @@
+{
+ "data": {
+  "database_bytes": 322122547,
+  "settings": [
+   [
+    "max_slot_wal_keep_size",
+    "-1",
+    "MB"
+   ],
+   [
+    "max_wal_size",
+    "1024",
+    "MB"
+   ]
+  ],
+  "slots": null,
+  "t": 1767226410.0
+ },
+ "errors": [
+  {
+   "attempts": 1,
+   "infrastructure": true,
+   "kind": "timeout",
+   "method": "sql:slots",
+   "status": null
+  }
+ ],
+ "id": "M06",
+ "limitations": [],
+ "methods": [
+  "sql:slots",
+  "sql:database_sizes",
+  "sql:settings"
+ ],
+ "source_kind": "postgresql",
+ "status": "partial"
+}

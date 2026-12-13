@@ -66,7 +66,10 @@ it needs the owner's choice (A or C) and its own authorization.
 | Unchanged | kit 1.0.0 (`eef/` shared parts and `dist/`; tar SHA-256 `70718580…`; K9 passes), Git history, tags `v0.3.0`/`v0.4.0` and their archives, release pages and assets |
 | Still open (EEF-17, optional) | a repository sanitizer rule for random resource ids (with a DuckLake allowlist) and caller IPs for future evidence; not part of A-19 |
 
-The values remain readable in history, tags, source archives, forks and caches (§2.2).
+The values remain readable in history, tags, source archives, forks and caches (§2.2), and in
+the diff of PR #7 (removed lines). PR #7 was squash-merged as `94ffa0b` and accepted in A-19.1.
+The rule for future evidence is now backlog item EEF-20, a mandatory entry requirement for S-02B,
+to be implemented in the next EEF-19 PR.
 
 ## 3. EEF-18: IPv6 false positive in kit 1.0.0
 
