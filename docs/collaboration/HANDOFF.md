@@ -51,7 +51,7 @@ authenticated, partial, hypotheses, blocked, costs.
 - Planned, none authorized: S-02B, PG-WAL-01, S-03, bootstrap, C1.
 - **Next priority: Experimental Evidence Framework, offline, under its own brief (not
   started).**
-- The deletion of the `pdr-s02-spike` budget is recorded only on the owner's confirmation.
+- The owner confirmed in the console that the `pdr-s02-spike` budget is gone (2026-12-13T00:29Z).
 
 A-12 (2026-12-13):
 

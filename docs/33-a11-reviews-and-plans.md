@@ -651,8 +651,9 @@ campaign; that decision belongs to the owner.
 - no instance; both service accounts deleted; budget deleted (rc 0); pgpass removed;
 - no local proxy, watcher or catalog container left.
 
-The budget can no longer be listed through the deleted project; the owner checks it in the
-console.
+The budget can no longer be listed through the deleted project. The owner checked the console
+(Billing > Budgets & alerts) and confirmed `pdr-s02-spike` is gone (2026-12-13T00:29Z, manual
+confirmation, A-13 §4).
 
 **Cost:**
 

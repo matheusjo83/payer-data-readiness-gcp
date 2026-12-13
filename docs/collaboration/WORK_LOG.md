@@ -370,4 +370,5 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   - main unchanged at 8f7a94e.
 - Release notes finalized (`docs/collaboration/release-v0.4.0.md`). EEF-00 marked as the next
   priority. This changes the PR head, so the acceptance checks are repeated before the merge.
-
+- 2026-12-13T00:29Z: the owner confirmed the `pdr-s02-spike` budget is gone (console). Recorded in doc 33 §8.7
+  and `docs/evidence/v0.4.0/s02/budget-confirmation.json`.

@@ -56,7 +56,8 @@ claims.
   - C11: stop/start adapter with post-condition.
 - **Cleanup verified [M]:**
   - project DELETE_REQUESTED, billing off;
-  - no instance; service accounts and budget deleted;
+  - no instance; service accounts deleted;
+  - budget deleted (cleanup rc 0; absence confirmed manually by the owner in the console);
   - no local residue.
 
 Earlier spikes (v0.3.0): G-08 lease spike, S-01 DuckDB/DuckLake on Cloud Storage.
