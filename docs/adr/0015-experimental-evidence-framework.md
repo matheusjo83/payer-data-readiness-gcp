@@ -1,10 +1,23 @@
 # ADR 0015: Experimental Evidence Framework (EEF) and the Common Evidence Contract
 
-Status: **proposed, A-15 review complete** (A-14 and A-15, 2026-12-13). The owner approved the
-A-14 result conceptually and conditioned final acceptance on the A-15 review (multicloud
-architecture, isolated kit run, shared versioning, security, cleanup protection, retrospectives,
-editorial, CI). The A-15 results are in decision 10; acceptance remains the owner's decision on
-the A-15 pull request. Offline only: no GCP, AWS or Azure call, API, resource or permission.
+Status: **Accepted** (A-16/A-16.1, 2026-12-13). The owner approved the architectural direction
+and the multicloud governance after the A-15 review (PR #4, squash `622cbbc`). Accepted are:
+
+- a provider-independent Common Evidence Contract (`pdr.cec/1.0`);
+- a versioned shared distribution: transfer kit `1.0.0`, published as its own release line
+  `eef-kit-v<version>`, separate from the application releases `v0.x`;
+- separation between the core (standard library only, never imports a provider) and the
+  provider adapters (`eef/providers/<cloud>`, `platform.<cloud>`);
+- version governance (`eef/GOVERNANCE.md`: contract, kit, adapter and application versions);
+- conformance tests K1–K9 that every adopter runs in CI;
+- the adopter's `eef.lock` (tar digest, manifest digest, source tag and commit, adapter);
+- no silent divergence: K9 fails on edited or added shared files, and fixes reach adopters only
+  through a new kit version;
+- GCP as the first reference implementation, not a universal architecture.
+
+History: proposed in A-14 (PR #3, `3db0f9a`); reviewed and stabilized in A-15 (PR #4,
+`622cbbc`). Acceptance followed the A-16.1 incident assessment (doc 31). Offline only: no GCP,
+AWS or Azure call, API, resource or permission.
 
 ## Context
 

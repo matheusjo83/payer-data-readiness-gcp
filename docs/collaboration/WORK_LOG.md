@@ -436,3 +436,30 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   conformance K1–K9, dictionary, kit, scan: 0 findings. Cost estimate unchanged.
 - No cloud call, resource, API, permission or cost; no merge, tag or release; other
   repositories untouched.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-16 / A-16.1: EEF acceptance and kit publication
+
+- A-16 preflight: PR #4 had already been squash-merged by the owner (`622cbbc`, 01:51:08Z). Its
+  tree is identical to the approved head `e4ca6b8` and it has one parent. `images` was not
+  required in `protect-main`, so A-16 stopped as instructed, with no change.
+- A-16.1 preflight: clean tree, `main` = `622cbbc`, no open PR. Ruleset active with no bypass;
+  required checks `python`, `terraform`, `checkov` and `images` (strict, GitHub Actions app);
+  0 approvals, threads resolved, deletion and non-fast-forward blocked.
+- Manual checklist items:
+  - Commits: merge commit `a344f7b` has parents `90ec6bc`/`3db0f9a` with identical trees, so it
+    introduced no change, and `main` has no merge commit in `3db0f9a..622cbbc`.
+  - PR #4 scope: `eef/`, `tests/test_eef_*`, `tools/eef`, `tools/workflows`, the images workflow,
+    `dist/eef`, `docs/evidence/eef/retro` (only) and docs.
+  - Regression: no change to HAPI/regression evidence, lifecycle, infra, runtime, `tools/images`,
+    `tools/security` or cost.
+  - Doc 33 is unchanged and its pending markers are kept.
+- Incidents (doc 31, A-16.1 assessment): a history-wide sweep found low-sensitivity metadata
+  only, with the IP as the owner's own connection data. Not blocking; EEF-17 is for the owner.
+  New false positive: the kit's IPv6 rule flags `[::2]` slices (EEF-18, a future 1.0.1).
+- Kit re-verified on `main`: `package.py --check` and tar SHA-256
+  `70718580dc69b2d28c3659f6094426a7eb27850d141d4e6fcf8534206805e7ad` (A-15 value).
+- Documentation PR `docs/eef-release-acceptance`: ADR 0015 Accepted, doc 35 (AWS/Azure handoff
+  with AWS reconciliation), backlog EEF-15..18, approvals, handoff, status, doc 31, doc 34. No
+  file in `eef/` and no functional component changed.
+- Five CI-mode skips: all need `PDR_S01_PYTHON` (DuckDB 1.5.6). They predate the EEF and pass
+  locally with the venv (check16 item 6).

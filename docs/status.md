@@ -1,5 +1,13 @@
 # Project status
 
+**Update 2026-12-13 (A-16.1).** PR #4 (A-15) integrated as `622cbbc` (squash, tree identical
+to the approved head). ADR 0015 **Accepted**. `protect-main` requires `python`, `terraform`,
+`checkov` and `images`. Kit 1.0.0 unchanged (`70718580dc69…`); its publication as `eef-kit-v1.0.0`
+follows this documentation change, with v0.4.0 kept as the application's Latest release.
+Multicloud adoption: AWS EEF in progress independently (reconciliation in doc 35 §7); Azure
+after GCP or AWS completes. Incidents INC-2026-12-13-01/-02 assessed as low sensitivity (doc 31).
+No cloud call, resource or cost.
+
 **Update 2026-12-13 (A-15).** PR #3 (EEF, A-14) squash-merged by the owner as `3db0f9a`. A-15
 review and stabilization delivered offline on `eef-offline` in one new PR (not merged):
 neutral shared parts, minimal AWS/Azure synthetic fixtures, shared version governance and
