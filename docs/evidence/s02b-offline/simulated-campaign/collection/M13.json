@@ -34,9 +34,34 @@
     "verdict": "stopped"
    }
   },
+  "cleanup_claim": "cleanup NOT fully verified: unknown items stay unknown",
+  "follow_up": [
+   {
+    "action": "repeat sqladmin.instances.list as the owner",
+    "check": "instances",
+    "when": "within the window, again 24 h later, and before the 30-day project purge"
+   },
+   {
+    "action": "repeat iam.serviceAccounts.list as the owner",
+    "check": "service_accounts",
+    "when": "within the window, again 24 h later, and before the 30-day project purge"
+   }
+  ],
+  "not_verified": [
+   "instances",
+   "service_accounts"
+  ],
   "open": [
    "instances",
    "service_accounts"
+  ],
+  "project_state": "DELETE_REQUESTED",
+  "verified": [
+   "billing",
+   "budgets",
+   "credentials",
+   "project",
+   "watcher"
   ]
  },
  "errors": [

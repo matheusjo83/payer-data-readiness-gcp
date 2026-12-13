@@ -352,7 +352,9 @@ def m13_post_cleanup(ctx: Ctx) -> dict:
     rec = PC.audit(ctx.audit_client or ctx.client, ctx.project, ctx.billing, independent=independent, local=ctx.local_audit())
     r["methods"], r["errors"], r["api_attempts"] = rec["methods"], rec["errors"], rec["api_attempts"]
     r["identity"] = rec["identity"]
-    r["data"] = {"checks": rec["checks"], "audit_status": rec["audit_status"], "open": rec["open"]}
+    r["data"] = {"checks": rec["checks"], "audit_status": rec["audit_status"], "open": rec["open"],
+                 "verified": rec["verified"], "not_verified": rec["not_verified"], "project_state": rec["project_state"],
+                 "cleanup_claim": rec["cleanup_claim"], "follow_up": rec["follow_up"]}
     if not independent:
         r["limitations"].append("post-cleanup audit ran without an independent audit identity: it cannot be audit-complete")
     weak = [k for k, v in rec["checks"].items() if v["verdict"] in PC.NOT_POSITIVE]
