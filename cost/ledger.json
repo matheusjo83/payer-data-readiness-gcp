@@ -213,5 +213,73 @@
       "note": "authorized exposure, not spent; pending costs are not counted as zero; envelopes are not GCP-enforced limits; reserve not authorized",
       "A-11 S-02 authenticated": 0.5
     }
+  },
+  "manual_observations": [
+    {
+      "id": "OBS-2026-12-12-console",
+      "label": "manual preliminary observation (not measured, not reconciled)",
+      "observed_at": "2026-12-13",
+      "usage_date": "2026-12-12",
+      "source": "Google Cloud Billing console capture supplied by the owner, grouped by service, current-month billing period",
+      "evidence_file": null,
+      "evidence_note": "no file, hash or path of the capture exists in this environment; none is invented",
+      "original_currency": "BRL",
+      "amounts_as_displayed": {
+        "Cloud Storage": 0.001562,
+        "Cloud SQL": 3e-05
+      },
+      "total_as_displayed": 0.001592,
+      "basis": "the capture does not state gross, credits or net separately: recorded as displayed [P]",
+      "attribution": "not attributed to G-08, S-01 or S-02: no per-project evidence in the capture; the account also holds other projects",
+      "rounding": "console display rounding: smaller amounts may be hidden; nothing is inferred as zero",
+      "conversion": "none (no rate, source and date recorded)",
+      "counts_toward_spent": false
+    }
+  ],
+  "methodology": {
+    "schema": "pdr.finops.ledger/1.0 (common AWS/GCP vocabulary, A-21 section 9)",
+    "fields": {
+      "global_budget": "cumulative cap for the whole GCP experiment: USD 50 (cumulative_limit_usd)",
+      "authorized_envelope": "amount the owner approved for one campaign (authorized_envelopes); exposure, not spending",
+      "proposed_envelope": "amount requested, not yet approved",
+      "estimate": "gross list-price estimate [E], no free tier, credits or discounts assumed",
+      "maximum_exposure": "sum of authorized envelopes plus proposed ones if approved",
+      "observed_gross": "gross cost read from billing (measured only when read from a billing export or report per project)",
+      "credits_and_discounts": "credits and discounts read from billing, separately",
+      "observed_net": "observed_gross minus credits and discounts",
+      "reconciled": "a figure accepted after the billing period closes and per-project attribution is possible",
+      "pending": "not yet readable or not attributable; never zero",
+      "original_currency": "currency as billed (BRL on this account); USD figures only with rate, source and date",
+      "source_and_timestamp": "how and when each figure was read",
+      "scope": "project, campaign and service when identifiable; otherwise 'unattributed'"
+    },
+    "current": {
+      "global_budget_usd": 50.0,
+      "authorized_envelopes_usd": 2.67,
+      "s02b_proposed_envelope_usd": 0.5,
+      "exposure_if_s02b_authorized_usd": 3.17,
+      "reserve_usd": {
+        "value": 10.0,
+        "authorized": false
+      },
+      "s02b_worst_case_usd": {
+        "value": 0.245,
+        "label": "estimate, subject to review (tools/s02b/estimate.py)"
+      },
+      "observed_gross_usd": null,
+      "observed_net_usd": null,
+      "reconciled_usd": null,
+      "pending": [
+        "G-08, S-01 and S-02 definitive costs: next reading not before 2026-12-15T23:13Z, before any G-14 authorization",
+        "OBS-2026-12-12-console: preliminary, unattributed, BRL, not converted"
+      ]
+    },
+    "rules": [
+      "missing data is pending, never zero",
+      "no currency conversion without rate, source and date",
+      "list-price gaps are pending, never free",
+      "cleanup is never stopped by a financial limit",
+      "an observation becomes a cost only after per-project attribution and reconciliation"
+    ]
   }
 }

@@ -547,5 +547,36 @@ class SimulatedCampaignA21(unittest.TestCase):
         self.assertEqual(ext["stop_confirmation"]["status"], "confirmed")
 
 
+class FinOpsLedger(unittest.TestCase):
+    def setUp(self):
+        self.led = json.loads((ROOT / "cost/ledger.json").read_text())
+
+    def test_manual_observation_is_preliminary_unattributed_and_not_spent(self):
+        o = self.led["manual_observations"][0]
+        self.assertEqual((o["original_currency"], o["total_as_displayed"]), ("BRL", 0.001592))
+        self.assertAlmostEqual(sum(o["amounts_as_displayed"].values()), o["total_as_displayed"], places=6)
+        self.assertIsNone(o["evidence_file"])
+        self.assertFalse(o["counts_toward_spent"])
+        self.assertIn("not attributed", o["attribution"])
+        self.assertEqual(sum(self.led["spent_by_line"].values()), 0.0)
+
+    def test_methodology_preserves_the_owner_figures(self):
+        cur = self.led["methodology"]["current"]
+        self.assertEqual((cur["global_budget_usd"], cur["authorized_envelopes_usd"], cur["s02b_proposed_envelope_usd"],
+                          cur["exposure_if_s02b_authorized_usd"]), (50.0, 2.67, 0.50, 3.17))
+        self.assertEqual(cur["reserve_usd"], {"value": 10.0, "authorized": False})
+        self.assertEqual(cur["s02b_worst_case_usd"]["value"], 0.245)
+        self.assertIsNone(cur["reconciled_usd"])
+        self.assertEqual(round(self.led["authorized_envelopes"]["spikes_equivalence"]["authorized_exposure_total"] + 0.50, 2), 3.17)
+
+    def test_s02b_estimate_unchanged_and_never_free(self):
+        from tools.s02b import estimate
+        e = estimate.estimate()
+        self.assertEqual(e["worst_case_usd"], 0.245)
+        self.assertTrue(e["envelope_sufficient"])
+        self.assertIn("[P]", e["evidence_collection"]["collector_calls"]["other_api_calls_note"])
+        self.assertAlmostEqual(e["evidence_collection"]["optional_monitoring_read_usd"], 0.000225)
+
+
 if __name__ == "__main__":
     unittest.main()
