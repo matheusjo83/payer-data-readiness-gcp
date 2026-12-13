@@ -1,5 +1,62 @@
 # Handoff
 
+## A-18 (2026-12-13): PR #6 merge and session close
+
+- PR #6 (A-17) squash-merged into `main` under A-18 (the squash commit is the first `main`
+  commit after `b232b6d`). Before merge: required checks green, check16 with no failure, no
+  open review thread, `eef/` and `dist/` unchanged. After merge: CI and a manual `images` run on
+  `main`.
+- Tests at merge: 671 (617 baseline + 54 A-17), 1 expected failure (EEF-18 by design), 0
+  failures; 5 skips in CI mode only (need `PDR_S01_PYTHON`, DuckDB 1.5.6).
+- Case state (S-02, unchanged): C03 failed, C12 revocation time not measured, C13 not verified.
+  S-02B design ready (doc 36); Cloud SQL behaviour of variants B/C and connector propagation
+  remain hypotheses.
+- PG-WAL-01: guard in observe/simulate only; thresholds 50/65/80% disk, 1/2 GiB inactive slot,
+  90/45/20 min measured time to the 80% line; limits: the 4.05 GiB/h rate is one loop only,
+  extrapolation is hypothesis, disk-full behaviour unknown, real disk usage needs Monitoring.
+- Kit `eef-kit-v1.0.0` unchanged: tar SHA-256 `70718580dc69b2d28c3659f6094426a7eb27850d141d4e6fcf8534206805e7ad`.
+- Decisions: EEF-17 **option A** (sanitize current tree, provenance record, no history rewrite);
+  EEF-18 fix only in a future kit 1.0.1; EEF-19 collectors to implement offline.
+- Pending: G-14 (authenticated S-02B); USD 0.50 S-02B envelope (proposal, not authorized);
+  costs of G-08, S-01 and S-02 (reading not before 2026-12-15T23:13Z and after the December
+  close; never zero).
+- Blocked as before: S-03, HAPI deployment (rc2 Criticals), generator, bootstrap, WIF, C1,
+  v0.5.0, kit 1.0.1; no IAM Deny/org policy (no organization); no SA or HMAC keys.
+- Multicloud: AWS EEF in progress independently; Azure waits for GCP or AWS completion.
+- One session per repository; sequential PRs.
+
+**Resumption sequence (next session):**
+1. EEF-17 remediation (option A, doc 37 §2).
+2. EEF-19 collectors, offline.
+3. Final review of the S-02B runbook (doc 36 §8).
+4. Request G-14.
+5. Authenticated S-02B, only after authorization.
+6. Evidence consolidation and backlog resumption.
+
+## A-17 (2026-12-13): S-02B, PG-WAL-01 and EEF integration, offline preparation
+
+State: branch `s02b-wal-offline` from `main` `b232b6d`; **one PR to `main`, not merged**. No
+cloud call, resource, API, permission, budget or cost. Kit 1.0.0 unchanged (`eef/` diff empty;
+tar SHA-256 `70718580dc69…` re-verified; K9 passes).
+
+- `tools/s02b/`: error classifier (infrastructure vs authentication vs authorization vs object
+  errors), C03 privilege evaluation (variants A/B/C, recursive memberships), C12 revocation
+  driver and evaluator (health gate, control proxy, confirmed denials), C13 slot removal (fixed
+  order, no forcing), PG-WAL-01 guard (observe/simulate only), `pdr.cec/1.0` builder, synthetic
+  run, estimate, collection matrix (proposal), local drill.
+- Local drill [L] on the pinned postgres:16 image (container removed): variant B passes, the
+  Admin-API imitation fails; slot errors 42704/42501/55006 classified; NOREPLICATION refuses the
+  existing session's next decoding call. Found and fixed: libpq authentication errors without
+  SQLSTATE. Cloud SQL behaviour remains hypothesis.
+- Docs: 36 (reconciliation, design, thresholds, EEF mapping, matrix, finance, runbook,
+  sequencing), 37 (EEF-17 options, EEF-18 regression case). Backlog: S-02B/PG-WAL-01/EEF-13
+  prepared, EEF-17/18 updated, EEF-19 (authenticated collectors) proposed.
+- Tests: 671 (617 + 54 new); one expected failure (EEF-18, by design); 5 CI-mode skips as before.
+- Owner decisions pending: G-14 for S-02B (envelope USD 0.50 [proposal], new APIs monitoring and
+  logging, new evidence SA and viewer roles); EEF-17 option A or C; EEF-19.
+- Costs of G-08, S-01 and S-02 stay pending; next reading not before 2026-12-15T23:13Z.
+- Nothing else authorized: authenticated S-02B, S-03, bootstrap, WIF, C1, v0.5.0, kit 1.0.1.
+
 ## A-16 / A-16.1 (2026-12-13): EEF accepted; kit 1.0.0 publication
 
 State:

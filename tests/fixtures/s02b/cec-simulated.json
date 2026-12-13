@@ -1,0 +1,1024 @@
+{
+ "application": {
+  "commit": "b232b6d",
+  "repository": "matheusjo83/payer-data-readiness-gcp",
+  "upstream": {
+   "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+   "tag": "v3.10.0"
+  },
+  "version": "v0.4.0"
+ },
+ "cleanup": {
+  "finished_at": "2026-01-01T00:56:00Z",
+  "residuals": [
+   {
+    "key": "instances_left",
+    "value": {
+     "status": "simulated",
+     "value": 0
+    }
+   },
+   {
+    "key": "service_accounts_left",
+    "value": {
+     "status": "simulated",
+     "value": 0
+    }
+   }
+  ],
+  "started_at": "2026-01-01T00:53:00Z",
+  "status": "simulated",
+  "verified_by": "simulated inventory after cleanup"
+ },
+ "configuration": [],
+ "costs": {
+  "entries": [
+   {
+    "currency": "USD",
+    "kind": "authorized_envelope",
+    "source": "doc 36 §7",
+    "value": {
+     "note": "proposed USD 0.50 for S-02B; not authorized",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "estimate",
+    "source": "doc 36 §7",
+    "value": {
+     "note": "gross list prices, doc 36 §7",
+     "status": "estimated",
+     "unit": "USD",
+     "value": 0.12
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "billed_gross",
+    "source": "Cloud Billing Reports (owner)",
+    "value": {
+     "note": "read by the owner after the billing delay; never zero",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "credits",
+    "source": "Cloud Billing Reports (owner)",
+    "value": {
+     "note": "read by the owner after the billing delay; never zero",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "discounts",
+    "source": "Cloud Billing Reports (owner)",
+    "value": {
+     "note": "read by the owner after the billing delay; never zero",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   },
+   {
+    "currency": "USD",
+    "kind": "net",
+    "source": "Cloud Billing Reports (owner)",
+    "value": {
+     "note": "read by the owner after the billing delay; never zero",
+     "status": "pending",
+     "unit": "USD",
+     "value": null
+    }
+   }
+  ],
+  "original_currency": "USD",
+  "reconciliation": {
+   "status": "pending"
+  }
+ },
+ "experiment": {
+  "authorization": "not authorized (A-17 preparation)",
+  "classification": {
+   "status": "simulated",
+   "summary": "offline rehearsal of the S-02B battery with fake probes (simulated)"
+  },
+  "collection_mode": "simulated",
+  "id": "S-02B-SIM",
+  "kind": "campaign",
+  "title": "S-02B Cloud SQL least privilege, revocation, slot removal and WAL guard",
+  "window": {
+   "end": "2026-01-01T00:58:00Z",
+   "start": "2026-01-01T00:00:00Z"
+  }
+ },
+ "extensions": {},
+ "failures": [
+  {
+   "description": "simulated: the health gate failed once (proxy not listening) and was retried",
+   "evidence": "simulated",
+   "id": "S02B-SIM-F1",
+   "recovery": "gate passed on retry; revocation started only after it",
+   "status": "simulated"
+  }
+ ],
+ "lifecycle": {
+  "checkpoints": [
+   {
+    "duration": {
+     "status": "simulated",
+     "unit": "s",
+     "value": 60
+    },
+    "ended_at": "2026-01-01T00:01:00Z",
+    "errors": [],
+    "limitations": [],
+    "name": "preflight",
+    "source": "S-02B run record",
+    "started_at": "2026-01-01T00:00:00Z",
+    "status": "simulated"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "no lease in a temporary spike project"
+    ],
+    "name": "lease_acquisition",
+    "source": "S-02B run record",
+    "status": "not_applicable"
+   },
+   {
+    "duration": {
+     "status": "simulated",
+     "unit": "s",
+     "value": 480
+    },
+    "ended_at": "2026-01-01T00:09:00Z",
+    "errors": [],
+    "limitations": [],
+    "name": "provisioning",
+    "source": "S-02B run record",
+    "started_at": "2026-01-01T00:01:00Z",
+    "status": "simulated"
+   },
+   {
+    "duration": {
+     "status": "simulated",
+     "unit": "s",
+     "value": 30
+    },
+    "ended_at": "2026-01-01T00:09:30Z",
+    "errors": [],
+    "limitations": [],
+    "name": "post_provision_inventory",
+    "source": "S-02B run record",
+    "started_at": "2026-01-01T00:09:00Z",
+    "status": "simulated"
+   },
+   {
+    "duration": {
+     "status": "simulated",
+     "unit": "s",
+     "value": 30
+    },
+    "ended_at": "2026-01-01T00:10:00Z",
+    "errors": [],
+    "limitations": [],
+    "name": "effective_configuration",
+    "source": "S-02B run record",
+    "started_at": "2026-01-01T00:09:30Z",
+    "status": "simulated"
+   },
+   {
+    "duration": {
+     "status": "simulated",
+     "unit": "s",
+     "value": 0
+    },
+    "ended_at": "2026-01-01T00:10:00Z",
+    "errors": [],
+    "limitations": [],
+    "name": "execution_start",
+    "source": "S-02B run record",
+    "started_at": "2026-01-01T00:10:00Z",
+    "status": "simulated"
+   },
+   {
+    "duration": {
+     "status": "simulated",
+     "unit": "s",
+     "value": 600
+    },
+    "ended_at": "2026-01-01T00:22:00Z",
+    "errors": [],
+    "limitations": [],
+    "name": "execution_sampling",
+    "source": "S-02B run record",
+    "started_at": "2026-01-01T00:12:00Z",
+    "status": "simulated"
+   },
+   {
+    "duration": {
+     "status": "simulated",
+     "unit": "s",
+     "value": 2280
+    },
+    "ended_at": "2026-01-01T00:48:00Z",
+    "errors": [],
+    "limitations": [],
+    "name": "functional_tests",
+    "source": "S-02B run record",
+    "started_at": "2026-01-01T00:10:00Z",
+    "status": "simulated"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "restart cases are not in S-02B scope (measured in S-02)"
+    ],
+    "name": "failure_recovery_tests",
+    "source": "S-02B run record",
+    "status": "not_applicable"
+   },
+   {
+    "duration": {
+     "status": "simulated",
+     "unit": "s",
+     "value": 300
+    },
+    "ended_at": "2026-01-01T00:53:00Z",
+    "errors": [],
+    "limitations": [],
+    "name": "evidence_export_before_cleanup",
+    "source": "S-02B run record",
+    "started_at": "2026-01-01T00:48:00Z",
+    "status": "simulated"
+   },
+   {
+    "duration": {
+     "status": "simulated",
+     "unit": "s",
+     "value": 180
+    },
+    "ended_at": "2026-01-01T00:56:00Z",
+    "errors": [],
+    "limitations": [],
+    "name": "cleanup",
+    "source": "S-02B run record",
+    "started_at": "2026-01-01T00:53:00Z",
+    "status": "simulated"
+   },
+   {
+    "duration": {
+     "status": "simulated",
+     "unit": "s",
+     "value": 120
+    },
+    "ended_at": "2026-01-01T00:58:00Z",
+    "errors": [],
+    "limitations": [],
+    "name": "post_cleanup_audit",
+    "source": "S-02B run record",
+    "started_at": "2026-01-01T00:56:00Z",
+    "status": "simulated"
+   },
+   {
+    "errors": [],
+    "limitations": [
+     "definitive cost read by the owner after the billing delay"
+    ],
+    "name": "financial_reconciliation",
+    "source": "S-02B run record",
+    "status": "pending"
+   }
+  ],
+  "events": [
+   {
+    "at": "2026-01-01T00:00:00Z",
+    "name": "watcher started (T0)",
+    "source": "S-02B journal",
+    "status": "simulated"
+   },
+   {
+    "at": "2026-01-01T00:02:00Z",
+    "name": "budget created before the instance",
+    "source": "S-02B journal",
+    "status": "simulated"
+   },
+   {
+    "at": "2026-01-01T00:09:00Z",
+    "name": "instance RUNNABLE",
+    "source": "S-02B journal",
+    "status": "simulated"
+   },
+   {
+    "at": "2026-01-01T00:48:00Z",
+    "name": "no new case after this point",
+    "source": "S-02B journal",
+    "status": "simulated"
+   },
+   {
+    "at": "2026-01-01T00:53:00Z",
+    "name": "cleanup started",
+    "source": "S-02B journal",
+    "status": "simulated"
+   },
+   {
+    "at": "2026-01-01T00:56:00Z",
+    "name": "cleanup finished",
+    "source": "S-02B journal",
+    "status": "simulated"
+   }
+  ]
+ },
+ "limitations": [
+  "simulated: offline rehearsal data, not a measurement; Cloud SQL behaviour is not shown by this document",
+  "Monitoring and audit fragments come from the synthetic GCP fixtures of eef/fixtures/gcp"
+ ],
+ "metrics": [
+  {
+   "aggregation": "sample",
+   "context": "retained WAL of one logical slot; specific to the workload and instance that produced it",
+   "interval_s": 30,
+   "name": "wal.retained",
+   "samples": [
+    {
+     "t": 0,
+     "value": 1000000
+    },
+    {
+     "t": 30,
+     "value": 2000000
+    },
+    {
+     "t": 60,
+     "value": 3000000
+    }
+   ],
+   "source": "pg_replication_slots via the connector",
+   "status": "simulated",
+   "unit": "bytes"
+  },
+  {
+   "aggregation": "sample",
+   "context": "Monitoring samples are aligned and delayed by the service",
+   "interval_s": 60.0,
+   "name": "db.cpu.utilization",
+   "samples": [
+    {
+     "t": 0.0,
+     "value": 12.0
+    },
+    {
+     "t": 60.0,
+     "value": 31.0
+    },
+    {
+     "t": 120.0,
+     "value": 42.0
+    }
+   ],
+   "source": "Cloud Monitoring cloudsql.googleapis.com/database/cpu/utilization",
+   "status": "simulated",
+   "unit": "percent"
+  },
+  {
+   "aggregation": "sample",
+   "context": "Monitoring samples are aligned and delayed by the service",
+   "interval_s": 60.0,
+   "name": "db.memory.utilization",
+   "samples": [
+    {
+     "t": 0.0,
+     "value": 50.0
+    },
+    {
+     "t": 60.0,
+     "value": 55.00000000000001
+    }
+   ],
+   "source": "Cloud Monitoring cloudsql.googleapis.com/database/memory/utilization",
+   "status": "simulated",
+   "unit": "percent"
+  },
+  {
+   "aggregation": "sample",
+   "context": "simulated: invented rate for the rehearsal; not a prediction",
+   "interval_s": 30,
+   "name": "wal.retained",
+   "samples": [
+    {
+     "t": 0,
+     "value": 0
+    },
+    {
+     "t": 30,
+     "value": 26843545
+    },
+    {
+     "t": 60,
+     "value": 53687091
+    },
+    {
+     "t": 90,
+     "value": 80530636
+    },
+    {
+     "t": 120,
+     "value": 107374182
+    },
+    {
+     "t": 150,
+     "value": 134217728
+    },
+    {
+     "t": 180,
+     "value": 161061273
+    },
+    {
+     "t": 210,
+     "value": 187904819
+    },
+    {
+     "t": 240,
+     "value": 214748364
+    },
+    {
+     "t": 270,
+     "value": 241591910
+    },
+    {
+     "t": 300,
+     "value": 268435456
+    },
+    {
+     "t": 330,
+     "value": 295279001
+    },
+    {
+     "t": 360,
+     "value": 322122547
+    },
+    {
+     "t": 390,
+     "value": 348966092
+    },
+    {
+     "t": 420,
+     "value": 375809638
+    },
+    {
+     "t": 450,
+     "value": 402653184
+    },
+    {
+     "t": 480,
+     "value": 429496729
+    },
+    {
+     "t": 510,
+     "value": 456340275
+    },
+    {
+     "t": 540,
+     "value": 483183820
+    },
+    {
+     "t": 570,
+     "value": 510027366
+    },
+    {
+     "t": 600,
+     "value": 536870912
+    }
+   ],
+   "source": "pg_replication_slots (read-only query)",
+   "status": "simulated",
+   "unit": "bytes"
+  },
+  {
+   "aggregation": "rate",
+   "context": "window [0, 600] s, this workload only",
+   "name": "wal.retained_growth",
+   "source": "least-squares slope over the samples",
+   "status": "simulated",
+   "summary": {
+    "status": "simulated",
+    "unit": "GiB/h",
+    "value": 3.0
+   },
+   "unit": "GiB/h"
+  },
+  {
+   "aggregation": "last",
+   "extrapolation": true,
+   "name": "wal.minutes_to_cleanup_line",
+   "source": "tools/s02b/wal_guard.py estimate",
+   "status": "hypothesis",
+   "summary": {
+    "note": "constant-rate extrapolation; not a measurement",
+    "status": "hypothesis",
+    "unit": "min",
+    "value": 106.0
+   },
+   "unit": "min"
+  },
+  {
+   "aggregation": "sample",
+   "context": "t is the repetition index; values are seconds from the role removal to a confirmed refusal",
+   "interval_s": 5.0,
+   "name": "revocation.connector_denial",
+   "samples": [
+    {
+     "t": 0,
+     "value": 65.0
+    },
+    {
+     "t": 1,
+     "value": 80.0
+    },
+    {
+     "t": 2,
+     "value": 70.0
+    }
+   ],
+   "source": "fresh-proxy probes, confirmed denials",
+   "status": "simulated",
+   "unit": "s"
+  }
+ ],
+ "platform": {
+  "gcp": {
+   "audit_log_methods": [
+    {
+     "count": 1,
+     "method": "SetIamPolicy",
+     "status": "code 7"
+    },
+    {
+     "count": 1,
+     "method": "cloudsql.instances.create",
+     "status": "OK"
+    },
+    {
+     "count": 1,
+     "method": "cloudsql.instances.delete",
+     "status": "OK"
+    }
+   ],
+   "cloud_sql": {
+    "edition": null,
+    "zone": "us-central1-a"
+   },
+   "organization": "none",
+   "project_ref": "<s02b-project>",
+   "schema": "pdr.cec.platform.gcp/1.0"
+  }
+ },
+ "provenance": {
+  "generator": {
+   "name": "tools.s02b.evidence",
+   "version": "0.1.0"
+  },
+  "sources": [
+   {
+    "note": "synthetic generator; digest not meaningful",
+    "path": "tools/s02b/synthetic.py",
+    "role": "original",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+   }
+  ],
+  "transformations": [
+   "run record mapped to pdr.cec/1.0 with eef kit 1.0.0 (unchanged)",
+   "Cloud SQL, Monitoring, IAM and audit fragments through eef.providers.gcp.collectors",
+   "case outcomes copied; failed and not measured never upgraded"
+  ]
+ },
+ "provider": {
+  "name": "gcp",
+  "region": {
+   "source": "campaign plan",
+   "status": "simulated",
+   "value": "us-central1"
+  }
+ },
+ "relations": [],
+ "resources": [
+  {
+   "category": "database",
+   "effective_config": [
+    {
+     "key": "engine.version",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "value": "POSTGRES_16"
+     }
+    },
+    {
+     "key": "tier",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "value": "db-custom-1-3840"
+     }
+    },
+    {
+     "key": "storage.size",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "unit": "GiB",
+      "value": 10.0
+     }
+    },
+    {
+     "key": "storage.type",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "value": "PD_SSD"
+     }
+    },
+    {
+     "key": "storage.auto_resize",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "value": false
+     }
+    },
+    {
+     "key": "availability",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "value": "ZONAL"
+     }
+    },
+    {
+     "key": "backups.enabled",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "value": false
+     }
+    },
+    {
+     "key": "network.public_ip",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "value": true
+     }
+    },
+    {
+     "key": "network.tls_mode",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "value": "ENCRYPTED_ONLY"
+     }
+    },
+    {
+     "key": "network.authorized_networks",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "unit": "count",
+      "value": 0
+     }
+    },
+    {
+     "key": "connector_enforcement",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "value": "REQUIRED"
+     }
+    },
+    {
+     "key": "flag.cloudsql.logical_decoding",
+     "value": {
+      "source": "sqladmin instances.get",
+      "status": "simulated",
+      "value": "on"
+     }
+    }
+   ],
+   "id": "pdr-syn-pg",
+   "layer": "persistence",
+   "native_type": "sqladmin.Instance",
+   "phases": {
+    "provisioned": {
+     "note": "state RUNNABLE",
+     "source": "sqladmin instances.get",
+     "status": "simulated",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "identity",
+   "id": "service-account-1",
+   "layer": "identity_security",
+   "native_type": "iam.ServiceAccount",
+   "phases": {
+    "provisioned": {
+     "source": "serviceAccounts.list",
+     "status": "simulated",
+     "value": true
+    }
+   }
+  },
+  {
+   "category": "identity",
+   "id": "service-account-2",
+   "layer": "identity_security",
+   "native_type": "iam.ServiceAccount",
+   "phases": {
+    "provisioned": {
+     "source": "serviceAccounts.list",
+     "status": "simulated",
+     "value": true
+    }
+   }
+  }
+ ],
+ "schema": "pdr.cec/1.0",
+ "security": {
+  "controls": [
+   {
+    "key": "user_managed_keys",
+    "value": {
+     "evidence": "key listing",
+     "source": "serviceAccounts.keys.list USER_MANAGED",
+     "status": "simulated",
+     "unit": "count",
+     "value": 0
+    }
+   },
+   {
+    "key": "audit.denied_or_failed_calls",
+    "value": {
+     "source": "Admin Activity audit log",
+     "status": "simulated",
+     "unit": "count",
+     "value": 1
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_a.super",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": false
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_a.createrole",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": true
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_a.createdb",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": true
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_a.replication",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": true
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_a.bypassrls",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": false
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_a.forbidden_memberships",
+    "value": {
+     "source": "pg_auth_members (recursive)",
+     "status": "simulated",
+     "unit": "count",
+     "value": 1
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_b.super",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": false
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_b.createrole",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": false
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_b.createdb",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": false
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_b.replication",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": true
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_b.bypassrls",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": false
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_b.forbidden_memberships",
+    "value": {
+     "source": "pg_auth_members (recursive)",
+     "status": "simulated",
+     "unit": "count",
+     "value": 0
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_c.super",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": false
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_c.createrole",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": false
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_c.createdb",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": false
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_c.replication",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": true
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_c.bypassrls",
+    "value": {
+     "source": "pg_roles",
+     "status": "simulated",
+     "value": false
+    }
+   },
+   {
+    "key": "pg.cdc_role.variant_c.forbidden_memberships",
+    "value": {
+     "source": "pg_auth_members (recursive)",
+     "status": "simulated",
+     "unit": "count",
+     "value": 0
+    }
+   },
+   {
+    "key": "replication_slots.left",
+    "value": {
+     "source": "pg_replication_slots after removal",
+     "status": "simulated",
+     "unit": "count",
+     "value": 0
+    }
+   }
+  ],
+  "findings": [
+   {
+    "component": "CDC role, variant A",
+    "id": "S02B-C03-A-1",
+    "note": "forbidden attribute rolcreaterole",
+    "severity": "unknown",
+    "status": "simulated"
+   },
+   {
+    "component": "CDC role, variant A",
+    "id": "S02B-C03-A-2",
+    "note": "forbidden attribute rolcreatedb",
+    "severity": "unknown",
+    "status": "simulated"
+   },
+   {
+    "component": "CDC role, variant A",
+    "id": "S02B-C03-A-3",
+    "note": "forbidden membership cloudsqlsuperuser (direct)",
+    "severity": "unknown",
+    "status": "simulated"
+   },
+   {
+    "component": "CDC role, variant A",
+    "id": "S02B-C03-A-4",
+    "note": "operation allowed: create_role",
+    "severity": "unknown",
+    "status": "simulated"
+   }
+  ],
+  "identities": [
+   {
+    "key": "service_account.1",
+    "value": {
+     "status": "simulated",
+     "value": "pdr syn admin"
+    }
+   },
+   {
+    "key": "service_account.2",
+    "value": {
+     "status": "simulated",
+     "value": "pdr syn client"
+    }
+   }
+  ]
+ },
+ "tests": [
+  {
+   "evidence": "S-02B privileges.json",
+   "finding": "recommended variant B; A: failed; B: passed; C: passed",
+   "id": "C03",
+   "outcome": "passed",
+   "status": "simulated",
+   "title": "least privilege of the CDC user (variants A Admin API, B SQL CREATE ROLE, C IAM database authentication)"
+  },
+  {
+   "evidence": "S-02B wal.json",
+   "finding": "guard level ok; guard mode observe/simulate, nothing executed",
+   "id": "C10b",
+   "outcome": "observed",
+   "status": "simulated",
+   "title": "retained WAL rate under upstream's own write workload (stalled slot)"
+  },
+  {
+   "evidence": "S-02B slots.json",
+   "finding": "passed: left []",
+   "id": "C13",
+   "outcome": "passed",
+   "status": "simulated",
+   "title": "replication slot removal verified before access is revoked"
+  },
+  {
+   "evidence": "S-02B revocation.json",
+   "finding": "simulated: new session slot creation refused 42501; existing session refused at its next decoding call",
+   "id": "C12-sql",
+   "outcome": "passed",
+   "status": "simulated",
+   "title": "revocation of the REPLICATION attribute (new and existing sessions)"
+  },
+  {
+   "evidence": "S-02B revocation.json",
+   "finding": "results {'measured': 3}; denial after 65.0-80.0 s (median 70.0)",
+   "id": "C12-connector",
+   "outcome": "observed",
+   "status": "simulated",
+   "title": "revocation of the connector role: time until new connections are refused"
+  }
+ ]
+}

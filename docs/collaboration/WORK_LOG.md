@@ -463,3 +463,36 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   file in `eef/` and no functional component changed.
 - Five CI-mode skips: all need `PDR_S01_PYTHON` (DuckDB 1.5.6). They predate the EEF and pass
   locally with the venv (check16 item 6).
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-17: S-02B, PG-WAL-01 and EEF integration (offline)
+
+- Preflight: `main` = `b232b6d`, clean, one worktree, no open PR; v0.4.0 Latest; `eef-kit-v1.0.0`
+  published; contract `pdr.cec/1.0`; `protect-main` requires python, terraform, checkov, images.
+  Branch `s02b-wal-offline`.
+- S-02 reconciliation (doc 36 §2): C03 failed, C12 not measured, C13 not verified, unchanged;
+  `tools/s02` untouched.
+- New package `tools/s02b/` with pure decision code and injected probes; WAL guard has no
+  execute mode and no database, subprocess or cloud import (tested).
+- Defects found while building, all fixed before commit: revocation timeout boundary never
+  reachable; slot removal passing on an empty set; planning rate firing STOP_NEW at 20% disk
+  (time triggers now use the measured rate only); time-to-line labelled estimated (the contract
+  requires hypothesis for an extrapolation); libpq authentication failure without SQLSTATE
+  classified as "other" (found by the local drill).
+- Local drill [L]: own container `pdrs02b-local-drill` on 127.0.0.1, pinned image already
+  present (no pull), removed at the end (verified 0 containers). Throwaway secrets generated at
+  runtime, not printed or stored.
+- EEF: simulated document validates and passes K1–K9; its report scans clean; fixture outside
+  `eef/fixtures/synthetic` so K9 stays green.
+- Checks: suite 671 OK (1 expected failure) with DuckDB 1.5.6 venv; CI mode 5 skips; check_repo,
+  check_provenance, IAM policy, terraform policy, workflows 0 findings; conformance K1–K9 on 8
+  documents; dictionary and package up to date; scan 0 findings; cost estimate unchanged.
+- No GCP, AWS or Azure call. No merge, tag or release.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-18: PR #6 merge approval and close
+
+- Acceptance checked before merge: PR #6 CLEAN, python/terraform/checkov/images green, check16
+  without failure (items 1, 5, 12, 13 manual), no review thread, scope `tools/s02b`, `tests`,
+  `docs` only, `eef/` and `dist/` diff empty, `main` still `b232b6d`, one worktree, no other PR.
+- This record was added to PR #6 before merge because `main` accepts changes only through a PR
+  and A-18 allows no other PR; the squash SHA is recorded in local memory.
+- EEF-17 decided: option A. Resumption sequence in HANDOFF. No cloud operation, tag or release.
