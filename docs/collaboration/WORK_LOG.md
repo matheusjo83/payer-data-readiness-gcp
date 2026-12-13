@@ -487,3 +487,12 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   check_provenance, IAM policy, terraform policy, workflows 0 findings; conformance K1–K9 on 8
   documents; dictionary and package up to date; scan 0 findings; cost estimate unchanged.
 - No GCP, AWS or Azure call. No merge, tag or release.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-18: PR #6 merge approval and close
+
+- Acceptance checked before merge: PR #6 CLEAN, python/terraform/checkov/images green, check16
+  without failure (items 1, 5, 12, 13 manual), no review thread, scope `tools/s02b`, `tests`,
+  `docs` only, `eef/` and `dist/` diff empty, `main` still `b232b6d`, one worktree, no other PR.
+- This record was added to PR #6 before merge because `main` accepts changes only through a PR
+  and A-18 allows no other PR; the squash SHA is recorded in local memory.
+- EEF-17 decided: option A. Resumption sequence in HANDOFF. No cloud operation, tag or release.

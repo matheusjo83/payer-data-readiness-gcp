@@ -5,6 +5,10 @@ history is changed by A-17. The exposed values are not repeated in this document
 or commits. Incident records: doc 31 (INC-2026-12-13-01 resource identifiers, low; -02 caller IP,
 low to moderate).
 
+**Owner decision (A-18, 2026-12-13): option A** — sanitize the current public tree with a
+provenance record, without any history rewrite. Implementation is a separate future change (step 1
+of the resumption sequence in HANDOFF); nothing was changed in A-17 or A-18.
+
 ## 1. EEF-17: affected public evidence
 
 | File | Incident | Referenced by |
