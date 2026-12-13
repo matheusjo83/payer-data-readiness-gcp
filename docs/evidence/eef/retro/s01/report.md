@@ -127,10 +127,10 @@ _Not drawn (no evidence for that variant): Planned conceptual architecture; Arch
 | kind | id or key | detail |
 |---|---|---|
 | control | user_managed_keys | 0 count [observed] |
-| finding | S01-F21 | high [observed] DuckDB 1.5.6 HTTP logging writes the Authorization header in clear; logs were summarized without tokens and deleted; HTTP logging must stay off |
-| finding | S01-F17 | medium [observed] DuckDB multipart uploads failed statements leave incomplete multipart uploads; abort by prefix and lifecycle backstop |
-| finding | S01-F18 | low [observed] ducklake_delete_orphaned_files on GCS bulk-delete POST refused (HTTP 400); per-object deletion used |
-| finding | S01-F22 | medium [observed] impersonated access tokens the revoke endpoint returned 400; tokens stay valid until expiry |
+| finding | S01-F21 | unknown [observed] DuckDB 1.5.6 HTTP logging writes the Authorization header in clear; logs were summarized without tokens and deleted; HTTP logging must stay off |
+| finding | S01-F17 | unknown [observed] DuckDB multipart uploads failed statements leave incomplete multipart uploads; abort by prefix and lifecycle backstop |
+| finding | S01-F18 | unknown [observed] ducklake_delete_orphaned_files on GCS bulk-delete POST refused (HTTP 400); per-object deletion used |
+| finding | S01-F22 | unknown [observed] impersonated access tokens the revoke endpoint returned 400; tokens stay valid until expiry |
 
 ## 8. Failure and recovery
 
@@ -170,6 +170,7 @@ Reconciliation: pending. Next reading: not before 2026-12-15T23:13Z (72 h) and a
 ## 11. Limitations
 
 - retrospective: rebuilt in A-14 from preserved evidence; not collected by the framework during the original run
+- finding severities are unknown: the original evidence assigns none, and the builder does not invent one
 - main-run cases were reconstructed from the console log (observations truncated to 200 characters)
 - the consolidated per-case result is in doc 28 §9.2; this document lists each run's recorded outcome
 - the after-cleanup inventory lists the project only; inner resources are not_collected there

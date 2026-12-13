@@ -1,4 +1,4 @@
-"""Offline report generator (A-14 §11): HTML (self-contained), Markdown, JSON, CSV, SVG charts and
+"""Offline report generator: HTML (self-contained), Markdown, JSON, CSV, SVG charts and
 diagrams from one Common Evidence Contract document.
 
 Sections: executive summary, experiment configuration, resource inventory, operational timeline,
@@ -146,19 +146,24 @@ def build_charts(doc: dict, period: str) -> dict[str, str]:
                 "summary values as recorded (aggregation in brackets)", ["single run; not a distribution across runs"]))
     costs = doc["costs"]["entries"]
     if costs:
+        counts_cur: dict[str, int] = {}
+        for c in costs:
+            counts_cur[c["currency"]] = counts_cur.get(c["currency"], 0) + 1
+        cur = sorted(counts_cur.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+        cost_sources = "; ".join(sorted({c.get("source", "") for c in costs if c.get("source")})) or "not recorded"
         rows = []
         for c in costs:
             label = c["kind"].replace("_", " ") + (f" ({c['service']})" if c.get("service") else "")
             v = c["value"]
             key = v["status"]
-            if v["value"] is None or c["currency"] != "USD":
-                rows.append((label + (f" [{c['currency']}]" if c["currency"] != "USD" else ""), None if v["value"] is None or c["currency"] != "USD" else v["value"],
+            if v["value"] is None or c["currency"] != cur:
+                rows.append((label + (f" [{c['currency']}]" if c["currency"] != cur else ""), None,
                              key if v["value"] is None else f"{c['currency']} {v['value']} (not converted)"))
             else:
                 rows.append((label, float(v["value"]), key))
-        out["costs"] = charts.bar_chart(rows, charts.Caption(f"{exp}: cost evidence by kind", "USD", "cost/ledger.json and owner readings", period,
+        out["costs"] = charts.bar_chart(rows, charts.Caption(f"{exp}: cost evidence by kind", cur, cost_sources, period,
                                                              "envelope and estimates are not spending; definitive billed amounts are shown as pending until reconciled",
-                                                             ["non-USD readings are shown unconverted"]))
+                                                             [f"amounts in other currencies than {cur} are shown unconverted"]))
     res = doc.get("resources", [])
     if res and any(r["phases"].get("provisioned") and r["phases"].get("after_cleanup") for r in res):
         rows = []

@@ -16,8 +16,14 @@ Checks:
       no sensitive values for the neutral rules)
   K8  each provider document keeps every missing value null (never zero) and labels retrospective
       documents (covered by K5's semantic rules; reported separately for clarity)
+  K9  the shared parts (contracts, core, templates, synthetic fixtures, conformance, provider
+      template) are byte-identical to KIT-MANIFEST.json, and no file was added to them; when an
+      `eef.lock` exists next to the kit, the manifest's own SHA-256 matches it. A provider cannot
+      evolve the common core silently.
 
-A provider claims conformance when K1-K8 pass on its own documents. Exit status 0 = conformant.
+    --render OUTDIR   also write the HTML/MD/JSON/CSV/SVG report of each document to OUTDIR/<name>/
+
+A provider claims conformance when K1-K9 pass on its own documents. Exit status 0 = conformant.
 """
 
 from __future__ import annotations
@@ -76,6 +82,49 @@ def k4():
     return out
 
 
+SHARED = ("eef/VERSION", "eef/__init__.py", "eef/GOVERNANCE.md", "eef/LICENSE", "eef/core/", "eef/contracts/", "eef/templates/", "eef/fixtures/synthetic/",
+          "eef/conformance/", "eef/providers/__init__.py", "eef/providers/_template/")
+
+
+def _kit_manifest() -> Path | None:
+    for cand in (ROOT.parent / "KIT-MANIFEST.json", ROOT.parent / "dist" / "eef" / "KIT-MANIFEST.json"):
+        if cand.is_file():
+            return cand
+    return None
+
+
+def k9():
+    base = ROOT.parent
+    man_path = _kit_manifest()
+    if man_path is None:
+        return ["no KIT-MANIFEST.json next to eef/ (kit) or in dist/eef/ (source): cannot prove the shared parts are unmodified"]
+    out = []
+    lock = base / "eef.lock"
+    if lock.is_file():
+        want = json.loads(lock.read_text()).get("kit_manifest_sha256")
+        got = hashlib.sha256(man_path.read_bytes()).hexdigest()
+        if want != got:
+            out.append(f"eef.lock kit_manifest_sha256 {want} does not match KIT-MANIFEST.json {got}")
+    man = json.loads(man_path.read_text())
+    listed = {e["path"]: e["sha256"] for e in man["files"]}
+    for path, sha in sorted(listed.items()):
+        f = base / path
+        if not f.is_file():
+            out.append(f"missing shared file: {path}")
+        elif hashlib.sha256(f.read_bytes()).hexdigest() != sha:
+            out.append(f"shared file modified: {path} (propagate fixes through a new kit version, not local edits)")
+    for prefix in SHARED:
+        p = base / prefix
+        files = [p] if p.is_file() else [x for x in p.rglob("*") if x.is_file()] if p.is_dir() else []
+        for f in files:
+            rel = f.relative_to(base).as_posix()
+            if "__pycache__" in f.parts or f.suffix == ".pyc":
+                continue
+            if rel not in listed:
+                out.append(f"file added to a shared part: {rel}")
+    return out
+
+
 def _docs(dirs):
     for d in dirs:
         p = Path(d)
@@ -89,7 +138,7 @@ def _docs(dirs):
                 yield f, doc
 
 
-def k5_to_k8(dirs):
+def k5_to_k8(dirs, render=None):
     res = {"K5": [], "K6": [], "K7": [], "K8": []}
     n = 0
     for f, doc in _docs(dirs):
@@ -99,6 +148,8 @@ def k5_to_k8(dirs):
         res["K8"] += [f"{f}: {e}" for e in errs if "never zero" in e or "retrospective" in e]
         if errs:
             continue
+        if render:
+            report.generate(doc, Path(render) / f.stem)
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
             fa, fb = report.generate(doc, Path(a)), report.generate(doc, Path(b))
             ha = [(x.name, hashlib.sha256(x.read_bytes()).hexdigest()) for x in fa]
@@ -116,10 +167,15 @@ def main(argv=None) -> int:
         i = argv.index("--json")
         out_json = argv[i + 1]
         del argv[i:i + 2]
-    results = {"K1": k1(), "K2": k2(), "K3": k3(), "K4": k4()}
+    render = None
+    if "--render" in argv:
+        i = argv.index("--render")
+        render = argv[i + 1]
+        del argv[i:i + 2]
+    results = {"K1": k1(), "K2": k2(), "K3": k3(), "K4": k4(), "K9": k9()}
     docs = 0
     if argv:
-        more, docs = k5_to_k8(argv)
+        more, docs = k5_to_k8(argv, render)
         results.update(more)
     for k in sorted(results):
         status = "pass" if not results[k] else "FAIL"

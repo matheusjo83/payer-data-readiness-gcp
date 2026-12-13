@@ -4,14 +4,29 @@ This guide is for payer-data-readiness-aws and payer-data-readiness-azure. Nothi
 those repositories; their owners decide when and how to adopt. GCP
 (`eef/providers/gcp/`) is the first reference implementation, not the universal architecture.
 
-## 1. Vendor the kit
+## 1. Vendor the kit (exact procedure)
 
-1. Take `eef-kit-<version>.tar.gz` from this repository's `dist/eef/` and check it against its
-   `.sha256` file.
-2. Extract it at the root of the target repository. It contains `eef/{VERSION,contracts,core,
-   templates,fixtures/synthetic,conformance,providers/_template}` and `KIT-MANIFEST.json`.
-3. Do not edit the vendored parts. Record the kit version and SHA-256 in that repository's
-   provenance file (like this repository's `upstream.lock`).
+Requirements: Python 3.12 or later (tested on 3.12, 3.13 and 3.14), standard library only, no
+cloud credentials, no network.
+
+1. Download the release assets of tag `eef-kit-v<version>` from payer-data-readiness-gcp
+   (`eef-kit-<version>.tar`, `eef-kit-<version>.tar.sha256`, `KIT-MANIFEST.json`) into a new,
+   empty directory outside the target repository.
+2. Verify the digest: `sha256sum -c eef-kit-<version>.tar.sha256` (it must print `OK`) and
+   compare it with the digest in the release notes.
+3. Inspect before extracting: `tar -tvf eef-kit-<version>.tar` must list only relative paths
+   (`README-KIT.txt`, `KIT-MANIFEST.json`, `eef/...`), regular files, mode 0644, owner
+   0/0. Extract safely:
+   `python3 -I -c "import tarfile,sys; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter='data')" eef-kit-<version>.tar kit/`
+4. Run the suite in the extracted copy before vendoring:
+   `cd kit && env -i PATH=/usr/bin:/bin HOME="$(mktemp -d)" python3 -I eef/conformance/run.py eef/fixtures/synthetic/valid`
+   (all checks K1-K9 must pass).
+5. In a branch of the target repository, copy `kit/eef/` and `kit/KIT-MANIFEST.json` to its root
+   (`eef/LICENSE` carries the kit's MIT licence; the repository's own `LICENSE` is untouched).
+6. Create `eef.lock` at the repository root (format in `eef/GOVERNANCE.md` §5) with the tar digest,
+   `sha256sum KIT-MANIFEST.json`, the source tag and commit, and the adapter name and version.
+7. Never edit the vendored parts. Conformance K9 fails on any modified or added shared file and
+   when `KIT-MANIFEST.json` no longer matches `eef.lock`. Fixes go upstream (GOVERNANCE §7).
 
 ## 2. Create the provider package
 
@@ -53,15 +68,25 @@ temporary campaign environment with identity/security, orchestration, processing
 observability lanes, and the operational lifecycle). Supply the cloud's own colours and icon
 names in `style.py`. Embed official icons only after checking their licence.
 
-## 5. Prove conformance
+## 5. Prove conformance and add it to CI
 
 ```
-python3 eef/conformance/run.py docs/evidence/eef --json conformance.json
+python3 -I eef/conformance/run.py eef/fixtures/synthetic/valid docs/evidence/eef --json conformance.json
+python3 -I eef/conformance/run.py eef/fixtures/synthetic/valid --render /tmp/eef-preview   # optional: reports
 ```
 
-and add it to that repository's CI. See `eef/conformance/acceptance.md`.
+Add the first command to that repository's CI (a required check is the owner's decision). See
+`eef/conformance/acceptance.md`. Minimal synthetic documents for the provider already exist:
+`eef/fixtures/synthetic/valid/aws-minimal.json` and `azure-minimal.json`; example colours (not
+official branding) in `eef/fixtures/synthetic/styles/`.
 
-## 6. What must not change
+## 6. Updating the kit
+
+Follow `eef/GOVERNANCE.md` §7: replace the vendored parts from the new verified tar in one pull
+request, update `eef.lock`, run the suite and the repository's tests. Never merge a partial
+update.
+
+## 7. What must not change
 
 Statuses, "missing is never zero", the 13 checkpoints, the cost kinds and the core fields are
 shared. A new need goes to `platform.<cloud>` or `extensions.<name>` first; it enters the core

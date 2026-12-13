@@ -3,7 +3,7 @@
 cloud API.
 
     python3 tools/eef/eef.py validate DOC.json...
-    python3 tools/eef/eef.py report DOC.json OUTDIR [--provider gcp]
+    python3 tools/eef/eef.py report DOC.json OUTDIR [--provider gcp] [--style STYLE.json]
     python3 tools/eef/eef.py retro {g08,s01,s02,all} [--out docs/evidence/eef/retro]
     python3 tools/eef/eef.py scan PATH...
     python3 tools/eef/eef.py dictionary [--check]
@@ -46,12 +46,14 @@ def provider_parts(name: str | None):
     return [], None
 
 
-def write_report(doc: dict, out: Path, provider: str | None, origin: list[str]) -> list[str]:
+def write_report(doc: dict, out: Path, provider: str | None, origin: list[str], style_file: str | None = None) -> list[str]:
     errs = contract.validate(doc)
     if errs:
         return errs
     out.mkdir(parents=True, exist_ok=True)
     packs, style = provider_parts(provider)
+    if style_file:
+        style = json.loads(Path(style_file).read_text())
     san = Sanitizer(packs=packs)
     files = report.generate(doc, out, style)
     m = Manifest(out, {"name": "eef", "version": KIT_VERSION}, doc["application"]["commit"], doc["schema"], san)
@@ -78,7 +80,7 @@ def cmd_validate(a) -> int:
 
 def cmd_report(a) -> int:
     doc = json.loads(Path(a.doc).read_text())
-    errs = write_report(doc, Path(a.outdir), a.provider, [f"input:{Path(a.doc).name}"])
+    errs = write_report(doc, Path(a.outdir), a.provider, [f"input:{Path(a.doc).name}"], a.style)
     for e in errs:
         print(e)
     return 1 if errs else 0
@@ -148,6 +150,7 @@ def main(argv=None) -> int:
     p.add_argument("doc")
     p.add_argument("outdir")
     p.add_argument("--provider", choices=["gcp"], default=None)
+    p.add_argument("--style", help="diagram style pack (JSON), e.g. eef/fixtures/synthetic/styles/aws-example.json")
     p.set_defaults(fn=cmd_report)
     p = sub.add_parser("retro")
     p.add_argument("which", choices=["g08", "s01", "s02", "all"])

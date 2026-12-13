@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="815" height="316" viewBox="0 0 815 316" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="815" height="334" viewBox="0 0 815 334" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
 <title>S-02: durations and recovery times (s)</title>
 <desc>Unit: s. Source: S-02 contract document (retrospective). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z. Context: summary values as recorded (aggregation in brackets) Limitation: single run; not a distribution across runs</desc>
-<rect x="0" y="0" width="815" height="316" fill="#ffffff"/>
+<rect x="0" y="0" width="815" height="334" fill="#ffffff"/>
 <text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02: durations and recovery times (s)</text>
+<rect x="12" y="241" width="10" height="10" fill="#5b7fa3"/>
+<text x="26" y="250" fill="#616e7c" font-size="10">observed</text>
 <text x="277" y="61" text-anchor="end" fill="#1f2933">recovery.restart_operation (last)</text>
 <rect x="285" y="48" width="21.3" height="18" fill="#5b7fa3"/>
 <text x="312.3" y="61" fill="#1f2933">12.6 s</text>
@@ -27,7 +29,7 @@
 <text x="277" y="229" text-anchor="end" fill="#1f2933">lifecycle.iam_propagation (last)</text>
 <rect x="285" y="216" width="2.9" height="18" fill="#5b7fa3"/>
 <text x="293.9" y="229" fill="#1f2933">1.7 s</text>
-<text x="12" y="282" fill="#616e7c" font-size="11">Unit: s. Source: S-02 contract document (retrospective). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z.</text>
-<text x="12" y="296" fill="#616e7c" font-size="11">Context: summary values as recorded (aggregation in brackets)</text>
-<text x="12" y="310" fill="#616e7c" font-size="11">Limitation: single run; not a distribution across runs</text>
+<text x="12" y="300" fill="#616e7c" font-size="11">Unit: s. Source: S-02 contract document (retrospective). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z.</text>
+<text x="12" y="314" fill="#616e7c" font-size="11">Context: summary values as recorded (aggregation in brackets)</text>
+<text x="12" y="328" fill="#616e7c" font-size="11">Limitation: single run; not a distribution across runs</text>
 </svg>

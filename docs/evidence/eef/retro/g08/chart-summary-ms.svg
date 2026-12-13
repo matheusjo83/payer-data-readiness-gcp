@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="869" height="268" viewBox="0 0 869 268" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="869" height="286" viewBox="0 0 869 286" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
 <title>G-08: latency (ms)</title>
 <desc>Unit: ms. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z. Context: summary values as recorded (aggregation in brackets) Limitation: single run; not a distribution across runs</desc>
-<rect x="0" y="0" width="869" height="268" fill="#ffffff"/>
+<rect x="0" y="0" width="869" height="286" fill="#ffffff"/>
 <text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">G-08: latency (ms)</text>
+<rect x="12" y="193" width="10" height="10" fill="#5b7fa3"/>
+<text x="26" y="202" fill="#616e7c" font-size="10">observed</text>
 <text x="331" y="61" text-anchor="end" fill="#1f2933">lease.firestore.conditional_write_latency (p5…</text>
 <rect x="339" y="48" width="373.6" height="18" fill="#5b7fa3"/>
 <text x="718.6" y="61" fill="#1f2933">1,277 ms</text>
@@ -21,7 +23,7 @@
 <text x="331" y="181" text-anchor="end" fill="#1f2933">lease.gcs.conditional_write_latency (max)</text>
 <rect x="339" y="168" width="426.6" height="18" fill="#5b7fa3"/>
 <text x="771.6" y="181" fill="#1f2933">1,458 ms</text>
-<text x="12" y="234" fill="#616e7c" font-size="11">Unit: ms. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
-<text x="12" y="248" fill="#616e7c" font-size="11">Context: summary values as recorded (aggregation in brackets)</text>
-<text x="12" y="262" fill="#616e7c" font-size="11">Limitation: single run; not a distribution across runs</text>
+<text x="12" y="252" fill="#616e7c" font-size="11">Unit: ms. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
+<text x="12" y="266" fill="#616e7c" font-size="11">Context: summary values as recorded (aggregation in brackets)</text>
+<text x="12" y="280" fill="#616e7c" font-size="11">Limitation: single run; not a distribution across runs</text>
 </svg>

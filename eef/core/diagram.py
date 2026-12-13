@@ -1,4 +1,4 @@
-"""Architecture diagrams from contract documents (A-14 §12; ADR 0015 §5).
+"""Architecture diagrams from contract documents (ADR 0015 of the source repository).
 
 One editorial structure for every provider (templates/diagram-layout.json):
 - provider boundary, then region;
@@ -12,12 +12,13 @@ variant only when the evidence says it existed there (`phases[variant].value is 
 Relations are drawn only when listed in the document with their evidence. Nothing is inferred.
 
 Provider style packs (eef.providers.<cloud>.style.STYLE) set colours and name icon slots. Icons
-are not embedded (ADR 0015 §5): the slot name is written in the node's <desc>.
+are not embedded (source repository ADR 0015): the slot name is written in the node's <desc>.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -25,6 +26,19 @@ LAYOUT = json.loads((Path(__file__).resolve().parents[1] / "templates" / "diagra
 BASE = json.loads((Path(__file__).resolve().parents[1] / "templates" / "style.json").read_text())
 NEUTRAL_STYLE = {"provider_label": "Provider", "accent": "#3e4c59", "node_fill": "#f0f4f8", "node_stroke": "#3e4c59",
                  "boundary_stroke": "#3e4c59", "icons": {}, "icon_note": "no icon set"}
+
+
+def _fit(text: str, size: float, width: float) -> str:
+    """Shorten text to fit `width` px at `size` px (average glyph width 0.6 em, conservative);
+    the full text stays in the node's <title> (tooltip and screen readers)."""
+    cap = max(int(width / (size * 0.6)), 4)
+    if len(text) <= cap:
+        return text
+    if "::" in text or "/" in text:  # keep the most specific part of a namespaced type
+        tail = re.split(r"::|/", text)[-1]
+        if len(tail) + 2 <= cap:
+            return "\u2026" + text[-(cap - 1):] if len(text[-(cap - 1):]) >= len(tail) else "\u2026" + tail
+    return text[:cap - 1] + "\u2026"
 
 
 def _exists(r: dict, variant: str) -> bool | None:
@@ -79,8 +93,10 @@ def render(doc: dict, variant: str, style: dict | None = None) -> str | None:
         icon = st["icons"].get(r["category"], "")
         out.append(f'<g><desc>{escape("icon slot: " + icon if icon else "no icon slot")}</desc>'
                    f'<rect x="{x:.0f}" y="{y:.0f}" width="{node_w}" height="{node_h}" rx="6" fill="{st["node_fill"]}" stroke="{st["node_stroke"]}"/>'
-                   f'<text x="{x + 8:.0f}" y="{y + 20:.0f}" font-weight="bold" fill="{BASE["ink"]}">{escape(r["native_type"])}</text>'
-                   f'<text x="{x + 8:.0f}" y="{y + 38:.0f}" fill="{BASE["muted"]}" font-size="11">{escape(r["id"])} ({escape(r["category"].replace("_", " "))})</text></g>')
+                   f'<title>{escape(r["native_type"])}: {escape(r["id"])} ({escape(r["category"].replace("_", " "))})</title>'
+                   f'<text x="{x + 8:.0f}" y="{y + 20:.0f}" font-weight="bold" fill="{BASE["ink"]}">{escape(_fit(r["native_type"], 12, node_w - 16))}</text>'
+                   f'<text x="{x + 8:.0f}" y="{y + 38:.0f}" fill="{BASE["muted"]}" font-size="11">'
+                   f'{escape(_fit(r["id"] + " (" + r["category"].replace("_", " ") + ")", 11, node_w - 16))}</text></g>')
         pos[r["id"]] = (x + node_w / 2, y + node_h / 2)
 
     def frame(y, h, label):

@@ -1,8 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="206" viewBox="0 0 760 206" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="224" viewBox="0 0 760 224" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
 <title>S-01: test outcomes</title>
 <desc>Unit: cases. Source: S-01 contract document (retrospective). Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z. Context: outcomes as recorded; failed and not measured cases are not reclassified</desc>
-<rect x="0" y="0" width="760" height="206" fill="#ffffff"/>
+<rect x="0" y="0" width="760" height="224" fill="#ffffff"/>
 <text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-01: test outcomes</text>
+<rect x="12" y="145" width="10" height="10" fill="#2f6f4f"/>
+<text x="26" y="154" fill="#616e7c" font-size="10">passed</text>
+<rect x="79.2" y="145" width="10" height="10" fill="#5b7fa3"/>
+<text x="93.2" y="154" fill="#616e7c" font-size="10">observed</text>
+<rect x="158.8" y="145" width="10" height="10" fill="#b83232"/>
+<text x="172.8" y="154" fill="#616e7c" font-size="10">failed</text>
+<rect x="226" y="145" width="10" height="10" fill="#a0aec0"/>
+<text x="240" y="154" fill="#616e7c" font-size="10">not measured</text>
 <text x="222" y="61" text-anchor="end" fill="#1f2933">passed</text>
 <rect x="230" y="48" width="440" height="18" fill="#2f6f4f"/>
 <text x="676" y="61" fill="#1f2933">25 cases</text>
@@ -15,6 +23,6 @@
 <text x="222" y="133" text-anchor="end" fill="#1f2933">not measured</text>
 <rect x="230" y="120" width="35.2" height="18" fill="#a0aec0"/>
 <text x="271.2" y="133" fill="#1f2933">2 cases</text>
-<text x="12" y="186" fill="#616e7c" font-size="11">Unit: cases. Source: S-01 contract document (retrospective). Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z.</text>
-<text x="12" y="200" fill="#616e7c" font-size="11">Context: outcomes as recorded; failed and not measured cases are not reclassified</text>
+<text x="12" y="204" fill="#616e7c" font-size="11">Unit: cases. Source: S-01 contract document (retrospective). Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z.</text>
+<text x="12" y="218" fill="#616e7c" font-size="11">Context: outcomes as recorded; failed and not measured cases are not reclassified</text>
 </svg>

@@ -1,0 +1,382 @@
+{
+ "schema": "pdr.cec/1.0",
+ "experiment": {
+  "id": "SYN-AWS-01",
+  "title": "Synthetic AWS conformance experiment",
+  "kind": "spike",
+  "authorization": "SYN-AUTH",
+  "collection_mode": "simulated",
+  "classification": {
+   "status": "simulated",
+   "summary": "synthetic document for conformance tests"
+  },
+  "window": {
+   "start": "2026-01-01T00:00:00Z",
+   "end": "2026-01-01T01:00:00Z"
+  }
+ },
+ "provider": {
+  "name": "aws",
+  "region": {
+   "value": "us-east-1",
+   "status": "simulated"
+  },
+  "zone": {
+   "value": "us-east-1a",
+   "status": "simulated"
+  }
+ },
+ "application": {
+  "repository": "example/app",
+  "version": "v0.0.0",
+  "commit": "0000000",
+  "upstream": {
+   "tag": "v0.0.0",
+   "commit": "0000000"
+  }
+ },
+ "configuration": [
+  {
+   "key": "database.engine_version",
+   "value": {
+    "value": "16",
+    "status": "simulated"
+   }
+  }
+ ],
+ "dataset": {
+  "generator": "synthetic",
+  "seed": {
+   "value": 42,
+   "status": "simulated"
+  },
+  "volume": [
+   {
+    "key": "rows",
+    "value": {
+     "value": 1000,
+     "status": "simulated",
+     "unit": "count"
+    }
+   }
+  ],
+  "synthetic": true
+ },
+ "resources": [
+  {
+   "id": "syn-db",
+   "category": "database",
+   "native_type": "AWS::RDS::DBInstance",
+   "layer": "persistence",
+   "phases": {
+    "provisioned": {
+     "value": true,
+     "status": "simulated"
+    },
+    "after_cleanup": {
+     "value": false,
+     "status": "simulated"
+    }
+   }
+  },
+  {
+   "id": "syn-task",
+   "category": "batch_job",
+   "native_type": "AWS::ECS::TaskDefinition",
+   "layer": "processing",
+   "phases": {
+    "provisioned": {
+     "value": true,
+     "status": "simulated"
+    },
+    "after_cleanup": {
+     "value": false,
+     "status": "simulated"
+    }
+   }
+  },
+  {
+   "id": "syn-bucket",
+   "category": "object_store",
+   "native_type": "AWS::S3::Bucket",
+   "layer": "persistence",
+   "phases": {
+    "provisioned": {
+     "value": true,
+     "status": "simulated"
+    },
+    "after_cleanup": {
+     "value": false,
+     "status": "simulated"
+    }
+   }
+  },
+  {
+   "id": "syn-role",
+   "category": "identity",
+   "native_type": "AWS::IAM::Role",
+   "layer": "identity_security",
+   "phases": {
+    "provisioned": {
+     "value": true,
+     "status": "simulated"
+    },
+    "after_cleanup": {
+     "value": false,
+     "status": "simulated"
+    }
+   }
+  },
+  {
+   "id": "syn-sfn",
+   "category": "workflow",
+   "native_type": "AWS::StepFunctions::StateMachine",
+   "layer": "orchestration",
+   "phases": {
+    "provisioned": {
+     "value": true,
+     "status": "simulated"
+    },
+    "after_cleanup": {
+     "value": false,
+     "status": "simulated"
+    }
+   }
+  },
+  {
+   "id": "syn-account",
+   "category": "project_or_account",
+   "native_type": "AWS::Organizations::Account",
+   "layer": "campaign",
+   "phases": {
+    "provisioned": {
+     "value": true,
+     "status": "simulated"
+    },
+    "after_cleanup": {
+     "value": false,
+     "status": "simulated"
+    }
+   }
+  }
+ ],
+ "relations": [
+  {
+   "from": "syn-task",
+   "to": "syn-db",
+   "kind": "connects",
+   "evidence": "synthetic"
+  }
+ ],
+ "lifecycle": {
+  "checkpoints": [
+   {
+    "name": "preflight",
+    "status": "simulated",
+    "started_at": "2026-01-01T00:00:00Z",
+    "ended_at": "2026-01-01T00:01:00Z",
+    "duration": {
+     "value": 60,
+     "status": "simulated",
+     "unit": "s"
+    },
+    "source": "synthetic"
+   },
+   {
+    "name": "cleanup",
+    "status": "simulated",
+    "started_at": "2026-01-01T00:50:00Z",
+    "ended_at": "2026-01-01T00:55:00Z",
+    "duration": {
+     "value": 300,
+     "status": "simulated",
+     "unit": "s"
+    },
+    "source": "synthetic"
+   },
+   {
+    "name": "financial_reconciliation",
+    "status": "pending",
+    "source": "synthetic"
+   }
+  ],
+  "events": [
+   {
+    "at": "2026-01-01T00:00:00Z",
+    "name": "t0",
+    "source": "synthetic"
+   }
+  ]
+ },
+ "tests": [
+  {
+   "id": "T1",
+   "title": "passes",
+   "outcome": "passed",
+   "status": "simulated"
+  },
+  {
+   "id": "T2",
+   "title": "fails",
+   "outcome": "failed",
+   "status": "failed",
+   "finding": "synthetic failure"
+  },
+  {
+   "id": "T3",
+   "title": "not measured",
+   "outcome": "not_measured",
+   "status": "not_collected"
+  }
+ ],
+ "metrics": [
+  {
+   "name": "storage.retained",
+   "unit": "bytes",
+   "status": "simulated",
+   "source": "synthetic",
+   "interval_s": 30,
+   "aggregation": "sample",
+   "samples": [
+    {
+     "t": 0,
+     "value": 100
+    },
+    {
+     "t": 30,
+     "value": 200
+    }
+   ]
+  },
+  {
+   "name": "cpu.utilization",
+   "unit": "percent",
+   "status": "not_collected",
+   "source": "synthetic",
+   "context": "monitoring API not enabled"
+  }
+ ],
+ "security": {
+  "identities": [
+   {
+    "key": "identity.admin",
+    "value": {
+     "value": "synthetic-admin",
+     "status": "simulated"
+    }
+   }
+  ],
+  "findings": [
+   {
+    "id": "SYN-F1",
+    "severity": "low",
+    "status": "simulated"
+   }
+  ],
+  "controls": [
+   {
+    "key": "keys_created",
+    "value": {
+     "value": 0,
+     "status": "simulated",
+     "unit": "count",
+     "evidence": "synthetic inventory"
+    }
+   }
+  ]
+ },
+ "failures": [
+  {
+   "id": "F1",
+   "description": "synthetic restart",
+   "status": "simulated",
+   "recovery": "restart",
+   "recovery_time": {
+    "value": 12.5,
+    "status": "simulated",
+    "unit": "s"
+   }
+  }
+ ],
+ "costs": {
+  "original_currency": "USD",
+  "entries": [
+   {
+    "kind": "authorized_envelope",
+    "value": {
+     "value": 0.5,
+     "status": "simulated",
+     "unit": "USD"
+    },
+    "currency": "USD"
+   },
+   {
+    "kind": "estimate",
+    "value": {
+     "value": 0.05,
+     "status": "estimated",
+     "unit": "USD"
+    },
+    "currency": "USD",
+    "source": "synthetic list prices"
+   },
+   {
+    "kind": "billed_gross",
+    "value": {
+     "value": null,
+     "status": "pending",
+     "unit": "USD",
+     "note": "billing delay"
+    },
+    "currency": "USD"
+   },
+   {
+    "kind": "net",
+    "value": {
+     "value": null,
+     "status": "pending",
+     "unit": "USD",
+     "note": "billing delay"
+    },
+    "currency": "USD"
+   }
+  ],
+  "reconciliation": {
+   "status": "pending",
+   "next_reading": "after the billing period closes"
+  }
+ },
+ "cleanup": {
+  "status": "simulated",
+  "verified_by": "synthetic inventory",
+  "started_at": "2026-01-01T00:50:00Z",
+  "finished_at": "2026-01-01T00:55:00Z",
+  "residuals": []
+ },
+ "provenance": {
+  "sources": [
+   {
+    "path": "synthetic",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "role": "original"
+   }
+  ],
+  "transformations": [
+   "none"
+  ],
+  "generator": {
+   "name": "fixture",
+   "version": "1.0.0"
+  }
+ },
+ "limitations": [
+  "synthetic aws document: demonstrates that the common contract carries aws evidence without aws-specific core fields; no aws collector exists in this repository"
+ ],
+ "platform": {
+  "aws": {
+   "account_ref": "<account-1>",
+   "note": "placeholder content; the platform.aws schema is owned by payer-data-readiness-aws"
+  }
+ },
+ "extensions": {}
+}

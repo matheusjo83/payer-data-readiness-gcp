@@ -1,14 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="158" viewBox="0 0 760 158" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="176" viewBox="0 0 760 176" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
 <title>G-08: resources before and after cleanup</title>
 <desc>Unit: resources. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z. Context: count of inventoried resources that existed in each phase</desc>
-<rect x="0" y="0" width="760" height="158" fill="#ffffff"/>
+<rect x="0" y="0" width="760" height="176" fill="#ffffff"/>
 <text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">G-08: resources before and after cleanup</text>
+<rect x="12" y="97" width="10" height="10" fill="#5b7fa3"/>
+<text x="26" y="106" fill="#616e7c" font-size="10">observed</text>
 <text x="222" y="61" text-anchor="end" fill="#1f2933">provisioned</text>
 <rect x="230" y="48" width="440" height="18" fill="#5b7fa3"/>
 <text x="676" y="61" fill="#1f2933">12 resources</text>
 <text x="222" y="85" text-anchor="end" fill="#1f2933">after cleanup</text>
 <rect x="230" y="72" width="1" height="18" fill="#5b7fa3"/>
 <text x="237" y="85" fill="#1f2933">0 resources</text>
-<text x="12" y="138" fill="#616e7c" font-size="11">Unit: resources. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
-<text x="12" y="152" fill="#616e7c" font-size="11">Context: count of inventoried resources that existed in each phase</text>
+<text x="12" y="156" fill="#616e7c" font-size="11">Unit: resources. Source: G-08 contract document (retrospective). Period: 2026-12-11T20:21:42Z to 2026-12-11T20:41:09Z.</text>
+<text x="12" y="170" fill="#616e7c" font-size="11">Context: count of inventoried resources that existed in each phase</text>
 </svg>

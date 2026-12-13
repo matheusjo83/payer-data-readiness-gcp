@@ -1,8 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="240" viewBox="0 0 760 240" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="258" viewBox="0 0 760 258" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
 <title>S-01: duration per stage</title>
 <desc>Unit: min. Source: S-01 contract document (retrospective). Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z.</desc>
-<rect x="0" y="0" width="760" height="240" fill="#ffffff"/>
+<rect x="0" y="0" width="760" height="258" fill="#ffffff"/>
 <text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-01: duration per stage</text>
+<rect x="12" y="193" width="10" height="10" fill="#5b7fa3"/>
+<text x="26" y="202" fill="#616e7c" font-size="10">observed</text>
+<rect x="91.6" y="193" width="10" height="10" fill="#c05621"/>
+<text x="105.6" y="202" fill="#616e7c" font-size="10">partial</text>
 <text x="222" y="61" text-anchor="end" fill="#1f2933">preflight</text>
 <rect x="230" y="48" width="1" height="18" fill="#5b7fa3"/>
 <text x="237" y="61" fill="#1f2933">0 min</text>
@@ -21,5 +25,5 @@
 <text x="222" y="181" text-anchor="end" fill="#1f2933">post cleanup audit</text>
 <rect x="230" y="168" width="1" height="18" fill="#5b7fa3"/>
 <text x="237" y="181" fill="#1f2933">0 min</text>
-<text x="12" y="234" fill="#616e7c" font-size="11">Unit: min. Source: S-01 contract document (retrospective). Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z.</text>
+<text x="12" y="252" fill="#616e7c" font-size="11">Unit: min. Source: S-01 contract document (retrospective). Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z.</text>
 </svg>

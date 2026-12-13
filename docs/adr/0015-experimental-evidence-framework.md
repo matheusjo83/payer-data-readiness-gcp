@@ -1,8 +1,10 @@
 # ADR 0015: Experimental Evidence Framework (EEF) and the Common Evidence Contract
 
-Status: **proposed** (A-14, 2026-12-13). The owner set the direction in A-14 and its mandatory
-multicloud complement; the design choices below await the owner's review in the EEF pull
-request. Offline only: no GCP call, API, resource or permission.
+Status: **proposed, A-15 review complete** (A-14 and A-15, 2026-12-13). The owner approved the
+A-14 result conceptually and conditioned final acceptance on the A-15 review (multicloud
+architecture, isolated kit run, shared versioning, security, cleanup protection, retrospectives,
+editorial, CI). The A-15 results are in decision 10; acceptance remains the owner's decision on
+the A-15 pull request. Offline only: no GCP, AWS or Azure call, API, resource or permission.
 
 ## Context
 
@@ -85,10 +87,51 @@ provider ranking is intended.
    payer-data-readiness-aws and payer-data-readiness-azure: contract, schemas, directory layout,
    templates, report generators, chart standards, validation criteria, manifests and
    sanitization carry no GCP dependency; diagrams keep one editorial structure and use each
-   provider's own visual standard and icons. A conformance suite (checks K1–K8,
+   provider's own visual standard and icons. A conformance suite (checks K1–K9,
    `eef/conformance/`) and an adoption guide (`eef/providers/_template/ADOPTION.md`) define how
    another provider proves it follows the contract. This repository does not change the AWS or
    Azure repositories and the premise widens neither the operational nor the financial scope.
+
+10. **A-15 review and stabilization.**
+    - *Neutral shared parts.* Core, templates and conformance carry no GCP name, path or
+      currency assumption: ledger source and currency are parameters, the cost chart uses the
+      entries' own currency and shows other currencies unconverted, and source-repository
+      references are generic. Minimal synthetic AWS (us-east-1, USD) and Azure (eastus, EUR)
+      documents, with example styles (not official branding), validate and render with the same
+      core and no provider code.
+    - *Four versions* (`eef/GOVERNANCE.md`, shipped in the kit): contract `pdr.cec/1.0`, kit
+      `1.0.0`, adapter (`ADAPTER_VERSION`, `eef.providers.gcp 1.0.0`) and application (`v0.x`).
+      It defines MAJOR/MINOR/PATCH criteria, compatibility, migration, an adopter `eef.lock`,
+      origin records and fix propagation. Conformance check **K9** fails when a shared file
+      differs from `KIT-MANIFEST.json`, when a file is added to a shared part, or when the lock
+      does not match. A provider cannot evolve the core silently.
+    - *Kit 1.0.0* (never published, so the version stays and the A-14 digest is superseded) now
+      also carries `eef/LICENSE` (MIT) and `eef/GOVERNANCE.md`. It runs on Python 3.12, 3.13
+      and 3.14 with the standard library only. An f-string that needed 3.12 parsing was
+      rewritten.
+    - *Sanitization hardening.* Added IPv6 (RFC 3849 and loopback pass), neutral AWS/Azure
+      credential shapes, generic secret assignments, split tokens and registered secrets, and
+      base64, URL and entity encodings. Also: zip archives, size, member and depth limits,
+      symbolic links and special files, entity-encoded active content, SVG metadata, CSV
+      formulas after spaces, and JPEG metadata. Anything the scanner cannot verify is a finding,
+      and a manifest entry that is not `clean` fails verification (fail safe). Identifiers no
+      rule knows must be registered by the caller; this limit is documented.
+    - *Cleanup protection.* Each collector attempt gets a private deep copy of the context. An
+      overrunning thread is abandoned, its result discarded and recorded as a limitation; an
+      optional process isolation terminates it. Offline tests prove that a hung collector
+      cannot delay cleanup, that attempts and the reserve are bounded, that no collection starts
+      after the limit, and that partial or failed collection is never recorded as complete. The
+      lifecycle cleanup mechanisms are unchanged.
+    - *Retrospectives.* Five severities that the original evidence never assigned are now
+      `unknown`, with a limitation. A minute-precision event keeps its fill but says so. Tests
+      cross-check values, units and precision against the originals and require that every
+      chart and table is traceable.
+    - *CI.* The images classifier moved to `tools/workflows/image_inputs.py`, taken from the
+      base commit. It lists renames as two paths and treats `.github/`, `tools/requirements/` and
+      itself as inputs. It fails safe (build) on any doubt.
+    - *Incidents* INC-2026-12-13-01 (resource identifiers in evidence) and -02 (a caller IP in
+      G-08 evidence) are registered in doc 31 without repeating values and without rewriting
+      history.
 
 ## Consequences
 

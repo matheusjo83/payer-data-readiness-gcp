@@ -1,8 +1,8 @@
 {
- "content_sha256": "feb6cd8b07ddf17db84b995f09cc236808668d42cf6df1760e900ab8cda5bd71",
+ "content_sha256": "791fa09f4a1c61465144170e150cf89c8abeeb2610f7fa80a85cc3f4e2edc1c1",
  "entries": [
   {
-   "bytes": 24940,
+   "bytes": 25058,
    "derived_from": [
     "repo:cost/ledger.json",
     "repo:docs/28-s01-authenticated.md",
@@ -21,11 +21,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "cbd800398e26a0c8ac3b07aec048230513fb2fe4ec24b07bbbf2bcf8737602b6",
+   "sha256": "ae4671b77900fb620789018123238d277546a58251eae7edd41115f1b3e9b58d",
    "transformation": "eef.core.report contract document"
   },
   {
-   "bytes": 2939,
+   "bytes": 3413,
    "derived_from": [
     "cec.json"
    ],
@@ -35,11 +35,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "ccc5e964d8b3fd45fb3bfc53914de0a5e79c0a41e413bb312a1b00ebfd69aa2a",
+   "sha256": "d7afabc3f65d97dafe50f4e1a349f3118cd087c47010efc10bf87f0450c4c85a",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 1827,
+   "bytes": 2087,
    "derived_from": [
     "cec.json"
    ],
@@ -49,11 +49,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "9ffa241d6b7b41391e525658701d7adc6298223b9621dd6d65bc9bdeafaff946",
+   "sha256": "f560f22c702ac9917e29732e8b11cfa56028ed0f26ce62cb87bc6d90edd1396c",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 1297,
+   "bytes": 1424,
    "derived_from": [
     "cec.json"
    ],
@@ -63,7 +63,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "5549569bad016811ad9c8873cb0f7ce5cd8822d12f7c99734b99da2e4749b6e8",
+   "sha256": "9f06fc0f21d03b3bb99040e629771bab8cb63ae69216fcc7f16a437b01c1dfb5",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -81,7 +81,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 1475,
+   "bytes": 1602,
    "derived_from": [
     "cec.json"
    ],
@@ -91,11 +91,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "f66fdfd9fce047f9bda635a525182a5d99904dede5f259f4398ced5c98e1fd3c",
+   "sha256": "6b043ea5f3273dfd04439cc649162a383fb29dc0bdfcc24bb1c2f3da01ba55c3",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 1644,
+   "bytes": 2168,
    "derived_from": [
     "cec.json"
    ],
@@ -105,11 +105,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "dadf49f454d73cab16d1778a57068565177efede77f2e0384b6564b4078cc0a6",
+   "sha256": "83ca52bf3c5835aa1f9f4d0b646b25e7756f216e0b4ef2213cbc11f5d826f2c8",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 2819,
+   "bytes": 3079,
    "derived_from": [
     "cec.json"
    ],
@@ -119,7 +119,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "642e895eba1be2fba2ef8d58777ce35cb00a05f80ee242532ee1837b4a66dc31",
+   "sha256": "362bdd1900441903c72bbe063b8f8f1aa8fdf37f22003d95e10a492c583ef217",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -165,7 +165,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 4413,
+   "bytes": 4755,
    "derived_from": [
     "cec.json"
    ],
@@ -175,7 +175,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "5dae2707242f849297bcb62a54d85908631854737d49dcb7641f602531a340f4",
+   "sha256": "49ecc2fda809d7fe572655255066a6fff841f06713e40b823178ac09748ba0a8",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -193,7 +193,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 44193,
+   "bytes": 46428,
    "derived_from": [
     "cec.json"
    ],
@@ -203,11 +203,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "ec0f1a18837d4b43106a438e1276eef560d1e53f1e4732fa7f1bb72fe0ac6a9b",
+   "sha256": "7e1fccb09b061e25d8ce08435a75d2e89e2d698db67615bbcc815daef388383f",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 15528,
+   "bytes": 15643,
    "derived_from": [
     "cec.json"
    ],
@@ -217,7 +217,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "1f5019761fb1cfc6ba3c4597f3902f1031728755d2ba98bbe49c0d03b4abdb83",
+   "sha256": "5ed05bacedd4a0e3bd00a355100eb3ee4c03d1363af2597b6aa268792336bf4b",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -249,7 +249,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   }
  ],
- "generated_at": "2026-12-13T00:54:18Z",
+ "generated_at": "2026-12-13T01:24:18Z",
  "generator": {
   "name": "eef",
   "version": "1.0.0"
@@ -257,6 +257,7 @@
  "integrity_note": "SHA-256 digests prove that each file is unchanged since this manifest was written; they do not prove that the measurements are true (integrity, not authenticity).",
  "limitations": [
   "definitive cost pending",
+  "finding severities are unknown: the original evidence assigns none, and the builder does not invent one",
   "main-run cases were reconstructed from the console log (observations truncated to 200 characters)",
   "no resource metrics were collected",
   "retrospective: rebuilt in A-14 from preserved evidence; not collected by the framework during the original run",

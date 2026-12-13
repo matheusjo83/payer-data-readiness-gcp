@@ -1,5 +1,5 @@
 {
- "_comment": "Editorial structure shared by GCP, AWS and Azure diagrams (A-14 §12). Lanes and their order are fixed; each provider supplies its own style and icons. Only resources and relations present in the evidence are drawn.",
+ "_comment": "Editorial structure shared by GCP, AWS and Azure diagrams. Lanes and their order are fixed; each provider supplies its own style and icons. Only resources and relations present in the evidence are drawn.",
  "variants": ["planned", "defined_in_iac", "provisioned", "after_cleanup"],
  "variant_titles": {
   "planned": "Planned conceptual architecture",

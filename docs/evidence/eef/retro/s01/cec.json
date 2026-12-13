@@ -362,6 +362,7 @@
  },
  "limitations": [
   "retrospective: rebuilt in A-14 from preserved evidence; not collected by the framework during the original run",
+  "finding severities are unknown: the original evidence assigns none, and the builder does not invent one",
   "main-run cases were reconstructed from the console log (observations truncated to 200 characters)",
   "the consolidated per-case result is in doc 28 \u00a79.2; this document lists each run's recorded outcome",
   "the after-cleanup inventory lists the project only; inner resources are not_collected there",
@@ -731,28 +732,28 @@
     "component": "DuckDB 1.5.6 HTTP logging",
     "id": "S01-F21",
     "note": "writes the Authorization header in clear; logs were summarized without tokens and deleted; HTTP logging must stay off",
-    "severity": "high",
+    "severity": "unknown",
     "status": "observed"
    },
    {
     "component": "DuckDB multipart uploads",
     "id": "S01-F17",
     "note": "failed statements leave incomplete multipart uploads; abort by prefix and lifecycle backstop",
-    "severity": "medium",
+    "severity": "unknown",
     "status": "observed"
    },
    {
     "component": "ducklake_delete_orphaned_files on GCS",
     "id": "S01-F18",
     "note": "bulk-delete POST refused (HTTP 400); per-object deletion used",
-    "severity": "low",
+    "severity": "unknown",
     "status": "observed"
    },
    {
     "component": "impersonated access tokens",
     "id": "S01-F22",
     "note": "the revoke endpoint returned 400; tokens stay valid until expiry",
-    "severity": "medium",
+    "severity": "unknown",
     "status": "observed"
    }
   ],
