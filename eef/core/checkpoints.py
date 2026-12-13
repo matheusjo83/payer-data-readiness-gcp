@@ -1,4 +1,4 @@
-"""Lifecycle checkpoints and the collector runner (ADR 0015 §4; A-14 §5).
+"""Lifecycle checkpoints and the collector runner (ADR 0015 of the source repository).
 
 Rules:
 - every checkpoint record has a status, start/end times, duration, source, errors, limitations
@@ -18,6 +18,7 @@ its late result is ignored. Collectors must therefore be read-only.
 
 from __future__ import annotations
 
+import copy
 import datetime as dt
 import threading
 import time
@@ -41,6 +42,7 @@ class Collector:
     max_attempts: int = 2
     backoff_s: float = 1.0
     status_on_success: str = "observed"
+    isolation: str = "thread"  # "thread": abandoned on timeout; "process": terminated on timeout
 
 
 @dataclass
@@ -64,6 +66,7 @@ class Runner:
         self.source = source
         self.records: list[dict] = []
         self.collected: dict[str, dict] = {}
+        self.abandoned: list[str] = []
 
     def remaining(self) -> float:
         return self.deadline_s - (self.clock.monotonic() - self.t0)
@@ -72,22 +75,73 @@ class Runner:
         return self.remaining() > self.reserve_s
 
     def _attempt(self, c: Collector, ctx: dict, budget: float) -> tuple[bool, dict | None, str | None]:
+        """One attempt within min(collector timeout, time left before the cleanup reserve).
+
+        The collector gets a private deep copy of the context, so a late or misbehaving collector
+        cannot change what the runner or later collectors see. Thread isolation abandons an
+        overrunning collector (its result is discarded; Python cannot kill a thread, so collectors
+        must be read-only). Process isolation terminates it (fork start method; the result must
+        be picklable)."""
+        wait = min(c.timeout_s, max(budget, 0.0))
+        private = copy.deepcopy(ctx)
+        if c.isolation == "process":
+            return self._attempt_process(c, private, wait)
         box: dict = {}
 
         def work():
             try:
-                box["data"] = c.fn(ctx)
+                box["data"] = copy.deepcopy(c.fn(private))
             except Exception as exc:  # noqa: BLE001 - recorded
                 box["error"] = f"{type(exc).__name__}: {exc}"[:300]
 
-        th = threading.Thread(target=work, daemon=True)
+        th = threading.Thread(target=work, daemon=True, name=f"eef-collector-{c.name}")
         th.start()
-        th.join(min(c.timeout_s, max(budget, 0.0)))
+        th.join(wait)
         if th.is_alive():
-            return False, None, f"timeout after {min(c.timeout_s, budget):.1f} s (abandoned)"
+            self.abandoned.append(c.name)
+            return False, None, f"timeout after {wait:.1f} s (abandoned; result discarded)"
         if "error" in box:
             return False, None, box["error"]
         return True, box.get("data") or {}, None
+
+    def _attempt_process(self, c: Collector, ctx: dict, wait: float):
+        import multiprocessing as mp
+        try:
+            mpc = mp.get_context("fork")
+        except ValueError:
+            return False, None, "process isolation needs the fork start method on this platform"
+        parent, child = mpc.Pipe(duplex=False)
+
+        def work(conn):
+            try:
+                conn.send(("ok", c.fn(ctx)))
+            except Exception as exc:  # noqa: BLE001 - recorded
+                conn.send(("error", f"{type(exc).__name__}: {exc}"[:300]))
+            finally:
+                conn.close()
+
+        proc = mpc.Process(target=work, args=(child,), daemon=True, name=f"eef-collector-{c.name}")
+        proc.start()
+        child.close()
+        got = parent.poll(wait)
+        if not got:
+            proc.terminate()
+            proc.join(2)
+            if proc.is_alive():
+                proc.kill()
+                proc.join(2)
+            parent.close()
+            return False, None, f"timeout after {wait:.1f} s (process terminated)"
+        try:
+            kind, payload = parent.recv()
+        except EOFError:
+            kind, payload = "error", "collector process ended without a result"
+        finally:
+            parent.close()
+            proc.join(2)
+        if kind == "error":
+            return False, None, payload
+        return True, payload or {}, None
 
     def run(self, checkpoint: str, collectors: list[Collector], ctx: dict | None = None) -> dict:
         if checkpoint not in CHECKPOINTS:
@@ -95,6 +149,7 @@ class Runner:
         ctx = ctx or {}
         started, m0 = self.clock.iso(), self.clock.monotonic()
         errors, limitations, outcomes, attempts = [], [], {}, 0
+        abandoned_before = len(self.abandoned)
         for c in collectors:
             ok = False
             for n in range(1, c.max_attempts + 1):
@@ -113,6 +168,8 @@ class Runner:
                     self.clock.sleep(min(c.backoff_s * n, max(self.remaining() - self.reserve_s, 0)))
             if not ok and c.name not in outcomes:
                 outcomes[c.name] = "failed"
+        for name in sorted(set(self.abandoned[abandoned_before:])):
+            limitations.append(f"{name}: abandoned after a timeout; its result was discarded (thread isolation; collectors are read-only)")
         values = set(outcomes.values())
         if not collectors:
             status = "not_collected"
