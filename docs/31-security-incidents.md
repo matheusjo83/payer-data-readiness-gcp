@@ -1,6 +1,6 @@
 # 31. Security incident register
 
-Status: 2026-12-13 (A-15 entries added). Formal record of unintended exposures (A-10 §3, §4). Identifiers and
+Status: 2026-12-13 (A-15 entries; A-16.1 assessment). Formal record of unintended exposures (A-10 §3, §4). Identifiers and
 credential values are **never** repeated here, not even in part.
 
 ## INC-2026-12-11-01: real spike project identifier published
@@ -84,6 +84,36 @@ Corrective controls (`tools/security/credential_guard.py`, used by `tools/s01/cl
 | Correction | none applied to the original file in A-15 (preserved evidence; modifying it, and the release assets, is an owner decision). EEF outputs do not contain it (scanned clean) |
 | History rewrite | not done and not allowed; a current-tree redaction would not remove it from history, tags, releases, forks or caches |
 | Recommendation (owner) | decide whether to (a) accept it (if the address is dynamic or shared, impact is low), or (b) authorize a redaction of the current tree and release assets in a separate change, keeping a note of the transformation. For future campaigns: never print raw audit entries; keep only method, status and counts (as `audit-summary.json` does) |
+
+## A-16.1 assessment of INC-2026-12-13-01 and -02 (2026-12-13)
+
+Done before ADR 0015 acceptance and the kit publication. No value is repeated here, in logs or in
+commits. The full Git history (all branches and tags) was searched for public IPv4/IPv6 addresses
+and e-mail addresses (counts only).
+
+| Aspect | INC-2026-12-13-01: resource identifiers | INC-2026-12-13-02: caller IP |
+|---|---|---|
+| Nature | random UUID-shaped ids: deleted spike budgets, a Firestore database `uid`, long-running operation names, a Cloud SQL operation name. Billing account, project ids and numbers next to them are already placeholders | one public, globally routable IPv4 address in the `callerIp` field of two audit-log entries. Same entries: `principalEmail` is a placeholder; user agent is a generic library string |
+| Sensitivity | low: not credentials; every resource is deleted (budgets deleted, projects DELETE_REQUESTED); no id grants access without authenticated rights on the owner's account | low to moderate: personal data (it can point to the owner's network, ISP and approximate location at that time), not a credential and not a special category of personal data; the owner is the data subject and the publisher |
+| Files | `docs/evidence/v0.3.0/g08/{cleanup.log,gcloud-journal.jsonl,iam-snapshot.json}`, `docs/evidence/v0.4.0/s02/{cleanup.log,gcloud-journal.jsonl}` | `docs/evidence/v0.3.0/g08/gcloud-journal.jsonl` only (1 distinct value, 2 occurrences) |
+| Reach | public repository: `main`, branches `v0.3.0-offline`/`v0.4.0-offline`/`eef-offline`, tags `v0.3.0` and `v0.4.0` (their source archives); no release asset carries the file | same: public since 2026-12-11 (commit `8f7a94e` on `main`, `50f398e` on its branch); tags `v0.3.0`, `v0.4.0` |
+| Current tree and history | present in both | present in both |
+| Privacy and security impact | none practical: enumeration of deleted resources | possible correlation of the owner's connection with the experiment time; targeted probing of that address if it is still assigned. Residential addresses are often reassigned |
+| Other findings of the sweep | none: no other public address in evidence except public pricing-page examples and version strings (false positives); no e-mail address; IPv6 matches only in code (`[::2]` slices, a known false positive of the kit 1.0.0 IPv6 rule) and synthetic tests | — |
+| Remediation need | none required. EEF outputs and the kit never carry them (scanned clean); history rewrite is prohibited | not required for the kit publication: the kit contains no evidence. Optional for the owner (EEF-17): a separate, authorized change that redacts the value in the current tree, records the original SHA-256 and the transformation, and keeps measurements intact. It cannot remove the value from history, tags, source archives, forks or caches. A sanitized copy beside the unchanged original would not reduce exposure |
+
+**Decision basis.** Both incidents are limited to metadata of low sensitivity. The only
+personal data is the owner's own connection address, which is not a credential or a special
+category of personal data. No original evidence has to change for the publication, so the
+publication may proceed. Mitigations in place:
+- EEF outputs redact UUIDs and IPs, and publication fails safe when sanitization cannot be
+  proven;
+- campaigns must not print raw audit entries (doc 31, INC-02 recommendation);
+- these records do not repeat the values.
+
+**Residual risk.** The values stay readable in public history, tags and source archives. The
+owner decides on EEF-17. Removing a file from the current tree does not remove it from Git
+history.
 
 ## A-11 review (2026-12-11)
 

@@ -235,6 +235,8 @@ standard library only.
 - Acceptance: `eef/conformance/acceptance.md`.
 - Versions, compatibility, `eef.lock`, divergence detection and fix propagation:
   `eef/GOVERNANCE.md`. Conformance K9 enforces that vendored shared files are unmodified.
+- Official distribution: release `eef-kit-v1.0.0` (A-16.1; ADR 0015 Accepted). Handoff to the AWS
+  and Azure projects, including reconciliation with the AWS EEF work in progress: doc 35.
 
 **A-15 isolated validation.** The tar was built twice (identical bytes), checked with
 `sha256sum -c` and inspected (66 members, all regular, 0644, owner 0/0, no absolute or `..`

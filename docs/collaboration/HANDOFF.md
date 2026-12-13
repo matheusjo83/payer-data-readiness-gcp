@@ -1,5 +1,33 @@
 # Handoff
 
+## A-16 / A-16.1 (2026-12-13): EEF accepted; kit 1.0.0 publication
+
+State:
+- PR #4 (A-15) was squash-merged by the owner as `622cbbc`. Its tree is identical to the approved
+  head `e4ca6b8`, and `main` has no merge commit.
+- A-16 stopped because `images` was not a required check; the owner then added it.
+- The ruleset `protect-main` is active with no bypass, and requires `python`, `terraform`,
+  `checkov` and `images` (strict, GitHub Actions app), pull requests with 0 approvals, and
+  resolved threads. Deletion and non-fast-forward are blocked.
+- ADR 0015 is **Accepted**.
+- The incident assessment (doc 31, A-16.1) found low-sensitivity metadata only. It does not block
+  the publication. Owner decision pending on EEF-17.
+- Kit 1.0.0 is unchanged since A-15: tar SHA-256 `70718580dc69b2d28c3659f6094426a7eb27850d141d4e6fcf8534206805e7ad`, re-verified on `main`.
+- Publication of tag `eef-kit-v1.0.0` follows the documentation PR (`docs/eef-release-acceptance`).
+  The release page and local memory record its outcome. No extra PR for that.
+- AWS/Azure handoff: doc 35. AWS EEF work is in progress independently and is reconciled with the
+  kit there (doc 35 §7). Azure starts only after GCP or AWS is complete.
+- Open:
+  - EEF-11 (live collectors, not authorized);
+  - EEF-12 (PNG/PDF, icons);
+  - EEF-13 (PG-WAL-01 metrics);
+  - EEF-14 (process extension);
+  - EEF-16 (adoption);
+  - EEF-17 (incidents, owner);
+  - EEF-18 (kit 1.0.1 IPv6 false positive).
+- Costs of G-08, S-01 and S-02 stay pending. Do not read them before 2026-12-15T23:13Z.
+- Nothing else is authorized: S-02B, PG-WAL-01, S-03, bootstrap, WIF, C1, v0.5.0.
+
 ## A-15 (2026-12-13): EEF final review and stabilization, offline
 
 State: PR #3 (A-14) was squash-merged by the owner as `3db0f9a`. Branch `eef-offline` was
