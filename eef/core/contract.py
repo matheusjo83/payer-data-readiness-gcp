@@ -17,7 +17,7 @@ _schema: Schema | None = None
 TEST_STATUS = {  # outcome -> statuses that may accompany it
     "passed": {"observed", "validated_offline", "validated_authenticated", "simulated"},
     "failed": {"failed"},
-    "observed": {"observed"},
+    "observed": {"observed", "simulated", "validated_offline", "validated_authenticated"},
     "not_measured": {"not_collected", "partial", "pending"},
     "partial": {"partial"},
     "error": {"failed"},

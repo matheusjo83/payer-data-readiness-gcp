@@ -1,0 +1,27 @@
+{
+ "_synthetic": true,
+ "buckets": [
+  {
+   "iamConfiguration": {
+    "publicAccessPrevention": "enforced",
+    "uniformBucketLevelAccess": {
+     "enabled": true
+    }
+   },
+   "labels": {
+    "pdr-spike": "syn",
+    "temporary": "true"
+   },
+   "location": "US-CENTRAL1",
+   "name": "pdr-syn-bucket",
+   "objects": {
+    "bytes": 12345,
+    "count": 3
+   },
+   "storageClass": "STANDARD",
+   "versioning": {
+    "enabled": false
+   }
+  }
+ ]
+}

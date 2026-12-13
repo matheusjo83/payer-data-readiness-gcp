@@ -134,6 +134,16 @@ def build_charts(doc: dict, period: str) -> dict[str, str]:
                                 status=m["status"])
         if svg:
             out[f"metric-{m['name'].replace('.', '-')}"] = svg
+    by_unit: dict[str, list] = {}
+    for m in doc.get("metrics", []):
+        sv = (m.get("summary") or {})
+        if not m.get("samples") and isinstance(sv.get("value"), (int, float)) and not isinstance(sv.get("value"), bool) and m["unit"] in ("ms", "s"):
+            by_unit.setdefault(m["unit"], []).append((f"{m['name']} ({m.get('aggregation', '')})", float(sv["value"]), m["status"]))
+    for unit, rows in sorted(by_unit.items()):
+        if len(rows) >= 2:
+            out[f"summary-{unit}"] = charts.bar_chart(rows, charts.Caption(
+                f"{exp}: {'latency' if unit == 'ms' else 'durations and recovery times'} ({unit})", unit, src, period,
+                "summary values as recorded (aggregation in brackets)", ["single run; not a distribution across runs"]))
     costs = doc["costs"]["entries"]
     if costs:
         rows = []
@@ -230,7 +240,7 @@ def generate(doc: dict, outdir: Path, provider_style: dict | None = None) -> lis
     sec_md["Resource inventory"] = _md_table(tables["resources"]) + figs_md(["inventory"]) + dia_md + (f"\n_{miss}_\n" if miss else "")
     sec_html["Operational timeline"] = _html_table(tables["checkpoints"]) + figs_html(["timeline", "durations"])
     sec_md["Operational timeline"] = _md_table(tables["checkpoints"]) + figs_md(["timeline", "durations"])
-    mkeys = [k for k in figs if k.startswith("metric-")]
+    mkeys = [k for k in figs if k.startswith("metric-") or k.startswith("summary-")]
     sec_html["Performance metrics"] = _html_table(tables["metrics"]) + figs_html(sorted(mkeys))
     sec_md["Performance metrics"] = _md_table(tables["metrics"]) + figs_md(sorted(mkeys))
     sec_html["Functional validation"] = _html_table(tables["tests"]) + figs_html(["tests"])

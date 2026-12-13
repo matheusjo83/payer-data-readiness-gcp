@@ -1,0 +1,28 @@
+{
+ "_synthetic": true,
+ "cases": [
+  {
+   "id": "SYN-C01",
+   "s": 1.5,
+   "status": "passed",
+   "title": "synthetic pass"
+  },
+  {
+   "id": "SYN-C02",
+   "s": 2.0,
+   "status": "observed",
+   "title": "synthetic observation"
+  },
+  {
+   "id": "SYN-C03",
+   "s": 0.4,
+   "status": "failed",
+   "title": "synthetic failure"
+  },
+  {
+   "id": "SYN-C04",
+   "status": "not verifiable: resource deleted",
+   "title": "synthetic not verifiable"
+  }
+ ]
+}

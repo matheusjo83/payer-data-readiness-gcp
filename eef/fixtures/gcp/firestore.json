@@ -1,0 +1,14 @@
+{
+ "_synthetic": true,
+ "database": {
+  "locationId": "us-central1",
+  "name": "(default)",
+  "type": "FIRESTORE_NATIVE"
+ },
+ "lease": {
+  "expires_at": "2026-01-01T01:00:00Z",
+  "fencing_token": 7,
+  "holder": "syn-runner-1",
+  "updateTime": "2026-01-01T00:00:05Z"
+ }
+}

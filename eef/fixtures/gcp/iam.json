@@ -1,0 +1,17 @@
+{
+ "_synthetic": true,
+ "serviceAccounts": [
+  {
+   "displayName": "pdr syn admin",
+   "email": "<sa-email-1>"
+  },
+  {
+   "displayName": "pdr syn client",
+   "email": "<sa-email-2>"
+  }
+ ],
+ "userManagedKeys": {
+  "<sa-email-1>": [],
+  "<sa-email-2>": []
+ }
+}

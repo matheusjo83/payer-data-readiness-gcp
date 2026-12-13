@@ -35,6 +35,23 @@ class Caption:
         return out
 
 
+def _layout(labels: list[str]) -> dict:
+    """Chart geometry with a left margin wide enough for the longest label (about 6.8 px per
+    character at 12 px), capped; the chart grows wider instead of clipping labels."""
+    c = dict(STYLE["chart"])
+    need = int(max((len(x) for x in labels), default=0) * 6.8) + 20
+    if need > c["margin_left"]:
+        extra = min(need, 480) - c["margin_left"]
+        c["margin_left"] += extra
+        c["width"] += extra
+    return c
+
+
+def _fit(label: str, c: dict) -> str:
+    n = max(int((c["margin_left"] - 20) / 6.8), 8)
+    return label if len(label) <= n else label[: n - 1] + "\u2026"
+
+
 def _f(x: float) -> str:
     return f"{x:.1f}".rstrip("0").rstrip(".") if abs(x - round(x)) > 1e-9 else str(int(round(x)))
 
@@ -67,7 +84,7 @@ def bar_chart(rows: list[tuple[str, float | None, str]], cap: Caption, colors: d
     """rows: (label, value or None, status-or-outcome key for the colour)."""
     if not rows:
         return None
-    s, c = STYLE, STYLE["chart"]
+    s, c = STYLE, _layout([r[0] for r in rows])
     palette = {**s["status_colors"], **s["outcome_colors"], **(colors or {})}
     w = c["width"]
     plot_w = w - c["margin_left"] - c["margin_right"]
@@ -77,7 +94,7 @@ def bar_chart(rows: list[tuple[str, float | None, str]], cap: Caption, colors: d
     body = []
     for i, (label, v, key) in enumerate(rows):
         y = c["margin_top"] + i * (c["bar_height"] + c["gap"])
-        body.append(f'<text x="{c["margin_left"] - 8}" y="{y + c["bar_height"] - 5}" text-anchor="end" fill="{s["ink"]}">{escape(label)}</text>')
+        body.append(f'<text x="{c["margin_left"] - 8}" y="{y + c["bar_height"] - 5}" text-anchor="end" fill="{s["ink"]}">{escape(_fit(label, c))}</text>')
         if v is None:
             body.append(f'<rect x="{c["margin_left"]}" y="{y}" width="{_f(plot_w * 0.25)}" height="{c["bar_height"]}" fill="none" '
                         f'stroke="{s["muted"]}" stroke-dasharray="4 3"/>')
@@ -133,7 +150,7 @@ def timeline(items: list[tuple[str, float, float | None, str]], cap: Caption) ->
     """items: (label, start offset s, end offset s or None for an instant, status)."""
     if not items:
         return None
-    s, c = STYLE, STYLE["chart"]
+    s, c = STYLE, _layout([i[0] for i in items])
     w = c["width"]
     left, right = c["margin_left"], 40
     pw = w - left - right
@@ -144,7 +161,7 @@ def timeline(items: list[tuple[str, float, float | None, str]], cap: Caption) ->
         y = c["margin_top"] + i * (c["bar_height"] + c["gap"])
         x0 = left + pw * st / tmax
         color = s["status_colors"].get(status, s["accent"])
-        body.append(f'<text x="{left - 8}" y="{y + c["bar_height"] - 5}" text-anchor="end" fill="{s["ink"]}">{escape(label)}</text>')
+        body.append(f'<text x="{left - 8}" y="{y + c["bar_height"] - 5}" text-anchor="end" fill="{s["ink"]}">{escape(_fit(label, c))}</text>')
         if en is None:
             body.append(f'<circle cx="{_f(x0)}" cy="{y + c["bar_height"] / 2:.0f}" r="5" fill="{color}"/>')
             body.append(f'<text x="{_f(x0 + 9)}" y="{y + c["bar_height"] - 5}" fill="{s["muted"]}" font-size="10">+{escape(_fmt(st / 60))} min</text>')

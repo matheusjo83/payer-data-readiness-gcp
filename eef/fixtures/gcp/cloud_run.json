@@ -1,0 +1,33 @@
+{
+ "_synthetic": true,
+ "executions": [
+  {
+   "completionTime": "2026-01-01T00:14:30Z",
+   "failedCount": 0,
+   "name": "pdr-syn-job-abc",
+   "startTime": "2026-01-01T00:10:00Z",
+   "succeededCount": 1
+  }
+ ],
+ "job": {
+  "name": "pdr-syn-job",
+  "template": {
+   "taskCount": 1,
+   "template": {
+    "containers": [
+     {
+      "image": "<registry>/pdr/app@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "resources": {
+       "limits": {
+        "cpu": "1",
+        "memory": "2Gi"
+       }
+      }
+     }
+    ],
+    "maxRetries": 0,
+    "timeout": "1800s"
+   }
+  }
+ }
+}
