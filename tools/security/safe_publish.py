@@ -23,8 +23,10 @@ EEF-20 verification:
    after verification, so a change to them after verification cannot reach the public tree. The
    written files are re-hashed, then the directory is swapped in with renames: readers see the old
    complete directory or the new complete directory: on Linux the swap is one atomic
-   `renameat2(RENAME_EXCHANGE)`; where that is unsupported, two renames leave the destination
-   absent for an instant, never partial. A failed post-swap check restores the previous version.
+   `renameat2(RENAME_EXCHANGE)`. Where that is unsupported, a **non-atomic** two-step rename is
+   used: the destination is absent for an instant, never partial. A failed post-swap check
+   restores the previous version, and `recover()` (run at the start of every publication) moves a
+   complete previous version back if a process died between the two renames.
 5. **Re-check after the swap**; any difference removes the published directory and refuses.
 6. **Always clean up** staging and intermediate directories, on success, failure or cancellation.
 
@@ -236,6 +238,32 @@ def _exchange(a: Path, b: Path) -> bool:
     raise OSError(err, "renameat2 exchange failed")
 
 
+def recover(dest: Path | str) -> str | None:
+    """Repair an interrupted publication (process killed between two renames).
+
+    A `.<name>.old-*` directory always holds a complete, previously verified tree. If the
+    destination is missing and exactly one such directory exists, it is moved back; stale ones
+    are removed once the destination exists. `.<name>.publishing-*` directories may be incomplete
+    and are only removed, never restored. Returns what was done, or None."""
+    dest = Path(dest)
+    if not dest.parent.is_dir():
+        return None
+    olds = sorted(dest.parent.glob(f".{dest.name}.old-*"))
+    partial = sorted(dest.parent.glob(f".{dest.name}.publishing-*")) + sorted(dest.parent.glob(f".{dest.name}.bad-*"))
+    done = None
+    if not os.path.lexists(dest) and len(olds) == 1 and olds[0].is_dir() and not olds[0].is_symlink():
+        os.rename(olds[0], dest)
+        olds, done = [], "previous version restored after an interrupted publication"
+    if os.path.lexists(dest):
+        for o in olds:
+            _rmtree(o)
+    elif len(olds) > 1:
+        raise PublishRefused("several previous versions and no destination: manual recovery needed; nothing changed")
+    for d in partial:
+        _rmtree(d)
+    return done or ("leftovers removed" if (olds or partial) else None)
+
+
 def _rmtree(p: Path | None) -> None:
     if p is not None and os.path.lexists(p):
         shutil.rmtree(p, ignore_errors=True)
@@ -251,6 +279,7 @@ def publish(generate: Callable[[Path], None], dest: Path | str, sanitizer: Evide
     PublishCancelled); staging and intermediate directories are removed in every case."""
     dest = Path(dest)
     hooks = _hooks or {}
+    recovered = recover(dest)
     root = Path(staging_root) if staging_root is not None else Path(tempfile.gettempdir())
     if _inside(root, Path(public_root)):
         raise PublishRefused("staging root is inside the public tree; nothing generated")
@@ -319,7 +348,9 @@ def publish(generate: Callable[[Path], None], dest: Path | str, sanitizer: Evide
         if os.path.lexists(dest):
             if (_hooks or {}).get("no_exchange") is None and _exchange(pub_tmp, dest):
                 swap = "exchange"            # atomic: readers see the old tree or the new one, never neither
-                old, pub_tmp = pub_tmp, None  # pub_tmp now holds the previous tree
+                old = dest.with_name(f".{dest.name}.old-{secrets.token_hex(4)}")
+                os.rename(pub_tmp, old)      # the previous tree, under an unambiguous recovery name
+                pub_tmp = None
             else:
                 swap = "two-step rename"     # fallback: the destination is briefly absent, never partial
                 old = dest.with_name(f".{dest.name}.old-{secrets.token_hex(4)}")
@@ -345,7 +376,7 @@ def publish(generate: Callable[[Path], None], dest: Path | str, sanitizer: Evide
                 old = None
             _rmtree(bad)
             raise PublishRefused("published directory differed from the verified content; previous version restored")
-        return {"files": len(verified), "bytes": sum(len(b) for b, _d in verified.values()), "swap": swap,
+        return {"files": len(verified), "bytes": sum(len(b) for b, _d in verified.values()), "swap": swap, "recovered": recovered,
                 "sha256": {k: d for k, (_b, d) in sorted(verified.items())}}
     finally:
         _rmtree(staging)

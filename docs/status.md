@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-13 (A-21.2).** PR #9 was merged as `af00aaa` without the A-21.1 adjustments;
+they are integrated by a new PR from `a21-1-integration` (cherry-pick of `bdc49b5`, plus
+interrupted-publication recovery). 798 tests. Next activities after integration: 0.5-01, 0.5-02,
+generator rebuild options, HAPI vulnerabilities (not authorized). G-14 not authorized.
+
 **Update 2026-12-13 (A-21.1).** PR #9 reviewed for acceptance: atomic directory exchange and
 restore-on-failure for safe publication; conservative writer identification and a stop deadline
 bounded by the time cleanup needs; `audit-incomplete` records verified and unverified checks and a

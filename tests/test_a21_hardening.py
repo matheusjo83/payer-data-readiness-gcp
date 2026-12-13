@@ -223,6 +223,26 @@ class SafePublish(unittest.TestCase):
                 self.assertEqual((self.dest / "report.md").read_text(), GOOD["report.md"])
                 self.assertEqual([p.name for p in self.pub.iterdir()], ["report"])
 
+    def test_interrupted_two_step_publication_is_recovered(self):
+        self.publish(gen_from(GOOD))
+        old = self.pub / ".report.old-dead"
+        os.rename(self.dest, old)                                  # killed between the two renames
+        (self.pub / ".report.publishing-dead").mkdir()             # possibly incomplete copy
+        self.assertIn("restored", SP.recover(self.dest))
+        self.assertEqual((self.dest / "report.md").read_text(), GOOD["report.md"])
+        self.assertEqual([p.name for p in self.pub.iterdir()], ["report"])
+        os.rename(self.dest, old)
+        r = self.publish(gen_from(dict(GOOD, **{"report.md": "v5\n"})))
+        self.assertIn("restored", r["recovered"])
+        self.assertEqual((self.dest / "report.md").read_text(), "v5\n")
+
+    def test_ambiguous_recovery_refused(self):
+        self.pub.mkdir()
+        (self.pub / ".report.old-a").mkdir()
+        (self.pub / ".report.old-b").mkdir()
+        with self.assertRaises(SP.PublishRefused):
+            SP.recover(self.dest)
+
     def test_manifest_traversal_entry_refused(self):
         def extra(o):
             m = json.loads((o / "MANIFEST.json").read_text())

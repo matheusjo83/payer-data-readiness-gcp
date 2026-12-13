@@ -409,9 +409,7 @@ No financial extension is authorized here.
 
 **Exposure in the extension:** the worst case (USD 0.245 [E]) already covers 210 instance-minutes
 (the 150 min emergency end plus one reprovision hour). Beyond it, each further hour of a live
-instance costs about USD 0.07 [E] (instance list price USD 0.0699/h); the proposed USD 0.50
-envelope would be reached only after about 3.6 h beyond the worst case. With a 30 % contingency the
-worst case is about USD 0.32 [E], still inside the envelope.
+instance costs about USD 0.07 [E] (instance list price USD 0.0699/h). Figures are fixed in §13.3.
 
 ### 12.6 Watcher: dependence on the owner's workstation
 
@@ -475,3 +473,58 @@ the final head are recorded in WORK_LOG when observed.
 | 5 | Kit 1.1.0 proposal paper (EEF-20 sanitizer upstreaming, EEF-18 fix as 1.0.1) for the owner, no publication | multicloud reuse | owner decision | low |
 
 Recommended order: 1 → 2 → 3. None starts without an explicit brief.
+
+## 13. A-21.2 integration of the A-21.1 adjustments (2026-12-13)
+
+PR #9 was squash-merged by the owner as `af00aaae638719b1616c49efca1d35c7b1f34e8f` from head
+`2d37274`, before the A-21.1 commit (`bdc49b5`) was pushed. A-21.2 integrates `bdc49b5` by
+cherry-pick on `a21-1-integration` (identical diff and tree; `main`'s tree equals `bdc49b5`'s
+parent, so nothing is duplicated). Branch `pre-g14-hardening` is kept.
+
+### 13.1 Directory swap: what is atomic and what is not
+- **Linux, supported filesystems (ext4, tmpfs, xfs, btrfs):** one `renameat2(RENAME_EXCHANGE)`;
+  readers see the old complete tree or the new complete tree. Atomic. Recorded as `swap: exchange`.
+- **Fallback (`two-step rename`):** **not atomic**. The destination is absent for an instant
+  between two renames; it is never partial. Recorded as such; never presented as full atomicity.
+- **Intermediate failures:** after an exchange the previous tree is renamed to `.<name>.old-*`; a
+  failed post-swap check moves the bad tree aside and restores the previous one; a process killed
+  between two renames leaves the previous complete tree in `.<name>.old-*`, and `recover()` (run at
+  the start of each publication) moves it back when the destination is missing. Possibly
+  incomplete `.publishing-*` and `.bad-*` directories are removed, never restored. Two or more
+  previous versions without a destination refuse automatic recovery (manual). Tested.
+
+### 13.2 After +150: transfer of responsibility
+The watcher's automatic retries end at +150; **resources are never abandoned**. At that point:
+1. the watcher raises its alarm and writes its final state; responsibility passes to the owner;
+2. the owner continues cleanup manually (console or the same cleanup script) until the
+   independent audit shows removal, and opens an incident record (doc 31 process);
+3. follow-up: the audit is repeated within the day, 24 h later and before the 30-day project
+   purge until `audit-complete`, or until each remaining item is recorded as unknown with the
+   reason; billing stays unlinked throughout;
+4. costs of the extension are recorded as pending until read; no financial extension is
+   authorized in advance.
+
+The workstation dependence of the watcher (§12.6) stays a residual risk requiring an owner
+decision before G-14. No watcher infrastructure is added.
+
+### 13.3 FinOps figures (estimates, gross list prices)
+
+| Figure | USD |
+|---|---|
+| Worst case [E] | 0.245 |
+| 30 % contingency | 0.0735 |
+| Worst case with contingency | 0.3185 |
+| Nominal margin in the proposed envelope (0.50) | 0.1815 |
+| Incremental instance cost | about 0.07 per hour (0.0699) |
+| Extra instance time before the envelope is reached, without contingency | about 3.6 h ((0.50 − 0.245) / 0.0699) |
+| Same, with contingency | about 2.6 h ((0.50 − 0.3185) / 0.0699) |
+
+These projections exclude unknown-price items ([P]) and authorize no extension. Global cap USD 50;
+authorized envelopes USD 2.67; proposed S-02B USD 0.50; the BRL 0.001592 observation of
+2026-12-12 stays preliminary and unattributed. Reconciliation of earlier runs: after
+2026-12-15T23:13Z, before G-14. No billing query.
+
+### 13.4 Approval procedure followed
+Draft PR while reviewing; all adjustments pushed before asking for approval; four checks green on
+the final head; manual review done; then marked ready. The approved head SHA is reported exactly.
+If the PR is merged early, the work stops and records the integrated SHA and the difference.

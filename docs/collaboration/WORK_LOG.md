@@ -584,3 +584,11 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - Review adjustments and records added to PR #9 (doc 39 §12). A rejected tool call had already
   written its edit; the owner chose to keep it; tests added.
 - No cloud call, billing query, tag, release or change to other repositories.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-21.2: integration of `bdc49b5`
+
+- Found in A-21.1: PR #9 merged by the owner before the A-21.1 push; CI wait on a closed PR was
+  stopped once noticed (lesson: re-check PR state before waiting).
+- Cherry-pick of `bdc49b5` on `a21-1-integration` (identical tree); recovery of interrupted
+  publications added; records and FinOps figures (doc 39 §13).
+- No cloud call, billing query, tag, release or change to other repositories.

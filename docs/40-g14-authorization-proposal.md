@@ -43,7 +43,8 @@ any widening comes back for specific approval (no automatic broad fallback). Nev
 for automation, never privateLogViewer, never billing permissions for SAs.
 
 ## 8. Financial envelope
-USD 0.50 (proposed). Worst case USD 0.245 [E] at gross list prices with one reprovision and M08 +
+USD 0.50 (proposed). Worst case USD 0.245 [E] (0.3185 with 30 % contingency; nominal margin
+0.1815; doc 39 §13.3) at gross list prices with one reprovision and M08 +
 M09 reads; items without a list price are pending, never free. Global cap USD 50 cumulative;
 exposure if approved USD 3.17; reserve USD 10 not authorized. Budget alerts are notifications, not
 caps. A financial limit never stops cleanup.
