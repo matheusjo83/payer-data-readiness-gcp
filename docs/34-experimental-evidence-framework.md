@@ -23,7 +23,7 @@ the AWS or Azure repositories and does not widen the operational or financial sc
 | Templates | `eef/templates/` | visual standard (`style.json`), diagram editorial layout, report stylesheet | nothing |
 | Fixtures | `eef/fixtures/synthetic/` (neutral), `eef/fixtures/gcp/` (GCP collectors) | synthetic, sanitized; valid and invalid conformance documents with expected errors | contracts |
 | Providers | `eef/providers/gcp/`, `eef/providers/_template/` | GCP catalogue, offline collectors, pattern pack, style, retrospective builders; template and adoption guide | core |
-| Conformance | `eef/conformance/` | `run.py` (checks K1–K8), acceptance criteria | core, contracts, fixtures |
+| Conformance | `eef/conformance/` | `run.py` (checks K1–K9), acceptance criteria | core, contracts, fixtures |
 | Tools | `tools/eef/eef.py`, `tools/eef/package.py` | CLI (validate, report, retro, scan, dictionary, collectors-table, conformance, package); transfer kit builder | all of the above |
 
 `eef.core` never imports a provider (checked by conformance K4 and a test).
@@ -143,6 +143,32 @@ traversal, links, devices and owner metadata, recursively (depth-bounded). Repor
 publish when any output has a finding. Synthetic credentials only; no incident identifier is
 repeated.
 
+**A-15 hardening** (adversarial tests in `tests/test_eef_security.py`, synthetic values built at
+runtime):
+
+- *New neutral rules.* IPv6 (RFC 3849 documentation range, loopback and unspecified pass),
+  AWS access key ids and secret keys, Azure storage/Service Bus keys, SAS signatures and client
+  secrets, and generic `password|secret|api_key|token = value` assignments (placeholders and code
+  calls pass).
+- *Split and encoded values.* Tokens split by whitespace, quotes, `+` or line continuations, and
+  registered secrets split into pieces shorter than 12 characters. Base64/base64url,
+  URL-encoded and HTML-entity-encoded values are decoded and checked; `text()` replaces an
+  encoded span as a whole.
+- *Archives.* Zip is supported (traversal, drive letters, links, encrypted members, comments).
+  Limits: nesting depth 4, 64 MiB per file or member, 256 MiB decompressed per artifact, 10,000
+  members. Gzip is decompressed with a bounded output (bomb guard).
+- *Filesystem.* `scan_path` never follows symbolic links; links and special files are findings.
+- *Active content.* Checked again after entity decoding. Added: `vbscript:`, `data:` URLs in
+  links and frames, `srcdoc`, `<base>`, `<form>`, link-attribute animation, SVG `<metadata>`,
+  RDF and editor namespaces, and Markdown frames. CSV formula characters after leading spaces,
+  and `|`, are flagged and neutralized. JPEG EXIF, XMP and comments; PDF `/AA`.
+- *Fail safe.* An unknown binary, an unreadable or over-limit archive or a scanner exception
+  is a finding ("sanitization not proven"). `manifest.verify` rejects every entry whose status
+  is not `clean`.
+- *Known limit.* An identifier that no rule knows (a real resource name) is caught only when the
+  caller registers it with `add_secret()`. The review found such identifiers in published
+  evidence (doc 31, INC-2026-12-13-01 and -02).
+
 ## 8. Manifest
 
 `MANIFEST.json` (`pdr.eef-manifest/1.0`) next to every report: schema version, generator and
@@ -198,10 +224,24 @@ are read, never modified (tested by digest). Each document lists its sources wit
 ## 12. Multicloud transfer package
 
 `python3 tools/eef/package.py` builds `dist/eef/eef-kit-1.0.0.tar` (uncompressed,
-deterministic) with contracts, core, templates, synthetic fixtures, conformance and the provider
-template; `dist/eef/KIT-MANIFEST.json` (committed) lists every file and the tar digest
-`4f2375c4405e2ce6ce59e4156ec07eba8318f1766468006ab8dce976352275ea`. The GCP provider is not in the kit. Adoption:
-`eef/providers/_template/ADOPTION.md`; acceptance: `eef/conformance/acceptance.md`.
+deterministic). It holds contracts, core, templates, synthetic fixtures (including the minimal
+AWS and Azure documents and example styles), conformance, the provider template, `eef/LICENSE`
+(MIT) and `eef/GOVERNANCE.md`. `dist/eef/KIT-MANIFEST.json` (committed) lists every file and the
+tar digest (A-15 value in the release notes and the A-15 report; it supersedes the unpublished
+A-14 digest). The GCP provider is not in the kit. Python 3.12+ (tested on 3.12, 3.13 and 3.14),
+standard library only.
+
+- Adoption procedure: `eef/providers/_template/ADOPTION.md`.
+- Acceptance: `eef/conformance/acceptance.md`.
+- Versions, compatibility, `eef.lock`, divergence detection and fix propagation:
+  `eef/GOVERNANCE.md`. Conformance K9 enforces that vendored shared files are unmodified.
+
+**A-15 isolated validation.** The tar was built twice (identical bytes), checked with
+`sha256sum -c` and inspected (66 members, all regular, 0644, owner 0/0, no absolute or `..`
+paths). It was extracted with the `data` filter into a scratch directory. Two runs followed:
+`env -i` with an empty HOME and `python3 -I` on the host, and `python:3.13-slim` with
+`--network none` and only the kit mounted read-only. Both ran K1–K9 on the four synthetic
+documents and rendered their reports. The kit and the rendered reports scanned clean.
 
 ## 13. CI: images check on every pull request
 
@@ -209,6 +249,17 @@ The `images` workflow now runs on every pull request and ends successfully witho
 when no image input changed, so the check is always conclusive (it was absent on docs-only pull
 requests because of the `paths` filter). The build itself still runs only for image inputs or by
 hand.
+
+A-15: the decision is made by `tools/workflows/image_inputs.py` (unit-tested), taken from the
+pull request's **base** commit when present, so a pull request cannot weaken its own judge.
+- *Inputs:* `runtime/images/`, `runtime/pdr_step/`, `runtime/bin/`, `tools/images/` (build,
+  scanners pinned by digest, gate policy), `tools/requirements/`, `upstream.lock`, everything
+  under `.github/`, and the classifier itself.
+- *Renames:* listed as two paths, so moving a file out of an input looks like what it is.
+- *Fail safe:* no merge commit, a git error or an empty list means build. A docs change mixed
+  with any input builds.
+- *Residual risk:* a pull request can edit the workflow YAML itself. That change is an input
+  (it builds) and is visible in review, and the job has read-only permissions and no secrets.
 
 **Recommended ruleset configuration (for the owner to apply manually; not changed by A-14):**
 on the active `protect-main` ruleset, keep the required checks `python`, `terraform` and
@@ -226,6 +277,9 @@ change, requiring `images` no longer blocks docs-only pull requests. Apply only 
 - The JSON Schema validator supports a subset (unsupported keywords are refused, not ignored).
 - Sanitization is pattern-based: a real resource name that matches no rule must be registered as
   a secret by the caller.
+- Thread-isolated collectors that overrun are abandoned, not killed (Python cannot stop a
+  thread); collectors must be read-only, or use `isolation="process"` (fork; POSIX).
+- Kit compatibility below Python 3.12 is not tested.
 
 ## 15. Requirements before authenticated validation (EEF is a prerequisite, gates unchanged)
 

@@ -102,7 +102,7 @@ https://github.com/matheusjo83/payer-data-readiness-gcp/releases/tag/v0.4.0 (202
 |---|---|---|
 | S-02B | Complementary Cloud SQL campaign: least-privilege users, `cloudsqlsuperuser`/CREATEROLE, revocation time, slot removal, WAL growth protection; own estimate (envelope proposal USD 0.50) and acceptance (doc 33 §8.9) | owner decision (G-14) |
 | PG-WAL-01 | WAL retention guardrail and watchdog check: measured 4.05 GiB/h for the C10 loop [M], disk extrapolation [H]; `max_slot_wal_keep_size` minimum 100 GiB is no cap on 10 GiB; report-only slot check (doc 33 §8.8) | design offline; action under G-11 |
-| EEF-00 | Experimental Evidence Framework (multicloud), **offline implementation done in A-14** (branch `eef-offline`, ADR 0015 proposed, doc 34). **Prerequisite of every future authenticated campaign** (S-02B, PG-WAL-01, S-03, C1): each must emit a `pdr.cec/1.0` document and pass the conformance suite. Gates unchanged. Subitems below | owner review of the PR |
+| EEF-00 | Experimental Evidence Framework (multicloud), **offline implementation done in A-14** (PR #3, squash `3db0f9a`) **and reviewed in A-15** (branch `eef-offline`, new PR; ADR 0015 proposed pending the owner's acceptance, doc 34). **Prerequisite of every future authenticated campaign** (S-02B, PG-WAL-01, S-03, C1): each must emit a `pdr.cec/1.0` document and pass the conformance suite. Gates unchanged. Subitems below | owner review of the PR |
 
 ### EEF-00 subitems (A-14)
 
@@ -116,12 +116,15 @@ https://github.com/matheusjo83/payer-data-readiness-gcp/releases/tag/v0.4.0 (202
 | EEF-06 | Finance mapping (ledger, manual billing CSV) | EEF-01 | pending stays pending; provisional readings never billed; FX with source and level | done offline |
 | EEF-07 | GCP provider: 17 collector catalogue, offline adapters, pattern pack, style | EEF-02..05 | live mode refused; read-only permissions; [P]/[E] costs; fixtures synthetic | done offline |
 | EEF-08 | Retrospective reports G-08, S-01, S-02 | EEF-05..07 | originals untouched (digest test); outcomes not reclassified; costs pending | done offline |
-| EEF-09 | Conformance suite K1–K8, provider template, AWS/Azure adoption guide, transfer kit 1.0.0 | EEF-01..05 | kit rebuilds byte-identical; runs from the extracted kit; GCP provider excluded | done offline |
+| EEF-09 | Conformance suite K1–K9, provider template, AWS/Azure adoption guide and minimal fixtures, transfer kit 1.0.0 with licence and governance | EEF-01..05 | kit rebuilds byte-identical; runs isolated from the extracted kit (3.12–3.14); GCP provider excluded; K9 detects edited or added shared files | done offline (A-15) |
 | EEF-10 | images workflow conclusive on every PR; ruleset recommendation | — | docs-only PRs get a successful `images` check; ruleset changed only by the owner | done offline (ruleset: owner) |
 | EEF-11 | Live collectors for a named campaign (API enablement and read-only grants per doc 34 §4) | EEF-07, campaign gate | inside the campaign window and reserve; [P] costs checked first | **not authorized** |
 | EEF-12 | PNG/PDF output, official provider icons | EEF-05 | dependency or licence review approved | not started |
 | EEF-13 | PG-WAL-01 metrics through the contract (`wal.retained`, growth rate, slot metrics with workload context) | EEF-02, PG-WAL-01 design | no extrapolation stored as observed | prepared, not implemented |
 | EEF-14 | Engineering-process extension populated from a human-written decision record | EEF-02 | no invented times; attribution limits stated | optional, not started |
+| EEF-15 | Publish kit 1.0.0 as its own release line (`eef-kit-v1.0.0`; tar, `.sha256`, `KIT-MANIFEST.json`), separate from application tags | EEF-09, owner acceptance of ADR 0015 | tag on a `main` commit whose manifest matches; notes state contract and checks | proposed, **not authorized** |
+| EEF-16 | Adoption in payer-data-readiness-aws and -azure (vendored kit, `eef.lock`, adapter, conformance in CI) | EEF-15 | done by those repositories under their own authorizations; this repository changes nothing there | not started |
+| EEF-17 | Optional repository sanitizer rule for random resource ids and caller IPs in future evidence (doc 31 INC-2026-12-13-01/-02); owner decision on the published originals | — | DuckLake synthetic file names allowlisted; no history rewrite | owner decision |
 
 ## v0.5.0 — Functional equivalence (local)
 

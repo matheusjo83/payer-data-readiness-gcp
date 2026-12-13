@@ -1,5 +1,13 @@
 # Project status
 
+**Update 2026-12-13 (A-15).** PR #3 (EEF, A-14) squash-merged by the owner as `3db0f9a`. A-15
+review and stabilization delivered offline on `eef-offline` in one new PR (not merged):
+neutral shared parts, minimal AWS/Azure synthetic fixtures, shared version governance and
+conformance K9, kit 1.0.0 rebuilt (`70718580dc69…`, unpublished), sanitizer hardening with
+fail-safe publication, cleanup-protection tests, retrospective traceability tests, images change
+detection hardened, two metadata-exposure incidents registered (doc 31). No cloud call, resource
+or cost. ADR 0015 stays proposed until the owner decides.
+
 **Update 2026-12-13 (A-14).** v0.4.0 released: squash merge of PR #2 as `024d9ee` on `main`,
 tag `v0.4.0`, release https://github.com/matheusjo83/payer-data-readiness-gcp/releases/tag/v0.4.0
 (2026-12-13T00:39:27Z). Experimental Evidence Framework implemented **offline** on branch

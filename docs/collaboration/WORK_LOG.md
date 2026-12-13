@@ -399,3 +399,40 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - Residual: a public v0.4.0 evidence file names one deleted budget's id (low sensitivity; history
   not rewritten; not repeated in EEF outputs, whose GCP pack redacts UUIDs).
 - No GCP call, no API, no resource, no cost; no merge, tag or release.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-15: EEF final review and stabilization (offline)
+
+- Pre-change: PR #3 had been squash-merged by the owner as `3db0f9a` (tree identical to the
+  A-14 head). Asked the owner; choice: one new PR. `main` merged into `eef-offline` with a merge
+  commit (no history rewrite).
+- §1 Architecture: removed GCP-specific paths, currency and source names from core and
+  templates (`finance.from_ledger_entry` takes currency and source; cost chart uses the entries'
+  currency, other currencies unconverted). Added minimal synthetic AWS/Azure documents and
+  example styles; `eef.py report --style`. Test: shared parts carry no provider names (platform
+  namespaces excepted by design).
+- §2 Kit: `eef/LICENSE` (MIT, identical to the root licence), `eef/GOVERNANCE.md`, adapter
+  versions. An f-string that needed Python 3.12 parsing was rewritten. Isolated validation:
+  built twice (identical), `sha256sum -c`, member inspection, `data`-filter extraction, then
+  `env -i` with an empty HOME and `python3 -I`, and `python:3.13-slim --network none` with only
+  the kit mounted. K1–K9 and report rendering passed; the kit and the reports scanned clean.
+  EEF tests pass on 3.12.15, 3.13 and 3.14.
+- §3 Governance: four versions, change classes, migration, `eef.lock`, divergence detection,
+  origin and propagation; conformance K9.
+- §4 Security: sanitizer hardening (IPv6, AWS/Azure shapes, generic assignments, split and
+  encoded values, zip, limits, symlinks, entity-decoded active content, SVG and JPEG metadata,
+  CSV formulas after spaces). Fail-safe scan; `manifest.verify` rejects any non-clean entry.
+  Doc 31: INC-2026-12-13-01 and -02 (values not repeated, no history rewrite).
+- §5 Cleanup: per-attempt context copy, abandoned-thread record, optional process isolation;
+  8 offline tests. Lifecycle cleanup untouched.
+- §6 Retrospectives: 5 invented severities set to `unknown` with a limitation; minute
+  precision stated; traceability tests against the originals. Outputs regenerated with
+  `SOURCE_DATE_EPOCH`.
+- §7 Editorial: diagram labels fitted to nodes (full text in `<title>`), colour legends on bar
+  and timeline charts.
+- §8 CI: `tools/workflows/image_inputs.py` (base-commit copy, `--no-renames`, fail-safe;
+  `.github/`, `tools/requirements/` and itself are inputs) with tests including a real git
+  rename. Ruleset untouched.
+- Tests: 617 OK (564 + 53). check_repo, check_provenance, IAM, Terraform, workflows, EEF
+  conformance K1–K9, dictionary, kit, scan: 0 findings. Cost estimate unchanged.
+- No cloud call, resource, API, permission or cost; no merge, tag or release; other
+  repositories untouched.

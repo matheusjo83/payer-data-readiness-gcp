@@ -1,5 +1,37 @@
 # Handoff
 
+## A-15 (2026-12-13): EEF final review and stabilization, offline
+
+State: PR #3 (A-14) was squash-merged by the owner as `3db0f9a`. Branch `eef-offline` was
+updated over it by a merge commit (no history rewrite) and carries the A-15 work in **one new PR**
+to `main`, **not merged**. ADR 0015 stays **proposed**; the owner decides final acceptance.
+
+- Shared parts neutral: no GCP name, path or currency assumption in core, templates or
+  conformance. Minimal synthetic `aws-minimal.json` and `azure-minimal.json`, plus example styles,
+  validate and render with the same core.
+- `eef/GOVERNANCE.md` defines four versions (contract `pdr.cec/1.0`, kit `1.0.0`, adapter
+  `ADAPTER_VERSION`, application `v0.x`), change classes, migration, `eef.lock`, divergence
+  detection and fix propagation. Conformance **K9** fails on edited or added shared files.
+- Kit 1.0.0 (unpublished; digest superseded): tar SHA-256 `70718580dc69b2d28c3659f6094426a7eb27850d141d4e6fcf8534206805e7ad`, 64 files plus README and
+  manifest. Includes `eef/LICENSE` and `eef/GOVERNANCE.md`. It was validated isolated: `env -i`
+  with an empty HOME, and a `--network none` container with only the kit mounted. Tested on
+  Python 3.12, 3.13 and 3.14.
+- Sanitizer hardened. A scan that cannot be proven blocks publication. Doc 31 gains
+  INC-2026-12-13-01 (resource ids in evidence) and -02 (caller IP in G-08 evidence), with values
+  not repeated and history not rewritten. Owner decision pending on the originals (EEF-17).
+- Checkpoint runner: private context per attempt; abandoned threads recorded; optional process
+  isolation. Lifecycle cleanup unchanged.
+- Images change detection: `tools/workflows/image_inputs.py` taken from the base commit,
+  `--no-renames`, fail-safe build.
+- Tests: 6xx (see WORK_LOG). Checks: repo, provenance, IAM, Terraform, workflows, EEF
+  conformance K1–K9, dictionary, kit, evidence scan, all 0 findings.
+- Next, for the owner:
+  - review the new PR and decide ADR 0015;
+  - decide the kit publication proposal (`eef-kit-v1.0.0`, EEF-15) and the incident follow-up
+    (EEF-17);
+  - make `images` required in the ruleset if wanted.
+  - Nothing else is authorized.
+
 ## A-14 (2026-12-13): Experimental Evidence Framework, offline
 
 State: branch `eef-offline` from `main` `024d9ee` (v0.4.0, released
