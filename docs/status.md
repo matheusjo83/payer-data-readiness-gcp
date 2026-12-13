@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-13 (A-20).** EEF-19 collectors and EEF-20 sanitization implemented **offline** on
+`eef19-20-offline` (one PR, not merged), with the A-19.1 record. S-01 test failure root-caused (a
+silent `pytz`-dependent log dump) and fixed. Simulated S-02B campaign: 13 checkpoints, injected
+failures, K1–K9 pass. Evidence identity specified, not created. Worst case USD 0.245 [E] within the
+proposed USD 0.50 envelope (not authorized). Kit 1.0.0 and adapter 1.0.1 unchanged. G-14 not
+authorized; earlier costs pending. No cloud call, resource or cost.
+
 **Update 2026-12-13 (A-19.1).** PR #7 (EEF-17 option A) squash-merged as `94ffa0b` and accepted:
 review on the integrated tree, ci and manual `images` green on `main`, 682 tests (676 passed, 5
 skipped in CI mode, 1 expected failure EEF-18), kit 1.0.0 intact, K1–K9 pass. The current tree

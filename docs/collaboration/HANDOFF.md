@@ -1,5 +1,39 @@
 # Handoff
 
+## A-20 (2026-12-13): EEF-19 collectors, EEF-20 sanitization, A-19.1 record (offline)
+
+State: branch `eef19-20-offline` from `main` `94ffa0b`; **one PR to `main`, not merged**. No cloud
+call, API, identity, permission, billing query or cost. Kit 1.0.0 unchanged (`eef/` and `dist/`
+diff empty; tar `70718580…`; K1–K9 pass). Adapter `eef.providers.gcp` stays 1.0.1 (collectors
+live in `tools/s02b/`).
+
+- A-19.1 record: local commit `7e43caf` cherry-picked as `0e1150f` (same content). Branch
+  `docs/a19-1-close` kept until this PR is integrated.
+- S-01 failure: root cause `duckdb_logs()` TIMESTAMPTZ → Python needs `pytz`; the client swallowed
+  the error. Fix `1552a55` (cast in SQL, `dump_errors` reported, test asserts it). DuckDB 1.5.6 suite
+  green with and without `pytz`. Stays an S-02B entry check (doc 36 §8).
+- EEF-19: collectors M01–M14, bounded read-only client (pagination, timeouts, bounded retries,
+  backoff, 401/403/404/429/5xx, incomplete bodies, cancellation, deadline), Google API vs
+  PostgreSQL sources kept apart, independent verification, post-cleanup "unverified" never
+  "absent". `LiveTransport` refuses to be built (G-14).
+- EEF-20: `tools/security/evidence_sanitizer.py`, the only writer for S-02B evidence; fail safe;
+  consistent pseudonyms; EEF-17 regression; committed campaign evidence scanned clean.
+- PG-WAL-01: guard inputs with metric age and staleness; time budget 18.8 min [H]; finding: stop
+  the writer at `stop_new_activity` (cleanup line alone does not fit at 8.1 GiB/h). Runbook updated.
+- Identity: keyless evidence SA, custom role `pdrS02bEvidenceReader` (9 read permissions)
+  recommended, predefined viewers as fallback; billing reads stay with the owner. Proposal only.
+- Simulated campaign `docs/evidence/s02b-offline/simulated-campaign/`: 13 checkpoints, injected
+  failures, sanitized, deterministic, K1–K9 pass.
+- FinOps: worst case USD 0.245 [E] (envelope USD 0.50 proposed, not authorized); other API reads
+  [P], never zero.
+- Tests: 737 = 682 + 55 (20 EEF-20, 35 EEF-19); CI mode 5 skips, 1 expected failure (EEF-18); with
+  DuckDB 1.5.6: 0 skips.
+- Pending: G-14 (not authorized), M09 grant decision, kit 1.1.0 proposal for EEF-20 capabilities,
+  EEF-18 (kit 1.0.1), costs of G-08/S-01/S-02 (not before 2026-12-15T23:13Z; never zero).
+
+**Next:** owner review and merge decision on the A-20 PR; then the S-02B runbook final review
+(resumption step 3) and the G-14 request (step 4), each with its own brief.
+
 ## A-19.1 (2026-12-13): EEF-17 accepted; PR #7 integrated
 
 - PR #7 was squash-merged by the owner as `94ffa0b34f719de7ac4a87e2ec7379c3540fb4f9` at
