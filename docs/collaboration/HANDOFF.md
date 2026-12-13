@@ -1,5 +1,18 @@
 # Handoff
 
+## A-21.1 (2026-12-13): acceptance review of PR #9
+
+- Preflight: `main` `d468ed8`, PR #9 open at `2d37274`, CLEAN, no threads; A-20.1 record identical.
+- Adjustments in PR #9 (doc 39 §12): atomic `RENAME_EXCHANGE` swap with fallback, restore of the
+  previous version on post-swap mismatch, `O_NOFOLLOW` reads, traversal test; bystander-process
+  test; audit `verified`/`not_verified`/`cleanup_claim`/`follow_up`; conservative writer match
+  (name; `writer_restarted`), deadline = min(180 s, time left − cleanup need).
+- Docs: corrected schedule, watcher dependence table, minimal IAM validation plan, FinOps review,
+  offline activity proposal (doc 39 §12); doc 40 decisions revised (§20).
+- One owner-rejected tool call had already written its changes; kept on the owner's answer and
+  tested.
+- Tests 796 (789 + 7: one replaced, eight added).
+
 ## A-21 (2026-12-13): offline hardening and pre-G-14 review (PR open, not merged)
 
 - Branch `pre-g14-hardening` from `main` `d468ed8`. `589a7e9` = A-20.1 record (cherry-pick of

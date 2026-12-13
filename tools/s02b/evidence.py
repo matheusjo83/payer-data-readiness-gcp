@@ -226,7 +226,8 @@ def build(run: dict, raw: dict | None = None, collection: dict | None = None) ->
                                                                                "executed")} if col.get("stop") else None,
             "post_cleanup_audit": {"identity": (res.get("M13") or {}).get("identity"),
                                    "audit_status": ((res.get("M13") or {}).get("data") or {}).get("audit_status"),
-                                   "open": ((res.get("M13") or {}).get("data") or {}).get("open")} if res.get("M13") else None,
+                                   "open": ((res.get("M13") or {}).get("data") or {}).get("open"),
+                                   "cleanup_claim": ((res.get("M13") or {}).get("data") or {}).get("cleanup_claim")} if res.get("M13") else None,
             "isolation": col.get("isolation")}
     est = (run.get("costs") or {}).get("estimate_usd")
     doc["costs"] = {"original_currency": "USD", "reconciliation": {"status": "pending"}, "entries": [

@@ -6,9 +6,12 @@ non-destructive action; dropping a replication slot or deleting the instance are
 stay gated. This module only **decides whether the stop is confirmed**; it never acts
 (`executed: False`), and the escalation it returns is a recommendation for the runbook.
 
-The writer is identified unambiguously by a campaign-unique `application_name`
-(`pdr-s02b-writer-<run id>`) set by our client, plus the backend pid our client recorded when it
-connected. A row matches only on both, so another session is never mistaken for the writer.
+The writer is identified by a campaign-unique `application_name` (`pdr-s02b-writer-<run id>`)
+set by our client; the client also records its backend pid and `backend_start` when it connects.
+Matching is conservative: **any** session carrying the campaign-unique name counts as writer
+activity (a restarted writer has a new pid, so pid alone would miss it), and a name match with a
+different pid or start time is flagged `writer_restarted`. The pid is never used alone, so a
+reused pid of an unrelated session cannot make the writer look present or absent.
 
 A stop is **confirmed** only when all of these hold before the confirmation deadline:
 1. the writer client process has exited (local observation of our own process);
@@ -33,7 +36,7 @@ GIB = 1 << 30
 WRITER_APP_PREFIX = "pdr-s02b-writer-"
 
 # Read-only statement for the check (SELECT only; tested with the other collector statements).
-ACTIVITY_SQL = ("SELECT pid, application_name, state, backend_type FROM pg_stat_activity "
+ACTIVITY_SQL = ("SELECT pid, application_name, backend_start, state, backend_type FROM pg_stat_activity "
                 "WHERE backend_type = 'client backend' AND pid <> pg_backend_pid()")
 
 
@@ -55,21 +58,34 @@ class Observation:
     sample_age_s: float | None = None        # age of the retained-WAL reading
 
 
-def writer_matches(row: dict, app_name: str, pid: int | None) -> bool:
-    return row.get("application_name") == app_name and (pid is None or row.get("pid") == pid)
+def writer_matches(row: dict, app_name: str, pid: int | None = None) -> bool:
+    """Any session with the campaign-unique name is writer activity (conservative)."""
+    return row.get("application_name") == app_name
 
 
-def assess(obs: list[Observation], app_name: str, writer_pid: int | None, policy: StopPolicy = StopPolicy()) -> dict:
-    """Evaluate observations made after the stop request (ordered by t)."""
+def _restarted(row: dict, pid: int | None, backend_start: str | None) -> bool:
+    return (pid is not None and row.get("pid") != pid) or (backend_start is not None and row.get("backend_start") not in (None, backend_start))
+
+
+def assess(obs: list[Observation], app_name: str, writer_pid: int | None, policy: StopPolicy = StopPolicy(), *,
+           backend_start: str | None = None, time_left_s: float | None = None, cleanup_need_s: float | None = None) -> dict:
+    """Evaluate observations made after the stop request (ordered by t).
+
+    The confirmation deadline is min(policy deadline, time left - time cleanup needs): waiting to
+    confirm never delays cleanup. `time_left_s` is measured at the stop request."""
     if not app_name.startswith(WRITER_APP_PREFIX) or len(app_name) <= len(WRITER_APP_PREFIX):
         return {"status": "refused", "reason": "writer application_name is not campaign-unique", "executed": False}
     obs = sorted(obs, key=lambda o: o.t)
     last_t = obs[-1].t if obs else 0.0
+    deadline = policy.confirm_deadline_s
+    if time_left_s is not None and cleanup_need_s is not None:
+        deadline = max(0.0, min(deadline, time_left_s - cleanup_need_s))
     exited = any(o.client_exited for o in obs)
     reads = [o for o in obs if o.activity_ok]
     session_gone = bool(reads) and not any(writer_matches(r, app_name, writer_pid) for r in reads[-1].activity)
     others = sorted({r.get("application_name") or "<unnamed>" for r in (reads[-1].activity if reads else [])
                      if not writer_matches(r, app_name, writer_pid)})
+    restarted = any(writer_matches(r, app_name) and _restarted(r, writer_pid, backend_start) for o in reads for r in o.activity)
     fresh = [o for o in obs if o.retained_bytes is not None and o.sample_age_s is not None and o.sample_age_s <= policy.max_sample_age_s]
     stable, delta, growing = False, None, False
     pair = None
@@ -83,19 +99,21 @@ def assess(obs: list[Observation], app_name: str, writer_pid: int | None, policy
     stale = sum(1 for o in obs if o.retained_bytes is None or o.sample_age_s is None or o.sample_age_s > policy.max_sample_age_s)
     residual = fresh[-1].retained_bytes if fresh else None
     criteria = {"client_exited": exited, "session_absent": session_gone, "retained_stable": stable}
-    confirmed = all(criteria.values()) and last_t <= policy.confirm_deadline_s
+    confirmed = all(criteria.values()) and last_t <= deadline
     out = {"executed": False, "mode": "simulate", "criteria": criteria, "observations": len(obs), "stale_or_missing_samples": stale,
-           "last_pair_delta_bytes": delta, "residual_retained_bytes": residual, "other_sessions": others,
+           "last_pair_delta_bytes": delta, "residual_retained_bytes": residual, "other_sessions": others, "writer_restarted": restarted,
            "residual_note": "stopping the writer does not release retained WAL; it stays until the slot is consumed or dropped (gated) "
-                            "or the instance is deleted", "deadline_s": policy.confirm_deadline_s}
+                            "or the instance is deleted", "deadline_s": deadline,
+           "samples_source": "retained WAL from pg_replication_slots through the connector (seconds old), not Cloud Monitoring"}
     if confirmed:
         out.update(status="confirmed", action="continue_to_export")
     elif exited and session_gone and growing:
         out.update(status="growing_without_writer", action="escalate_early_cleanup",
                    reason="retained WAL still grows with the writer gone: another source is writing")
-    elif last_t >= policy.confirm_deadline_s:
+    elif last_t >= deadline:
         out.update(status="unconfirmed", action="escalate_early_cleanup",
-                   reason="stop not confirmed before the deadline: " + ", ".join(k for k, v in criteria.items() if not v))
+                   reason=("no time left to confirm without delaying cleanup: " if deadline < policy.confirm_deadline_s else
+                           "stop not confirmed before the deadline: ") + ", ".join(k for k, v in criteria.items() if not v))
     else:
         out.update(status="pending", action="keep_checking",
                    reason="waiting for: " + ", ".join(k for k, v in criteria.items() if not v))

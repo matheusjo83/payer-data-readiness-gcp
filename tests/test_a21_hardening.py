@@ -198,6 +198,41 @@ class SafePublish(unittest.TestCase):
             self.publish(gen_from(dict(GOOD, **{"report.md": f"{PUBLIC_IP}\n"})))
         self.assertEqual((self.dest / "report.md").read_text(), GOOD["report.md"])
 
+    def test_swap_is_an_atomic_exchange_on_linux(self):
+        self.publish(gen_from(GOOD))
+        r = self.publish(gen_from(dict(GOOD, **{"report.md": "v2\n"})))
+        if sys.platform.startswith("linux"):
+            self.assertEqual(r["swap"], "exchange")
+        self.assertEqual((self.dest / "report.md").read_text(), "v2\n")
+        self.assertEqual([p.name for p in self.pub.iterdir()], ["report"])
+
+    def test_two_step_fallback_still_publishes_whole_tree(self):
+        self.publish(gen_from(GOOD))
+        r = self.publish(gen_from(dict(GOOD, **{"report.md": "v3\n"})), _hooks={"no_exchange": True})
+        self.assertEqual(r["swap"], "two-step rename")
+        self.assertEqual((self.dest / "report.md").read_text(), "v3\n")
+        self.assertEqual([p.name for p in self.pub.iterdir()], ["report"])
+
+    def test_post_swap_mismatch_restores_previous_version(self):
+        self.publish(gen_from(GOOD))
+        for hooks in ({"after_swap": lambda d: (d / "report.md").write_text("raced\n")},
+                      {"after_swap": lambda d: (d / "report.md").write_text("raced\n"), "no_exchange": True}):
+            with self.subTest(hooks=sorted(hooks)):
+                with self.assertRaises(SP.PublishRefused):
+                    self.publish(gen_from(dict(GOOD, **{"report.md": "v4\n"})), _hooks=hooks)
+                self.assertEqual((self.dest / "report.md").read_text(), GOOD["report.md"])
+                self.assertEqual([p.name for p in self.pub.iterdir()], ["report"])
+
+    def test_manifest_traversal_entry_refused(self):
+        def extra(o):
+            m = json.loads((o / "MANIFEST.json").read_text())
+            m["entries"].append({"path": "../outside.md", "bytes": 1, "sha256": "0" * 64})
+            (o / "MANIFEST.json").write_text(json.dumps(m))
+        with self.assertRaises(SP.PublishRefused):
+            self.publish(gen_from(GOOD, extra=extra))
+        self.assertFalse((self.pub / "outside.md").exists())
+        self.assertNothingPublished()
+
     def test_publish_report_refuses_unsanitized_document(self):
         with self.assertRaises(SP.PublishRefused):
             SP.publish_report({"x": EMAIL}, self.dest, EvidenceSanitizer(), ["t"], staging_root=self.stage)
@@ -323,6 +358,16 @@ class Isolation(unittest.TestCase):
             r = ISO.run_isolated(bounded, {}, timeout_s=5)
             self.assertEqual(r["data"], {"kind": "server_error", "attempts": 3})
 
+    def test_processes_outside_the_group_are_never_signalled(self):
+        bystander = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+        try:
+            r = ISO.run_isolated(_slow, {}, timeout_s=0.3, grace_s=0.3)
+            self.assertEqual(r["status"], "timeout")
+            self.assertIsNone(bystander.poll(), "a process outside the collector's group was signalled")
+        finally:
+            bystander.kill()
+            bystander.wait()
+
     def test_budget_reserves_cleanup_and_refuses_to_start(self):
         now = [0.0]
         b = ISO.Budget(deadline_s=100, cleanup_reserve_s=30, clock=lambda: now[0])
@@ -413,6 +458,18 @@ class PostCleanupAudit(unittest.TestCase):
         self.assertEqual(r["data"]["audit_status"], "audit-failed")
         self.assertEqual(set(r["data"]["open"]), {"billing", "instances"})
 
+    def test_incomplete_audit_is_not_presented_as_verified_cleanup(self):
+        def script(m, u, p, t):
+            return A.Response(403, {}) if "/instances" in u else deleted_world(m, u, p, t)
+        d = C.m13_post_cleanup(audit_ctx(script, local=LOCAL_OK))["data"]
+        self.assertEqual(d["audit_status"], "audit-incomplete")
+        self.assertIn("NOT fully verified", d["cleanup_claim"])
+        self.assertIn("billing", d["verified"])
+        self.assertIn("instances", d["not_verified"])
+        self.assertEqual(d["project_state"], "DELETE_REQUESTED")
+        self.assertEqual([f["check"] for f in d["follow_up"]], ["instances"])
+        self.assertIn("30-day", d["follow_up"][0]["when"])
+
     def test_campaign_budget_and_local_checks_required(self):
         r = C.m13_post_cleanup(audit_ctx(deleted_world, local={}))
         self.assertEqual(set(r["data"]["open"]), {"watcher", "credentials"})
@@ -468,9 +525,23 @@ class StopConfirmation(unittest.TestCase):
         r = SC.assess([obs(0, True, [], G, ok=False), obs(30, True, [], G, ok=False)], W, 7)
         self.assertFalse(r["criteria"]["session_absent"])
 
-    def test_other_session_with_same_name_but_other_pid_is_not_the_writer(self):
-        r = SC.assess([obs(0, True, [{"pid": 99, "application_name": W}], G), obs(30, True, [{"pid": 99, "application_name": W}], G)], W, 7)
+    def test_campaign_name_with_other_pid_counts_as_writer_activity(self):
+        # A-21.1: conservative; a restarted writer (new pid, same campaign-unique name) is still activity,
+        # and a reused pid alone never decides presence or absence
+        rows = [{"pid": 99, "application_name": W, "backend_start": "t2"}]
+        r = SC.assess([obs(0, True, rows, G), obs(30, True, rows, G)], W, 7, backend_start="t1")
+        self.assertFalse(r["criteria"]["session_absent"])
+        self.assertTrue(r["writer_restarted"])
+        reused = [{"pid": 7, "application_name": "someone-else"}]
+        r = SC.assess([obs(0, True, reused, G), obs(30, True, reused, G)], W, 7)
         self.assertTrue(r["criteria"]["session_absent"])
+
+    def test_confirmation_never_delays_cleanup(self):
+        r = SC.assess([obs(0, False, [WROW], G), obs(40, False, [WROW], G)], W, 7, time_left_s=200, cleanup_need_s=170)
+        self.assertEqual((r["deadline_s"], r["status"], r["action"]), (30, "unconfirmed", "escalate_early_cleanup"))
+        self.assertIn("without delaying cleanup", r["reason"])
+        r = SC.assess([obs(0, False, [WROW], G)], W, 7, time_left_s=100, cleanup_need_s=170)
+        self.assertEqual((r["deadline_s"], r["action"]), (0.0, "escalate_early_cleanup"))
 
     def test_stale_or_missing_samples_cannot_show_stability(self):
         r = SC.assess([obs(0, True, [], G, age=900), obs(30, True, [], G, age=900), obs(200, True, [], None, age=None)], W, 7)

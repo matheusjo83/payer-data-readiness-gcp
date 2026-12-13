@@ -341,3 +341,137 @@ See doc 40 §20: G-14 itself; APIs; identities and the custom role; the M09 scop
 conceptually, A-21); the stop rule and who performs the stop; reconciliation or waiver of earlier
 costs; emergency option B (slot drop) yes or no; acceptance of `audit-incomplete` as a non-failure
 outcome when children are only implied by project deletion.
+
+## 12. A-21.1 acceptance review (2026-12-13, PR #9 before merge)
+
+Preflight: `main` still `d468ed8`; PR #9 open at `2d37274`, CLEAN, no review thread or comment;
+`589a7e9` identical to `06a42b2`; ruleset with four checks and no bypass; `eef/` and `dist/`
+unchanged. Adjustments below stay inside the A-21 scope (no new function).
+
+### 12.1 A201-F1 adjustments
+- **Atomic swap verified:** on Linux the destination is replaced with one
+  `renameat2(RENAME_EXCHANGE)` (supported on ext4, the repository filesystem, and tmpfs); the
+  result records `swap: exchange`. Where unsupported, the two-step rename remains (destination
+  absent for an instant, never partial) and is recorded as `two-step rename`. Both paths tested.
+- **Previous valid version preserved:** a post-swap mismatch now restores the previous tree
+  instead of leaving none (tested on both swap paths).
+- **Races and symlinks:** files are opened with `O_NOFOLLOW` and re-checked with `fstat`, so a
+  file swapped for a symlink between listing and reading is refused. Traversal: every path
+  component must be a plain name; a manifest entry such as `../x` is refused (tested).
+
+### 12.2 A201-F2 review
+Confirmed as implemented. Added a test that a process outside the collector's group survives a
+forced stop. PID reuse: the collector's group leader is reaped only after the group has been
+signalled and swept, so its pid (the pgid) cannot be reused while signals are sent. The remote
+cancellation caveat stays (§3). `LiveTransport` still refused.
+
+### 12.3 A201-F3: `audit-incomplete` conditions (owner acceptance, A-21.1 §4)
+M13 and post-deletion M10 run as the owner (tested). Each audit now records `verified`,
+`not_verified`, the `project_state` as read, a `cleanup_claim` (`audit-incomplete` reads "cleanup
+NOT fully verified: unknown items stay unknown") and a `follow_up` list: repeat each open read as
+the owner within the window, 24 h later and before the 30-day project purge; local items before
+closing; residuals continue cleanup and open an incident. Billing unlink is verified whenever
+`getBillingInfo` answers. No permission was added.
+
+### 12.4 PG-WAL-01 adjustments
+- **Session identification:** any session with the campaign-unique `application_name` counts as
+  writer activity (conservative: a restarted writer has a new pid); a name match with another pid
+  or `backend_start` is flagged `writer_restarted`. The pid is never used alone, so a reused pid
+  cannot make the writer look present or absent. `ACTIVITY_SQL` reads `backend_start`.
+- **Deadline:** effective deadline = min(180 s, time left − time cleanup needs), measured at the
+  stop request. With too little time, the result is `unconfirmed` → early cleanup at once:
+  confirmation never delays cleanup (tested).
+- **Metric age:** the stability samples are retained WAL from `pg_replication_slots` through the
+  connector (seconds old), not Cloud Monitoring (up to 210 s late), so two samples fit in 180 s at
+  the 30 s cadence. Faster WAL growth does not shorten the confirmation itself; it reduces the
+  headroom after it (§5.1 rows), which is why the stop is triggered at 65 %, not at the cleanup line.
+- Strategy A stays preferred. **Strategy B (emergency slot drop) is not authorized** (owner,
+  A-21.1 §5). The C13 slot drop is a functional case, distinct from any emergency measure, and
+  depends on G-14. The guard stays observe/simulate, `executed: false`.
+
+### 12.5 Corrected operational schedule (replaces the timing words of §8 where they differ)
+
+| Kind | Time | Meaning |
+|---|---|---|
+| Experimental activity ends | +74 | no new case after this; nothing experimental after it under any condition |
+| Export | +74 to +80 | safe export; a refusal never delays cleanup |
+| Planned cleanup start | +80 | operator (earlier on escalation) |
+| **Escalation deadline** | +90 | the watcher starts cleanup automatically if it has not started |
+| Planned audit end | +115 | independent audit and credential revocation |
+| **Operational deadline** | +120 | the planned window ends; margin +115 to +120 (5 min) |
+| Emergency extension | +120 to +150 | **cleanup only**, recorded as an incident; never more experimental work |
+| Watcher retries end | +150 | the watcher stops automatic retries and raises an alarm |
+| **Cleanup completion** | when the audit shows removal | effective end; may be after +150 |
+
+Rules: cleanup is never abandoned or interrupted at +120 or +150; after +150 the owner continues
+manually until resources are gone and records the incident. +150 authorizes nothing experimental.
+No financial extension is authorized here.
+
+**Exposure in the extension:** the worst case (USD 0.245 [E]) already covers 210 instance-minutes
+(the 150 min emergency end plus one reprovision hour). Beyond it, each further hour of a live
+instance costs about USD 0.07 [E] (instance list price USD 0.0699/h); the proposed USD 0.50
+envelope would be reached only after about 3.6 h beyond the worst case. With a 30 % contingency the
+worst case is about USD 0.32 [E], still inside the envelope.
+
+### 12.6 Watcher: dependence on the owner's workstation
+
+The watcher is **not independent of the workstation**. It is independent of the agent session and
+of the temporary identity only.
+
+| Scenario | Covered? | Effect | Low-cost mitigation (not implemented) |
+|---|---|---|---|
+| Agent session ends | yes | watcher runs in its own `setsid` session | — |
+| Computer suspends | **no** | timers stop; deadlines missed; resources stay up | inhibit sleep for the window (`systemd-inhibit`), power settings, owner stays present |
+| Reboot | **no** | watcher dies; no resume | systemd user unit with persisted T0 that resumes and runs cleanup on start |
+| Power loss | **no** | as reboot; nothing runs | a second device (phone or another computer) with console access and a timed reminder; the owner deletes the project manually |
+| Connectivity loss | **partly** | watcher keeps time but its cleanup calls fail; it retries until +150 | tethering as a backup link; manual deletion from the console on another network |
+| Credential expiry | **partly** | owner tokens refresh while the login is valid; a revoked or expired session stops cleanup calls | fresh login right before T0; check token validity in preflight |
+| Watcher crash | **no** (detected only if the operator notices) | no automatic cleanup | heartbeat file checked by the operator; a second minimal watcher as a backup |
+| Budget alert only | notification | e-mail; no action | already configured per campaign; not a cap |
+
+Off-workstation options (Cloud Scheduler, a Cloud Run job, CI schedules) would need new
+infrastructure, identities or secrets and are **not proposed** here. **Owner decision required
+before G-14:** accept the workstation dependence with the listed manual mitigations, or require a
+specific mitigation first.
+
+### 12.7 IAM: status and minimal authenticated validation (proposal)
+
+The public IAM pages could not be read during A-21 (web fetch refused in that session); the
+classification of §7 stands: **[D, recorded]** from repository references, **[verify]** for the
+operations.list mapping, the billing-link and budgets permissions, and custom-role support for
+the nine names. No automatic fallback to broad roles.
+
+Minimal validation, separate from provisioning, for a future authorization (not executed):
+1. In the temporary project, before any instance: `permissions:queryTestablePermissions` on the
+   project resource (read-only) to confirm that the nine names exist and are supported in custom
+   roles.
+2. Create the custom role with exactly the nine names (fails on any unknown name).
+3. As the impersonated evidence SA, `projects:testIamPermissions` for the nine names (read-only).
+4. As the owner, one `getBillingInfo` and one `budgets.list` (existing access).
+5. Any failure stops the campaign before provisioning; a change comes back for approval.
+Cost: no list price found [P]; never recorded as zero.
+
+### 12.8 FinOps review
+Methodology and separations kept (`cost/ledger.json` `methodology`): authorized envelopes (USD
+2.67), proposed (USD 0.50), estimates (worst USD 0.245 [E]; about 0.32 with 30 % contingency),
+observed (none per project), reconciled (none), credits and discounts (none read), unknown
+([P] items, §9). The BRL 0.001592 observation of 2026-12-12 stays preliminary and unattributed.
+Extra audit reads (M13 up to 10 calls, post-deletion M10) have no list price [P]. Global USD 50
+unchanged. Reconciliation of earlier runs before G-14, after 2026-12-15T23:13Z. No billing query.
+
+### 12.9 Effort (observed)
+A-21.1 review on the PR head; one tool call rejected by the owner that had already written its
+changes, kept on the owner's instruction and then tested (recorded as rework). CI durations for
+the final head are recorded in WORK_LOG when observed.
+
+### 12.10 Offline activities while waiting (proposal; not an authorization)
+
+| # | Activity | Why now | Dependency | Risk |
+|---|---|---|---|---|
+| 1 | 0.5-01 equivalence harness (upstream reference + repeat control vs adapted) in free CI | advances functional equivalence without cloud | none (backlog says free CI) | low |
+| 2 | 0.5-02 doc 08 matrix filled for the local level | classifies every row, negatives kept | 1 | low |
+| 3 | `generator` image security: rebuild options for the Synthea image (17 Critical, isolated, blocked) — newer base, slimmer JRE, or pre-generated synthetic dataset so the image is not needed in the cloud path | removes a blocker for later stages | none; HAPI and generator blocks stay until the owner lifts them | low (offline) |
+| 4 | HAPI candidate re-scan and triage refresh (doc 33 §6.5 regression set) | keeps the HAPI decision current | none | low |
+| 5 | Kit 1.1.0 proposal paper (EEF-20 sanitizer upstreaming, EEF-18 fix as 1.0.1) for the owner, no publication | multicloud reuse | owner decision | low |
+
+Recommended order: 1 → 2 → 3. None starts without an explicit brief.

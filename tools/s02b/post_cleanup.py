@@ -139,7 +139,30 @@ def audit(client: Callable[[], A.ApiClient], project: str, billing_account: str,
 
     rec["api_attempts"] = c.attempts
     rec["audit_status"], rec["open"] = status(checks, independent)
+    rec["verified"] = sorted(k for k, v in checks.items() if v["verdict"] in CONFIRMED.get(k, set()))
+    rec["not_verified"] = sorted(k for k, v in checks.items() if v["verdict"] in NOT_POSITIVE)
+    rec["project_state"] = checks["project"]["state"]          # as read, never assumed
+    rec["cleanup_claim"] = {"audit-complete": "cleanup verified by the independent audit",
+                            "audit-incomplete": "cleanup NOT fully verified: unknown items stay unknown",
+                            "audit-failed": "cleanup failed: residual resources seen"}[rec["audit_status"]]
+    rec["follow_up"] = follow_up(rec)
     return rec
+
+
+def follow_up(rec: dict) -> list[dict]:
+    """What the owner repeats after an incomplete or failed audit (A-21.1 §4)."""
+    out = []
+    for k in rec["open"]:
+        if k in AUDIT_METHODS:
+            out.append({"check": k, "action": f"repeat {AUDIT_METHODS[k][0]} as the owner",
+                        "when": "within the window, again 24 h later, and before the 30-day project purge"})
+        elif k in LOCAL_CHECKS:
+            out.append({"check": k, "action": f"confirm locally: {LOCAL_CHECKS[k]}", "when": "before closing the campaign"})
+        else:
+            out.append({"check": k, "action": "re-run the audit with an independent identity", "when": "before closing the campaign"})
+    if rec["audit_status"] == "audit-failed":
+        out.append({"check": "residuals", "action": "continue cleanup until removed; open an incident", "when": "immediately"})
+    return out
 
 
 CONFIRMED = {"project": {"delete_requested"}, "billing": {"disabled"}, "instances": {"absent"},

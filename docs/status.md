@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-13 (A-21.1).** PR #9 reviewed for acceptance: atomic directory exchange and
+restore-on-failure for safe publication; conservative writer identification and a stop deadline
+bounded by the time cleanup needs; `audit-incomplete` records verified and unverified checks and a
+follow-up; schedule corrected (operational +120, escalation +90, cleanup completion distinct);
+watcher workstation dependence recorded as a decision before G-14; strategy B not authorized.
+796 tests. G-14 not authorized.
+
 **Update 2026-12-13 (A-21).** Offline hardening on `pre-g14-hardening` (one PR, not merged):
 safe report publication (A201-F1), process isolation and cancellation (A201-F2), independent
 post-cleanup audit as the owner (A201-F3), PG-WAL-01 stop confirmation, M09 in scope at lowest
