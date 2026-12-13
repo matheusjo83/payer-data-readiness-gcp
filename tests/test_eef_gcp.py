@@ -219,6 +219,83 @@ class Retrospective(unittest.TestCase):
         m = [x for x in self.docs["g08"]["metrics"] if x["name"] == "lease.gcs.conditional_write_latency" and x["aggregation"] == "p95"][0]
         self.assertEqual(m["summary"]["value"], 1300.0)
 
+    # --- A-15 §6: correspondence with the original evidence and traceability -----------------
+    def test_values_match_the_original_files(self):
+        lat = json.loads((EVID / "v0.3.0" / "g08" / "cases-202715.json").read_text())["latency"]
+        m = {(x["name"], x.get("aggregation")): x for x in self.docs["g08"]["metrics"]}
+        for store, key in (("firestore", "lease.firestore.conditional_write_latency"), ("gcs", "lease.gcs.conditional_write_latency")):
+            for agg in ("p50", "p95"):
+                got = m[(key, agg)]
+                self.assertEqual(got["summary"]["value"], lat[store][f"{agg}_ms"], (key, agg))   # same precision, no rounding
+                self.assertEqual(got["unit"], "ms")
+        c10 = [c for c in json.loads((EVID / "v0.4.0" / "s02" / "cases.json").read_text())["cases"] if c["id"] == "C10"][0]["observed"]
+        wal = [x for x in self.docs["s02"]["metrics"] if x["name"] == "wal.retained"][0]
+        self.assertEqual(wal["unit"], "bytes")
+        self.assertEqual([(s["t"], s["value"]) for s in wal["samples"]], [(s["t_s"], s["retained_bytes"]) for s in c10["samples"]])
+        growth = [x for x in self.docs["s02"]["metrics"] if x["name"] == "wal.retained_growth"][0]
+        self.assertEqual(growth["summary"]["value"], c10["retained_growth_gib_per_h"])
+
+    def test_every_value_has_a_source_and_timestamps_are_utc(self):
+        for k, d in self.docs.items():
+            for x in d["metrics"]:
+                self.assertTrue(x.get("source"), (k, x["name"]))
+            for c in d["lifecycle"]["checkpoints"]:
+                self.assertTrue(c.get("source"), (k, c["name"]))
+                for f in ("started_at", "ended_at"):
+                    if c.get(f) is not None:
+                        self.assertRegex(c[f], r"Z$", (k, c["name"], f))
+            for t in d["tests"]:
+                self.assertTrue(t.get("evidence"), (k, t["id"]))
+
+    def test_observations_estimates_and_hypotheses_stay_separate(self):
+        for k, d in self.docs.items():
+            for x in d["metrics"]:
+                if x.get("extrapolation"):
+                    self.assertEqual(x["status"], "hypothesis", (k, x["name"]))
+            for e in d["costs"]["entries"]:
+                if e["kind"] == "estimate":
+                    self.assertEqual(e["value"]["status"], "estimated", k)
+
+    def test_negative_results_preserved(self):
+        outcomes = {k: {t["outcome"] for t in d["tests"]} for k, d in self.docs.items()}
+        self.assertIn("failed", outcomes["s01"])
+        self.assertIn("failed", outcomes["s02"])
+
+    def test_no_invented_severity(self):
+        for k in ("s01", "s02"):
+            for f in self.docs[k]["security"].get("findings", []):
+                self.assertEqual(f.get("severity"), "unknown", (k, f))
+            self.assertTrue(any("severities are unknown" in lim for lim in self.docs[k]["limitations"]), k)
+
+    def test_never_presented_as_automatic_collection(self):
+        out = ROOT / "docs" / "evidence" / "eef" / "retro"
+        for k, d in self.docs.items():
+            self.assertEqual(d["experiment"]["collection_mode"], "retrospective")
+            if out.is_dir():
+                md = (out / k / "report.md").read_text()
+                self.assertIn("retrospective", md.lower())
+                self.assertNotIn("collected automatically during", md.lower())
+
+    def test_every_chart_and_table_is_traceable(self):
+        out = ROOT / "docs" / "evidence" / "eef" / "retro"
+        if not out.is_dir():
+            self.skipTest("retrospective outputs not generated")
+        for k in self.docs:
+            man = json.loads((out / k / "MANIFEST.json").read_text())
+            entries = {e["path"]: e for e in man["entries"]}
+            for f in (out / k).iterdir():
+                if f.name == "MANIFEST.json":
+                    continue
+                self.assertIn(f.name, entries, (k, f.name))
+                e = entries[f.name]
+                self.assertTrue(e.get("derived_from"), (k, f.name))
+                self.assertTrue(e.get("transformation"), (k, f.name))
+                self.assertEqual(e["sanitization"]["status"], "clean", (k, f.name))
+                if f.suffix == ".svg":
+                    svg = f.read_text()
+                    self.assertIn("<title>", svg)
+                    self.assertIn("Source", svg, (k, f.name))
+
     def test_committed_outputs_match_a_fresh_build(self):
         import os
         import tempfile

@@ -1,75 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="801" height="614" viewBox="0 0 801 614" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="632" viewBox="0 0 1010 632" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
 <title>S-02: operational timeline</title>
 <desc>Unit: minutes from the first recorded event. Source: S-02 contract document (retrospective). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z. Context: checkpoints (bars) and events (points) Limitation: times as recorded in the evidence</desc>
-<rect x="0" y="0" width="801" height="614" fill="#ffffff"/>
+<rect x="0" y="0" width="1010" height="632" fill="#ffffff"/>
 <text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02: operational timeline</text>
-<text x="263" y="61" text-anchor="end" fill="#1f2933">t0</text>
-<circle cx="271" cy="57" r="5" fill="#2f6f4f"/>
-<text x="280" y="61" fill="#616e7c" font-size="10">+0 min</text>
-<text x="263" y="85" text-anchor="end" fill="#1f2933">preflight</text>
-<rect x="271.8" y="72" width="2" height="18" fill="#2f6f4f"/>
-<text x="279.8" y="85" fill="#616e7c" font-size="10">0 min</text>
-<text x="263" y="109" text-anchor="end" fill="#1f2933">project created at</text>
-<circle cx="273.3" cy="105" r="5" fill="#2f6f4f"/>
-<text x="282.3" y="109" fill="#616e7c" font-size="10">+0.3333 min</text>
-<text x="263" y="133" text-anchor="end" fill="#1f2933">provisioning</text>
-<rect x="273.3" y="120" width="54.6" height="18" fill="#2f6f4f"/>
-<text x="334" y="133" fill="#616e7c" font-size="10">7.8 min</text>
-<text x="263" y="157" text-anchor="end" fill="#1f2933">instance requested at</text>
-<circle cx="293.6" cy="153" r="5" fill="#2f6f4f"/>
-<text x="302.6" y="157" fill="#616e7c" font-size="10">+3.23 min</text>
-<text x="263" y="181" text-anchor="end" fill="#1f2933">instance runnable at</text>
-<circle cx="324" cy="177" r="5" fill="#2f6f4f"/>
-<text x="333" y="181" fill="#616e7c" font-size="10">+7.57 min</text>
-<text x="263" y="205" text-anchor="end" fill="#1f2933">instance labeled at</text>
-<circle cx="327" cy="201" r="5" fill="#2f6f4f"/>
-<text x="336" y="205" fill="#616e7c" font-size="10">+8 min</text>
-<text x="263" y="229" text-anchor="end" fill="#1f2933">provisioned at</text>
-<circle cx="328" cy="225" r="5" fill="#2f6f4f"/>
-<text x="337" y="229" fill="#616e7c" font-size="10">+8.13 min</text>
-<text x="263" y="253" text-anchor="end" fill="#1f2933">effective configuration</text>
-<rect x="330" y="240" width="2" height="18" fill="#2f6f4f"/>
-<text x="338" y="253" fill="#616e7c" font-size="10">0 min</text>
-<text x="263" y="277" text-anchor="end" fill="#1f2933">post provision inventory</text>
-<rect x="330" y="264" width="2" height="18" fill="#2f6f4f"/>
-<text x="338" y="277" fill="#616e7c" font-size="10">0 min</text>
-<text x="263" y="301" text-anchor="end" fill="#1f2933">functional tests</text>
-<rect x="348.6" y="288" width="145.6" height="18" fill="#c05621"/>
-<text x="500.2" y="301" fill="#616e7c" font-size="10">20.78 min</text>
-<text x="263" y="325" text-anchor="end" fill="#1f2933">failure recovery tests</text>
-<rect x="350.6" y="312" width="142.8" height="18" fill="#2f6f4f"/>
-<text x="499.4" y="325" fill="#616e7c" font-size="10">20.38 min</text>
-<text x="263" y="349" text-anchor="end" fill="#1f2933">cases done</text>
-<circle cx="494.2" cy="345" r="5" fill="#2f6f4f"/>
-<text x="503.2" y="349" fill="#616e7c" font-size="10">+31.87 min</text>
-<text x="263" y="373" text-anchor="end" fill="#1f2933">cleanup</text>
-<rect x="496.7" y="360" width="14" height="18" fill="#2f6f4f"/>
-<text x="516.7" y="373" fill="#616e7c" font-size="10">2 min</text>
-<text x="263" y="397" text-anchor="end" fill="#1f2933">cleanup started</text>
-<circle cx="496.7" cy="393" r="5" fill="#2f6f4f"/>
-<text x="505.7" y="397" fill="#616e7c" font-size="10">+32.22 min</text>
-<text x="263" y="421" text-anchor="end" fill="#1f2933">cleanup finished</text>
-<circle cx="510.7" cy="417" r="5" fill="#2f6f4f"/>
-<text x="519.7" y="421" fill="#616e7c" font-size="10">+34.22 min</text>
-<text x="263" y="445" text-anchor="end" fill="#1f2933">watcher exited</text>
-<circle cx="512.8" cy="441" r="5" fill="#2f6f4f"/>
-<text x="521.8" y="445" fill="#616e7c" font-size="10">+34.52 min</text>
-<text x="263" y="469" text-anchor="end" fill="#1f2933">inventory after cleanup</text>
-<circle cx="517.1" cy="465" r="5" fill="#2f6f4f"/>
-<text x="526.1" y="469" fill="#616e7c" font-size="10">+35.13 min</text>
-<text x="263" y="493" text-anchor="end" fill="#1f2933">post cleanup audit</text>
-<rect x="517.1" y="480" width="2" height="18" fill="#2f6f4f"/>
-<text x="525.1" y="493" fill="#616e7c" font-size="10">0 min</text>
-<text x="263" y="517" text-anchor="end" fill="#1f2933">budget absence confirmed by the own…</text>
-<circle cx="761" cy="513" r="5" fill="#2f6f4f"/>
-<text x="770" y="517" fill="#616e7c" font-size="10">+69.95 min</text>
-<line x1="271" y1="540" x2="761" y2="540" stroke="#d9e2ec"/>
-<text x="271" y="554" text-anchor="middle" fill="#616e7c" font-size="10">+0 min</text>
-<text x="393.5" y="554" text-anchor="middle" fill="#616e7c" font-size="10">+17.49 min</text>
-<text x="516" y="554" text-anchor="middle" fill="#616e7c" font-size="10">+34.98 min</text>
-<text x="638.5" y="554" text-anchor="middle" fill="#616e7c" font-size="10">+52.46 min</text>
-<text x="761" y="554" text-anchor="middle" fill="#616e7c" font-size="10">+69.95 min</text>
-<text x="12" y="580" fill="#616e7c" font-size="11">Unit: minutes from the first recorded event. Source: S-02 contract document (retrospective). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z.</text>
-<text x="12" y="594" fill="#616e7c" font-size="11">Context: checkpoints (bars) and events (points)</text>
-<text x="12" y="608" fill="#616e7c" font-size="11">Limitation: times as recorded in the evidence</text>
+<rect x="12" y="563" width="10" height="10" fill="#2f6f4f"/>
+<text x="26" y="572" fill="#616e7c" font-size="10">observed</text>
+<rect x="91.6" y="563" width="10" height="10" fill="#c05621"/>
+<text x="105.6" y="572" fill="#616e7c" font-size="10">partial</text>
+<text x="472" y="61" text-anchor="end" fill="#1f2933">t0</text>
+<circle cx="480" cy="57" r="5" fill="#2f6f4f"/>
+<text x="489" y="61" fill="#616e7c" font-size="10">+0 min</text>
+<text x="472" y="85" text-anchor="end" fill="#1f2933">preflight</text>
+<rect x="480.8" y="72" width="2" height="18" fill="#2f6f4f"/>
+<text x="488.8" y="85" fill="#616e7c" font-size="10">0 min</text>
+<text x="472" y="109" text-anchor="end" fill="#1f2933">project created at</text>
+<circle cx="482.3" cy="105" r="5" fill="#2f6f4f"/>
+<text x="491.3" y="109" fill="#616e7c" font-size="10">+0.3333 min</text>
+<text x="472" y="133" text-anchor="end" fill="#1f2933">provisioning</text>
+<rect x="482.3" y="120" width="54.6" height="18" fill="#2f6f4f"/>
+<text x="543" y="133" fill="#616e7c" font-size="10">7.8 min</text>
+<text x="472" y="157" text-anchor="end" fill="#1f2933">instance requested at</text>
+<circle cx="502.6" cy="153" r="5" fill="#2f6f4f"/>
+<text x="511.6" y="157" fill="#616e7c" font-size="10">+3.23 min</text>
+<text x="472" y="181" text-anchor="end" fill="#1f2933">instance runnable at</text>
+<circle cx="533" cy="177" r="5" fill="#2f6f4f"/>
+<text x="542" y="181" fill="#616e7c" font-size="10">+7.57 min</text>
+<text x="472" y="205" text-anchor="end" fill="#1f2933">instance labeled at</text>
+<circle cx="536" cy="201" r="5" fill="#2f6f4f"/>
+<text x="545" y="205" fill="#616e7c" font-size="10">+8 min</text>
+<text x="472" y="229" text-anchor="end" fill="#1f2933">provisioned at</text>
+<circle cx="537" cy="225" r="5" fill="#2f6f4f"/>
+<text x="546" y="229" fill="#616e7c" font-size="10">+8.13 min</text>
+<text x="472" y="253" text-anchor="end" fill="#1f2933">effective configuration</text>
+<rect x="539" y="240" width="2" height="18" fill="#2f6f4f"/>
+<text x="547" y="253" fill="#616e7c" font-size="10">0 min</text>
+<text x="472" y="277" text-anchor="end" fill="#1f2933">post provision inventory</text>
+<rect x="539" y="264" width="2" height="18" fill="#2f6f4f"/>
+<text x="547" y="277" fill="#616e7c" font-size="10">0 min</text>
+<text x="472" y="301" text-anchor="end" fill="#1f2933">functional tests</text>
+<rect x="557.6" y="288" width="145.6" height="18" fill="#c05621"/>
+<text x="709.2" y="301" fill="#616e7c" font-size="10">20.78 min</text>
+<text x="472" y="325" text-anchor="end" fill="#1f2933">failure recovery tests</text>
+<rect x="559.6" y="312" width="142.8" height="18" fill="#2f6f4f"/>
+<text x="708.4" y="325" fill="#616e7c" font-size="10">20.38 min</text>
+<text x="472" y="349" text-anchor="end" fill="#1f2933">cases done</text>
+<circle cx="703.2" cy="345" r="5" fill="#2f6f4f"/>
+<text x="712.2" y="349" fill="#616e7c" font-size="10">+31.87 min</text>
+<text x="472" y="373" text-anchor="end" fill="#1f2933">cleanup</text>
+<rect x="705.7" y="360" width="14" height="18" fill="#2f6f4f"/>
+<text x="725.7" y="373" fill="#616e7c" font-size="10">2 min</text>
+<text x="472" y="397" text-anchor="end" fill="#1f2933">cleanup started</text>
+<circle cx="705.7" cy="393" r="5" fill="#2f6f4f"/>
+<text x="714.7" y="397" fill="#616e7c" font-size="10">+32.22 min</text>
+<text x="472" y="421" text-anchor="end" fill="#1f2933">cleanup finished</text>
+<circle cx="719.7" cy="417" r="5" fill="#2f6f4f"/>
+<text x="728.7" y="421" fill="#616e7c" font-size="10">+34.22 min</text>
+<text x="472" y="445" text-anchor="end" fill="#1f2933">watcher exited</text>
+<circle cx="721.8" cy="441" r="5" fill="#2f6f4f"/>
+<text x="730.8" y="445" fill="#616e7c" font-size="10">+34.52 min</text>
+<text x="472" y="469" text-anchor="end" fill="#1f2933">inventory after cleanup</text>
+<circle cx="726.1" cy="465" r="5" fill="#2f6f4f"/>
+<text x="735.1" y="469" fill="#616e7c" font-size="10">+35.13 min</text>
+<text x="472" y="493" text-anchor="end" fill="#1f2933">post cleanup audit</text>
+<rect x="726.1" y="480" width="2" height="18" fill="#2f6f4f"/>
+<text x="734.1" y="493" fill="#616e7c" font-size="10">0 min</text>
+<text x="472" y="517" text-anchor="end" fill="#1f2933">budget absence confirmed by the owner (recorded to the minute; sec…</text>
+<circle cx="970" cy="513" r="5" fill="#2f6f4f"/>
+<text x="979" y="517" fill="#616e7c" font-size="10">+69.95 min</text>
+<line x1="480" y1="540" x2="970" y2="540" stroke="#d9e2ec"/>
+<text x="480" y="554" text-anchor="middle" fill="#616e7c" font-size="10">+0 min</text>
+<text x="602.5" y="554" text-anchor="middle" fill="#616e7c" font-size="10">+17.49 min</text>
+<text x="725" y="554" text-anchor="middle" fill="#616e7c" font-size="10">+34.98 min</text>
+<text x="847.5" y="554" text-anchor="middle" fill="#616e7c" font-size="10">+52.46 min</text>
+<text x="970" y="554" text-anchor="middle" fill="#616e7c" font-size="10">+69.95 min</text>
+<text x="12" y="598" fill="#616e7c" font-size="11">Unit: minutes from the first recorded event. Source: S-02 contract document (retrospective). Period: 2026-12-12T23:19:03Z to 2026-12-12T23:54:11Z.</text>
+<text x="12" y="612" fill="#616e7c" font-size="11">Context: checkpoints (bars) and events (points)</text>
+<text x="12" y="626" fill="#616e7c" font-size="11">Limitation: times as recorded in the evidence</text>
 </svg>

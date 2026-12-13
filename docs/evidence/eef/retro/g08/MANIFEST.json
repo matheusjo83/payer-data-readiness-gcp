@@ -1,5 +1,5 @@
 {
- "content_sha256": "d294281ce75ec3723ca96d7dd8f48eb77a74422bab2d2582327ed759242925b1",
+ "content_sha256": "b7a045c00698258444659b951d76ce8c59836346d390fead84d2abddf82b76b2",
  "entries": [
   {
    "bytes": 39722,
@@ -30,7 +30,7 @@
    "transformation": "eef.core.report contract document"
   },
   {
-   "bytes": 2951,
+   "bytes": 3425,
    "derived_from": [
     "cec.json"
    ],
@@ -40,11 +40,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "5c78491ba0559503cd900dedabadcea08bdb54fbed52f805d745d7a95b39ad37",
+   "sha256": "356cd1e47da44c102ba8fcd2790ee34811ec51e7f089f269fa5a13004f561807",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 2031,
+   "bytes": 2159,
    "derived_from": [
     "cec.json"
    ],
@@ -54,11 +54,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "fc21962b89dae68ed2a6aeebb1f9cb8c1b67fbfb82c3944f8d8d93104eb3ad0c",
+   "sha256": "955a0803442d847646a6677ab13be9748e1355e4101e92ba8d270bc260af3dee",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 1298,
+   "bytes": 1425,
    "derived_from": [
     "cec.json"
    ],
@@ -68,11 +68,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "63d1da817965aef7304903ef57d3e46b0de278b850b78bcb136cdc5defd1ab15",
+   "sha256": "09a3a1f4f5f0aecf4f1c2afeb01ab2549b618b11ebe4bd4c698181832c1dd0a5",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 2369,
+   "bytes": 2497,
    "derived_from": [
     "cec.json"
    ],
@@ -82,11 +82,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "d992cd7f27ff8b644782428a920785c7703af153f0692bdcb0ab0684800d16bb",
+   "sha256": "a282528e44c41e34272ee3e4be468d3f0880c84f367e09264a8f9e4452b428de",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 2133,
+   "bytes": 2261,
    "derived_from": [
     "cec.json"
    ],
@@ -96,11 +96,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "24e402bc918684e508ef1eb645b969b7f69a3050bfb4bba5f001cbd610ecd1e0",
+   "sha256": "e78be876e9e21ede9a79ae1509ebb8caae0ca6b9c645a17833376fc2a47fce16",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 1265,
+   "bytes": 1521,
    "derived_from": [
     "cec.json"
    ],
@@ -110,11 +110,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "2010626cd3428f5ad9f1ff93ef26c8ff453674b624cdc3b8ce9726ef311eab34",
+   "sha256": "c40bb6f58102e055d71a567e2f542fd8ac9fc1dbb8e8bbba50059121ecf9e011",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 5862,
+   "bytes": 5990,
    "derived_from": [
     "cec.json"
    ],
@@ -124,7 +124,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "3e2cffb3a7f5fecf4f198b6c0a75ed223543517a6748c2aaa5ed887234a95cbd",
+   "sha256": "5437a17de91d25147f86e672ec36405e5e5127f57d1bccfd7fa84281715f8350",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -170,7 +170,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 5806,
+   "bytes": 6411,
    "derived_from": [
     "cec.json"
    ],
@@ -180,7 +180,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "2aeeb44effca1ad435202e816b17a735c204906003d7b72fdb14b21d3e275905",
+   "sha256": "78a8388a310e29ff3ed4ddcf5ecc6fb73b6e4afbe328a5d1f9b7ba32d2832ca1",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -198,7 +198,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 52003,
+   "bytes": 53977,
    "derived_from": [
     "cec.json"
    ],
@@ -208,7 +208,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "a992389f3e95745b15c3d3ffc8895fd256d81c51b011ec5ee1aa7b2519ccbd29",
+   "sha256": "e100a73c6ef369ff4cf41921ce1c87b8b9afead383e9e1a7ccc273a2bbf88b3f",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -254,7 +254,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   }
  ],
- "generated_at": "2026-12-13T00:54:18Z",
+ "generated_at": "2026-12-13T01:24:18Z",
  "generator": {
   "name": "eef",
   "version": "1.0.0"

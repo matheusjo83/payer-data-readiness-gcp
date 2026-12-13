@@ -124,7 +124,7 @@ _Not drawn (no evidence for that variant): Planned conceptual architecture; Arch
 | control | network.authorized_networks | 0 count [observed] |
 | control | postgres.superuser | False [observed] |
 | control | audit.events | unavailable (not collected; Cloud Logging API not enabled in S-02) |
-| finding | S02-C03 | medium [observed] Cloud SQL Admin API users Admin-API users are members of cloudsqlsuperuser (CREATEROLE, CREATEDB); upstream's CDC user should be a plain SQL role |
+| finding | S02-C03 | unknown [observed] Cloud SQL Admin API users Admin-API users are members of cloudsqlsuperuser (CREATEROLE, CREATEDB); upstream's CDC user should be a plain SQL role |
 
 ## 8. Failure and recovery
 
@@ -167,6 +167,7 @@ Reconciliation: pending. Next reading: after the billing delay; with G-08/S-01 n
 ## 11. Limitations
 
 - retrospective: rebuilt in A-14 from preserved evidence; not collected by the framework during the original run
+- finding severities are unknown: the original evidence assigns none, and the builder does not invent one
 - Monitoring metrics and audit events were not collected (APIs not enabled; not authorized)
 - 4.05 GiB/h describes the C10 write loop on that instance only; it is not a Cloud SQL property
 - C12 revocation time and C13 slot removal were not measured and were not repeated

@@ -1,8 +1,8 @@
 {
- "content_sha256": "b3fd1d8826852a5b9894f9885c2ee9c85afda760701e9b45eabc541ede2c919d",
+ "content_sha256": "7a4daea34f43d04fcef85638fdef19d044fd03620c74cffcd0ed9d828f144368",
  "entries": [
   {
-   "bytes": 32445,
+   "bytes": 32607,
    "derived_from": [
     "repo:cost/ledger.json",
     "repo:docs/33-a11-reviews-and-plans.md",
@@ -25,11 +25,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "65f14b676e9485ef0f1632aee2e7f1e696cc4ec04295ba65f0f9d98707443e9a",
+   "sha256": "3c9c0c85911c5fbad87750cdf9d675b080b995fb4a3e5e3c4ca369c24c4ae808",
    "transformation": "eef.core.report contract document"
   },
   {
-   "bytes": 2852,
+   "bytes": 3116,
    "derived_from": [
     "cec.json"
    ],
@@ -39,11 +39,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "91f5be7b9558336df7d68f7cd8c4120d754afaca5a2d27637b9d828fa5f1e1e6",
+   "sha256": "ddc1c1e37750e3ef15384ace09bba48a16e2699299486d992fcdfbc5f6cd016a",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 2226,
+   "bytes": 2486,
    "derived_from": [
     "cec.json"
    ],
@@ -53,11 +53,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "ccc01eb59ec916100a1da4722f1e583e94afbd022f993263941d531b97599b1b",
+   "sha256": "9d5abb00aace400a447a2f3e034b769d68d432b4138b380eee1e0cbddd77db38",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 1297,
+   "bytes": 1424,
    "derived_from": [
     "cec.json"
    ],
@@ -67,7 +67,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "80e232914c7e8e5a768a39dbcef1123daeac23d7d507feef7415901572d573a7",
+   "sha256": "dc89d3f9694c5b82aae6e17791e9ae573ef405e94b9db416d2c090dd7383573f",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -85,7 +85,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 2715,
+   "bytes": 2843,
    "derived_from": [
     "cec.json"
    ],
@@ -95,11 +95,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "1a9297d8053440fc9cfc946cd87af39ed6457243aef7c7d61595f014b796aedb",
+   "sha256": "ad118e07482c9bf995c5599f0326ea410e638377e9a67beb93965b144e3e349d",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 1645,
+   "bytes": 2169,
    "derived_from": [
     "cec.json"
    ],
@@ -109,11 +109,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "d7c752f2809d14d97dbb7796615c28bb936e2709df33e6cb0580f91957fa42b9",
+   "sha256": "bb6f98fb751f523f9e1545f4ebe7bf7997b43bc3e791a0f0c6fcd921a951f320",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 5666,
+   "bytes": 5960,
    "derived_from": [
     "cec.json"
    ],
@@ -123,7 +123,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "6a2a77b439c1182eb30f142d05bff73ad63bd65cd8f5f7da1e55e8ddcac87f39",
+   "sha256": "465866cd91b328cbe7609a62508e6203a922e55c3db8aa81a52a19810d597671",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -169,7 +169,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 3670,
+   "bytes": 3906,
    "derived_from": [
     "cec.json"
    ],
@@ -179,7 +179,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "8f1f4fb28e1013ddd721fa665a40db78bc7ab45d3d3268b4e9c3ed3e131a0c82",
+   "sha256": "a97730ed03fb787ab1b1fcefe937d1284a7dfef7724bb595860de5f18fd94c12",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -197,7 +197,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 48071,
+   "bytes": 50017,
    "derived_from": [
     "cec.json"
    ],
@@ -207,11 +207,11 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "9295501b6a24ce1077ee5abf76f95dfe0a4a69b5f949c72c77003ddd98c745ed",
+   "sha256": "4f4244a8bbbcff30ac4520d70a4c4761f568d5c312a8b643e05c73e8a68d8799",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
-   "bytes": 15634,
+   "bytes": 15741,
    "derived_from": [
     "cec.json"
    ],
@@ -221,7 +221,7 @@
     "findings": [],
     "status": "clean"
    },
-   "sha256": "50c03b6271d3c727f72c0503c203ba4bf1da2b2c17f870232cb0228bc0b895db",
+   "sha256": "5e66d346e12d529d4f6ecb3366922187d867e71404f637dc14915b2e4d8fd1cf",
    "transformation": "eef.core.report rendering of cec.json"
   },
   {
@@ -253,7 +253,7 @@
    "transformation": "eef.core.report rendering of cec.json"
   }
  ],
- "generated_at": "2026-12-13T00:54:18Z",
+ "generated_at": "2026-12-13T01:24:18Z",
  "generator": {
   "name": "eef",
   "version": "1.0.0"
@@ -264,6 +264,7 @@
   "C12 revocation time and C13 slot removal were not measured and were not repeated",
   "Monitoring metrics and audit events were not collected (APIs not enabled; not authorized)",
   "definitive cost pending",
+  "finding severities are unknown: the original evidence assigns none, and the builder does not invent one",
   "retrospective: rebuilt in A-14 from preserved evidence; not collected by the framework during the original run",
   "the budget's absence after project deletion was confirmed manually in the console"
  ],

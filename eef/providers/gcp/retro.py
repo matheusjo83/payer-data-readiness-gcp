@@ -67,7 +67,7 @@ def _ledger(match: str) -> dict:
 
 
 def _costs(match: str, next_reading: str) -> dict:
-    c = finance.from_ledger_entry(_ledger(match), "USD")
+    c = finance.from_ledger_entry(_ledger(match), "USD", "cost/ledger.json")
     for e in c["entries"]:
         if e.get("fx") and e["fx"]["pair"] == "USD/BRL":
             e["fx"]["pair"] = "USD per BRL"
@@ -308,13 +308,13 @@ def build_s01(commit: str | None = None) -> dict:
     keys = sum(len(v) for v in inv["keys_user_managed"].values())
     doc["security"]["controls"] = [{"key": "user_managed_keys", "value": V(keys, "observed", unit="count", source=srcp, evidence=srcp)}]
     doc["security"]["findings"] = [
-        {"id": "S01-F21", "severity": "high", "status": "observed", "component": "DuckDB 1.5.6 HTTP logging",
+        {"id": "S01-F21", "severity": "unknown", "status": "observed", "component": "DuckDB 1.5.6 HTTP logging",
          "note": "writes the Authorization header in clear; logs were summarized without tokens and deleted; HTTP logging must stay off"},
-        {"id": "S01-F17", "severity": "medium", "status": "observed", "component": "DuckDB multipart uploads",
+        {"id": "S01-F17", "severity": "unknown", "status": "observed", "component": "DuckDB multipart uploads",
          "note": "failed statements leave incomplete multipart uploads; abort by prefix and lifecycle backstop"},
-        {"id": "S01-F18", "severity": "low", "status": "observed", "component": "ducklake_delete_orphaned_files on GCS",
+        {"id": "S01-F18", "severity": "unknown", "status": "observed", "component": "ducklake_delete_orphaned_files on GCS",
          "note": "bulk-delete POST refused (HTTP 400); per-object deletion used"},
-        {"id": "S01-F22", "severity": "medium", "status": "observed", "component": "impersonated access tokens",
+        {"id": "S01-F22", "severity": "unknown", "status": "observed", "component": "impersonated access tokens",
          "note": "the revoke endpoint returned 400; tokens stay valid until expiry"}]
     doc["platform"]["gcp"] = {"schema": "pdr.cec.platform.gcp/1.0", "project_ref": "<s01-project>", "organization": "none",
                               "labels": inv["project"]["labels"]}
@@ -329,7 +329,8 @@ def build_s01(commit: str | None = None) -> dict:
                          "transformations": ["read the preserved S-01 files", "timeline points absent from the files taken from doc 28 §9.1 (derived source)",
                                              "main run and supplement listed separately; no consolidation, no reclassification",
                                              "costs from cost/ledger.json through eef.core.finance"]}
-    doc["limitations"] = [RETRO_NOTE, "main-run cases were reconstructed from the console log (observations truncated to 200 characters)",
+    doc["limitations"] = [RETRO_NOTE, "finding severities are unknown: the original evidence assigns none, and the builder does not invent one",
+                          "main-run cases were reconstructed from the console log (observations truncated to 200 characters)",
                           "the consolidated per-case result is in doc 28 §9.2; this document lists each run's recorded outcome",
                           "the after-cleanup inventory lists the project only; inner resources are not_collected there",
                           "no resource metrics were collected", "definitive cost pending"]
@@ -385,8 +386,10 @@ def build_s02(commit: str | None = None) -> dict:
     for k, v in sorted(tl.items(), key=lambda kv: str(kv[1])):
         if isinstance(v, str):
             doc["lifecycle"]["events"].append({"at": v, "name": k.replace("_", " "), "source": "timeline.json", "status": "observed"})
-    doc["lifecycle"]["events"].append({"at": budget["at"].replace("Z", ":00Z") if budget["at"].count(":") == 1 else budget["at"],
-                                       "name": "budget absence confirmed by the owner", "source": "budget-confirmation.json", "status": "observed"})
+    minute_only = budget["at"].count(":") == 1
+    doc["lifecycle"]["events"].append({"at": budget["at"].replace("Z", ":00Z") if minute_only else budget["at"],
+                                       "name": "budget absence confirmed by the owner" + (" (recorded to the minute; seconds not in the source)" if minute_only else ""),
+                                       "source": "budget-confirmation.json", "status": "observed"})
     doc["lifecycle"]["events"].sort(key=lambda e: e["at"])
     sub = {c["id"]: c for c in cases["cases"]}.get("C13b")
     for c in cases["cases"]:
@@ -483,7 +486,7 @@ def build_s02(commit: str | None = None) -> dict:
         {"key": "postgres.superuser", "value": V(c01["postgres_rolsuper"], "observed", source="cases.json C01")},
         {"key": "audit.events", "value": not_collected("Cloud Logging API not enabled in S-02")}]
     doc["security"]["findings"] = [
-        {"id": "S02-C03", "severity": "medium", "status": "observed", "component": "Cloud SQL Admin API users",
+        {"id": "S02-C03", "severity": "unknown", "status": "observed", "component": "Cloud SQL Admin API users",
          "note": "Admin-API users are members of cloudsqlsuperuser (CREATEROLE, CREATEDB); upstream's CDC user should be a plain SQL role"}]
     doc["platform"]["gcp"] = {"schema": "pdr.cec.platform.gcp/1.0", "project_ref": "<s02-project>", "organization": "none",
                               "labels": inv["project"]["labels"],
@@ -499,7 +502,8 @@ def build_s02(commit: str | None = None) -> dict:
                          "transformations": ["read the preserved S-02 files", "case outcomes as classified by the owner in A-12 (doc 33 §8.7): C03 failed, C12 and C13 not measured; raw statuses kept in findings; C13b folded into C13",
                                              "C10 samples copied unchanged; growth rate copied; extrapolation marked hypothesis",
                                              "costs from cost/ledger.json through eef.core.finance"]}
-    doc["limitations"] = [RETRO_NOTE, "Monitoring metrics and audit events were not collected (APIs not enabled; not authorized)",
+    doc["limitations"] = [RETRO_NOTE, "finding severities are unknown: the original evidence assigns none, and the builder does not invent one",
+                          "Monitoring metrics and audit events were not collected (APIs not enabled; not authorized)",
                           "4.05 GiB/h describes the C10 write loop on that instance only; it is not a Cloud SQL property",
                           "C12 revocation time and C13 slot removal were not measured and were not repeated",
                           "the budget's absence after project deletion was confirmed manually in the console",

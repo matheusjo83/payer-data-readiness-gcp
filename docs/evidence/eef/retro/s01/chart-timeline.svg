@@ -1,8 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="278" viewBox="0 0 760 278" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="296" viewBox="0 0 760 296" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
 <title>S-01: operational timeline</title>
 <desc>Unit: minutes from the first recorded event. Source: S-01 contract document (retrospective). Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z. Context: checkpoints (bars) and events (points) Limitation: times as recorded in the evidence</desc>
-<rect x="0" y="0" width="760" height="278" fill="#ffffff"/>
+<rect x="0" y="0" width="760" height="296" fill="#ffffff"/>
 <text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-01: operational timeline</text>
+<rect x="12" y="227" width="10" height="10" fill="#2f6f4f"/>
+<text x="26" y="236" fill="#616e7c" font-size="10">observed</text>
+<rect x="91.6" y="227" width="10" height="10" fill="#c05621"/>
+<text x="105.6" y="236" fill="#616e7c" font-size="10">partial</text>
 <text x="222" y="61" text-anchor="end" fill="#1f2933">preflight</text>
 <rect x="230" y="48" width="2" height="18" fill="#2f6f4f"/>
 <text x="238" y="61" fill="#616e7c" font-size="10">0 min</text>
@@ -27,7 +31,7 @@
 <text x="475" y="218" text-anchor="middle" fill="#616e7c" font-size="10">+24.27 min</text>
 <text x="597.5" y="218" text-anchor="middle" fill="#616e7c" font-size="10">+36.4 min</text>
 <text x="720" y="218" text-anchor="middle" fill="#616e7c" font-size="10">+48.53 min</text>
-<text x="12" y="244" fill="#616e7c" font-size="11">Unit: minutes from the first recorded event. Source: S-01 contract document (retrospective). Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z.</text>
-<text x="12" y="258" fill="#616e7c" font-size="11">Context: checkpoints (bars) and events (points)</text>
-<text x="12" y="272" fill="#616e7c" font-size="11">Limitation: times as recorded in the evidence</text>
+<text x="12" y="262" fill="#616e7c" font-size="11">Unit: minutes from the first recorded event. Source: S-01 contract document (retrospective). Period: 2026-12-11T21:54:10Z to 2026-12-11T22:42:45Z.</text>
+<text x="12" y="276" fill="#616e7c" font-size="11">Context: checkpoints (bars) and events (points)</text>
+<text x="12" y="290" fill="#616e7c" font-size="11">Limitation: times as recorded in the evidence</text>
 </svg>
