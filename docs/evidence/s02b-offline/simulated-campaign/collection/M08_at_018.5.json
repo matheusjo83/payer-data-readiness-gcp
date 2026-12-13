@@ -1,0 +1,38 @@
+{
+ "api_attempts": 2,
+ "data": {
+  "series": [
+   {
+    "complete": true,
+    "duplicates": 0,
+    "fresh": null,
+    "metric": "cloudsql.googleapis.com/database/disk/bytes_used",
+    "newest_age_s": null,
+    "out_of_order": 0,
+    "points": [],
+    "reason": "no data points in the window (metric delayed or not yet written); recorded as not collected, never zero",
+    "status": "not_collected"
+   },
+   {
+    "complete": true,
+    "duplicates": 0,
+    "fresh": null,
+    "metric": "cloudsql.googleapis.com/database/disk/quota",
+    "newest_age_s": null,
+    "out_of_order": 0,
+    "points": [],
+    "reason": "no data points in the window (metric delayed or not yet written); recorded as not collected, never zero",
+    "status": "not_collected"
+   }
+  ]
+ },
+ "errors": [],
+ "id": "M08",
+ "limitations": [],
+ "methods": [
+  "monitoring.timeSeries.list",
+  "monitoring.timeSeries.list"
+ ],
+ "source_kind": "gcp_api",
+ "status": "not_collected"
+}

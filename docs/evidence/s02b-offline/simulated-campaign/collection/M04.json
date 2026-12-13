@@ -1,0 +1,28 @@
+{
+ "api_attempts": 1,
+ "data": {
+  "complete": true,
+  "users": [
+   {
+    "name": "cdc_b",
+    "type": "BUILT_IN"
+   },
+   {
+    "name": "<principal-1>",
+    "type": "CLOUD_IAM_SERVICE_ACCOUNT"
+   },
+   {
+    "name": "postgres",
+    "type": "BUILT_IN"
+   }
+  ]
+ },
+ "errors": [],
+ "id": "M04",
+ "limitations": [],
+ "methods": [
+  "sqladmin.users.list"
+ ],
+ "source_kind": "gcp_api",
+ "status": "simulated"
+}

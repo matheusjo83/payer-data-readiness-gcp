@@ -1,0 +1,78 @@
+{
+ "api_attempts": 2,
+ "data": {
+  "series": [
+   {
+    "complete": true,
+    "duplicates": 0,
+    "fresh": true,
+    "metric": "cloudsql.googleapis.com/database/disk/bytes_used",
+    "newest_age_s": 150.0,
+    "out_of_order": 4,
+    "points": [
+     {
+      "t": "2026-01-01T00:07:00Z",
+      "value": 2362232012.8
+     },
+     {
+      "t": "2026-01-01T00:08:00Z",
+      "value": 2362232012.8
+     },
+     {
+      "t": "2026-01-01T00:09:00Z",
+      "value": 2362232012.8
+     },
+     {
+      "t": "2026-01-01T00:10:00Z",
+      "value": 2362232012.8
+     },
+     {
+      "t": "2026-01-01T00:11:00Z",
+      "value": 2362232012.8
+     }
+    ],
+    "status": "simulated"
+   },
+   {
+    "complete": true,
+    "duplicates": 0,
+    "fresh": true,
+    "metric": "cloudsql.googleapis.com/database/disk/quota",
+    "newest_age_s": 150.0,
+    "out_of_order": 4,
+    "points": [
+     {
+      "t": "2026-01-01T00:07:00Z",
+      "value": 10737418240.0
+     },
+     {
+      "t": "2026-01-01T00:08:00Z",
+      "value": 10737418240.0
+     },
+     {
+      "t": "2026-01-01T00:09:00Z",
+      "value": 10737418240.0
+     },
+     {
+      "t": "2026-01-01T00:10:00Z",
+      "value": 10737418240.0
+     },
+     {
+      "t": "2026-01-01T00:11:00Z",
+      "value": 10737418240.0
+     }
+    ],
+    "status": "simulated"
+   }
+  ]
+ },
+ "errors": [],
+ "id": "M08",
+ "limitations": [],
+ "methods": [
+  "monitoring.timeSeries.list",
+  "monitoring.timeSeries.list"
+ ],
+ "source_kind": "gcp_api",
+ "status": "simulated"
+}

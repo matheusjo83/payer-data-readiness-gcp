@@ -50,8 +50,11 @@ def _outcome(raw_outcome: str, st: str) -> tuple[str, str]:
     return "not_measured", "not_collected"
 
 
-def build(run: dict, raw: dict | None = None) -> dict:
+def build(run: dict, raw: dict | None = None, collection: dict | None = None) -> dict:
+    """collection: EEF-19 collector results (tools/s02b/collectors.py, campaign_sim.py); optional."""
     raw = raw or {}
+    col = collection or {}
+    res = col.get("results", {})
     st = _st(run)
     exp = {"id": run["experiment"]["id"], "title": "S-02B Cloud SQL least privilege, revocation, slot removal and WAL guard",
            "kind": "campaign", "authorization": run["experiment"].get("authorization", "not authorized (A-17 preparation)"),
@@ -128,7 +131,22 @@ def build(run: dict, raw: dict | None = None) -> dict:
     else:
         doc["tests"].append(_test("C10b", "not_measured", "not_collected", "no WAL samples", "S-02B run record"))
         doc["metrics"].append({"name": "wal.retained", "unit": "bytes", "status": "not_collected", "source": "S-02B run record"})
-    if "monitoring" not in raw:
+    disk = [s for s in (col.get("wal") or {}).get("samples", []) if s.get("disk_used_bytes") is not None]
+    if disk:
+        t0 = col["wal"]["samples"][0]["t"]
+        doc["metrics"].append({"name": "db.disk.bytes_used", "unit": "bytes", "status": st, "aggregation": "sample", "interval_s": 30,
+                               "source": "Google API: Cloud Monitoring cloudsql.googleapis.com/database/disk/bytes_used (M08)",
+                               "samples": [{"t": s["t"] - t0, "value": s["disk_used_bytes"]} for s in disk],
+                               "context": "newest point of each read; stale or missing points are left out (unknown, never zero)"})
+    opt = res.get("M09")
+    if opt:
+        for s in (opt.get("data") or {}).get("series", []):
+            name = "db." + s["metric"].split("database/", 1)[1].replace("/", ".")
+            doc["metrics"].append({"name": name, "unit": "percent" if "utilization" in name else "count",
+                                   "status": st if s["status"] == st else "not_collected",
+                                   "source": "Google API: Cloud Monitoring (M09, optional)",
+                                   "context": s.get("reason") or "optional metric"})
+    if "monitoring" not in raw and not disk:
         for k, u in (("db.disk.bytes_used", "bytes"), ("db.cpu.utilization", "percent")):
             doc["metrics"].append({"name": k, "unit": u, "status": "not_collected", "source": "S-02B run record",
                                    "context": "Cloud Monitoring not collected in this run"})
@@ -172,8 +190,36 @@ def build(run: dict, raw: dict | None = None) -> dict:
     doc["cleanup"] = ({"status": st, "verified_by": cl["verified_by"], "started_at": cl["started_at"], "finished_at": cl["finished_at"],
                        "residuals": [{"key": k, "value": V(v, st)} for k, v in sorted(cl.get("residuals", {}).items())]}
                       if cl else {"status": "not_collected"})
-    if "logging_audit" not in raw:
+    audit = (res.get("M10-after-deletion") or res.get("M10-before-cleanup") or {}).get("data") or {}
+    if audit.get("events") is not None:
+        ev = audit["events"]
+        doc["security"]["controls"].append({"key": "audit.events", "value": V(len(ev), st, unit="count",
+                                            source="Google API: Cloud Logging Admin Activity (M10), summarized; raw entries not kept")})
+        doc["security"]["controls"].append({"key": "audit.denied_or_failed_calls", "value": V(sum(1 for e in ev if e["status"]), st, unit="count",
+                                            source="M10 summary")})
+    elif "logging_audit" not in raw:
         doc["security"]["controls"].append({"key": "audit.events", "value": not_collected("Cloud Logging audit not collected in this run")})
+    ids = (res.get("M12-provisioned") or res.get("M12") or {}).get("data") or {}
+    if "user_managed_keys_total" in ids:
+        total = ids["user_managed_keys_total"]
+        doc["security"]["controls"].append({"key": "user_managed_keys", "value": V(total, st, unit="count", source="Google API: IAM keys.list USER_MANAGED (M12)")
+                                            if total is not None else not_collected("a key listing failed: not zero")})
+    post = ((res.get("M13") or {}).get("data") or {}).get("checks")
+    if post and doc["cleanup"].get("residuals") is not None:
+        for k, v in sorted(post.items()):
+            val = V(v["verdict"], st, source="Google API (M13)") if v["verdict"] != "unverified" else \
+                not_collected(f"post-cleanup read failed ({v.get('reason')}): not proof of deletion")
+            doc["cleanup"]["residuals"].append({"key": f"post_cleanup.{k}", "value": val})
+    if col:
+        doc["extensions"]["pdr.gcp.s02b.collection/1.0"] = {
+            "collectors": [{"id": k, "source_kind": r["source_kind"], "status": r["status"], "methods": sorted(set(r["methods"])),
+                            "errors": [e["kind"] for e in r["errors"]], "limitations": r.get("limitations", [])}
+                           for k, r in sorted(res.items())],
+            "independent_verification": col.get("verification", []),
+            "wal_guard": {"mode": "simulate", "executed": False,
+                          "levels": [a["level"] for a in (col.get("wal") or {}).get("assessments", [])]},
+            "safety_budget": {k: (col.get("budget") or {}).get(k) for k in ("lead_time_min", "time_threshold_covers_lead", "findings", "status")},
+            "sanitization": "EEF-20 (tools/security/evidence_sanitizer.py) before persistence"}
     est = (run.get("costs") or {}).get("estimate_usd")
     doc["costs"] = {"original_currency": "USD", "reconciliation": {"status": "pending"}, "entries": [
         {"kind": "authorized_envelope", "currency": "USD", "value": pending("proposed USD 0.50 for S-02B; not authorized", unit="USD"),
@@ -183,9 +229,10 @@ def build(run: dict, raw: dict | None = None) -> dict:
         [{"kind": k, "currency": "USD", "value": pending("read by the owner after the billing delay; never zero", unit="USD"),
           "source": "Cloud Billing Reports (owner)"} for k in ("billed_gross", "credits", "discounts", "net")]}
     doc["provenance"] = {"sources": [dict(x, role=x.get("role", "original")) for x in run.get("sources", [])],
-                         "generator": {"name": "tools.s02b.evidence", "version": "0.1.0"},
+                         "generator": {"name": "tools.s02b.evidence", "version": "0.2.0"},
                          "transformations": ["run record mapped to pdr.cec/1.0 with eef kit 1.0.0 (unchanged)",
                                              "Cloud SQL, Monitoring, IAM and audit fragments through eef.providers.gcp.collectors",
+                                             "EEF-19 collector summaries (tools/s02b/collectors.py) when given: Google API and PostgreSQL sources kept apart",
                                              "case outcomes copied; failed and not measured never upgraded"]}
     doc["limitations"] = list(run.get("limitations", []))
     if st == "simulated":

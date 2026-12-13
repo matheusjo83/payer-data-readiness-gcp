@@ -586,7 +586,7 @@
  "provenance": {
   "generator": {
    "name": "tools.s02b.evidence",
-   "version": "0.1.0"
+   "version": "0.2.0"
   },
   "sources": [
    {
@@ -599,6 +599,7 @@
   "transformations": [
    "run record mapped to pdr.cec/1.0 with eef kit 1.0.0 (unchanged)",
    "Cloud SQL, Monitoring, IAM and audit fragments through eef.providers.gcp.collectors",
+   "EEF-19 collector summaries (tools/s02b/collectors.py) when given: Google API and PostgreSQL sources kept apart",
    "case outcomes copied; failed and not measured never upgraded"
   ]
  },

@@ -1,0 +1,12 @@
+{
+ "data": {
+  "billed_gross": null,
+  "note": "read by the owner in Cloud Billing Reports after the billing delay; no API, no export; never zero"
+ },
+ "errors": [],
+ "id": "M14",
+ "limitations": [],
+ "methods": [],
+ "source_kind": "manual",
+ "status": "pending"
+}

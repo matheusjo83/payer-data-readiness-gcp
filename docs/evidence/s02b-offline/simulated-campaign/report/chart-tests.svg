@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="176" viewBox="0 0 760 176" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02B-SIM-CAMPAIGN: test outcomes</title>
+<desc>Unit: cases. Source: S-02B-SIM-CAMPAIGN contract document (simulated). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z. Context: outcomes as recorded; failed and not measured cases are not reclassified</desc>
+<rect x="0" y="0" width="760" height="176" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02B-SIM-CAMPAIGN: test outcomes</text>
+<rect x="12" y="97" width="10" height="10" fill="#2f6f4f"/>
+<text x="26" y="106" fill="#616e7c" font-size="10">passed</text>
+<rect x="79.2" y="97" width="10" height="10" fill="#5b7fa3"/>
+<text x="93.2" y="106" fill="#616e7c" font-size="10">observed</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">passed</text>
+<rect x="230" y="48" width="440" height="18" fill="#2f6f4f"/>
+<text x="676" y="61" fill="#1f2933">3 cases</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">observed</text>
+<rect x="230" y="72" width="293.3" height="18" fill="#5b7fa3"/>
+<text x="529.3" y="85" fill="#1f2933">2 cases</text>
+<text x="12" y="156" fill="#616e7c" font-size="11">Unit: cases. Source: S-02B-SIM-CAMPAIGN contract document (simulated). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</text>
+<text x="12" y="170" fill="#616e7c" font-size="11">Context: outcomes as recorded; failed and not measured cases are not reclassified</text>
+</svg>

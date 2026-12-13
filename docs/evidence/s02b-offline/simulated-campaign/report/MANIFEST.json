@@ -1,0 +1,233 @@
+{
+ "content_sha256": "a8b7ecbd4d89cc3c7171fec3bd19f7422b43b41e41eabbce508b87425ec83050",
+ "entries": [
+  {
+   "bytes": 36023,
+   "derived_from": [
+    "tools/s02b/campaign_sim.py"
+   ],
+   "path": "cec.json",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "e919f0a4996afedfc2ee7aad079e50ba6470356a90dbed548bf3797489776f7c",
+   "transformation": "eef.core.report contract document"
+  },
+  {
+   "bytes": 2741,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "chart-costs.svg",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "9c56a9fa5706aef23a62fc1f78af29c0f3db41a5ebab9f0f86f041151acd942f",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 2909,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "chart-durations.svg",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "55e2e016b56f2fec172f09189cb17f0f0f9639e55da2139851b833471f2286d5",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 3816,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "chart-metric-db-disk-bytes_used.svg",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "aecf86ebb0982d35e24c93b77d7abbd034bbe1a254b78418e3b7838158dbea3b",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 2658,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "chart-metric-revocation-connector_denial.svg",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "ed6f059cd492f7bae80001f676e478c680776c945344943bb04fd1cef25e750b",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 3798,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "chart-metric-wal-retained.svg",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "23a49386f73906a6bde547b3e6ed5489b1d57e42415031b334062208c28d2433",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 1569,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "chart-tests.svg",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "d494d8ea02784ea32b7b21f75ccf3bb25327e1c153fcc9142b2a0727fcba7e12",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 4575,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "chart-timeline.svg",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "168129e32ad90d75b76a50f1384680ec29ba345ef6da40d7e40ea131d9bfb4ea",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 2022,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "checkpoints.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "14441a181547da81bd3ea2d7ff0135141e44a139adcee9d775005b102424cec2",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 733,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "costs.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "3e5f230ba5dac133b2cd154349e990815f8637c38541b3d203535ad80cfaa24a",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 1536,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "metrics.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "f7157f286b320fb2c0b4c811ef1663b882004a4d8d34e2e39fd87b6dd0ec4a3d",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 39149,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "report.html",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "700726d11368fdf0875c159b8cae45543d41c5756925f241c233a4c9e301bc29",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 12536,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "report.md",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "5d5b2874898eb037cd75d79d79c3bbd77303c24a8deb6c4cbe6eaf986df3f342",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 56,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "resources.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "75e0d5acee5379730eee18590fcdb1abe0d364374db2266ea3fdd60f3538d923",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 993,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "tests.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "c503a1e11d4d5560e8f197cbdeffb174eb7473d304e43f3e8c73ac1a059d6c16",
+   "transformation": "eef.core.report rendering of cec.json"
+  }
+ ],
+ "generated_at": "2026-01-01T00:58:00Z",
+ "generator": {
+  "name": "eef",
+  "version": "1.0.0"
+ },
+ "integrity_note": "SHA-256 digests prove that each file is unchanged since this manifest was written; they do not prove that the measurements are true (integrity, not authenticity).",
+ "limitations": [
+  "C03, C12 and C13 outcomes come from the A-17 synthetic decision code (tools/s02b/synthetic.py)",
+  "every value is simulated: invented for the rehearsal and not a prediction of Cloud SQL behaviour",
+  "independent verification of actions: instance created confirmed, C12 connector role removed confirmed, instance deleted confirmed",
+  "simulated: offline rehearsal data, not a measurement; Cloud SQL behaviour is not shown by this document"
+ ],
+ "manifest_schema": "pdr.eef-manifest/1.0",
+ "nondeterministic_fields": [
+  "generated_at"
+ ],
+ "schema_version": "pdr.cec/1.0",
+ "source_commit": "94ffa0b"
+}

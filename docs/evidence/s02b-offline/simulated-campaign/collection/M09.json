@@ -1,0 +1,69 @@
+{
+ "api_attempts": 3,
+ "data": {
+  "series": [
+   {
+    "complete": null,
+    "duplicates": 0,
+    "fresh": null,
+    "metric": "cloudsql.googleapis.com/database/cpu/utilization",
+    "newest_age_s": null,
+    "out_of_order": 0,
+    "points": [],
+    "reason": "collection failed (authorization); not zero, not absent",
+    "status": "not_collected"
+   },
+   {
+    "complete": null,
+    "duplicates": 0,
+    "fresh": null,
+    "metric": "cloudsql.googleapis.com/database/memory/utilization",
+    "newest_age_s": null,
+    "out_of_order": 0,
+    "points": [],
+    "reason": "collection failed (authorization); not zero, not absent",
+    "status": "not_collected"
+   },
+   {
+    "complete": null,
+    "duplicates": 0,
+    "fresh": null,
+    "metric": "cloudsql.googleapis.com/database/postgresql/num_backends",
+    "newest_age_s": null,
+    "out_of_order": 0,
+    "points": [],
+    "reason": "collection failed (authorization); not zero, not absent",
+    "status": "not_collected"
+   }
+  ]
+ },
+ "errors": [
+  {
+   "attempts": 1,
+   "kind": "authorization",
+   "method": "monitoring.timeSeries.list",
+   "status": 403
+  },
+  {
+   "attempts": 1,
+   "kind": "authorization",
+   "method": "monitoring.timeSeries.list",
+   "status": 403
+  },
+  {
+   "attempts": 1,
+   "kind": "authorization",
+   "method": "monitoring.timeSeries.list",
+   "status": 403
+  }
+ ],
+ "id": "M09",
+ "limitations": [],
+ "methods": [
+  "monitoring.timeSeries.list",
+  "monitoring.timeSeries.list",
+  "monitoring.timeSeries.list"
+ ],
+ "source_kind": "gcp_api",
+ "status": "not_collected"
+}

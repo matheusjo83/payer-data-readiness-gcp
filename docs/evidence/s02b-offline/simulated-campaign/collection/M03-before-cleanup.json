@@ -1,0 +1,65 @@
+{
+ "api_attempts": 2,
+ "data": {
+  "instance": {
+   "databaseVersion": "POSTGRES_16",
+   "gceZone": "us-central1-a",
+   "instanceType": "CLOUD_SQL_INSTANCE",
+   "name": "pdr-s02b-pg",
+   "region": "us-central1",
+   "settings": {
+    "activationPolicy": "ALWAYS",
+    "availabilityType": "ZONAL",
+    "backupConfiguration": {
+     "enabled": false
+    },
+    "connectorEnforcement": "REQUIRED",
+    "dataDiskSizeGb": "10",
+    "dataDiskType": "PD_SSD",
+    "databaseFlags": [
+     {
+      "name": "cloudsql.logical_decoding",
+      "value": "on"
+     }
+    ],
+    "edition": "ENTERPRISE",
+    "ipConfiguration": {
+     "authorizedNetworks": [],
+     "ipv4Enabled": true,
+     "sslMode": "ENCRYPTED_ONLY"
+    },
+    "storageAutoResize": false,
+    "tier": "db-custom-1-3840"
+   },
+   "state": "RUNNABLE"
+  },
+  "operations": [
+   {
+    "end": "2026-01-01T00:08:50Z",
+    "error": false,
+    "insert": "2026-01-01T00:01:10Z",
+    "start": "2026-01-01T00:01:11Z",
+    "status": "DONE",
+    "type": "CREATE"
+   },
+   {
+    "end": "2026-01-01T00:09:22Z",
+    "error": false,
+    "insert": "2026-01-01T00:09:20Z",
+    "start": "2026-01-01T00:09:20Z",
+    "status": "DONE",
+    "type": "CREATE_USER"
+   }
+  ],
+  "operations_complete": true
+ },
+ "errors": [],
+ "id": "M03",
+ "limitations": [],
+ "methods": [
+  "sqladmin.instances.get",
+  "sqladmin.operations.list"
+ ],
+ "source_kind": "gcp_api",
+ "status": "simulated"
+}

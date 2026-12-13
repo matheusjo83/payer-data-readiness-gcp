@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="354" viewBox="0 0 760 354" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" role="img">
+<title>S-02B-SIM-CAMPAIGN: duration per stage</title>
+<desc>Unit: min. Source: S-02B-SIM-CAMPAIGN contract document (simulated). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</desc>
+<rect x="0" y="0" width="760" height="354" fill="#ffffff"/>
+<text x="12" y="24" font-size="15" font-weight="bold" fill="#1f2933">S-02B-SIM-CAMPAIGN: duration per stage</text>
+<rect x="12" y="289" width="10" height="10" fill="#718096"/>
+<text x="26" y="298" fill="#616e7c" font-size="10">simulated</text>
+<rect x="97.8" y="289" width="10" height="10" fill="#c05621"/>
+<text x="111.8" y="298" fill="#616e7c" font-size="10">partial</text>
+<text x="222" y="61" text-anchor="end" fill="#1f2933">preflight</text>
+<rect x="230" y="48" width="1" height="18" fill="#718096"/>
+<text x="237" y="61" fill="#1f2933">0.009483 min</text>
+<text x="222" y="85" text-anchor="end" fill="#1f2933">provisioning</text>
+<rect x="230" y="72" width="352" height="18" fill="#718096"/>
+<text x="588" y="85" fill="#1f2933">8 min</text>
+<text x="222" y="109" text-anchor="end" fill="#1f2933">post provision inventory</text>
+<rect x="230" y="96" width="1" height="18" fill="#718096"/>
+<text x="237" y="109" fill="#1f2933">0 min</text>
+<text x="222" y="133" text-anchor="end" fill="#1f2933">effective configuration</text>
+<rect x="230" y="120" width="1" height="18" fill="#718096"/>
+<text x="237" y="133" fill="#1f2933">0 min</text>
+<text x="222" y="157" text-anchor="end" fill="#1f2933">execution start</text>
+<rect x="230" y="144" width="1" height="18" fill="#718096"/>
+<text x="237" y="157" fill="#1f2933">0 min</text>
+<text x="222" y="181" text-anchor="end" fill="#1f2933">execution sampling</text>
+<rect x="230" y="168" width="440" height="18" fill="#c05621"/>
+<text x="676" y="181" fill="#1f2933">10 min</text>
+<text x="222" y="205" text-anchor="end" fill="#1f2933">functional tests</text>
+<rect x="230" y="192" width="1" height="18" fill="#c05621"/>
+<text x="237" y="205" fill="#1f2933">0 min</text>
+<text x="222" y="229" text-anchor="end" fill="#1f2933">evidence export before cleanup</text>
+<rect x="230" y="216" width="1" height="18" fill="#718096"/>
+<text x="237" y="229" fill="#1f2933">0 min</text>
+<text x="222" y="253" text-anchor="end" fill="#1f2933">cleanup</text>
+<rect x="230" y="240" width="308" height="18" fill="#c05621"/>
+<text x="544" y="253" fill="#1f2933">7 min</text>
+<text x="222" y="277" text-anchor="end" fill="#1f2933">post cleanup audit</text>
+<rect x="230" y="264" width="1" height="18" fill="#718096"/>
+<text x="237" y="277" fill="#1f2933">0 min</text>
+<text x="12" y="348" fill="#616e7c" font-size="11">Unit: min. Source: S-02B-SIM-CAMPAIGN contract document (simulated). Period: 2026-01-01T00:00:00Z to 2026-01-01T00:58:00Z.</text>
+</svg>

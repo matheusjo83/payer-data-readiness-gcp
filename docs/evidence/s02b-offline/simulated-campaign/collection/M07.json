@@ -1,0 +1,13 @@
+{
+ "data": {
+  "reachable": true
+ },
+ "errors": [],
+ "id": "M07",
+ "limitations": [],
+ "methods": [
+  "sql:health"
+ ],
+ "source_kind": "postgresql",
+ "status": "simulated"
+}

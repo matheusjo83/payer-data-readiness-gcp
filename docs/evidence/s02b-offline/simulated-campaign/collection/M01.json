@@ -1,0 +1,34 @@
+{
+ "api_attempts": 5,
+ "data": {
+  "billing": {
+   "account": "billingAccounts/<billing-account>",
+   "enabled": true
+  },
+  "enabled_apis": [
+   "iam.googleapis.com",
+   "logging.googleapis.com",
+   "monitoring.googleapis.com",
+   "sqladmin.googleapis.com"
+  ],
+  "enabled_apis_complete": true,
+  "project": {
+   "labels": {
+    "campaign": "s02b",
+    "ttl": "2h"
+   },
+   "parent_kind": null,
+   "state": "ACTIVE"
+  }
+ },
+ "errors": [],
+ "id": "M01",
+ "limitations": [],
+ "methods": [
+  "cloudresourcemanager.projects.get",
+  "cloudbilling.projects.getBillingInfo",
+  "serviceusage.services.list"
+ ],
+ "source_kind": "gcp_api",
+ "status": "simulated"
+}
