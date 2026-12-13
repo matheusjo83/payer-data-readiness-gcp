@@ -11,13 +11,15 @@
 # Cost: the build runs only when image inputs change or by hand (~20-30 runner minutes, artifact
 # ~15 MB, 14 days retention).
 #
-# Conclusive on every pull request (A-14 §16): the workflow is triggered by every pull request, so
-# the "images" check always reports. Its first step compares the pull request's merge commit with
-# its base (HEAD^1) and, when no image input changed (for example a docs-only change), ends the job
-# successfully without building. This replaces the former `paths` filter, which left the check
-# absent (pending forever) on docs-only pull requests. Image inputs (keep in step with the list in
-# the step below): runtime/images/, runtime/pdr_step/, runtime/bin/, tools/images/, upstream.lock,
-# .github/workflows/images.yml.
+# Conclusive on every pull request (A-14 §16, A-15 §8): the workflow is triggered by every pull
+# request, so the "images" check always reports. Its first step lists the paths changed between the
+# pull request's merge commit and its base (HEAD^1; renames as two paths) and asks
+# tools/workflows/image_inputs.py, taken from the base commit when present, whether any is an image
+# input. When none is (for example a docs-only change), the job ends successfully without
+# building. Fail safe: no merge commit, a git error or an empty list means build. Image inputs
+# (defined in tools/workflows/image_inputs.py): runtime/images/, runtime/pdr_step/, runtime/bin/,
+# tools/images/ (build, scanners pinned by digest, gate policy), tools/requirements/,
+# upstream.lock, everything under .github/, and the classifier itself.
 name: images
 
 on:
@@ -40,7 +42,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - name: Image inputs changed? (always true when run by hand)
+      - name: Image inputs changed? (always true when run by hand; fail safe)
         id: changes
         env:
           EVENT: ${{ github.event_name }}
@@ -48,11 +50,21 @@ jobs:
           if [ "$EVENT" != "pull_request" ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"; echo "manual run: build"; exit 0
           fi
-          changed=$(git diff --name-only HEAD^1 HEAD)
-          if printf '%s\n' "$changed" | grep -Eq '^(runtime/images/|runtime/pdr_step/|runtime/bin/|tools/images/|upstream\.lock$|\.github/workflows/images\.yml$)'; then
-            echo "build=true" >> "$GITHUB_OUTPUT"; echo "image inputs changed: build"
+          if ! git rev-parse --verify -q 'HEAD^2' > /dev/null; then
+            echo "build=true" >> "$GITHUB_OUTPUT"; echo "HEAD is not the pull request merge commit: build (fail safe)"; exit 0
+          fi
+          # the base commit's classifier judges the pull request (it cannot weaken its own judge)
+          cls=tools/workflows/image_inputs.py
+          if git show 'HEAD^1:tools/workflows/image_inputs.py' > "$RUNNER_TEMP/image_inputs.py" 2> /dev/null; then
+            cls="$RUNNER_TEMP/image_inputs.py"; echo "classifier: base commit copy"
           else
-            echo "build=false" >> "$GITHUB_OUTPUT"; echo "no image input changed: nothing to build (conclusive success)"
+            echo "classifier: pull request copy (absent from the base)"
+          fi
+          out=$(python3 -I "$cls" --base 'HEAD^1' --head HEAD) || out="build=true"
+          if [ "$out" = "build=false" ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         if: steps.changes.outputs.build == 'true'
