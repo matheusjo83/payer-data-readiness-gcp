@@ -1,0 +1,9 @@
+{
+ "accent": "#0f4c81",
+ "boundary_stroke": "#0f4c81",
+ "icon_note": "example only: colours and icons are chosen by payer-data-readiness-azure after its own licence review",
+ "icons": {},
+ "node_fill": "#eef4fb",
+ "node_stroke": "#0f4c81",
+ "provider_label": "Azure (example style)"
+}

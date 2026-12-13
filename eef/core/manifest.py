@@ -1,4 +1,4 @@
-"""Evidence manifest: provenance and integrity of every artifact (ADR 0015 §6; A-14 §10).
+"""Evidence manifest: provenance and integrity of every artifact (ADR 0015 of the source repository).
 
 A manifest lists each artifact with its SHA-256, size, role (original or derived), the artifacts
 it was derived from, the transformation, and its sanitization status (the findings of
@@ -103,8 +103,8 @@ def verify(manifest_path: Path, root: Path | None = None) -> list[str]:
             continue
         if sha256_file(f) != e["sha256"]:
             errs.append(f"digest mismatch: {e['path']}")
-        if e["sanitization"]["status"] == "findings":
-            errs.append(f"sanitization findings: {e['path']}")
+        if e["sanitization"]["status"] != "clean":
+            errs.append(f"sanitization not proven ({e['sanitization']['status']}): {e['path']}")
         for src in e.get("derived_from", []):
             if src not in paths and not src.startswith("repo:"):
                 errs.append(f"derived source not in manifest: {e['path']} <- {src}")

@@ -26,6 +26,10 @@ def _type(s: dict, defs: dict) -> str:
     return t
 
 
+def _esc(text: str) -> str:
+    return text.replace("|", "\\|")
+
+
 def _walk(s: dict, prefix: str, defs: dict, rows: list, required: set):
     for name, sub in (s.get("properties") or {}).items():
         path = f"{prefix}.{name}" if prefix else name
@@ -46,7 +50,7 @@ def render(schema_path: Path | None = None) -> str:
     out = [f"# Field dictionary: {s['$id']}", "",
            "Generated from `cec-v1.schema.json` by `python3 tools/eef/eef.py dictionary`; do not edit by hand.", "",
            "## Document fields", "", "| field | type | required | description |", "|---|---|---|---|"]
-    out += [f"| `{p}` | {t.replace('|', '\\|')} | {r} | {d} |" for p, t, r, d in rows]
+    out += ["| `" + p + "` | " + _esc(t) + f" | {r} | {d} |" for p, t, r, d in rows]
     out += ["", "## Shared definitions", ""]
     for name in sorted(defs):
         d = defs[name]
@@ -54,6 +58,6 @@ def render(schema_path: Path | None = None) -> str:
         if "properties" in d:
             req = set(d.get("required", []))
             out += ["| field | type | required |", "|---|---|---|"]
-            out += [f"| `{k}` | {_type(v, defs).replace('|', '\\|')} | {'yes' if k in req else ''} |" for k, v in d["properties"].items()]
+            out += ["| `" + k + "` | " + _esc(_type(v, defs)) + " | " + ("yes" if k in req else "") + " |" for k, v in d["properties"].items()]
             out.append("")
     return "\n".join(out).rstrip() + "\n"

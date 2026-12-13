@@ -3,7 +3,7 @@
 Supported keywords: type (string or list), enum, const, properties, required,
 additionalProperties (bool or schema), items, pattern, minimum, minItems, anyOf, $ref to
 "#/$defs/...". Anything else in a schema raises, so the contract cannot silently rely on an
-unsupported keyword. No dependency beyond the standard library (ADR 0015 §3).
+unsupported keyword. No dependency beyond the standard library (source repository ADR 0015).
 """
 
 from __future__ import annotations

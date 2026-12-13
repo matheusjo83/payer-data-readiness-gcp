@@ -1,4 +1,4 @@
-"""Optional extension `extensions.engineering_process` (A-14 §14): AI-assisted engineering
+"""Optional extension `extensions.engineering_process`: AI-assisted engineering
 measures that come from version control and recorded decisions only.
 
 Built from `git log` of the repository and an optional, human-written record of decisions,

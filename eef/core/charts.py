@@ -1,4 +1,4 @@
-"""Deterministic SVG charts for reports and articles (A-14 §13). Standard library only.
+"""Deterministic SVG charts for reports and articles. Standard library only.
 
 Every chart carries a title, unit, source, period, context and limitations, both as visible
 caption text and in <title>/<desc>. A missing value is drawn as a dashed placeholder with its
@@ -80,6 +80,17 @@ def _svg(width: int, height: int, cap: Caption, body: list[str]) -> str:
     return "\n".join(head + body + foot + ["</svg>"]) + "\n"
 
 
+def _legend(keys: list[str], palette: dict, y: float) -> list[str]:
+    """One swatch per colour actually used, so colour is never the only carrier of meaning."""
+    s, out, x = STYLE, [], 12.0
+    for k in dict.fromkeys(keys):
+        out.append(f'<rect x="{_f(x)}" y="{_f(y - 9)}" width="10" height="10" fill="{palette.get(k, s["accent"])}"/>')
+        label = k.replace("_", " ")
+        out.append(f'<text x="{_f(x + 14)}" y="{_f(y)}" fill="{s["muted"]}" font-size="10">{escape(label)}</text>')
+        x += 14 + 6.2 * len(label) + 16
+    return out
+
+
 def bar_chart(rows: list[tuple[str, float | None, str]], cap: Caption, colors: dict | None = None) -> str | None:
     """rows: (label, value or None, status-or-outcome key for the colour)."""
     if not rows:
@@ -90,8 +101,9 @@ def bar_chart(rows: list[tuple[str, float | None, str]], cap: Caption, colors: d
     plot_w = w - c["margin_left"] - c["margin_right"]
     known = [v for _, v, _ in rows if v is not None]
     vmax = max(known) if known and max(known) > 0 else 1.0
-    h = c["margin_top"] + len(rows) * (c["bar_height"] + c["gap"]) + 14 * (len(cap.lines()) + 1) + 20
-    body = []
+    h = c["margin_top"] + len(rows) * (c["bar_height"] + c["gap"]) + 14 * (len(cap.lines()) + 1) + 38
+    body = _legend([k for _, v, k in rows if v is not None], palette,
+                   c["margin_top"] + len(rows) * (c["bar_height"] + c["gap"]) + 10)
     for i, (label, v, key) in enumerate(rows):
         y = c["margin_top"] + i * (c["bar_height"] + c["gap"])
         body.append(f'<text x="{c["margin_left"] - 8}" y="{y + c["bar_height"] - 5}" text-anchor="end" fill="{s["ink"]}">{escape(_fit(label, c))}</text>')
@@ -155,8 +167,8 @@ def timeline(items: list[tuple[str, float, float | None, str]], cap: Caption) ->
     left, right = c["margin_left"], 40
     pw = w - left - right
     tmax = max((e if e is not None else st) for _, st, e, _ in items) or 1.0
-    h = c["margin_top"] + len(items) * (c["bar_height"] + c["gap"]) + 30 + 14 * (len(cap.lines()) + 1)
-    body = []
+    h = c["margin_top"] + len(items) * (c["bar_height"] + c["gap"]) + 48 + 14 * (len(cap.lines()) + 1)
+    body = _legend([i[3] for i in items], s["status_colors"], c["margin_top"] + len(items) * (c["bar_height"] + c["gap"]) + 44)
     for i, (label, st, en, status) in enumerate(items):
         y = c["margin_top"] + i * (c["bar_height"] + c["gap"])
         x0 = left + pw * st / tmax

@@ -1,4 +1,4 @@
-"""Cost evidence from a ledger and from manual billing imports (A-14 §8).
+"""Cost evidence from a ledger and from manual billing imports.
 
 Kinds: authorized_envelope, estimate, provisional_observation, billed_gross, credits, discounts,
 net, residual. Rules:
@@ -8,11 +8,10 @@ net, residual. Rules:
 - a billed figure exists only when the ledger marks it measured and complete;
 - the original currency, the exchange rate with its source, date and level are kept.
 
-Ledger shape (this project's `cost/ledger.json`, shared with the AWS project by ADR 0011): entries
-with `authorized_usd`, `estimated_usd` {nominal, failure_case, run?}, `gross_cost`,
+Ledger shape (the ledger format shared by the payer-data-readiness projects): entries with `authorized_usd`, `estimated_usd` {nominal, failure_case, run?}, `gross_cost`,
 `credits_consumed`, `discounts`, `net_cost`, `label`, `reconciliation_readings` [...] and
 `provisional_reconciliation`. Unknown fields are ignored. Manual CSV imports
-(`import_billing_csv`) need no export, BigQuery or extra infrastructure.
+(`import_billing_csv`) need no billing export, query service or extra infrastructure.
 """
 
 from __future__ import annotations
@@ -31,20 +30,20 @@ def _num(text) -> float | None:
     return float(m.group(1)) if m else None
 
 
-def from_ledger_entry(entry: dict, ledger_currency: str = "USD") -> dict:
+def from_ledger_entry(entry: dict, ledger_currency: str = "USD", ledger_source: str = "ledger") -> dict:
     """Contract `costs` object for one ledger entry."""
     out = []
     if entry.get("authorized_usd") is not None:
         out.append({"kind": "authorized_envelope", "currency": ledger_currency,
                     "value": V(entry["authorized_usd"], "observed", unit=ledger_currency, source="ledger: authorized envelope",
-                               note="an authorization, not spending"), "source": "cost/ledger.json"})
+                               note="an authorization, not spending"), "source": ledger_source})
     est = entry.get("estimated_usd") or {}
     label = est.get("label", "estimate")
     for key in ("nominal", "failure_case", "run"):
         if key in est:
             n = _num(est[key])
             if n is not None:
-                out.append({"kind": "estimate", "currency": ledger_currency, "source": "cost/ledger.json",
+                out.append({"kind": "estimate", "currency": ledger_currency, "source": ledger_source,
                             "value": V(n, "estimated", unit=ledger_currency, note=f"{key}; {label}")})
     for r in entry.get("reconciliation_readings", []) or []:
         cur = r.get("currency", "BRL")
@@ -69,10 +68,10 @@ def from_ledger_entry(entry: dict, ledger_currency: str = "USD") -> dict:
     for kind, key in (("billed_gross", "gross_cost"), ("credits", "credits_consumed"), ("discounts", "discounts"), ("net", "net_cost")):
         val = entry.get(key)
         if measured and val is not None:
-            out.append({"kind": kind, "currency": ledger_currency, "source": entry.get("source", "cost/ledger.json"),
+            out.append({"kind": kind, "currency": ledger_currency, "source": entry.get("source", ledger_source),
                         "value": V(val, "validated_authenticated", unit=ledger_currency, evidence=entry.get("source", "ledger"))})
         else:
-            out.append({"kind": kind, "currency": ledger_currency, "source": "cost/ledger.json",
+            out.append({"kind": kind, "currency": ledger_currency, "source": ledger_source,
                         "value": pending("definitive billing not reconciled", unit=ledger_currency)})
     prov = entry.get("provisional_reconciliation") or {}
     rec = {"status": "validated_authenticated" if measured else "pending"}

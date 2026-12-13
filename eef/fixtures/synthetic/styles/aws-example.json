@@ -1,0 +1,9 @@
+{
+ "accent": "#232f3e",
+ "boundary_stroke": "#232f3e",
+ "icon_note": "example only: colours and icons are chosen by payer-data-readiness-aws after its own licence review",
+ "icons": {},
+ "node_fill": "#f2f3f3",
+ "node_stroke": "#232f3e",
+ "provider_label": "AWS (example style)"
+}

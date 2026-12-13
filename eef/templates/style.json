@@ -1,5 +1,5 @@
 {
- "_comment": "EEF visual standard shared by every provider (ADR 0015 §5). Provider style packs may override 'accent' and 'diagram' only, so charts stay comparable across clouds.",
+ "_comment": "EEF visual standard shared by every provider (source repository ADR 0015). Provider style packs may override 'accent' and 'diagram' only, so charts stay comparable across clouds.",
  "font_family": "DejaVu Sans, Liberation Sans, Arial, sans-serif",
  "font_size": 12,
  "title_size": 15,
