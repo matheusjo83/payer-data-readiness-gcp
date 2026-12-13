@@ -1,6 +1,8 @@
 # v0.4.0 release notes
 
 Published under A-13 after the squash merge of PR #2. These notes are the release body.
+Merge commit on `main`: `024d9ee` (tree identical to the approved head). Release published
+2026-12-13T00:39:27Z: https://github.com/matheusjo83/payer-data-readiness-gcp/releases/tag/v0.4.0
 Levels: [M] measured, [E] estimate (gross list prices), [H] hypothesis, [P] pending.
 
 ---

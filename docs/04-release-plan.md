@@ -83,6 +83,9 @@ v0.2.0 security and operations review (owner's second brief §2–§4, done offl
 
 ## v0.4.0 — Lifecycle integration and evidence (offline)
 
+**Released (A-13):** squash merge of PR #2 as `024d9ee` on `main`, tag `v0.4.0`, release
+https://github.com/matheusjo83/payer-data-readiness-gcp/releases/tag/v0.4.0 (2026-12-13T00:39:27Z).
+
 | ID | Item | Acceptance |
 |---|---|---|
 | 0.4-01 | Campaign controller (`campaign.py`) with registry, cost meter and TTL, using 0.2-08..10 | all failure rows of doc 10 §2 simulated | **done offline (A-10)**: `lifecycle/pdr_lifecycle/campaign.py` (preflight, lease, registry TTL, cost meter with measured override, wind-down never skipped, incident beyond the emergency margin); 13 tests `tests/test_campaign.py`, one per row plus TTL, busy and happy path |
@@ -99,7 +102,26 @@ v0.2.0 security and operations review (owner's second brief §2–§4, done offl
 |---|---|---|
 | S-02B | Complementary Cloud SQL campaign: least-privilege users, `cloudsqlsuperuser`/CREATEROLE, revocation time, slot removal, WAL growth protection; own estimate (envelope proposal USD 0.50) and acceptance (doc 33 §8.9) | owner decision (G-14) |
 | PG-WAL-01 | WAL retention guardrail and watchdog check: measured 4.05 GiB/h for the C10 loop [M], disk extrapolation [H]; `max_slot_wal_keep_size` minimum 100 GiB is no cap on 10 GiB; report-only slot check (doc 33 §8.8) | design offline; action under G-11 |
-| EEF-00 | **Next priority offline initiative (A-13).** Experimental Evidence Framework (multicloud): requirements gathered (metrics, audit events, billing, permissions, APIs, cost, sanitization, collection before deletion; doc 33 §8.10). S-02 artifacts kept as sources. **Not implemented**; starts with its own brief | owner brief |
+| EEF-00 | Experimental Evidence Framework (multicloud), **offline implementation done in A-14** (branch `eef-offline`, ADR 0015 proposed, doc 34). **Prerequisite of every future authenticated campaign** (S-02B, PG-WAL-01, S-03, C1): each must emit a `pdr.cec/1.0` document and pass the conformance suite. Gates unchanged. Subitems below | owner review of the PR |
+
+### EEF-00 subitems (A-14)
+
+| ID | Item | Depends on | Acceptance | State |
+|---|---|---|---|---|
+| EEF-01 | Common Evidence Contract v1 (`pdr.cec/1.0`), conventions, compatibility rules, field dictionary, platform extension schemas | — | schema validated by the bundled validator; dictionary generated and checked; missing never zero; 11 statuses | done offline |
+| EEF-02 | Core: validator, contract rules, checkpoint runner (timeout, bounded retries, cleanup reserve), assembler | EEF-01 | collection never delays cleanup (tests); failures recorded, partial never complete | done offline |
+| EEF-03 | Sanitization and export-format safety (HTML/SVG/MD/CSV/PNG/PDF/gzip/tar) | EEF-02 | neutral rules + provider packs; format findings block publication; tests with synthetic values only | done offline |
+| EEF-04 | Manifest (roles, origins, transformations, SHA-256, sanitization status) | EEF-02, EEF-03 | deterministic content digest; verify detects drift; integrity ≠ authenticity stated | done offline |
+| EEF-05 | Reports (HTML, MD, JSON, CSV), SVG charts and diagrams | EEF-02 | 12 sections; unavailable data marked; deterministic bytes; no active content | done offline (PNG/PDF deferred) |
+| EEF-06 | Finance mapping (ledger, manual billing CSV) | EEF-01 | pending stays pending; provisional readings never billed; FX with source and level | done offline |
+| EEF-07 | GCP provider: 17 collector catalogue, offline adapters, pattern pack, style | EEF-02..05 | live mode refused; read-only permissions; [P]/[E] costs; fixtures synthetic | done offline |
+| EEF-08 | Retrospective reports G-08, S-01, S-02 | EEF-05..07 | originals untouched (digest test); outcomes not reclassified; costs pending | done offline |
+| EEF-09 | Conformance suite K1–K8, provider template, AWS/Azure adoption guide, transfer kit 1.0.0 | EEF-01..05 | kit rebuilds byte-identical; runs from the extracted kit; GCP provider excluded | done offline |
+| EEF-10 | images workflow conclusive on every PR; ruleset recommendation | — | docs-only PRs get a successful `images` check; ruleset changed only by the owner | done offline (ruleset: owner) |
+| EEF-11 | Live collectors for a named campaign (API enablement and read-only grants per doc 34 §4) | EEF-07, campaign gate | inside the campaign window and reserve; [P] costs checked first | **not authorized** |
+| EEF-12 | PNG/PDF output, official provider icons | EEF-05 | dependency or licence review approved | not started |
+| EEF-13 | PG-WAL-01 metrics through the contract (`wal.retained`, growth rate, slot metrics with workload context) | EEF-02, PG-WAL-01 design | no extrapolation stored as observed | prepared, not implemented |
+| EEF-14 | Engineering-process extension populated from a human-written decision record | EEF-02 | no invented times; attribution limits stated | optional, not started |
 
 ## v0.5.0 — Functional equivalence (local)
 

@@ -76,7 +76,19 @@ provider ranking is intended.
 
 8. **Transfer kit.** `tools/eef/package.py` builds a deterministic, versioned archive of
    contracts, core, templates, synthetic fixtures, the conformance suite and a provider template,
-   for adoption by the AWS and Azure projects. No new repository is created.
+   for adoption by the AWS and Azure projects. No new repository is created. The archive is an
+   **uncompressed tar** (fixed order, mtime 0, no owner names), so its SHA-256 depends only on the
+   file contents and not on the zlib build; `dist/eef/KIT-MANIFEST.json` (committed) records every
+   file and the tar digest, and CI rebuilds and compares it. The GCP provider is not in the kit.
+
+9. **Multicloud premise (A-14 complement).** The EEF is designed to be adopted later by
+   payer-data-readiness-aws and payer-data-readiness-azure: contract, schemas, directory layout,
+   templates, report generators, chart standards, validation criteria, manifests and
+   sanitization carry no GCP dependency; diagrams keep one editorial structure and use each
+   provider's own visual standard and icons. A conformance suite (checks K1–K8,
+   `eef/conformance/`) and an adoption guide (`eef/providers/_template/ADOPTION.md`) define how
+   another provider proves it follows the contract. This repository does not change the AWS or
+   Azure repositories and the premise widens neither the operational nor the financial scope.
 
 ## Consequences
 

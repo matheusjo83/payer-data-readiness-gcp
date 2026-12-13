@@ -211,9 +211,11 @@ requests because of the `paths` filter). The build itself still runs only for im
 hand.
 
 **Recommended ruleset configuration (for the owner to apply manually; not changed by A-14):**
-on the `main` ruleset, require status checks `ci` and `images` (strict: branch up to date),
-keep pull request required, linear history, no force push, no deletion, no bypass actors. With
-the workflow change, requiring `images` no longer blocks docs-only pull requests.
+on the active `protect-main` ruleset, keep the required checks `python`, `terraform` and
+`checkov` (strict) and **add `images`** (job of the images workflow); keep pull request required,
+threads resolved, deletion and non-fast-forward blocked, no bypass actors. With the workflow
+change, requiring `images` no longer blocks docs-only pull requests. Apply only after this PR's
+`images` run is seen reporting on a pull request.
 
 ## 14. Limitations
 
