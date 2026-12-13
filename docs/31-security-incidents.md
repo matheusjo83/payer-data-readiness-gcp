@@ -1,6 +1,6 @@
 # 31. Security incident register
 
-Status: 2026-12-11. Formal record of unintended exposures (A-10 §3, §4). Identifiers and
+Status: 2026-12-13 (A-15 entries added). Formal record of unintended exposures (A-10 §3, §4). Identifiers and
 credential values are **never** repeated here, not even in part.
 
 ## INC-2026-12-11-01: real spike project identifier published
@@ -58,6 +58,32 @@ Corrective controls (`tools/security/credential_guard.py`, used by `tools/s01/cl
   never reaches the log, the output, the temporary directory, argv or the environment.
 - **Agent practice.** Never print raw HTTP debug logs. Inspect them only through a parser that
   hashes or redacts header values, which is how the S-01 log summary was produced.
+
+## INC-2026-12-13-01: resource identifiers in published spike evidence (A-15)
+
+| Field | Record |
+|---|---|
+| What | random resource identifiers (UUID shape) kept in published evidence: the id of a deleted spike **budget** (S-02 `cleanup.log`, and its creation line in `gcloud-journal.jsonl`; the same kind of value in G-08 `cleanup.log` and journal), a Firestore database `uid` (G-08 journal and `iam-snapshot.json`), and long-running operation names (G-08 and S-02 journals) |
+| Class | unintended exposure of infrastructure **metadata**. None is a credential; every resource named is deleted (budgets deleted, projects DELETE_REQUESTED) |
+| Where | `docs/evidence/v0.3.0/g08/` (since `8f7a94e`) and `docs/evidence/v0.4.0/s02/` (since `024d9ee`), on `main` and in the v0.3.0/v0.4.0 tags and releases |
+| How | the repository sanitizer has no rule for random resource ids; the S-02 cleanup redacted the id in the command line but not in gcloud's "Deleted budget [...]" echo |
+| Detection | A-15 review, with the EEF scanner (its GCP pack redacts UUIDs). Values are **not repeated** here or in any EEF output |
+| Correction | EEF outputs never carry them (GCP pack rule `resource uuid`; retrospective builders do not copy log text). Original evidence is not modified (it is the preserved source; changing it is an owner decision) |
+| History rewrite | not done and not allowed |
+| Recommendation (owner) | low severity. Optional: add a `resource uuid` rule to `tools/security/patterns.py` for future evidence (needs an allowlist for DuckLake file names, which are random UUIDs of synthetic data and not sensitive) |
+
+## INC-2026-12-13-02: caller IP address in published G-08 evidence (A-15)
+
+| Field | Record |
+|---|---|
+| What | a public (globally routable) IPv4 address in the `callerIp` field of audit-log entries printed in `docs/evidence/v0.3.0/g08/gcloud-journal.jsonl` (2 occurrences of one value). It is most likely the public address of the network the owner ran gcloud from |
+| Class | exposure of a network identifier that can be **personal data**. Not a credential |
+| Where | since `8f7a94e` (v0.3.0) on `main`, the v0.3.0 and v0.4.0 tags and releases, and the remote branch histories |
+| How | the audit-log read printed full entries into the journal; the repository sanitizer and `check_repo` have no IP rule (a plain IPv4 rule matches version strings such as kernel and Java versions) |
+| Detection | A-15 review, EEF scanner (`ipv4`), classified as globally routable without printing it. The value is **not repeated** here |
+| Correction | none applied to the original file in A-15 (preserved evidence; modifying it, and the release assets, is an owner decision). EEF outputs do not contain it (scanned clean) |
+| History rewrite | not done and not allowed; a current-tree redaction would not remove it from history, tags, releases, forks or caches |
+| Recommendation (owner) | decide whether to (a) accept it (if the address is dynamic or shared, impact is low), or (b) authorize a redaction of the current tree and release assets in a separate change, keeping a note of the transformation. For future campaigns: never print raw audit entries; keep only method, status and counts (as `audit-summary.json` does) |
 
 ## A-11 review (2026-12-11)
 
