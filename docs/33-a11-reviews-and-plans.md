@@ -431,7 +431,7 @@ The ADR is accepted as direction. Offline work done:
 | Network | public IPv4 with **no authorized networks** and `connectorEnforcement=REQUIRED` (only IAM-authorized connectors such as the Auth Proxy reach it), `sslMode=ENCRYPTED_ONLY`; no VPC, no private IP, no NAT, no Compute Engine |
 | Client | Cloud SQL Auth Proxy v2.28.2 (SHA-256 pinned, from the release notes), `--gcloud-auth` with impersonation of the client SA, 127.0.0.1:55433; psycopg 3.3.6 |
 | Database users | `postgres` (cloudsqlsuperuser), `legacy` (upstream's owner, REPLICATION), `pdr_norepl` (negative control); passwords generated locally, sent in Admin API request bodies, one pgpass file (600), removed in cleanup |
-| wal2json | Cloud SQL lists wal2json among supported decoding plugins [D]; effective availability is case C04 [P] |
+| wal2json | Cloud SQL lists wal2json among supported decoding plugins [D]; effective availability measured in C04: passed (§8.7) [M] |
 | Local helper | a PostgreSQL 16 container `pdrs02-lakehouse-catalog` (127.0.0.1:55434) as DuckLake catalog for upstream's CDC loader; removed in cleanup |
 | Budget | BRL 2.50 on the project, alerts 50/90/100 % (notification, not a cap) |
 | Watcher | `tools/s02/deadline.sh` (setsid), independent of the session |
