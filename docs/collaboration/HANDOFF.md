@@ -28,7 +28,7 @@ Release: PR #2 (v0.4.0-offline → main) stays open, not merged, until the recon
 and the ledger are done (A-11 §12, complement §3). Before merging:
 
 - run `tools/release/check16.py --s01-python <venv with DuckDB 1.5.6>` on the final head;
-- fill the release notes draft (`docs/collaboration/release-v0.4.0-draft.md`).
+- the release notes are `docs/collaboration/release-v0.4.0.md`.
 
 `main` has no branch protection; that is the owner's decision.
 
@@ -40,6 +40,18 @@ Work done while waiting (2026-12-12):
 - 16-point check script;
 - release notes draft;
 - second batch of fresh HAPI samples: 20/20 at 175/175 (doc 33 §6.5).
+
+A-13 (2026-12-13): squash merge of PR #2 and v0.4.0 release authorized. The release notes are
+`docs/collaboration/release-v0.4.0.md`, organized as: implemented offline, validated
+authenticated, partial, hypotheses, blocked, costs.
+
+- The definitive reconciliation stays pending: not before 2026-12-15T23:13Z and after the
+  December close.
+- HAPI stays blocked.
+- Planned, none authorized: S-02B, PG-WAL-01, S-03, bootstrap, C1.
+- **Next priority: Experimental Evidence Framework, offline, under its own brief (not
+  started).**
+- The deletion of the `pdr-s02-spike` budget is recorded only on the owner's confirmation.
 
 A-12 (2026-12-13):
 

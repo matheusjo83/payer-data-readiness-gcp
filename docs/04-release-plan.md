@@ -99,7 +99,7 @@ v0.2.0 security and operations review (owner's second brief §2–§4, done offl
 |---|---|---|
 | S-02B | Complementary Cloud SQL campaign: least-privilege users, `cloudsqlsuperuser`/CREATEROLE, revocation time, slot removal, WAL growth protection; own estimate (envelope proposal USD 0.50) and acceptance (doc 33 §8.9) | owner decision (G-14) |
 | PG-WAL-01 | WAL retention guardrail and watchdog check: measured 4.05 GiB/h for the C10 loop [M], disk extrapolation [H]; `max_slot_wal_keep_size` minimum 100 GiB is no cap on 10 GiB; report-only slot check (doc 33 §8.8) | design offline; action under G-11 |
-| EEF-00 | Experimental Evidence Framework (multicloud): requirements gathered (metrics, audit events, billing, permissions, APIs, cost, sanitization, collection before deletion; doc 33 §8.10). S-02 artifacts kept as sources. **Not implemented** | later owner decision |
+| EEF-00 | **Next priority offline initiative (A-13).** Experimental Evidence Framework (multicloud): requirements gathered (metrics, audit events, billing, permissions, APIs, cost, sanitization, collection before deletion; doc 33 §8.10). S-02 artifacts kept as sources. **Not implemented**; starts with its own brief | owner brief |
 
 ## v0.5.0 — Functional equivalence (local)
 

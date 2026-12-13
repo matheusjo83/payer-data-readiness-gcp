@@ -361,3 +361,13 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - Backlog 0.4-05, 0.4-06, S-02B, PG-WAL-01, EEF-00.
 - No GCP call, no resource, no merge, tag or release.
 
+## 2026-12-13 — A-13: v0.4.0 integration and release
+
+- Re-verified before any change:
+  - `protect-main` active, no bypass actors, required python/terraform/checkov (GitHub Actions,
+    strict);
+  - PR head 971ce52, mergeable and clean, all checks green;
+  - main unchanged at 8f7a94e.
+- Release notes finalized (`docs/collaboration/release-v0.4.0.md`). EEF-00 marked as the next
+  priority. This changes the PR head, so the acceptance checks are repeated before the merge.
+
