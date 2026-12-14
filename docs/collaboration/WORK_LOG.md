@@ -630,3 +630,15 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - Records were not committed then (no extra commit or PR allowed); they are in the A-24a PR.
 - No cloud call, billing query, tag, release or change to other repositories.
 
+
+## 2026-12-14 — Claude Code (Opus 5.5), A-24a, A-24a-R1, A-24a-R2
+
+- A-24a 21:00:48Z–~21:35Z: implementation, candidate build (54 s), level A (11 s), two campaign rounds
+  (21:19:33–21:26:56Z), scans (database update 65 s; SBOM and scan 11.6 s per image); stopped at the gate.
+  The candidate ran before the gate was concluded: deviation recorded (doc 43 §3).
+- A-24a-R1 23:30:53–23:40:21Z: static investigation of the 18 Critical (symbol tables, official build
+  manifests, vendor advisories, KEV), DuckDB 2.0.1 artifacts inspected statically; no commit.
+- A-24a-R2 from 23:43:16Z: preflight (`reference_env.py verify` ran the reference image once, recorded),
+  preservation branch, selective integration branch, CI review (no image input changed; opt-ins off),
+  docs 43 and 44, offline tests only.
+- No cloud call, billing query, tag, release, image publication or change to other repositories.

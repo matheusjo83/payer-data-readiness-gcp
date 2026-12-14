@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-14 (A-24a, A-24a-R1, A-24a-R2).** DuckDB extension packaging (A-24a) is **blocked by
+the zero-Critical gate** (compiled OpenSSL 3.6.0 / curl 8.17.0: 18 Critical, 61 High; no exception). The
+candidate ran before the gate was concluded (process deviation, diagnostic results only; doc 43 §3).
+Investigation: doc 43 §4. Independent deliveries in one PR: offline checkpoint comparator (not in the
+campaign), complementary scan analysis, records; proposals in doc 44. Complete work preserved locally on
+`a24a-full-preserved` (`c307195`). No cloud call or cost. G-14 not authorized.
+
 **Update 2026-12-14 (A-23.1).** PR #12 squash-merged as `e25b941` at head `71a9909` (tree equal;
 `ci` and manual `images` green). Review: adversarial count 14 (10/2/2), normalizations sound;
 checkpoint gap (`bronze._cdc_state` compared by schema and count only) assigned to A-24a.
