@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 @dataclass(frozen=True)
 class Rule:
     id: str
-    scope: str                     # "text" (logs), "json" (documents) or "tree" (checkout file lists)
+    scope: str                     # "text" (logs), "json" (documents), "tree" (file lists) or "rows" (extracted tables)
     justification: str
     affects: tuple[str, ...]       # patterns or JSON paths
     risk: str
@@ -48,6 +48,21 @@ RULES = {r.id: r for r in [
     Rule("build-context-metadata", "tree", "Docker reads the build context's .dockerignore and does not copy it into the image; "
          "no upstream step reads it at run time", (".dockerignore",), "low: one exact root-level path; any other missing, extra or "
          "changed file still diverges, and the raw binary difference is reported with the file name", paths=(".dockerignore",)),
+    Rule("load-operational-columns", "rows", "bronze loaders stamp each row with the wall-clock load time (_loaded_at), a random "
+         "run id (_run_id, uuid4) and the source commit time (_commit_ts, the Postgres clock); they record when and by which run a "
+         "row landed, not what it says (latency is dimension E)", ("_loaded_at", "_run_id", "_commit_ts"),
+         "low: only these three column names; _op, _seq and every source column are compared; event order is kept by lsn-ordinal",
+         paths=("_loaded_at", "_run_id", "_commit_ts")),
+    Rule("lsn-ordinal", "rows", "_lsn and _snapshot_lsn are absolute WAL positions of each side's own Postgres instance; their "
+         "values are not comparable between instances, their order and equalities are", ("_lsn", "_snapshot_lsn"),
+         "low: each value is replaced by its rank among all LSN values of that side (one global ranking, so cross-table order "
+         "and equality with the snapshot LSN are kept); an extra, missing or reordered event changes the ranks and diverges",
+         paths=("_lsn", "_snapshot_lsn")),
+    Rule("operational-tables", "rows", "tables whose rows are load timings, slot WAL bytes, LSN positions or latency (bronze._load_log, "
+         "bronze._cdc_state, bronze._cdc_slot_status, gold.cdc_latency, gold.cdc_slot_lag, gold.load_reliability) describe the run, "
+         "not the data (dimensions D/E)", ("whole table: schema and row count only",),
+         "medium: a wrong value inside these tables is not seen; their schema and row counts are still compared and they never "
+         "carry business data", paths=()),
     Rule("generated-at", "json", "report generation timestamps record when a file was written, not what it says",
          ("generated_at", "created_at", "written_at"), "low: only these keys, at any depth",
          paths=("**.generated_at", "**.created_at", "**.written_at")),
@@ -151,3 +166,53 @@ def document(obj, ids: list[str]):
             n += _drop(obj, p)
         counts[r.id] = n
     return obj, counts
+
+
+OPERATIONAL_TABLES = frozenset({"bronze._load_log", "bronze._cdc_state", "bronze._cdc_slot_status", "gold.cdc_latency",
+                                "gold.cdc_slot_lag", "gold.load_reliability"})
+
+
+def _lsn(v) -> int:
+    """An extracted LSN: a plain int, or {"int": "..."} beyond 2**53 (tools/equivalence/extract.py)."""
+    return int(v["int"]) if isinstance(v, dict) else int(v)
+
+
+def lsn_ranks(tables: dict[str, dict]) -> dict[int, int]:
+    """One global ranking of every LSN value of one side (all tables)."""
+    values = set()
+    for t in tables.values():
+        names = [c["name"] for c in t["columns"]]
+        for col in ("_lsn", "_snapshot_lsn"):
+            if col in names:
+                values.update(_lsn(r[col]) for r in t["rows"] if r.get(col) is not None)
+    return {v: i for i, v in enumerate(sorted(values))}
+
+
+def table_rows(name: str, table: dict, ids: list[str], ranks: dict | None = None) -> tuple[dict, dict]:
+    """Apply declared row rules to one extracted table {"columns", "rows"}; returns a new table and counts."""
+    rules = {r.id: r for r in check_rules(ids) if r.scope == "rows"}
+    counts = {i: 0 for i in rules}
+    cols = [dict(c) for c in table["columns"]]
+    rows = [dict(r) for r in table["rows"]]
+    if "operational-tables" in rules and name in OPERATIONAL_TABLES:
+        counts["operational-tables"] = len(rows)
+        return {"columns": cols, "rows": [], "row_count_only": len(rows)}, counts
+    if "load-operational-columns" in rules:
+        drop = set(rules["load-operational-columns"].paths)
+        present = [c["name"] for c in cols if c["name"] in drop]
+        cols = [c for c in cols if c["name"] not in drop]
+        for r in rows:
+            for k in present:
+                r.pop(k, None)
+        counts["load-operational-columns"] = len(present) * len(rows)
+    if "lsn-ordinal" in rules:
+        if ranks is None:
+            raise RuleError("lsn-ordinal needs the side's global LSN ranking")
+        for c in cols:
+            if c["name"] in rules["lsn-ordinal"].paths:
+                c["type"] = "LSN_ORDINAL"
+                for r in rows:
+                    if r.get(c["name"]) is not None:
+                        r[c["name"]] = ranks[_lsn(r[c["name"]])]
+                        counts["lsn-ordinal"] += 1
+    return {"columns": cols, "rows": rows}, counts

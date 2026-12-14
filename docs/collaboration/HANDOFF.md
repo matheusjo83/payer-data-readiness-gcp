@@ -1,5 +1,23 @@
 # Handoff
 
+## A-23 (2026-12-14): offline functional-equivalence matrix 0.5-02 (PR open, not merged)
+
+- A-22.1: PR #11 squash-merged as `e1231dc`. Branch `equivalence-matrix-offline` from `e1231dc`.
+- Block A: `tools/equivalence/reference_env.py` rebuilds clone, suite, reference image
+  (`pdreq-reference:v3.10.0`, Python 3.12.16, `reference-requirements.lock` with hashes), DuckDB
+  extensions and the venv control under `~/.cache/pdr-equivalence` (or `$PDR_EQ_ROOT`); `run.py` uses
+  the image by default. CI: manual workflow recommended, not created (doc 42 §2.2).
+- Block B/C: `pipeline.py` (per-side legacy Postgres + catalog on internal networks), `extract.py`,
+  `matrix.py`, `matrix_spec.json`, row rules (`load-operational-columns`, `lsn-ordinal`,
+  `operational-tables`), `adversarial_cdc.py` (14 scenarios).
+- Results (doc 42 §4–5): 2 rounds × 19 cases equivalent; harness 12 equivalent + 1 inconclusive with
+  the same Python on both sides; 30 rows: 8 equivalent locally, 18 blocked, 1 inconclusive, 1 not
+  executed, 2 not applicable; verdict not shown equivalent.
+- Finding: upstream downloads DuckDB extensions at run time; without NAT the GCP runtime needs them
+  packaged (decision pending).
+- Synthea: no dataset with verifiable provenance; the owner's original checkout was not read.
+- Tests 909 (869 + 1 + 39). Kit and adapter unchanged. Next: owner review of the PR.
+
 ## A-22 (2026-12-14): offline functional-equivalence harness 0.5-01 (PR open, not merged)
 
 - A-21.3: PR #10 squash-merged as `89d69d9` (head-match on `7a6dc25`); post-merge CI and `images` green.

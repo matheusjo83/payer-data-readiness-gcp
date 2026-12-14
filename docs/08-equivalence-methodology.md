@@ -9,6 +9,16 @@ reference and the GCP runtime image ("equivalent locally" for those checks only,
 the rows below are unchanged and stay PENDING VALIDATION until 0.5-02 fills them. Doc 41 §4 maps the
 harness states to the classes here.
 
+Update 2026-12-14 (A-23, 0.5-02): the 30-row local matrix is doc 42 (`tools/equivalence/matrix_spec.json`,
+evidence `docs/evidence/equivalence-0.5-02/`). Two independent local rounds compared upstream v3.10.0
+and the GCP runtime image on the PostgreSQL/CDC and lakehouse/dbt pipeline (same seeds, dataset,
+`--as-of` and change batch) plus the doc 41 checks with the same Python patch on both sides. Result
+by row: 8 **EQUIVALENT (locally)**, 18 PENDING VALIDATION (blocked: HAPI, generator, Cloud SQL, GCS,
+Cloud Run, C1), 1 NOT SHOWN EQUIVALENT (INV-22), 1 PENDING VALIDATION (not executed, INV-28), 2 NOT
+APPLICABLE (INV-16, INV-29 X12). No measured case diverged. Global verdict: **NOT SHOWN EQUIVALENT**.
+The table in §4 keeps its upstream-capability view; doc 42 §5 is the row-level status. Local results
+prove nothing about Cloud SQL, Cloud Storage or Cloud Run.
+
 ## 1. Rules
 
 - Reference: upstream at the pinned tag v3.10.0 `659ffa0` (doc 02), run with upstream's own

@@ -1,0 +1,5 @@
+checkpoint,status,started,ended,duration,source,errors,limitations
+preflight,observed,,,unavailable (not recorded),"reference environment verified (clone, suite, image, lock, extensions)",,
+functional_tests,partial,,,unavailable (not recorded),two independent local rounds,,blocked rows did not run
+cleanup,observed,,,unavailable (not recorded),"run-labelled containers, anonymous volumes and networks removed; inventories before and after",,
+financial_reconciliation,not_applicable,,,unavailable (not recorded),no cloud resource,,local run; no cost incurred

@@ -1,0 +1,207 @@
+{
+ "all_as_expected": true,
+ "class": "simulated (synthetic CDC/lakehouse fixtures in the extractor format; no real data, no real system)",
+ "digest": "cbad8332e0a9c75ec7ce4a5472673c6176c7eb66fbc6d0a0a6eda14ae863662a",
+ "results": [
+  {
+   "details": {
+    "tables_differing": [
+     "bronze.legacy_mbr_mstr_changes"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-CDC-01",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "missing CDC event (the delete of M3 not captured)"
+  },
+  {
+   "details": {
+    "tables_differing": [
+     "bronze.legacy_mbr_mstr_changes"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-CDC-02",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "duplicate CDC event (the update of M2 applied twice)"
+  },
+  {
+   "details": {
+    "tables_differing": [
+     "bronze.legacy_mbr_mstr_changes"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-CDC-03",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "value change in an event (plan P2 written as P3)"
+  },
+  {
+   "details": {
+    "tables_differing": [
+     "silver.cdc_current__mbr_mstr"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-CDC-04",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "delete not applied to the current state (M3 still present)"
+  },
+  {
+   "details": {
+    "tables_differing": [
+     "silver.cdc_current__mbr_mstr"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-CDC-05",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "wrong update in the current state (M2 kept on P1)"
+  },
+  {
+   "details": {
+    "extra_in_candidate": [],
+    "missing_in_candidate": [],
+    "nodes_candidate": 1,
+    "nodes_reference": 1,
+    "status_counts_candidate": {
+     "fail": 1
+    },
+    "status_counts_reference": {
+     "pass": 1
+    },
+    "status_or_failures_changed": [
+     "test.p.assert_cdc_current_state_matches_full"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-CDC-06",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "divergent incremental result (assert_cdc_current_state_matches_full fails on the candidate)"
+  },
+  {
+   "details": {
+    "tables_differing": [
+     "gold.fct_member_months"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-CDC-07",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "wrong aggregate in a gold table (member months 12 -> 11)"
+  },
+  {
+   "details": {
+    "tables_differing": [
+     "bronze.legacy_mbr_mstr_changes"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-CDC-08",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "extra record (an event the reference never produced)"
+  },
+  {
+   "details": {
+    "tables_differing": [
+     "bronze.legacy_mbr_mstr_changes"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-CDC-09",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "schema divergence (plan_cd typed INTEGER)"
+  },
+  {
+   "details": {
+    "tables_differing": []
+   },
+   "evidence": "simulated",
+   "expected": "equivalent",
+   "id": "ADV-CDC-10",
+   "legitimate_difference": true,
+   "ok": true,
+   "state": "equivalent",
+   "title": "legitimate difference: other instance (absolute LSNs, commit/load times, run id) and row order"
+  },
+  {
+   "details": {
+    "reason": "bronze.legacy_mbr_mstr_changes.jsonl: 5 rows, header says 6 (incomplete artifact)"
+   },
+   "evidence": "simulated",
+   "expected": "inconclusive",
+   "id": "ADV-CDC-11",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "inconclusive",
+   "title": "incomplete artifact (export shorter than its header)"
+  },
+  {
+   "details": {
+    "reason": "infrastructure: ['candidate:cdc_sync']"
+   },
+   "evidence": "simulated",
+   "expected": "inconclusive",
+   "id": "ADV-CDC-12",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "inconclusive",
+   "title": "infrastructure failure (a step timed out on one side)"
+  },
+  {
+   "details": {
+    "tables_differing": [
+     "bronze.legacy_mbr_mstr_changes"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-CDC-13",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "event order changed (update after delete: LSN ranks swap, values identical)"
+  },
+  {
+   "details": {
+    "tables_differing": []
+   },
+   "evidence": "simulated",
+   "expected": "equivalent",
+   "id": "ADV-CDC-14",
+   "legitimate_difference": true,
+   "ok": true,
+   "state": "equivalent",
+   "title": "operational table differs only in timings (bronze._load_log): schema and count compared"
+  }
+ ],
+ "scenarios": 14,
+ "schema": "pdr.equivalence-adversarial/1.0"
+}

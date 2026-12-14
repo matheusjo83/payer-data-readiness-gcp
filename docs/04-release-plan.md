@@ -132,7 +132,7 @@ https://github.com/matheusjo83/payer-data-readiness-gcp/releases/tag/v0.4.0 (202
 | G-14 | Authenticated S-02B campaign | PRE-G14, cost reconciliation after 2026-12-15T23:13Z (or waiver), owner decisions (doc 40 §20, incl. the watcher decision) | doc 40 | **not authorized** |
 | WATCHER-WS | Watcher depends on the owner's workstation (suspension, reboot, power loss, crash not covered) | — | owner decision before G-14 (doc 39 §12.6) | **open** |
 | A21-1-INT | Integrate the A-21.1 adjustments (`bdc49b5`) missed by the PR #9 squash | — | cherry-pick, identical tree; tests 798 | **done**: PR #10 squash-merged as `89d69d9` (A-21.3) |
-| OFFLINE-WAIT | Offline activities while waiting: 0.5-01 harness, 0.5-02 matrix, generator image rebuild options, HAPI re-scan, kit 1.1.0 paper (doc 39 §12.10) | — | each needs its own brief | 0.5-01 **authorized and implemented offline (A-22, doc 41)**; 0.5-02, generator rebuild options, HAPI vulnerabilities: not authorized |
+| OFFLINE-WAIT | Offline activities while waiting: 0.5-01 harness, 0.5-02 matrix, generator image rebuild options, HAPI re-scan, kit 1.1.0 paper (doc 39 §12.10) | — | each needs its own brief | 0.5-01 **authorized and implemented offline (A-22, doc 41)**; 0.5-02 **authorized and implemented offline (A-23, doc 42)**; generator rebuild options, HAPI vulnerabilities: not authorized |
 | FINOPS-M | Common AWS/GCP ledger methodology; manual console observations kept preliminary and unattributed | — | `cost/ledger.json` `methodology`, `manual_observations` | **done (A-21)**; reconciliation pending |
 | S01-LOG | S-01 client: HTTP-log dump needed `pytz` and failed silently (A-19.1 item 6) | — | DuckDB 1.5.6 suite green with and without `pytz`; guard checks unchanged | **fixed (A-20)**, doc 38 §2; DuckDB suite stays an S-02B entry check |
 | EEF-20 | Recurrence prevention for EEF-17 (A-19.1): a repository sanitization rule applied **before** public evidence is persisted; detects resource identifiers, operation names and caller IPs per the policy of doc 37 §4; preserves metrics and the structures the analysis needs; fails safe when sanitization cannot be guaranteed; synthetic regression tests | EEF-17 | outside the kit 1.0.0 shared parts (no silent core change; a kit change would be a new kit version); DuckLake synthetic file names allowlisted; no exposed value in tests | **implemented (A-20)**: `tools/security/evidence_sanitizer.py`, adversarial and EEF-17 regression tests (doc 38 §4); stays a mandatory S-02B entry check; kit 1.1.0 proposal only |
@@ -150,6 +150,14 @@ normalization rules, adversarial tests, first local run with a report per case (
 shown equivalent; blocks kept). The full run is local (reference venv + local runtime image); CI runs
 the harness unit, adversarial and published-evidence tests. **0.5-02 not done**: preliminary inventory
 in doc 41 §11.
+
+Status (A-23, 2026-12-14): **0.5-02 implemented offline at local level** (doc 42): all 30 rows
+classified with 18 fields and local/cloud subresults; 8 equivalent locally, 18 blocked, 1
+inconclusive, 1 not executed, 2 not applicable; no measured case diverged; global verdict **not
+shown equivalent**. Two independent local rounds of the PostgreSQL/CDC and lakehouse/dbt campaign
+(19 cases each, all equivalent) and the 0.5-01 checks with the same Python patch on both sides.
+Cloud subresults stay blocked by G-14, S-02B, C1, HAPI and generator gates. The manual CI workflow
+for the integration tests is evaluated, not created (doc 42 §2.2).
 
 ## v0.6.0 — Security and operational readiness (GitHub configuration)
 
