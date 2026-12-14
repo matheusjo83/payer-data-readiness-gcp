@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-14 (A-22).** PR #10 merged as `89d69d9` (A-21.3). Offline functional-equivalence
+harness 0.5-01 implemented on `equivalence-harness-offline` (doc 41, `tools/equivalence/`): baseline
+v3.10.0 `659ffa0` from a read-only copy, 30-row inventory, contract `pdr.equivalence/1.0`, comparators,
+declared normalization rules, 30 simulated adversarial scenarios. First local run: 12 equivalent
+(11 measured, 1 retrospective), 0 divergent, 1 inconclusive, 8 not executed, 11 blocked, 2 not applicable;
+global verdict **not shown equivalent**. 0.5-02 not done. 868 tests. No cloud call or cost. G-14 not authorized.
+
 **Update 2026-12-13 (A-21.2).** PR #9 was merged as `af00aaa` without the A-21.1 adjustments;
 they are integrated by a new PR from `a21-1-integration` (cherry-pick of `bdc49b5`, plus
 interrupted-publication recovery). 798 tests. Next activities after integration: 0.5-01, 0.5-02,

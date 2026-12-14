@@ -1,5 +1,19 @@
 # Handoff
 
+## A-22 (2026-12-14): offline functional-equivalence harness 0.5-01 (PR open, not merged)
+
+- A-21.3: PR #10 squash-merged as `89d69d9` (head-match on `7a6dc25`); post-merge CI and `images` green.
+- Branch `equivalence-harness-offline` from `89d69d9`. Baseline v3.10.0 `659ffa0` from a read-only
+  shallow clone outside the repositories (archive sha256 `25855e9f…`); reference venv Python 3.12 with
+  upstream's pinned requirements; SQL on FHIR suite staged at `0821b673`.
+- `tools/equivalence/`: states and verdict, comparators, normalization rules, provenance, contract
+  `pdr.equivalence/1.0`, isolated execution, runner, inventory (30 rows), adversarial scenarios (30).
+- Local run (doc 41 §9): 12 equivalent, 0 divergent, 1 inconclusive (`git` absent in runtime image),
+  8 not executed, 11 blocked, 2 not applicable; verdict not shown equivalent; repeat run identical.
+  Real finding: the image lacks upstream's `.dockerignore` (binary tree difference, declared rule).
+- Tests 868 (798 + 70). Kit and adapter unchanged. 0.5-02 not done. Next: owner review of the PR;
+  0.5-02 needs its own brief (local Postgres campaign; HAPI and generator blocks stay).
+
 ## A-21.2 (2026-12-13): integration of the A-21.1 adjustments
 
 - PR #9 squash-merged by the owner as `af00aaa` (22:59:48Z) from head `2d37274`; `bdc49b5`

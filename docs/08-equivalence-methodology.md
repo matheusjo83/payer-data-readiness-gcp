@@ -3,6 +3,12 @@
 Status: revised 2026-12-11 for the approval brief §6. Every row is **PENDING VALIDATION**: no
 adapted or GCP run exists. Equivalence is never declared without a demonstration.
 
+Update 2026-12-14 (A-22): the local-level harness that implements this method is doc 41
+(`tools/equivalence/`). Its first local run compared offline upstream checks between the pinned
+reference and the GCP runtime image ("equivalent locally" for those checks only, dimensions A and C);
+the rows below are unchanged and stay PENDING VALIDATION until 0.5-02 fills them. Doc 41 §4 maps the
+harness states to the classes here.
+
 ## 1. Rules
 
 - Reference: upstream at the pinned tag v3.10.0 `659ffa0` (doc 02), run with upstream's own

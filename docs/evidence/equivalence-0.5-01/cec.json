@@ -1,0 +1,369 @@
+{
+ "application": {
+  "commit": "736c26544f5c",
+  "repository": "payer-data-readiness-gcp",
+  "upstream": {
+   "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+   "tag": "v3.10.0"
+  },
+  "version": "0.5-01"
+ },
+ "cleanup": {
+  "finished_at": "2026-12-14T00:00:19Z",
+  "residuals": [
+   {
+    "key": "containers_left",
+    "value": {
+     "status": "observed",
+     "unit": "count",
+     "value": 0
+    }
+   }
+  ],
+  "started_at": "2026-12-14T00:00:19Z",
+  "status": "observed",
+  "verified_by": "docker ps -a by the run label; run directories removed"
+ },
+ "costs": {
+  "entries": [
+   {
+    "currency": "USD",
+    "kind": "billed_gross",
+    "value": {
+     "note": "no cloud call and no cloud resource; local machine only",
+     "status": "not_applicable",
+     "value": null
+    }
+   }
+  ],
+  "original_currency": "USD",
+  "reconciliation": {
+   "next_reading": "none: no cloud resource",
+   "status": "not_applicable"
+  }
+ },
+ "experiment": {
+  "authorization": "<redacted>",
+  "classification": {
+   "status": "partial",
+   "summary": "local offline comparison; global verdict inconclusive (blocked and not executed cases kept); no cloud"
+  },
+  "collection_mode": "live",
+  "id": "eq0501run3",
+  "kind": "rehearsal",
+  "title": "0.5-01 offline functional-equivalence harness, local run",
+  "window": {
+   "end": "2026-12-14T00:00:19Z",
+   "start": "2026-12-14T00:00:03Z"
+  }
+ },
+ "lifecycle": {
+  "checkpoints": [
+   {
+    "name": "preflight",
+    "source": "baseline pin verified against upstream.lock and the read-only copy",
+    "status": "observed"
+   },
+   {
+    "limitations": [
+     "blocked and not executed cases did not run"
+    ],
+    "name": "functional_tests",
+    "source": "measured cases only",
+    "status": "partial"
+   },
+   {
+    "name": "cleanup",
+    "source": "run-labelled containers and run directories removed",
+    "status": "observed"
+   },
+   {
+    "limitations": [
+     "local run; no cost incurred"
+    ],
+    "name": "financial_reconciliation",
+    "source": "no cloud resource",
+    "status": "not_applicable"
+   }
+  ]
+ },
+ "limitations": [
+  "local run on one developer machine; not a GCP run and no evidence of GCP behaviour",
+  "only upstream checks that run offline without Postgres, HAPI, Java or network were measured; the rest is blocked or not executed",
+  "the reference interpreter is a local Python 3.12 venv with upstream's pinned requirements, not upstream's CI runner",
+  "Python patch versions differ between sides (recorded in versions); upstream pins only 3.12",
+  "the Synthea case is retrospective (2026-12-11) and compares two GCP image layouts, not an upstream host run",
+  "equivalence of the measured dimensions does not imply equivalence of other dimensions or of the whole system"
+ ],
+ "metrics": [],
+ "provenance": {
+  "generator": {
+   "name": "tools.equivalence",
+   "version": "0.1.0"
+  },
+  "sources": [
+   {
+    "path": "tools/equivalence/run.py",
+    "role": "original",
+    "sha256": "abd241df4f5bd8cb933f9a8af9dc665792a9ab437622b112f5df2d28e67ea8ed"
+   },
+   {
+    "path": "upstream.lock",
+    "role": "original",
+    "sha256": "a6b41ca6e03944415f326fe10b058844194e210f393483e15968664ae98308f6"
+   }
+  ],
+  "transformations": [
+   "equivalence run record -> CEC tests (states mapped by tools/equivalence/states.py)"
+  ]
+ },
+ "provider": {
+  "name": "local",
+  "region": {
+   "note": "local run, no cloud region",
+   "status": "not_applicable",
+   "value": null
+  }
+ },
+ "schema": "pdr.cec/1.0",
+ "tests": [
+  {
+   "finding": "equivalent (dimension A; EQUIVALENT (locally))",
+   "id": "A-CODE-TREE",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "candidate image carries the pinned upstream tree unchanged"
+  },
+  {
+   "finding": "equivalent (dimension A; EQUIVALENT (locally))",
+   "id": "A-DEPENDENCY-PINS",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "pinned Python dependencies identical on both sides"
+  },
+  {
+   "finding": "equivalent (dimension C; EQUIVALENT (locally))",
+   "id": "C-REF-INTEGRITY",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "FHIR reference integrity fixtures and publication gate"
+  },
+  {
+   "finding": "equivalent (dimension C; EQUIVALENT (locally))",
+   "id": "C-REF-AUDIT",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "FHIR reference audit tests"
+  },
+  {
+   "finding": "equivalent (dimension C; EQUIVALENT (locally))",
+   "id": "C-REF-REGRESSION",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "FHIR reference regression tests"
+  },
+  {
+   "finding": "equivalent (dimension C; EQUIVALENT (locally))",
+   "id": "C-REF-HISTORY",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "FHIR reference history tests"
+  },
+  {
+   "finding": "equivalent (dimension C; EQUIVALENT (locally))",
+   "id": "C-FHIR-SCALE-TEST",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "FHIR scale tooling unit tests"
+  },
+  {
+   "finding": "equivalent (dimension C; EQUIVALENT (locally))",
+   "id": "C-EVIDENCE-SELFTEST",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "evidence package self-test"
+  },
+  {
+   "finding": "equivalent (dimension C; EQUIVALENT (locally))",
+   "id": "C-VALIDATE-SELFTEST",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "validator code-system classification self-test"
+  },
+  {
+   "finding": "equivalent (dimension C; EQUIVALENT (locally))",
+   "id": "C-NAMES-SELFTEST",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "public-names scenario self-test"
+  },
+  {
+   "finding": "inconclusive (dimension D; NOT SHOWN EQUIVALENT); precondition not met in the candidate environment: `git` is not in the runtime image (by design); not run there, so no comparison and no divergence",
+   "id": "D-QARCHIVE-SELFTEST",
+   "outcome": "partial",
+   "status": "partial",
+   "title": "quality-history archive self-test (append-only, idempotent writers)"
+  },
+  {
+   "finding": "equivalent (dimension C; EQUIVALENT (locally))",
+   "id": "C-SOF-CONFORMANCE",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "SQL on FHIR v2 official suite against the DuckDB compiler"
+  },
+  {
+   "finding": "equivalent (dimension A; EQUIVALENT (locally))",
+   "id": "A-SYN-RETRO",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "Synthea record multisets: pipeline-image layout vs generator image (retrospective, 2026-12-11)"
+  },
+  {
+   "finding": "blocked (dimension A; PENDING VALIDATION (blocked)); gate: S-02B / G-14 (Cloud SQL)",
+   "id": "INV-CASE-01",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "PostgreSQL / wal2json: legacy OLTP source with logical decoding (wal2json) and a replication slot"
+  },
+  {
+   "finding": "not_executed (dimension A; PENDING VALIDATION); planned for the 0.5-02 local matrix run (needs a local Postgres campaign); not run in 0.5-01",
+   "id": "INV-CASE-02",
+   "outcome": "not_run",
+   "status": "not_collected",
+   "title": "CDC: snapshot then incremental sync from the slot into bronze (ingestion/cdc_legacy.py sync)"
+  },
+  {
+   "finding": "not_executed (dimension A; PENDING VALIDATION); needs the full pipeline inputs (Synthea output is generator-gated); 0.5-02",
+   "id": "INV-CASE-03",
+   "outcome": "not_run",
+   "status": "not_collected",
+   "title": "DuckDB / DuckLake: lakehouse (bronze/silver/gold) on DuckDB 1.5.6 with the DuckLake extension"
+  },
+  {
+   "finding": "not_executed (dimension C; PENDING VALIDATION); needs bronze inputs; 0.5-02",
+   "id": "INV-CASE-04",
+   "outcome": "not_run",
+   "status": "not_collected",
+   "title": "dbt: dbt build: staging/marts models and 13 singular data tests (dbt/tests)"
+  },
+  {
+   "finding": "not_executed (dimension A; PENDING VALIDATION); needs silver inputs; 0.5-02",
+   "id": "INV-CASE-05",
+   "outcome": "not_run",
+   "status": "not_collected",
+   "title": "Identity resolution (Splink): Splink 5.0.0 identity matching, dedup quality tests, review queue"
+  },
+  {
+   "finding": "blocked (dimension A; PENDING VALIDATION (blocked)); gate: generator image block (A-09 §6.4; deployment gate not authorized)",
+   "id": "INV-CASE-06",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Synthea: synthetic FHIR generation (Synthea v4.0.0, seed 42, clinician seed 42, population 500)"
+  },
+  {
+   "finding": "blocked (dimension B; PENDING VALIDATION (blocked)); gate: HAPI block (derived image not approved; HAPI deployment blocked)",
+   "id": "INV-CASE-07",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "HAPI FHIR server: two HAPI FHIR servers behind the gateways; publication of gold resources"
+  },
+  {
+   "finding": "not_executed (dimension C; PENDING VALIDATION); 0.5-02",
+   "id": "INV-CASE-09",
+   "outcome": "not_run",
+   "status": "not_collected",
+   "title": "SQL on FHIR views parity: dbt fhir_views vs ViewDefinition parity (assert_fhir_view_parity)"
+  },
+  {
+   "finding": "blocked (dimension B; PENDING VALIDATION (blocked)); gate: HAPI block; external terminology service (network) out of offline scope",
+   "id": "INV-CASE-10",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "CARIN Blue Button: CARIN BB 2.1.0 profiles: validation (Java + tx.fhir.org) and API searches"
+  },
+  {
+   "finding": "blocked (dimension B; PENDING VALIDATION (blocked)); gate: HAPI block",
+   "id": "INV-CASE-11",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "PDex: Da Vinci PDex 2.1.0 (prior authorizations, provider access data)"
+  },
+  {
+   "finding": "blocked (dimension C; PENDING VALIDATION (blocked)); gate: HAPI block",
+   "id": "INV-CASE-12",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Provider Access: Provider Access API: attribution lists, opt-outs, claims without financial data (CARIN Basis)"
+  },
+  {
+   "finding": "blocked (dimension C; PENDING VALIDATION (blocked)); gate: HAPI block",
+   "id": "INV-CASE-13",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Payer-to-Payer: $bulk-member-match request/response (PDex 2.1.0)"
+  },
+  {
+   "finding": "blocked (dimension C; PENDING VALIDATION (blocked)); gate: HAPI block",
+   "id": "INV-CASE-14",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "CRD / DTR / PAS: prior authorization exchange (Da Vinci CRD, DTR, PAS 2.1.0) through the gateway"
+  },
+  {
+   "finding": "blocked (dimension F; PENDING VALIDATION (blocked)); gate: HAPI block (the security check needs both FHIR servers)",
+   "id": "INV-CASE-15",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "SMART on FHIR: SMART backend services: discovery, signed JWT client assertions, scopes, compartments"
+  },
+  {
+   "finding": "not_applicable (dimension F; NOT APPLICABLE); no upstream counterpart; a GCP control is never presented as equivalent to an upstream behaviour",
+   "id": "INV-CASE-16",
+   "outcome": "not_run",
+   "status": "not_applicable",
+   "title": "Security (platform): IAM, keyless identities, guardrails"
+  },
+  {
+   "finding": "not_executed (dimension D; PENDING VALIDATION); 0.5-02",
+   "id": "INV-CASE-19",
+   "outcome": "not_run",
+   "status": "not_collected",
+   "title": "Incremental processing: incremental dbt build parity with a full rebuild (assert_cdc_current_state_matches_full), change batch repeatability"
+  },
+  {
+   "finding": "not_executed (dimension A; PENDING VALIDATION); 0.5-02",
+   "id": "INV-CASE-20",
+   "outcome": "not_run",
+   "status": "not_collected",
+   "title": "Deduplication: identity dedup quality (assert_identity_dedupe_quality) and duplicate checks"
+  },
+  {
+   "finding": "blocked (dimension D; PENDING VALIDATION (blocked)); gate: S-02B / PG-WAL-01 (authenticated)",
+   "id": "INV-CASE-21",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Recovery: replication slot WAL cap, alerts and recovery (slot drill)"
+  },
+  {
+   "finding": "not_executed (dimension E; PENDING VALIDATION); dimension E records values only; no GCP measurement authorized",
+   "id": "INV-CASE-28",
+   "outcome": "not_run",
+   "status": "not_collected",
+   "title": "Performance: step durations and memory (scale benchmark; C1 local benchmark)"
+  },
+  {
+   "finding": "not_applicable (dimension C; NOT APPLICABLE); not implemented upstream; X12 codes inside FHIR are not an X12 278 implementation",
+   "id": "INV-CASE-29",
+   "outcome": "not_run",
+   "status": "not_applicable",
+   "title": "X12 278: X12 278 transactions"
+  },
+  {
+   "finding": "blocked (dimension D; PENDING VALIDATION (blocked)); gate: C1 (not authorized)",
+   "id": "INV-CASE-30",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Orchestration (Airflow): local Airflow DAGs over the same steps"
+  }
+ ]
+}

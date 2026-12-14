@@ -1,0 +1,644 @@
+{
+ "all_as_expected": true,
+ "class": "simulated (synthetic fixtures; no real data, no real system)",
+ "digest": "1615a06af0918976ebb7cf09aa91d7412d95a611029ccd42284c9356a2ef1f12",
+ "results": [
+  {
+   "details": {
+    "key": {
+     "columns": [
+      "member_id"
+     ],
+     "duplicate_keys_candidate": 0,
+     "duplicate_keys_reference": 0,
+     "keys_extra_in_candidate": 0,
+     "keys_missing_in_candidate": 1
+    },
+    "null_violations": [],
+    "rows": {
+     "duplicates_candidate": 0,
+     "duplicates_reference": 0,
+     "extra_in_candidate": 0,
+     "missing_in_candidate": 1,
+     "records_candidate": 2,
+     "records_reference": 3
+    },
+    "schema_equal": true
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-01",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "missing record"
+  },
+  {
+   "details": {
+    "key": {
+     "columns": [
+      "member_id"
+     ],
+     "duplicate_keys_candidate": 0,
+     "duplicate_keys_reference": 0,
+     "keys_extra_in_candidate": 1,
+     "keys_missing_in_candidate": 0
+    },
+    "null_violations": [],
+    "rows": {
+     "duplicates_candidate": 0,
+     "duplicates_reference": 0,
+     "extra_in_candidate": 1,
+     "missing_in_candidate": 0,
+     "records_candidate": 4,
+     "records_reference": 3
+    },
+    "schema_equal": true
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-02",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "extra record"
+  },
+  {
+   "details": {
+    "key": {
+     "columns": [
+      "member_id"
+     ],
+     "duplicate_keys_candidate": 1,
+     "duplicate_keys_reference": 0,
+     "keys_extra_in_candidate": 0,
+     "keys_missing_in_candidate": 0
+    },
+    "null_violations": [],
+    "rows": {
+     "duplicates_candidate": 1,
+     "duplicates_reference": 0,
+     "extra_in_candidate": 1,
+     "missing_in_candidate": 0,
+     "records_candidate": 4,
+     "records_reference": 3
+    },
+    "schema_equal": true
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-03",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "duplicate record"
+  },
+  {
+   "details": {
+    "null_violations": [],
+    "rows": {
+     "duplicates_candidate": 0,
+     "duplicates_reference": 0,
+     "extra_in_candidate": 1,
+     "missing_in_candidate": 1,
+     "records_candidate": 3,
+     "records_reference": 3
+    },
+    "schema_equal": true
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-04",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "changed value"
+  },
+  {
+   "details": {
+    "duplicates_candidate": 0,
+    "duplicates_reference": 0,
+    "extra_in_candidate": 1,
+    "missing_in_candidate": 1,
+    "records_candidate": 3,
+    "records_reference": 3
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-05",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "changed type (string -> number)"
+  },
+  {
+   "details": {
+    "null_violations": [
+     {
+      "column": "member_id",
+      "side": "candidate"
+     }
+    ],
+    "rows": {
+     "duplicates_candidate": 0,
+     "duplicates_reference": 0,
+     "extra_in_candidate": 1,
+     "missing_in_candidate": 1,
+     "records_candidate": 3,
+     "records_reference": 3
+    },
+    "schema_equal": true
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-06",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "required field missing (null in non-nullable column)"
+  },
+  {
+   "details": {
+    "null_violations": [],
+    "rows": {
+     "duplicates_candidate": 0,
+     "duplicates_reference": 0,
+     "extra_in_candidate": 0,
+     "missing_in_candidate": 0,
+     "records_candidate": 3,
+     "records_reference": 3
+    },
+    "schema": {
+     "extra_columns": [],
+     "missing_columns": [],
+     "nullability_changes": [],
+     "order_changed": false,
+     "type_changes": [
+      "paid"
+     ]
+    },
+    "schema_equal": false
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-07",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "schema divergence (column type changed)"
+  },
+  {
+   "details": {
+    "differences": [
+     {
+      "kind": "value",
+      "name": "paid_total"
+     }
+    ],
+    "tolerances_used": []
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-08",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "aggregate change"
+  },
+  {
+   "details": {
+    "duplicates_candidate": 0,
+    "duplicates_reference": 0,
+    "extra_in_candidate": 1,
+    "missing_in_candidate": 1,
+    "records_candidate": 2,
+    "records_reference": 2
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-09",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "FHIR resource change (reference retargeted)"
+  },
+  {
+   "details": {
+    "differences": [
+     {
+      "candidate": "allow",
+      "case": "member-b:read:Patient/p1",
+      "reference": "deny"
+     }
+    ],
+    "widened": [
+     "member-b:read:Patient/p1"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-10",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "authorization difference (deny becomes allow)"
+  },
+  {
+   "details": {
+    "error": "Unreadable"
+   },
+   "evidence": "simulated",
+   "expected": "inconclusive",
+   "id": "ADV-11",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "inconclusive",
+   "title": "incomplete result (truncated NDJSON line)"
+  },
+  {
+   "details": {
+    "error": "IntegrityError"
+   },
+   "evidence": "simulated",
+   "expected": "inconclusive",
+   "id": "ADV-12",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "inconclusive",
+   "title": "corrupted artifact (digest differs from the recorded one)"
+  },
+  {
+   "details": {
+    "error": "IntegrityError"
+   },
+   "evidence": "simulated",
+   "expected": "inconclusive",
+   "id": "ADV-13",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "inconclusive",
+   "title": "wrong provenance (artifact not produced from the declared input)"
+  },
+  {
+   "details": {
+    "error": "BaselineMismatch"
+   },
+   "evidence": "simulated",
+   "expected": "inconclusive",
+   "id": "ADV-14",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "inconclusive",
+   "title": "wrong baseline (not the pinned commit)"
+  },
+  {
+   "details": {
+    "error": "RuleError"
+   },
+   "evidence": "simulated",
+   "expected": "inconclusive",
+   "id": "ADV-15",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "inconclusive",
+   "title": "excessive normalization (rule naming a business field)"
+  },
+  {
+   "details": {
+    "error": "Unreadable"
+   },
+   "evidence": "simulated",
+   "expected": "inconclusive",
+   "id": "ADV-16",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "inconclusive",
+   "title": "false equivalence (empty candidate vs empty reference log)"
+  },
+  {
+   "details": null,
+   "evidence": "simulated",
+   "expected": "inconclusive",
+   "id": "ADV-17",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "inconclusive",
+   "title": "execution failure (candidate container did not start)"
+  },
+  {
+   "details": {
+    "extra_in_candidate": [],
+    "missing_in_candidate": [],
+    "nodes_candidate": 2,
+    "nodes_reference": 2,
+    "status_counts_candidate": {
+     "fail": 1,
+     "success": 1
+    },
+    "status_counts_reference": {
+     "pass": 1,
+     "success": 1
+    },
+    "status_or_failures_changed": [
+     "test.pdr.assert_fhir_references_resolve"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-18",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "dbt node status changed (pass -> fail)"
+  },
+  {
+   "details": {
+    "checks_candidate": 2,
+    "checks_reference": 2,
+    "differences": [
+     {
+      "check": "eob-search",
+      "kind": "http_status"
+     }
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-19",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "HTTP status changed (200 -> 403)"
+  },
+  {
+   "details": {
+    "exit_candidate": 0,
+    "exit_reference": 0,
+    "only_in_candidate": [
+     [
+      "FAIL",
+      "b"
+     ]
+    ],
+    "only_in_reference": [
+     [
+      "ok",
+      "b"
+     ]
+    ],
+    "outcome_lines_candidate": 2,
+    "outcome_lines_reference": 2,
+    "unittest_ran": [
+     2,
+     2
+    ],
+    "unittest_result": [
+     "OK",
+     "OK"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-20",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "check outcome changed in a log (ok -> FAIL)"
+  },
+  {
+   "details": {
+    "exit_candidate": 1,
+    "exit_reference": 0,
+    "only_in_candidate": [],
+    "only_in_reference": [],
+    "outcome_lines_candidate": 2,
+    "outcome_lines_reference": 2,
+    "unittest_ran": [
+     2,
+     2
+    ],
+    "unittest_result": [
+     "OK",
+     "OK"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-21",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "exit code changed with identical output"
+  },
+  {
+   "details": {
+    "error": "ValueError"
+   },
+   "evidence": "simulated",
+   "expected": "inconclusive",
+   "id": "ADV-22",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "inconclusive",
+   "title": "undeclared tolerance on an aggregate is refused"
+  },
+  {
+   "details": {
+    "after_rules": {
+     "changed": [],
+     "extra": [
+      "b.py"
+     ],
+     "missing": []
+    },
+    "binary_equal": false,
+    "candidate": {
+     "files": 2,
+     "sha256": "b6d5f9547e85003db34268e9141d4f1c1c11073dcb270476da6f109293a75782"
+    },
+    "normalization_applied": {
+     "build-context-metadata": 1
+    },
+    "raw_difference": {
+     "changed": [],
+     "extra": [
+      "b.py"
+     ],
+     "missing": [
+      ".dockerignore"
+     ]
+    },
+    "reference": {
+     "files": 2,
+     "sha256": "b8bcf83c13edf7d6f4a54069d25b915398db3c3eeb03dd4745ccb42fc9b5a56d"
+    }
+   },
+   "evidence": "simulated",
+   "expected": "divergent",
+   "id": "ADV-23",
+   "legitimate_difference": false,
+   "ok": true,
+   "state": "divergent",
+   "title": "extra file in the candidate tree is not hidden by the tree rule"
+  },
+  {
+   "details": {
+    "key": {
+     "columns": [
+      "member_id"
+     ],
+     "duplicate_keys_candidate": 0,
+     "duplicate_keys_reference": 0,
+     "keys_extra_in_candidate": 0,
+     "keys_missing_in_candidate": 0
+    },
+    "null_violations": [],
+    "rows": {
+     "duplicates_candidate": 0,
+     "duplicates_reference": 0,
+     "extra_in_candidate": 0,
+     "missing_in_candidate": 0,
+     "records_candidate": 3,
+     "records_reference": 3
+    },
+    "schema_equal": true
+   },
+   "evidence": "simulated",
+   "expected": "equivalent",
+   "id": "LEG-01",
+   "legitimate_difference": true,
+   "ok": true,
+   "state": "equivalent",
+   "title": "record order differs"
+  },
+  {
+   "details": {
+    "duplicates_candidate": 0,
+    "duplicates_reference": 0,
+    "extra_in_candidate": 0,
+    "missing_in_candidate": 0,
+    "records_candidate": 2,
+    "records_reference": 2
+   },
+   "evidence": "simulated",
+   "expected": "equivalent",
+   "id": "LEG-02",
+   "legitimate_difference": true,
+   "ok": true,
+   "state": "equivalent",
+   "title": "FHIR server metadata differs (meta.versionId / lastUpdated)"
+  },
+  {
+   "details": {
+    "difference_count": 0,
+    "differences": []
+   },
+   "evidence": "simulated",
+   "expected": "equivalent",
+   "id": "LEG-03",
+   "legitimate_difference": true,
+   "ok": true,
+   "state": "equivalent",
+   "title": "JSON key order and whitespace differ"
+  },
+  {
+   "details": {
+    "exit_candidate": 0,
+    "exit_reference": 0,
+    "only_in_candidate": [],
+    "only_in_reference": [],
+    "outcome_lines_candidate": 2,
+    "outcome_lines_reference": 2,
+    "unittest_ran": [
+     2,
+     2
+    ],
+    "unittest_result": [
+     "OK",
+     "OK"
+    ]
+   },
+   "evidence": "simulated",
+   "expected": "equivalent",
+   "id": "LEG-04",
+   "legitimate_difference": true,
+   "ok": true,
+   "state": "equivalent",
+   "title": "test timing and temporary paths differ"
+  },
+  {
+   "details": {
+    "extra_in_candidate": [],
+    "missing_in_candidate": [],
+    "nodes_candidate": 2,
+    "nodes_reference": 2,
+    "status_counts_candidate": {
+     "pass": 1,
+     "success": 1
+    },
+    "status_counts_reference": {
+     "pass": 1,
+     "success": 1
+    },
+    "status_or_failures_changed": []
+   },
+   "evidence": "simulated",
+   "expected": "equivalent",
+   "id": "LEG-05",
+   "legitimate_difference": true,
+   "ok": true,
+   "state": "equivalent",
+   "title": "dbt execution time differs"
+  },
+  {
+   "details": {
+    "difference_count": 0,
+    "differences": []
+   },
+   "evidence": "simulated",
+   "expected": "equivalent",
+   "id": "LEG-06",
+   "legitimate_difference": true,
+   "ok": true,
+   "state": "equivalent",
+   "title": "report generation timestamp differs"
+  },
+  {
+   "details": {
+    "after_rules": {
+     "changed": [],
+     "extra": [],
+     "missing": []
+    },
+    "binary_equal": false,
+    "candidate": {
+     "files": 1,
+     "sha256": "46e8b7fb9a20ab966209aed57119fe8281ad3157ab20e0a8c902ea7a2d487c83"
+    },
+    "normalization_applied": {
+     "build-context-metadata": 1
+    },
+    "raw_difference": {
+     "changed": [],
+     "extra": [],
+     "missing": [
+      ".dockerignore"
+     ]
+    },
+    "reference": {
+     "files": 2,
+     "sha256": "b8bcf83c13edf7d6f4a54069d25b915398db3c3eeb03dd4745ccb42fc9b5a56d"
+    }
+   },
+   "evidence": "simulated",
+   "expected": "equivalent",
+   "id": "LEG-07",
+   "legitimate_difference": true,
+   "ok": true,
+   "state": "equivalent",
+   "title": "image build drops the context's .dockerignore (declared tree rule)"
+  }
+ ],
+ "scenarios": 30,
+ "schema": "pdr.equivalence-adversarial/1.0"
+}

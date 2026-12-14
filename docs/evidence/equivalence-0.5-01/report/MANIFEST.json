@@ -1,0 +1,165 @@
+{
+ "content_sha256": "2b12e8c5c90341d6593b37e4206e879e3eb20c34022a85209a3741b8efff693a",
+ "entries": [
+  {
+   "bytes": 12734,
+   "derived_from": [
+    "tools/equivalence/run.py"
+   ],
+   "path": "cec.json",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "59e5cfe6c9e4114fd7cdffa55d60d8bc5a652f86808ef12090d4caac13a68af3",
+   "transformation": "eef.core.report contract document"
+  },
+  {
+   "bytes": 1384,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "chart-costs.svg",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "d30fe44804ae169695013b0b45e228c45a95c82fee3abaa07c43f34cea1fd8e8",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 1845,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "chart-tests.svg",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "e37246ca7b68a951873d5808740ddcd7fe50418b25f85d50429ed74d353b11c0",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 518,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "checkpoints.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "38dc2294c47c6ecbf5581a65ed9c91e61ff413dcb34323d680b0207be92c4774",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 163,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "costs.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "91f2d02119b13f94991cdbde2e0d671696264c07c025e8b433d7a1d4963d2519",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 71,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "metrics.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "db1eb5ed33d88999db47ed13eea2f82cee474019c3a3aa6885bef21d70b7c7ae",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 18613,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "report.html",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "b275f91bde5213d0ee122dd2e4dbba4272ee960adc746aa899db9ea0bc3fadea",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 11671,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "report.md",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "e2a8b96486a5c06da73fd00c2a97c84df07fc4a3cba45d864ae60f99338d2a19",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 56,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "resources.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "75e0d5acee5379730eee18590fcdb1abe0d364374db2266ea3fdd60f3538d923",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 7334,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "tests.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "563e8c7bc625b909c16ecf8084129c86663d48dbc4a319c1c6409032adee7723",
+   "transformation": "eef.core.report rendering of cec.json"
+  }
+ ],
+ "generated_at": "2026-12-14T00:00:03Z",
+ "generator": {
+  "name": "eef",
+  "version": "1.0.0"
+ },
+ "integrity_note": "SHA-256 digests prove that each file is unchanged since this manifest was written; they do not prove that the measurements are true (integrity, not authenticity).",
+ "limitations": [
+  "Python patch versions differ between sides (recorded in versions); upstream pins only 3.12",
+  "equivalence of the measured dimensions does not imply equivalence of other dimensions or of the whole system",
+  "local run on one developer machine; not a GCP run and no evidence of GCP behaviour",
+  "only upstream checks that run offline without Postgres, HAPI, Java or network were measured; the rest is blocked or not executed",
+  "the Synthea case is retrospective (2026-12-11) and compares two GCP image layouts, not an upstream host run",
+  "the reference interpreter is a local Python 3.12 venv with upstream's pinned requirements, not upstream's CI runner"
+ ],
+ "manifest_schema": "pdr.eef-manifest/1.0",
+ "nondeterministic_fields": [
+  "generated_at"
+ ],
+ "schema_version": "pdr.cec/1.0",
+ "source_commit": "736c26544f5c"
+}

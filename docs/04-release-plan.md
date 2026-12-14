@@ -131,8 +131,8 @@ https://github.com/matheusjo83/payer-data-readiness-gcp/releases/tag/v0.4.0 (202
 | PRE-G14 | Pre-G-14 operational review: definitive S-02B runbook, permissions and APIs, M09, PG-WAL-01 budget and stop, financial limits, watcher, sanitization, evidence, cleanup and audit, success/interruption/inconclusive criteria; decision list (doc 38 §10.6) | A201-F1..F3 | owner decisions recorded | **review prepared (A-21)**: doc 39 (runbook §8, identities §7, FinOps §9, effort §10) and doc 40 (G-14 proposal); owner decisions pending; G-14 not authorized |
 | G-14 | Authenticated S-02B campaign | PRE-G14, cost reconciliation after 2026-12-15T23:13Z (or waiver), owner decisions (doc 40 §20, incl. the watcher decision) | doc 40 | **not authorized** |
 | WATCHER-WS | Watcher depends on the owner's workstation (suspension, reboot, power loss, crash not covered) | — | owner decision before G-14 (doc 39 §12.6) | **open** |
-| A21-1-INT | Integrate the A-21.1 adjustments (`bdc49b5`) missed by the PR #9 squash | — | cherry-pick, identical tree; tests 798 | PR open (A-21.2), not merged |
-| OFFLINE-WAIT | Offline activities while waiting: 0.5-01 harness, 0.5-02 matrix, generator image rebuild options, HAPI re-scan, kit 1.1.0 paper (doc 39 §12.10) | — | each needs its own brief | proposed, not authorized; priority after integration (A-21.2): 0.5-01, 0.5-02, generator rebuild options, HAPI vulnerabilities |
+| A21-1-INT | Integrate the A-21.1 adjustments (`bdc49b5`) missed by the PR #9 squash | — | cherry-pick, identical tree; tests 798 | **done**: PR #10 squash-merged as `89d69d9` (A-21.3) |
+| OFFLINE-WAIT | Offline activities while waiting: 0.5-01 harness, 0.5-02 matrix, generator image rebuild options, HAPI re-scan, kit 1.1.0 paper (doc 39 §12.10) | — | each needs its own brief | 0.5-01 **authorized and implemented offline (A-22, doc 41)**; 0.5-02, generator rebuild options, HAPI vulnerabilities: not authorized |
 | FINOPS-M | Common AWS/GCP ledger methodology; manual console observations kept preliminary and unattributed | — | `cost/ledger.json` `methodology`, `manual_observations` | **done (A-21)**; reconciliation pending |
 | S01-LOG | S-01 client: HTTP-log dump needed `pytz` and failed silently (A-19.1 item 6) | — | DuckDB 1.5.6 suite green with and without `pytz`; guard checks unchanged | **fixed (A-20)**, doc 38 §2; DuckDB suite stays an S-02B entry check |
 | EEF-20 | Recurrence prevention for EEF-17 (A-19.1): a repository sanitization rule applied **before** public evidence is persisted; detects resource identifiers, operation names and caller IPs per the policy of doc 37 §4; preserves metrics and the structures the analysis needs; fails safe when sanitization cannot be guaranteed; synthetic regression tests | EEF-17 | outside the kit 1.0.0 shared parts (no silent core change; a kit change would be a new kit version); DuckLake synthetic file names allowlisted; no exposed value in tests | **implemented (A-20)**: `tools/security/evidence_sanitizer.py`, adversarial and EEF-17 regression tests (doc 38 §4); stays a mandatory S-02B entry check; kit 1.1.0 proposal only |
@@ -144,6 +144,12 @@ https://github.com/matheusjo83/payer-data-readiness-gcp/releases/tag/v0.4.0 (202
 | 0.5-01 | Equivalence harness (upstream reference + repeat control vs adapted) in free CI | report per case |
 | 0.5-02 | Matrix of doc 08 filled for the local level | every row classified, negatives kept |
 | 0.5-03 | Local 1x benchmark for timing priors of C1 | durations feed the cost model |
+
+Status (A-22, 2026-12-14): **0.5-01 implemented offline** (doc 41): harness, contract, comparators,
+normalization rules, adversarial tests, first local run with a report per case (global verdict not
+shown equivalent; blocks kept). The full run is local (reference venv + local runtime image); CI runs
+the harness unit, adversarial and published-evidence tests. **0.5-02 not done**: preliminary inventory
+in doc 41 §11.
 
 ## v0.6.0 — Security and operational readiness (GitHub configuration)
 
