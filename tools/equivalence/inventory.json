@@ -1,7 +1,7 @@
 {
  "schema": "pdr.equivalence-inventory/1.0",
  "baseline": {"repository": "matheusjo83/payer-data-readiness", "version": "v3.10.0", "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa"},
- "status": "preliminary (0.5-01): the 0.5-02 matrix is NOT done; every row names what exists on each side, the comparator, the criterion and what blocks it",
+ "status": "harness scope (0.5-01): the `state` of each row is the harness's own scope (run.py inventory cases); the 0.5-02 row classification with local and cloud subresults is tools/equivalence/matrix_spec.json and docs/evidence/equivalence-0.5-02/matrix.json (doc 42)",
  "reuse_classes": {
   "reusable": "used as is from this repository or the baseline",
   "adapt": "exists and needs an adaptation to run under the harness or on GCP",

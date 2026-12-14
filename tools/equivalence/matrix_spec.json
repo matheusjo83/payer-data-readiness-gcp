@@ -1,0 +1,995 @@
+{
+ "schema": "pdr.equivalence-matrix-spec/1.0",
+ "fields": [
+  "id",
+  "component",
+  "functionality",
+  "dimension",
+  "baseline",
+  "candidate",
+  "execution_environment",
+  "dataset",
+  "reference_artifact",
+  "candidate_artifact",
+  "comparator",
+  "criterion",
+  "state",
+  "evidence",
+  "provenance",
+  "limitation",
+  "dependency",
+  "unblock_gate"
+ ],
+ "note": "state and evidence are derived by tools/equivalence/matrix.py from the subresults; a row is equivalent only if every subresult is equivalent or not applicable",
+ "rows": [
+  {
+   "id": "INV-01",
+   "component": "PostgreSQL / wal2json",
+   "functionality": "legacy OLTP source with logical decoding (wal2json) and a replication slot",
+   "dimension": "A",
+   "baseline": "upstream v3.10.0 (659ffa0): legacy_db/Dockerfile, docker-compose.yml (legacy-db), Makefile up/seed",
+   "candidate": "Cloud SQL for PostgreSQL 16 with wal2json (S-02 retrospective; S-02B pending)",
+   "execution_environment": "local Docker: reference image pdreq-reference:v3.10.0 (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); per-side legacy Postgres 16.16 + wal2json 2.7 and DuckLake catalog, internal networks",
+   "dataset": "regenerated: upstream generators, seed 42, as-of 2026-09-28, default volumes (5000 members, 300 providers, 25000 claims, 3000 prior auths); PBM feed seed 42; change batch 300 events seed 42",
+   "reference_artifact": "extract/seed and extract/synced legacy.* (reference side)",
+   "candidate_artifact": "same exports, candidate side",
+   "comparator": "tables (schema, types, nullability, multiset, keys)",
+   "criterion": "identical seeded tables (legacy_table_digest per table)",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "both local sides use the same upstream legacy-db image: the local subresult shows that both pipelines write the same source data, not that Cloud SQL behaves as upstream's Postgres",
+   "dependency": "local Postgres for the reference; Cloud SQL for the candidate",
+   "unblock_gate": "S-02B / G-14",
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "B-PG-SEED",
+      "B-SOURCE-FINAL"
+     ],
+     "what": "legacy tables after seed and after the change batch"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "S-02B / G-14 (Cloud SQL)",
+     "reason": "the candidate source is Cloud SQL for PostgreSQL 16; not run"
+    }
+   ]
+  },
+  {
+   "id": "INV-02",
+   "component": "CDC",
+   "functionality": "snapshot then incremental sync from the slot into bronze (ingestion/cdc_legacy.py sync)",
+   "dimension": "A",
+   "baseline": "upstream v3.10.0 (659ffa0): ingestion/cdc_legacy.py, make ingest/cdc-check, data/cdc_reconcile.json",
+   "candidate": "pdr-step run ingest + cdc-reconcile in the pipeline image",
+   "execution_environment": "local Docker: reference image pdreq-reference:v3.10.0 (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); per-side legacy Postgres 16.16 + wal2json 2.7 and DuckLake catalog, internal networks",
+   "dataset": "regenerated: upstream generators, seed 42, as-of 2026-09-28, default volumes (5000 members, 300 providers, 25000 claims, 3000 prior auths); PBM feed seed 42; change batch 300 events seed 42",
+   "reference_artifact": "bronze.legacy_*_changes, silver.cdc_current__*, cdc_reconcile.json (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "tables after load-operational-columns + lsn-ordinal; json_semantic(reconcile); replay within and across sides",
+   "criterion": "reconciliation ok on both sides; same change multiset for the same seed and change batch",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "LSN values are compared as ordinals (instance-specific positions); commit/load times and run ids are not compared; local Postgres is not Cloud SQL",
+   "dependency": "local Postgres + DuckLake; same seed and --as-of change batch",
+   "unblock_gate": "S-02B / G-14",
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "B-CDC-SNAPSHOT",
+      "B-CDC-EVENTS",
+      "B-CDC-CURRENT",
+      "B-CDC-RECONCILE",
+      "B-CDC-REPLAY"
+     ],
+     "what": "snapshot, events, current state, reconciliation, replay"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "S-02B / G-14",
+     "reason": "Cloud SQL slot and the Cloud Run ingest job; not run"
+    }
+   ]
+  },
+  {
+   "id": "INV-03",
+   "component": "DuckDB / DuckLake",
+   "functionality": "lakehouse (bronze/silver/gold) on DuckDB 1.5.6 with the DuckLake extension",
+   "dimension": "A",
+   "baseline": "upstream v3.10.0 (659ffa0): ingestion/lakehouse.py, requirements.txt duckdb==1.5.6",
+   "candidate": "pipeline image (same requirements.txt); GCS-backed storage (GCS FUSE spike, doc 21)",
+   "execution_environment": "local Docker: reference image pdreq-reference:v3.10.0 (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); per-side legacy Postgres 16.16 + wal2json 2.7 and DuckLake catalog, internal networks",
+   "dataset": "regenerated: upstream generators, seed 42, as-of 2026-09-28, default volumes (5000 members, 300 providers, 25000 claims, 3000 prior auths); PBM feed seed 42; change batch 300 events seed 42",
+   "reference_artifact": "every lakehouse table/view after initial load (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "exit code per step; tables",
+   "criterion": "identical gold tables for the same inputs",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "DuckLake on a local directory is not GCS; the DuckDB ducklake/postgres extensions are downloaded at run time by upstream (lakehouse.connect): with no NAT (ADR 0006) the GCP runtime cannot fetch them, so they must be packaged (finding, not implemented)",
+   "dependency": "a built lakehouse on both sides",
+   "unblock_gate": "G-14",
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "C-PIPELINE-STEPS",
+      "C-BRONZE-PBM",
+      "C-LAKEHOUSE-STATE"
+     ],
+     "what": "upstream steps, bronze PBM, every lakehouse table"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "G-14 (GCP execution path; not authorized)",
+     "reason": "DuckLake data on GCS (FUSE) with the catalog on Cloud SQL; not run"
+    }
+   ]
+  },
+  {
+   "id": "INV-04",
+   "component": "dbt",
+   "functionality": "dbt build: staging/marts models and 13 singular data tests (dbt/tests)",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): dbt/, make dbt, data/dbt_run_results.json",
+   "candidate": "pdr-step run dbt in the pipeline image",
+   "execution_environment": "local Docker: reference image pdreq-reference:v3.10.0 (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); per-side legacy Postgres 16.16 + wal2json 2.7 and DuckLake catalog, internal networks",
+   "dataset": "regenerated: upstream generators, seed 42, as-of 2026-09-28, default volumes (5000 members, 300 providers, 25000 claims, 3000 prior auths); PBM feed seed 42; change batch 300 events seed 42",
+   "reference_artifact": "dbt run_results (full build) and model tables (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "dbt_results; tables",
+   "criterion": "same nodes, same status and failures per node",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "11 of 13 singular tests ran; the FHIR and terminology branches did not",
+   "dependency": "built bronze layer",
+   "unblock_gate": "generator gate / G-14",
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "C-DBT-RESULTS",
+      "C-DBT-MODELS"
+     ],
+     "what": "358 nodes built with --exclude source:fhir+ source:terminology+"
+    },
+    {
+     "scope": "local-fhir-terminology",
+     "state": "blocked",
+     "gate": "generator image block (Synthea data) / external terminology downloads out of offline scope",
+     "reason": "models and tests that need FHIR or terminology sources (e.g. assert_fhir_view_parity, assert_terminology_codes_valid) were not built"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "G-14 (GCP execution path; not authorized)",
+     "reason": "dbt step in a Cloud Run job; not run"
+    }
+   ]
+  },
+  {
+   "id": "INV-05",
+   "component": "Identity resolution (Splink)",
+   "functionality": "Splink 5.0.0 identity matching, dedup quality tests, review queue",
+   "dimension": "A",
+   "baseline": "upstream v3.10.0 (659ffa0): dbt gold.identity_matches_splink, dbt/tests/assert_identity_*.sql, scripts/review_identity_queue.py",
+   "candidate": "pipeline image (same splink pin)",
+   "execution_environment": "local Docker: reference image pdreq-reference:v3.10.0 (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); per-side legacy Postgres 16.16 + wal2json 2.7 and DuckLake catalog, internal networks",
+   "dataset": "regenerated: upstream generators, seed 42, as-of 2026-09-28, default volumes (5000 members, 300 providers, 25000 claims, 3000 prior auths); PBM feed seed 42; change batch 300 events seed 42",
+   "reference_artifact": "gold identity tables (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "tables (multiset)",
+   "criterion": "same candidate pairs and match decisions for the same inputs and seeds",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "upstream fixes the Splink u-sampling seed (42) and threads=1; a different thread count or platform could change results (not exercised)",
+   "dependency": "built silver layer",
+   "unblock_gate": "G-14",
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "C-SPLINK"
+     ],
+     "what": "Splink 5.0.0 and deterministic identity outputs"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "G-14 (GCP execution path; not authorized)",
+     "reason": "not run on GCP"
+    }
+   ]
+  },
+  {
+   "id": "INV-06",
+   "component": "Synthea",
+   "functionality": "synthetic FHIR generation (Synthea v4.0.0, seed 42, clinician seed 42, population 500)",
+   "dimension": "A",
+   "baseline": "upstream v3.10.0 (659ffa0): scripts/generate_synthea.sh, scripts/synthea.properties",
+   "candidate": "generator image (pdr-step run synthea)",
+   "execution_environment": "none (generator not run)",
+   "dataset": "none with verifiable provenance (A-23 \u00a76)",
+   "reference_artifact": "-",
+   "candidate_artifact": "-",
+   "comparator": "records_multiset per NDJSON file (record order is run-dependent)",
+   "criterion": "identical record multisets per file",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "the retrospective case compares two GCP layouts, not upstream vs candidate",
+   "dependency": "generator image (Java)",
+   "unblock_gate": "generator gate; dataset provenance",
+   "subresults": [
+    {
+     "scope": "generation (A)",
+     "state": "blocked",
+     "gate": "generator image block (A-09 \u00a76.4; deployment gate not authorized)",
+     "reason": "the generator image carries 17 Critical; not run"
+    },
+    {
+     "scope": "pre-generated dataset (B)",
+     "state": "blocked",
+     "gate": "dataset provenance (A-23 \u00a76)",
+     "reason": "no Synthea dataset with known origin, integrity record, versions and seeds was found in this project's resources; the owner's original checkout was not read"
+    },
+    {
+     "scope": "retrospective",
+     "cases": [
+      "A-SYN-RETRO"
+     ],
+     "what": "2026-12-11 comparison of two GCP image layouts (not upstream)"
+    }
+   ]
+  },
+  {
+   "id": "INV-07",
+   "component": "HAPI FHIR server",
+   "functionality": "two HAPI FHIR servers behind the gateways; publication of gold resources",
+   "dimension": "B",
+   "baseline": "upstream v3.10.0 (659ffa0): docker-compose.yml (hapi v8.12.0-2), fhir/publish.py, make fhir-up/fhir-publish",
+   "candidate": "hapi-derived image rc2 (not approved)",
+   "execution_environment": "local Docker: reference image pdreq-reference:v3.10.0 (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); per-side legacy Postgres 16.16 + wal2json 2.7 and DuckLake catalog, internal networks",
+   "dataset": "regenerated: upstream generators, seed 42, as-of 2026-09-28, default volumes (5000 members, 300 providers, 25000 claims, 3000 prior auths); PBM feed seed 42; change batch 300 events seed 42",
+   "reference_artifact": "gold.fhir_* rows (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "tables; fhir_resources (publication, not run)",
+   "criterion": "same resources served; same API outcomes",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "only the data prepared for publication; no server, no publication, no FHIR validation",
+   "dependency": "a running HAPI on each side",
+   "unblock_gate": "HAPI gate",
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "B-FHIR-LEGACY"
+     ],
+     "what": "legacy-derived FHIR resource rows prepared for publication"
+    },
+    {
+     "scope": "publication",
+     "state": "blocked",
+     "gate": "HAPI block (derived image not approved; HAPI deployment blocked)",
+     "reason": "HAPI not run"
+    }
+   ]
+  },
+  {
+   "id": "INV-08",
+   "component": "SQL on FHIR",
+   "functionality": "ViewDefinition compiler to DuckDB (fhir/sof_duckdb) and the official SQL on FHIR v2 suite",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): fhir/conformance.py, fhir/view_definitions, suite FHIR/sql-on-fhir.js@0821b673",
+   "candidate": "pipeline image (same code)",
+   "execution_environment": "local Docker, --network none: reference image (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); host venv 3.12.15 control",
+   "dataset": "synthetic_fixture: upstream's committed fixtures / pinned SQL on FHIR suite",
+   "reference_artifact": "data/sof_conformance.json (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "json_semantic on data/sof_conformance.json",
+   "criterion": "identical per-file passed/total and failure list",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "the suite is staged offline at the pinned commit",
+   "dependency": "the pinned suite staged offline (no network in the candidate)",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "C-SOF-CONFORMANCE"
+     ],
+     "what": "official SQL on FHIR v2 suite"
+    },
+    {
+     "scope": "cloud",
+     "state": "not_applicable",
+     "reason": "pure offline code check inside the image; no cloud service takes part in this function (image identity: INV-26)"
+    }
+   ]
+  },
+  {
+   "id": "INV-09",
+   "component": "SQL on FHIR views parity",
+   "functionality": "dbt fhir_views vs ViewDefinition parity (assert_fhir_view_parity)",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): dbt/tests/assert_fhir_view_parity.sql",
+   "candidate": "pipeline image dbt",
+   "execution_environment": "local Docker: reference image pdreq-reference:v3.10.0 (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); per-side legacy Postgres 16.16 + wal2json 2.7 and DuckLake catalog, internal networks",
+   "dataset": "regenerated: upstream generators, seed 42, as-of 2026-09-28, default volumes (5000 members, 300 providers, 25000 claims, 3000 prior auths); PBM feed seed 42; change batch 300 events seed 42",
+   "reference_artifact": "gold.vd_legacy__* (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "tables; dbt_results (parity test, not built)",
+   "criterion": "same status/failures",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "the parity test itself did not run",
+   "dependency": "built lakehouse",
+   "unblock_gate": "generator gate",
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "C-VIEWS-LEGACY"
+     ],
+     "what": "ViewDefinition outputs over legacy-derived resources"
+    },
+    {
+     "scope": "parity test",
+     "state": "blocked",
+     "gate": "generator image block (FHIR source)",
+     "reason": "assert_fhir_view_parity needs the FHIR (Synthea) source; not built"
+    }
+   ]
+  },
+  {
+   "id": "INV-10",
+   "component": "CARIN Blue Button",
+   "functionality": "CARIN BB 2.1.0 profiles: validation (Java + tx.fhir.org) and API searches",
+   "dimension": "B",
+   "baseline": "upstream v3.10.0 (659ffa0): fhir/validate.py --ig carin-bb, fhir/api_check.py",
+   "candidate": "none deployable (HAPI blocked); validator not in the runtime image",
+   "execution_environment": "none",
+   "dataset": "none",
+   "reference_artifact": "-",
+   "candidate_artifact": "-",
+   "comparator": "validation_summary + api_checks",
+   "criterion": "same errors/warnings per profile; same search results",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "blocked rows hold no measurement",
+   "dependency": "Java validator, external terminology server, HAPI",
+   "unblock_gate": "HAPI block; external terminology service (network) out of offline scope",
+   "subresults": [
+    {
+     "scope": "local",
+     "state": "blocked",
+     "gate": "HAPI block; external terminology service (network) out of offline scope",
+     "reason": "not run"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "HAPI block; external terminology service (network) out of offline scope",
+     "reason": "not run"
+    }
+   ]
+  },
+  {
+   "id": "INV-11",
+   "component": "PDex",
+   "functionality": "Da Vinci PDex 2.1.0 (prior authorizations, provider access data)",
+   "dimension": "B",
+   "baseline": "upstream v3.10.0 (659ffa0): fhir/validate.py --ig pdex, fhir/provider_api_check.py",
+   "candidate": "none deployable (HAPI blocked)",
+   "execution_environment": "none",
+   "dataset": "none",
+   "reference_artifact": "-",
+   "candidate_artifact": "-",
+   "comparator": "validation_summary + api_checks",
+   "criterion": "same outcomes",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "blocked rows hold no measurement",
+   "dependency": "HAPI, Java, tx server",
+   "unblock_gate": "HAPI block",
+   "subresults": [
+    {
+     "scope": "local",
+     "state": "blocked",
+     "gate": "HAPI block",
+     "reason": "not run"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "HAPI block",
+     "reason": "not run"
+    }
+   ]
+  },
+  {
+   "id": "INV-12",
+   "component": "Provider Access",
+   "functionality": "Provider Access API: attribution lists, opt-outs, claims without financial data (CARIN Basis)",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): fhir/provider_api_check.py, dbt marts provider_access, make fhir-provider-api-check",
+   "candidate": "pdr-step run provider-api-check (needs HAPI + gateway)",
+   "execution_environment": "local Docker: reference image pdreq-reference:v3.10.0 (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); per-side legacy Postgres 16.16 + wal2json 2.7 and DuckLake catalog, internal networks",
+   "dataset": "regenerated: upstream generators, seed 42, as-of 2026-09-28, default volumes (5000 members, 300 providers, 25000 claims, 3000 prior auths); PBM feed seed 42; change batch 300 events seed 42",
+   "reference_artifact": "provider access marts (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "tables; api_checks (not run)",
+   "criterion": "same checks, statuses and outcomes",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "data marts only; no API behaviour",
+   "dependency": "HAPI + gateway",
+   "unblock_gate": "HAPI gate",
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "B-PROVIDER-ACCESS-DATA"
+     ],
+     "what": "attribution, provider groups, consent, basis EOB, P2P revocation marts"
+    },
+    {
+     "scope": "api",
+     "state": "blocked",
+     "gate": "HAPI block",
+     "reason": "Provider Access API needs HAPI + gateway"
+    }
+   ]
+  },
+  {
+   "id": "INV-13",
+   "component": "Payer-to-Payer",
+   "functionality": "$bulk-member-match request/response (PDex 2.1.0)",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): fhir/provider_api_check.py, fhir/validate.py --ig payer-to-payer",
+   "candidate": "none deployable",
+   "execution_environment": "none",
+   "dataset": "none",
+   "reference_artifact": "-",
+   "candidate_artifact": "-",
+   "comparator": "api_checks + fhir_resources",
+   "criterion": "same match outcome",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "blocked rows hold no measurement",
+   "dependency": "HAPI + gateway",
+   "unblock_gate": "HAPI block",
+   "subresults": [
+    {
+     "scope": "local",
+     "state": "blocked",
+     "gate": "HAPI block",
+     "reason": "not run"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "HAPI block",
+     "reason": "not run"
+    }
+   ]
+  },
+  {
+   "id": "INV-14",
+   "component": "CRD / DTR / PAS",
+   "functionality": "prior authorization exchange (Da Vinci CRD, DTR, PAS 2.1.0) through the gateway",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): fhir/prior_auth_check.py, fhir/gateway/prior_auth.py, fhir/provider_ehr.py, make fhir-prior-auth-check",
+   "candidate": "none deployable",
+   "execution_environment": "none",
+   "dataset": "none",
+   "reference_artifact": "-",
+   "candidate_artifact": "-",
+   "comparator": "api_checks + fhir_resources + validation_summary",
+   "criterion": "same decisions and statuses",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "blocked rows hold no measurement",
+   "dependency": "HAPI + gateway + Java validator",
+   "unblock_gate": "HAPI block",
+   "subresults": [
+    {
+     "scope": "local",
+     "state": "blocked",
+     "gate": "HAPI block",
+     "reason": "not run"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "HAPI block",
+     "reason": "not run"
+    }
+   ]
+  },
+  {
+   "id": "INV-15",
+   "component": "SMART on FHIR",
+   "functionality": "SMART backend services: discovery, signed JWT client assertions, scopes, compartments",
+   "dimension": "F",
+   "baseline": "upstream v3.10.0 (659ffa0): fhir/auth/, fhir/gateway/smart.py, fhir/smart_client.py, make fhir-security-check",
+   "candidate": "api image (gateway) - not deployed",
+   "execution_environment": "none",
+   "dataset": "none",
+   "reference_artifact": "-",
+   "candidate_artifact": "-",
+   "comparator": "authorization (allow/deny per principal/action/resource) + api_checks (HTTP status)",
+   "criterion": "identical decisions; no widened access",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "blocked rows hold no measurement",
+   "dependency": "gateway + HAPI",
+   "unblock_gate": "HAPI block (the security check needs both FHIR servers)",
+   "subresults": [
+    {
+     "scope": "local",
+     "state": "blocked",
+     "gate": "HAPI block (the security check needs both FHIR servers)",
+     "reason": "not run"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "HAPI block (the security check needs both FHIR servers)",
+     "reason": "not run"
+    }
+   ]
+  },
+  {
+   "id": "INV-16",
+   "component": "Security (platform)",
+   "functionality": "IAM, keyless identities, guardrails",
+   "dimension": "F",
+   "baseline": "upstream v3.10.0 (659ffa0): upstream runs locally (no cloud IAM)",
+   "candidate": "GCP IAM / impersonation (S-01, G-08 retrospective)",
+   "execution_environment": "none",
+   "dataset": "none",
+   "reference_artifact": "-",
+   "candidate_artifact": "-",
+   "comparator": "none: reported as a platform difference",
+   "criterion": "n/a",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "GCP-specific controls are reported as differences, never as equivalent",
+   "dependency": "-",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "platform",
+     "state": "not_applicable",
+     "reason": "no upstream counterpart; a GCP control is never presented as equivalent to an upstream behaviour"
+    }
+   ]
+  },
+  {
+   "id": "INV-17",
+   "component": "FHIR structural validation (offline part)",
+   "functionality": "how validate.py classifies unknown codes of code systems the server does not have (self-test, no validator run)",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): fhir/validate.py selftest",
+   "candidate": "pipeline image",
+   "execution_environment": "local Docker, --network none: reference image (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); host venv 3.12.15 control",
+   "dataset": "synthetic_fixture: upstream's committed fixtures / pinned SQL on FHIR suite",
+   "reference_artifact": "logs / tree / freeze (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "logs_outcomes (outcome lines, exit code)",
+   "criterion": "identical outcome lines and exit code",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "local run",
+   "dependency": "none (pure Python)",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "C-VALIDATE-SELFTEST"
+     ],
+     "what": "how validate.py classifies unknown codes of code systems the server does not have (self-test, no validator run)"
+    },
+    {
+     "scope": "cloud",
+     "state": "not_applicable",
+     "reason": "pure offline code check inside the image; no cloud service takes part in this function (image identity: INV-26)"
+    }
+   ]
+  },
+  {
+   "id": "INV-18",
+   "component": "FHIR reference integrity",
+   "functionality": "offline reference integrity fixtures and publication gate; audit; regression; history",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): fhir/test_reference_integrity.py, fhir/test_reference_audit.py, fhir/test_reference_regression.py, scripts/test_reference_history.py",
+   "candidate": "pipeline image",
+   "execution_environment": "local Docker, --network none: reference image (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); host venv 3.12.15 control",
+   "dataset": "synthetic_fixture: upstream's committed fixtures / pinned SQL on FHIR suite",
+   "reference_artifact": "logs / tree / freeze (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "logs_outcomes (+ json_semantic on the integrity reports)",
+   "criterion": "identical outcomes and reports",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "local run",
+   "dependency": "none (fixtures)",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "C-REF-INTEGRITY",
+      "C-REF-AUDIT",
+      "C-REF-REGRESSION",
+      "C-REF-HISTORY"
+     ],
+     "what": "offline reference integrity fixtures and publication gate; audit; regression; history"
+    },
+    {
+     "scope": "cloud",
+     "state": "not_applicable",
+     "reason": "pure offline code check inside the image; no cloud service takes part in this function (image identity: INV-26)"
+    }
+   ]
+  },
+  {
+   "id": "INV-19",
+   "component": "Incremental processing",
+   "functionality": "incremental dbt build parity with a full rebuild (assert_cdc_current_state_matches_full), change batch repeatability",
+   "dimension": "D",
+   "baseline": "upstream v3.10.0 (659ffa0): make cdc-check, scripts/change_batch_test.py, dbt/tests/assert_cdc_*.sql",
+   "candidate": "pipeline image",
+   "execution_environment": "local Docker: reference image pdreq-reference:v3.10.0 (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); per-side legacy Postgres 16.16 + wal2json 2.7 and DuckLake catalog, internal networks",
+   "dataset": "regenerated: upstream generators, seed 42, as-of 2026-09-28, default volumes (5000 members, 300 providers, 25000 claims, 3000 prior auths); PBM feed seed 42; change batch 300 events seed 42",
+   "reference_artifact": "dbt_run_results_incr.json, change_batch_test log (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "dbt_results; logs_outcomes; tables",
+   "criterion": "parity holds on both sides; same change batch for the same seed/as-of",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "one change batch (300 events); local Postgres",
+   "dependency": "local Postgres + lakehouse",
+   "unblock_gate": "S-02B / G-14",
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "B-INCREMENTAL-DBT",
+      "B-CHANGE-BATCH-TEST",
+      "B-SOURCE-FINAL"
+     ],
+     "what": "incremental build parity, change batch repeatability, source after the batch"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "S-02B / G-14",
+     "reason": "not run on GCP"
+    }
+   ]
+  },
+  {
+   "id": "INV-20",
+   "component": "Deduplication",
+   "functionality": "identity dedup quality (assert_identity_dedupe_quality) and duplicate checks",
+   "dimension": "A",
+   "baseline": "upstream v3.10.0 (659ffa0): dbt/tests/assert_identity_dedupe_quality.sql",
+   "candidate": "pipeline image dbt",
+   "execution_environment": "local Docker: reference image pdreq-reference:v3.10.0 (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); per-side legacy Postgres 16.16 + wal2json 2.7 and DuckLake catalog, internal networks",
+   "dataset": "regenerated: upstream generators, seed 42, as-of 2026-09-28, default volumes (5000 members, 300 providers, 25000 claims, 3000 prior auths); PBM feed seed 42; change batch 300 events seed 42",
+   "reference_artifact": "dedup outputs (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "tables (multiset, duplicates)",
+   "criterion": "same",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "local run",
+   "dependency": "built silver",
+   "unblock_gate": "G-14",
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "C-DEDUP",
+      "C-DBT-RESULTS"
+     ],
+     "what": "dedup outputs and assert_identity_dedupe_quality status"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "G-14 (GCP execution path; not authorized)",
+     "reason": "not run on GCP"
+    }
+   ]
+  },
+  {
+   "id": "INV-21",
+   "component": "Recovery",
+   "functionality": "replication slot WAL cap, alerts and recovery (slot drill)",
+   "dimension": "D",
+   "baseline": "upstream v3.10.0 (659ffa0): scripts/slot_drill.py, dbt/tests/assert_cdc_slot_healthy.sql",
+   "candidate": "Cloud SQL slot behaviour (S-02 retrospective, PG-WAL-01 not executed)",
+   "execution_environment": "none",
+   "dataset": "none",
+   "reference_artifact": "-",
+   "candidate_artifact": "-",
+   "comparator": "json_semantic on drill outcome",
+   "criterion": "same alerts and recovery outcome",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "no measurement",
+   "dependency": "Postgres with a slot",
+   "unblock_gate": "S-02B / PG-WAL-01 (authenticated)",
+   "subresults": [
+    {
+     "scope": "local",
+     "state": "not_executed",
+     "reason": "the local slot drill (scripts/slot_drill.py) is outside the A-23 block B rows (INV-01, INV-02, INV-19); not run"
+    },
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "S-02B / PG-WAL-01 (authenticated)",
+     "reason": "Cloud SQL slot drill; not run"
+    }
+   ]
+  },
+  {
+   "id": "INV-22",
+   "component": "Idempotence",
+   "functionality": "upstream: quality-history archive is append-only and idempotent; GCP: pdr-step claims (one execution per intent)",
+   "dimension": "D",
+   "baseline": "upstream v3.10.0 (659ffa0): scripts/quality_archive.py selftest",
+   "candidate": "pipeline image (no git in the runtime image); runtime/pdr_step/claim.py",
+   "execution_environment": "local Docker, --network none: reference image (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); host venv 3.12.15 control",
+   "dataset": "synthetic_fixture: upstream's committed fixtures / pinned SQL on FHIR suite",
+   "reference_artifact": "quality_archive selftest log",
+   "candidate_artifact": "same",
+   "comparator": "logs_outcomes",
+   "criterion": "identical self-test outcomes",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "git is in neither image; the check cannot run there",
+   "dependency": "git in the environment",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "D-QARCHIVE-SELFTEST"
+     ],
+     "what": "quality archive self-test (needs git)"
+    },
+    {
+     "scope": "gcp-claims",
+     "state": "not_applicable",
+     "reason": "pdr-step claims are GCP-specific; no upstream counterpart"
+    }
+   ]
+  },
+  {
+   "id": "INV-23",
+   "component": "Evidence packages",
+   "functionality": "upstream evidence package format and self-test (checksums, provenance, secrets in logs)",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): scripts/evidence.py selftest",
+   "candidate": "pipeline image",
+   "execution_environment": "local Docker, --network none: reference image (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); host venv 3.12.15 control",
+   "dataset": "synthetic_fixture: upstream's committed fixtures / pinned SQL on FHIR suite",
+   "reference_artifact": "logs / tree / freeze (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "logs_outcomes",
+   "criterion": "identical outcomes",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "local run",
+   "dependency": "none",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "C-EVIDENCE-SELFTEST"
+     ],
+     "what": "upstream evidence package format and self-test (checksums, provenance, secrets in logs)"
+    },
+    {
+     "scope": "cloud",
+     "state": "not_applicable",
+     "reason": "pure offline code check inside the image; no cloud service takes part in this function (image identity: INV-26)"
+    }
+   ]
+  },
+  {
+   "id": "INV-24",
+   "component": "Public names scenario",
+   "functionality": "public-names tables generators and nickname seed (item 8.5)",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): scripts/public_names.py selftest",
+   "candidate": "pipeline image",
+   "execution_environment": "local Docker, --network none: reference image (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); host venv 3.12.15 control",
+   "dataset": "synthetic_fixture: upstream's committed fixtures / pinned SQL on FHIR suite",
+   "reference_artifact": "logs / tree / freeze (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "logs_outcomes",
+   "criterion": "identical outcomes",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "local run",
+   "dependency": "none",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "C-NAMES-SELFTEST"
+     ],
+     "what": "public-names tables generators and nickname seed (item 8.5)"
+    },
+    {
+     "scope": "cloud",
+     "state": "not_applicable",
+     "reason": "pure offline code check inside the image; no cloud service takes part in this function (image identity: INV-26)"
+    }
+   ]
+  },
+  {
+   "id": "INV-25",
+   "component": "FHIR scale tooling",
+   "functionality": "fhir_scale unit tests",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): scripts/test_fhir_scale.py",
+   "candidate": "pipeline image",
+   "execution_environment": "local Docker, --network none: reference image (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); host venv 3.12.15 control",
+   "dataset": "synthetic_fixture: upstream's committed fixtures / pinned SQL on FHIR suite",
+   "reference_artifact": "logs / tree / freeze (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "logs_outcomes",
+   "criterion": "identical outcomes",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "local run",
+   "dependency": "none",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "C-FHIR-SCALE-TEST"
+     ],
+     "what": "fhir_scale unit tests"
+    },
+    {
+     "scope": "cloud",
+     "state": "not_applicable",
+     "reason": "pure offline code check inside the image; no cloud service takes part in this function (image identity: INV-26)"
+    }
+   ]
+  },
+  {
+   "id": "INV-26",
+   "component": "Code identity",
+   "functionality": "the candidate image carries the pinned upstream tree unchanged",
+   "dimension": "A",
+   "baseline": "upstream v3.10.0 (659ffa0): git archive 659ffa0",
+   "candidate": "pipeline image /opt/upstream",
+   "execution_environment": "local Docker, --network none: reference image (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); host venv 3.12.15 control",
+   "dataset": "none (code and dependency metadata)",
+   "reference_artifact": "logs / tree / freeze (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "tree digest (paths + SHA-256, generated data excluded)",
+   "criterion": "identical digest",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "local run",
+   "dependency": "none",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "A-CODE-TREE"
+     ],
+     "what": "the candidate image carries the pinned upstream tree unchanged"
+    },
+    {
+     "scope": "cloud",
+     "state": "not_applicable",
+     "reason": "pure offline code check inside the image; no cloud service takes part in this function (image identity: INV-26)"
+    }
+   ]
+  },
+  {
+   "id": "INV-27",
+   "component": "Dependencies",
+   "functionality": "pinned Python dependencies (requirements.txt) on both sides",
+   "dimension": "A",
+   "baseline": "upstream v3.10.0 (659ffa0): reference venv (Python 3.12) from requirements.txt",
+   "candidate": "pipeline image pip freeze",
+   "execution_environment": "local Docker, --network none: reference image (Python 3.12.16) vs pdrgcp/pipeline:0.3.0-local (Python 3.12.16); host venv 3.12.15 control",
+   "dataset": "none (code and dependency metadata)",
+   "reference_artifact": "logs / tree / freeze (reference)",
+   "candidate_artifact": "same, candidate",
+   "comparator": "aggregates over the pinned package versions (exact)",
+   "criterion": "identical versions of every pinned package",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "local run",
+   "dependency": "none",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "local",
+     "cases": [
+      "A-DEPENDENCY-PINS"
+     ],
+     "what": "pinned Python dependencies (requirements.txt) on both sides"
+    },
+    {
+     "scope": "cloud",
+     "state": "not_applicable",
+     "reason": "pure offline code check inside the image; no cloud service takes part in this function (image identity: INV-26)"
+    }
+   ]
+  },
+  {
+   "id": "INV-28",
+   "component": "Performance",
+   "functionality": "step durations and memory (scale benchmark; C1 local benchmark)",
+   "dimension": "E",
+   "baseline": "upstream v3.10.0 (659ffa0): scripts/scale_benchmark.py, evidence/v3.5.0-historical",
+   "candidate": "docs/evidence/v0.3.0/c1-local-benchmark.json (local)",
+   "execution_environment": "none",
+   "dataset": "none",
+   "reference_artifact": "-",
+   "candidate_artifact": "-",
+   "comparator": "none: values with conditions",
+   "criterion": "not an equivalence criterion",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "dimension E is never a pass criterion",
+   "dependency": "-",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "local",
+     "state": "not_executed",
+     "reason": "durations are recorded per step but are not a benchmark (A-23 \u00a710); no comparable-conditions measurement"
+    }
+   ]
+  },
+  {
+   "id": "INV-29",
+   "component": "X12 278",
+   "functionality": "X12 278 transactions",
+   "dimension": "C",
+   "baseline": "upstream v3.10.0 (659ffa0): none: upstream implements Da Vinci PAS over FHIR; X12 codes inside FHIR resources (provider_ehr.py, validate.py) are code systems, not an X12 implementation",
+   "candidate": "none",
+   "execution_environment": "none",
+   "dataset": "none",
+   "reference_artifact": "-",
+   "candidate_artifact": "-",
+   "comparator": "none",
+   "criterion": "n/a",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "-",
+   "dependency": "-",
+   "unblock_gate": null,
+   "subresults": [
+    {
+     "scope": "all",
+     "state": "not_applicable",
+     "reason": "not implemented upstream; X12 codes inside FHIR are not an X12 278 implementation"
+    }
+   ]
+  },
+  {
+   "id": "INV-30",
+   "component": "Orchestration (Airflow)",
+   "functionality": "local Airflow DAGs over the same steps",
+   "dimension": "D",
+   "baseline": "upstream v3.10.0 (659ffa0): airflow/, make airflow-up",
+   "candidate": "Workflows / Cloud Run jobs (pdr-step contract)",
+   "execution_environment": "none",
+   "dataset": "none",
+   "reference_artifact": "-",
+   "candidate_artifact": "-",
+   "comparator": "step results (pdr-step/1 records) per step",
+   "criterion": "same step outcomes and outputs",
+   "provenance": "tools/equivalence (matrix.py, pipeline.py, run.py); upstream.lock; reference-requirements.lock",
+   "limitation": "the local campaign runs upstream's scripts directly, not Airflow",
+   "dependency": "C1",
+   "unblock_gate": "C1 (not authorized)",
+   "subresults": [
+    {
+     "scope": "cloud",
+     "state": "blocked",
+     "gate": "C1 (not authorized)",
+     "reason": "Workflows / Cloud Run jobs not run"
+    }
+   ]
+  }
+ ]
+}

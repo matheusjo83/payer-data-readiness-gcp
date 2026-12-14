@@ -78,13 +78,16 @@ class Docker:
             raise Refused("container name not allowed")
         return n
 
-    def run(self, image: str, case: str, argv: list[str], data_dir: Path, timeout_s: float, workdir: str = "/opt/upstream") -> dict:
+    def run(self, image: str, case: str, argv: list[str], data_dir: Path, timeout_s: float, workdir: str = "/opt/upstream",
+            mount_root: bool = False) -> dict:
+        """`mount_root`: mount `data_dir` as the whole working directory (the reference image carries no code)."""
         if any(b in image for b in BLOCKED_IMAGES):
             raise Refused(f"image {image!r} is blocked (HAPI/generator gates); not executed")
         name = self.name(case)
         cmd = ["docker", "run", "--rm", "--name", name, "--label", self.label, "--network", "none",
                "--security-opt", "no-new-privileges", "--cap-drop", "ALL", "-e", "PYTHONHASHSEED=0",
-               "-v", f"{data_dir}:{workdir}/data", "-w", workdir, "--entrypoint", "python", image, *argv]
+               "-v", f"{data_dir}:{workdir}" if mount_root else f"{data_dir}:{workdir}/data", "-w", workdir,
+               "--entrypoint", "python", image, *argv]
         self.started.append(name)
         t0 = time.monotonic()
         try:
@@ -106,6 +109,17 @@ class Docker:
         r = self.cli(["docker", "run", "--rm", "--name", name, "--label", self.label, "--network", "none",
                       "--entrypoint", "python", image, "-c", code, *args], capture_output=True, text=True, timeout=timeout_s)
         return {"exit": r.returncode, "stdout": r.stdout, "stderr": r.stderr}
+
+    def release(self, image: str, case: str, host_dir: Path, timeout_s: float = 120) -> int:
+        """Make files written by an image's non-root user removable by the owner of the run directory
+        (chmod inside a run-labelled container, no network, only `host_dir` mounted)."""
+        if any(b in image for b in BLOCKED_IMAGES):
+            raise Refused(f"image {image!r} is blocked")
+        name = self.name(case)
+        self.started.append(name)
+        r = self.cli(["docker", "run", "--rm", "--name", name, "--label", self.label, "--network", "none", "-v", f"{host_dir}:/d",
+                      "--entrypoint", "chmod", image, "-R", "-f", "a+rwX", "/d"], capture_output=True, text=True, timeout=timeout_s)
+        return r.returncode
 
     def image_id(self, image: str) -> str | None:
         r = self.cli(["docker", "image", "inspect", image, "--format", "{{.Id}}"], capture_output=True, text=True)

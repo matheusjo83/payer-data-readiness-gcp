@@ -94,18 +94,25 @@ def measured_case(spec: dict, a: argparse.Namespace, docker: X.Docker, work: Pat
         "; identical data reports (canonical JSON)" if spec.get("reports") else "")
     comparator = ("normalized_text" if text_mode else "logs_outcomes") + (" + json_semantic(reports)" if spec.get("reports") else "")
     for tool in spec.get("requires", []):
-        probe = docker.exec_python(a.candidate_image, f"{spec['id'].lower()}-pre", f"import shutil,sys; sys.exit(0 if shutil.which({tool!r}) else 3)", [])
-        if probe["exit"] != 0:
+        code = f"import shutil,sys; sys.exit(0 if shutil.which({tool!r}) else 3)"
+        missing = []
+        if docker.exec_python(a.candidate_image, f"{spec['id'].lower()}-pre", code, [])["exit"] != 0:
+            missing.append("candidate (runtime image, by design)")
+        if reference_python_out(a, docker, code, f"{spec['id'].lower()}-pre-ref")[0] != 0:
+            missing.append("reference")
+        if missing:
+            # a tool missing on either side makes the check fail for an environmental reason: identical failures on
+            # both sides would otherwise compare as equal (a false equivalence)
             return _case(spec, state=S.INCONCLUSIVE, comparator=comparator, criterion=criterion, normalization=LOG_RULES, evidence="measured",
-                         reason=f"precondition not met in the candidate environment: `{tool}` is not in the runtime image (by design); "
-                                "not run there, so no comparison and no divergence")
+                         reason=f"precondition not met: `{tool}` is not available in the {' and '.join(missing)} environment; "
+                                "not run, so no comparison and no divergence")
     ref_dir = Path(tempfile.mkdtemp(prefix=f"refrun-{spec['id'].lower()}-", dir=work))
     shutil.copytree(ref_export, ref_dir / "u")
     ref_cwd = ref_dir / "u"
     suite = a.sof_suite if spec.get("stage_suite") else None
     if suite:
         X.copy_plain(suite, ref_cwd / "data" / "sof_tests")
-    ref = X.run_reference(ref_cwd, a.reference_python, spec["argv"], a.timeout)
+    ref = reference_exec(a, docker, ref_cwd, spec["argv"], spec["id"].lower())
     cand_data = X.owned_dir(work, spec["id"].lower(), seed_from=suite)
     if suite:
         (cand_data / suite.name).rename(cand_data / "sof_tests")
@@ -153,6 +160,27 @@ def tree_compare(ref: dict[str, str], cand: dict[str, str], rules: list[str]) ->
 TREE_RULES = ["build-context-metadata"]
 
 
+def reference_exec(a, docker: X.Docker, ref_cwd: Path, argv: list[str], case: str) -> dict:
+    """The reference side: the reference image (default; Python 3.12.16, the candidate's patch) or a host venv."""
+    if a.reference_python:
+        return X.run_reference(ref_cwd, a.reference_python, argv, a.timeout)
+    for p in [ref_cwd, *ref_cwd.rglob("*")]:
+        if not p.is_symlink():
+            os.chmod(p, 0o777 if p.is_dir() else 0o666)  # the image's non-root user writes data/
+    try:
+        return docker.run(a.reference_image, f"{case}-ref", argv, ref_cwd, a.timeout, mount_root=True)
+    finally:
+        docker.release(a.reference_image, f"{case}-rel", ref_cwd)
+
+
+def reference_python_out(a, docker: X.Docker, code: str, case: str) -> tuple[int, str]:
+    if a.reference_python:
+        r = subprocess.run([a.reference_python, "-c", code], capture_output=True, text=True)
+        return r.returncode, r.stdout
+    r = docker.exec_python(a.reference_image, case, code, [])
+    return r["exit"], r["stdout"]
+
+
 def code_tree_case(a, docker: X.Docker, ref_export: Path) -> dict:
     base = {"id": "A-CODE-TREE", "inv": "INV-26", "dimension": "A", "title": "candidate image carries the pinned upstream tree unchanged"}
     common = {"comparator": "tree listing (path + SHA-256 of every file; generated data excluded); binary and semantic levels reported",
@@ -186,7 +214,9 @@ def deps_case(a, docker: X.Docker) -> dict:
     base = {"id": "A-DEPENDENCY-PINS", "inv": "INV-27", "dimension": "A", "title": "pinned Python dependencies identical on both sides"}
     common = {"comparator": "aggregates (exact) over the versions of the packages pinned in requirements.txt", "criterion": "identical versions",
               "normalization": [], "evidence": "measured"}
-    rf = subprocess.run([a.reference_python, "-m", "pip", "freeze", "--disable-pip-version-check"], capture_output=True, text=True)
+    rc, rout = reference_python_out(a, docker, "import subprocess,sys;sys.stdout.write(subprocess.run([sys.executable,'-m','pip','freeze',"
+                                    "'--disable-pip-version-check'],capture_output=True,text=True).stdout)", "a-deps-ref")
+    rf = subprocess.CompletedProcess([], rc, rout, "")
     cf = docker.exec_python(a.candidate_image, "a-deps", "import subprocess,sys;sys.stdout.write(subprocess.run([sys.executable,'-m','pip','freeze','--disable-pip-version-check'],capture_output=True,text=True).stdout)", [])
     if rf.returncode != 0 or cf["exit"] != 0:
         return _case(base, state=S.INCONCLUSIVE, reason="pip freeze failed on one side (infrastructure)", **common)
@@ -318,15 +348,23 @@ def publish(rec: dict, cec: dict, out: Path, staging_root: Path | None) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--reference-copy", type=Path, required=True, help="read-only clone of the pinned tag")
-    ap.add_argument("--reference-python", required=True, help="interpreter with upstream's pinned requirements (Python 3.12)")
-    ap.add_argument("--candidate-image", required=True)
-    ap.add_argument("--sof-suite", type=Path, required=True, help="the SQL on FHIR suite at the pinned commit, staged offline")
+    ap.add_argument("--root", type=Path, default=None, help="reference environment root (tools/equivalence/reference_env.py)")
+    ap.add_argument("--reference-copy", type=Path, default=None, help="read-only clone of the pinned tag (default: under --root)")
+    ap.add_argument("--reference-image", default=None, help="reference image (default: reference_env.IMAGE)")
+    ap.add_argument("--reference-python", default=None, help="host venv interpreter instead of the reference image (control)")
+    ap.add_argument("--candidate-image", default="pdrgcp/pipeline:0.3.0-local")
+    ap.add_argument("--sof-suite", type=Path, default=None, help="the SQL on FHIR suite at the pinned commit (default: under --root)")
     ap.add_argument("--work", type=Path, required=True, help="private working directory (outside the repository)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--timeout", type=float, default=300)
     a = ap.parse_args(argv)
+    from tools.equivalence import reference_env as RE
+    env_root = (a.root or RE.default_root()).resolve()
+    a.reference_copy = a.reference_copy or env_root / "upstream-v3.10.0"
+    a.sof_suite = a.sof_suite or env_root / f"sof-suite-{RE.SUITE_COMMIT[:8]}"
+    if not a.reference_python:
+        a.reference_image = a.reference_image or RE.IMAGE
     repo_commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True).stdout.strip() or "0000000"
     pin = P.pinned()
     a.commit = pin["commit"]
@@ -355,8 +393,7 @@ def main(argv=None) -> int:
         cleanup = docker.cleanup()
         X.remove_owned(work)
     end = _now()
-    ref_py = subprocess.run([a.reference_python, "-c", "import sys,duckdb;print(sys.version.split()[0], duckdb.__version__)"],
-                            capture_output=True, text=True).stdout.split()
+    ref_py = reference_python_out(a, docker, "import sys,duckdb;print(sys.version.split()[0], duckdb.__version__)", "versions-ref")[1].split()
     cand_py = docker.exec_python(a.candidate_image, "versions", "import sys,duckdb;print(sys.version.split()[0], duckdb.__version__)", [])
     docker.cleanup()
     suite = P.tree_digest(a.sof_suite)
@@ -364,7 +401,10 @@ def main(argv=None) -> int:
         "run": {"id": run_id, "harness_version": VERSION, "window": {"start": start, "end": end},
                 "host": "local developer machine (not GCP)", "cleanup": cleanup, "isolation": {
                     "candidate": "docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges, run label, one run-owned data mount, no environment, no credentials",
-                    "reference": "fresh git-archive export per case in a private work directory; the read-only copy is never written"}},
+                    "reference": ("fresh git-archive export per case in a private work directory; the read-only copy is never written; "
+                                  + ("host venv (control)" if a.reference_python else
+                                     "reference image (python:3.12-slim digest of upstream.lock + hashed upstream requirements), "
+                                     "same container isolation as the candidate"))}},
         "baseline": {**pin, "reference_copy": "read-only shallow clone of the tag, outside the active repositories",
                      "verified_head": head},
         "candidate": {"kind": "GCP pipeline runtime image (local build)", "image": a.candidate_image, "image_id": image_id},
@@ -378,8 +418,9 @@ def main(argv=None) -> int:
         "limitations": [
             "local run on one developer machine; not a GCP run and no evidence of GCP behaviour",
             "only upstream checks that run offline without Postgres, HAPI, Java or network were measured; the rest is blocked or not executed",
-            "the reference interpreter is a local Python 3.12 venv with upstream's pinned requirements, not upstream's CI runner",
-            "Python patch versions differ between sides (recorded in versions); upstream pins only 3.12",
+            ("the reference interpreter is a host Python 3.12 venv (control run for the patch-version variable)" if a.reference_python else
+             "the reference runs in a container built from upstream's pinned python:3.12-slim digest, not on upstream's CI runner"),
+            "Python versions of both sides are recorded in versions; upstream pins only 3.12",
             "the Synthea case is retrospective (2026-12-11) and compares two GCP image layouts, not an upstream host run",
             "equivalence of the measured dimensions does not imply equivalence of other dimensions or of the whole system",
         ],

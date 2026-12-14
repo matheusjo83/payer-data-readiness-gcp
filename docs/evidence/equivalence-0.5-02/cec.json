@@ -1,0 +1,343 @@
+{
+ "application": {
+  "commit": "e1231dc1cfdb",
+  "repository": "payer-data-readiness-gcp",
+  "upstream": {
+   "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+   "tag": "v3.10.0"
+  },
+  "version": "0.5-02"
+ },
+ "cleanup": {
+  "finished_at": "2026-12-14T00:52:09Z",
+  "residuals": [
+   {
+    "key": "resources_left",
+    "value": {
+     "status": "observed",
+     "unit": "count",
+     "value": 0
+    }
+   }
+  ],
+  "started_at": "2026-12-14T00:52:09Z",
+  "status": "observed",
+  "verified_by": "docker ps -a / network ls by the run label, inventories before and after"
+ },
+ "costs": {
+  "entries": [
+   {
+    "currency": "USD",
+    "kind": "billed_gross",
+    "value": {
+     "note": "no cloud call and no cloud resource",
+     "status": "not_applicable",
+     "value": null
+    }
+   }
+  ],
+  "original_currency": "USD",
+  "reconciliation": {
+   "next_reading": "none: no cloud resource",
+   "status": "not_applicable"
+  }
+ },
+ "experiment": {
+  "authorization": "<redacted>",
+  "classification": {
+   "status": "partial",
+   "summary": "local offline matrix; global verdict inconclusive over 30 rows; no cloud"
+  },
+  "collection_mode": "live",
+  "id": "EQ-0.5-02",
+  "kind": "rehearsal",
+  "title": "0.5-02 local functional-equivalence matrix (PostgreSQL/CDC, lakehouse/dbt)",
+  "window": {
+   "end": "2026-12-14T00:52:09Z",
+   "start": "2026-12-14T00:44:25Z"
+  }
+ },
+ "lifecycle": {
+  "checkpoints": [
+   {
+    "name": "preflight",
+    "source": "reference environment verified (clone, suite, image, lock, extensions)",
+    "status": "observed"
+   },
+   {
+    "limitations": [
+     "blocked rows did not run"
+    ],
+    "name": "functional_tests",
+    "source": "two independent local rounds",
+    "status": "partial"
+   },
+   {
+    "name": "cleanup",
+    "source": "run-labelled containers, anonymous volumes and networks removed; inventories before and after",
+    "status": "observed"
+   },
+   {
+    "limitations": [
+     "local run; no cost incurred"
+    ],
+    "name": "financial_reconciliation",
+    "source": "no cloud resource",
+    "status": "not_applicable"
+   }
+  ]
+ },
+ "limitations": [
+  "local runs on one developer machine; no GCP behaviour is shown",
+  "a row is equivalent only if all its subresults are; blocked cloud subresults keep their rows blocked",
+  "measured rounds: 2; harness cases re-run with the reference image (Python 3.12.16) and a host venv control (3.12.15)"
+ ],
+ "metrics": [],
+ "provenance": {
+  "generator": {
+   "name": "tools.equivalence.matrix",
+   "version": "0.2.0"
+  },
+  "sources": [
+   {
+    "path": "tools/equivalence/matrix.py",
+    "role": "original",
+    "sha256": "9ea63fa52d54ea0d20fa2c71340e7cdfd32035514db917b7517986a4e3a144a8"
+   },
+   {
+    "path": "tools/equivalence/matrix_spec.json",
+    "role": "original",
+    "sha256": "b4bff45e1d87f87d8e9d556daa8f4294baeb447e2dfc9b0e739227048d43e39a"
+   },
+   {
+    "path": "upstream.lock",
+    "role": "original",
+    "sha256": "a6b41ca6e03944415f326fe10b058844194e210f393483e15968664ae98308f6"
+   }
+  ],
+  "transformations": [
+   "campaign extracts -> table comparisons -> cases -> matrix rows (tools/equivalence/matrix.py)"
+  ]
+ },
+ "provider": {
+  "name": "local",
+  "region": {
+   "note": "local run, no cloud region",
+   "status": "not_applicable",
+   "value": null
+  }
+ },
+ "schema": "pdr.cec/1.0",
+ "tests": [
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=equivalent; cloud=blocked",
+   "id": "INV-01",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "PostgreSQL / wal2json: legacy OLTP source with logical decoding (wal2json) and a replication slot"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=equivalent; cloud=blocked",
+   "id": "INV-02",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "CDC: snapshot then incremental sync from the slot into bronze (ingestion/cdc_legacy.py sync)"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=equivalent; cloud=blocked",
+   "id": "INV-03",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "DuckDB / DuckLake: lakehouse (bronze/silver/gold) on DuckDB 1.5.6 with the DuckLake extension"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=equivalent; local-fhir-terminology=blocked; cloud=blocked",
+   "id": "INV-04",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "dbt: dbt build: staging/marts models and 13 singular data tests (dbt/tests)"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=equivalent; cloud=blocked",
+   "id": "INV-05",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Identity resolution (Splink): Splink 5.0.0 identity matching, dedup quality tests, review queue"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: generation (A)=blocked; pre-generated dataset (B)=blocked; retrospective=equivalent",
+   "id": "INV-06",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Synthea: synthetic FHIR generation (Synthea v4.0.0, seed 42, clinician seed 42, population 500)"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=equivalent; publication=blocked",
+   "id": "INV-07",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "HAPI FHIR server: two HAPI FHIR servers behind the gateways; publication of gold resources"
+  },
+  {
+   "finding": "equivalent (EQUIVALENT (locally)); subresults: local=equivalent; cloud=not_applicable",
+   "id": "INV-08",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "SQL on FHIR: ViewDefinition compiler to DuckDB (fhir/sof_duckdb) and the official SQL on FHIR v2 suite"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=equivalent; parity test=blocked",
+   "id": "INV-09",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "SQL on FHIR views parity: dbt fhir_views vs ViewDefinition parity (assert_fhir_view_parity)"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=blocked; cloud=blocked",
+   "id": "INV-10",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "CARIN Blue Button: CARIN BB 2.1.0 profiles: validation (Java + tx.fhir.org) and API searches"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=blocked; cloud=blocked",
+   "id": "INV-11",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "PDex: Da Vinci PDex 2.1.0 (prior authorizations, provider access data)"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=equivalent; api=blocked",
+   "id": "INV-12",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Provider Access: Provider Access API: attribution lists, opt-outs, claims without financial data (CARIN Basis)"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=blocked; cloud=blocked",
+   "id": "INV-13",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Payer-to-Payer: $bulk-member-match request/response (PDex 2.1.0)"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=blocked; cloud=blocked",
+   "id": "INV-14",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "CRD / DTR / PAS: prior authorization exchange (Da Vinci CRD, DTR, PAS 2.1.0) through the gateway"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=blocked; cloud=blocked",
+   "id": "INV-15",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "SMART on FHIR: SMART backend services: discovery, signed JWT client assertions, scopes, compartments"
+  },
+  {
+   "finding": "not_applicable (NOT APPLICABLE); subresults: platform=not_applicable",
+   "id": "INV-16",
+   "outcome": "not_run",
+   "status": "not_applicable",
+   "title": "Security (platform): IAM, keyless identities, guardrails"
+  },
+  {
+   "finding": "equivalent (EQUIVALENT (locally)); subresults: local=equivalent; cloud=not_applicable",
+   "id": "INV-17",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "FHIR structural validation (offline part): how validate.py classifies unknown codes of code systems the server does not have (self-test, no validator run)"
+  },
+  {
+   "finding": "equivalent (EQUIVALENT (locally)); subresults: local=equivalent; cloud=not_applicable",
+   "id": "INV-18",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "FHIR reference integrity: offline reference integrity fixtures and publication gate; audit; regression; history"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=equivalent; cloud=blocked",
+   "id": "INV-19",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Incremental processing: incremental dbt build parity with a full rebuild (assert_cdc_current_state_matches_full), change batch repeatability"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=equivalent; cloud=blocked",
+   "id": "INV-20",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Deduplication: identity dedup quality (assert_identity_dedupe_quality) and duplicate checks"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: local=not_executed; cloud=blocked",
+   "id": "INV-21",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Recovery: replication slot WAL cap, alerts and recovery (slot drill)"
+  },
+  {
+   "finding": "inconclusive (NOT SHOWN EQUIVALENT); subresults: local=inconclusive; gcp-claims=not_applicable",
+   "id": "INV-22",
+   "outcome": "partial",
+   "status": "partial",
+   "title": "Idempotence: upstream: quality-history archive is append-only and idempotent; GCP: pdr-step claims (one execution per intent)"
+  },
+  {
+   "finding": "equivalent (EQUIVALENT (locally)); subresults: local=equivalent; cloud=not_applicable",
+   "id": "INV-23",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "Evidence packages: upstream evidence package format and self-test (checksums, provenance, secrets in logs)"
+  },
+  {
+   "finding": "equivalent (EQUIVALENT (locally)); subresults: local=equivalent; cloud=not_applicable",
+   "id": "INV-24",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "Public names scenario: public-names tables generators and nickname seed (item 8.5)"
+  },
+  {
+   "finding": "equivalent (EQUIVALENT (locally)); subresults: local=equivalent; cloud=not_applicable",
+   "id": "INV-25",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "FHIR scale tooling: fhir_scale unit tests"
+  },
+  {
+   "finding": "equivalent (EQUIVALENT (locally)); subresults: local=equivalent; cloud=not_applicable",
+   "id": "INV-26",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "Code identity: the candidate image carries the pinned upstream tree unchanged"
+  },
+  {
+   "finding": "equivalent (EQUIVALENT (locally)); subresults: local=equivalent; cloud=not_applicable",
+   "id": "INV-27",
+   "outcome": "passed",
+   "status": "validated_offline",
+   "title": "Dependencies: pinned Python dependencies (requirements.txt) on both sides"
+  },
+  {
+   "finding": "not_executed (PENDING VALIDATION); subresults: local=not_executed",
+   "id": "INV-28",
+   "outcome": "not_run",
+   "status": "not_collected",
+   "title": "Performance: step durations and memory (scale benchmark; C1 local benchmark)"
+  },
+  {
+   "finding": "not_applicable (NOT APPLICABLE); subresults: all=not_applicable",
+   "id": "INV-29",
+   "outcome": "not_run",
+   "status": "not_applicable",
+   "title": "X12 278: X12 278 transactions"
+  },
+  {
+   "finding": "blocked (PENDING VALIDATION (blocked)); subresults: cloud=blocked",
+   "id": "INV-30",
+   "outcome": "not_run",
+   "status": "pending",
+   "title": "Orchestration (Airflow): local Airflow DAGs over the same steps"
+  }
+ ]
+}

@@ -608,3 +608,15 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   binary difference with a declared tree rule. The archive self-test is inconclusive (no `git` in the
   runtime image).
 - No cloud call, billing query, tag, release or change to other repositories or to the kit.
+
+## 2026-12-14 — Claude Code (Opus 5.5), A-23: equivalence matrix 0.5-02
+
+- Reference environment rebuilt from an empty root outside the repository (`~/.cache/pdr-equivalence`);
+  nothing written to the owner's checkouts. A read of the owner's original checkout (Synthea data)
+  was refused by the session's permission classifier and not attempted again; FHIR rows stay blocked.
+- Campaign containers `pdrm-<run>-*` and networks labelled `pdr.equivalence.run=<run>`; inventories
+  before and after; only own resources removed, also on SIGTERM (measured); no prune.
+- Two harness runs failed on file ownership of the reference image user; kept on record, fixed with a
+  run-labelled release step, re-run. A development run and a cancellation test are also on record.
+- No cloud call, billing query, tag, release or change to other repositories or to the kit.
+

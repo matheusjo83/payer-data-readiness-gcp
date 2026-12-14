@@ -1,0 +1,146 @@
+{
+ "campaign": {
+  "candidate": {
+   "cdc_reconcile.json": {
+    "equal": true
+   },
+   "dbt_run_results_full.json": {
+    "equal": true
+   },
+   "dbt_run_results_incr.json": {
+    "equal": true
+   },
+   "initial": {
+    "differing": [],
+    "tables": 97
+   },
+   "replayed": {
+    "differing": [],
+    "tables": 87
+   },
+   "seed": {
+    "differing": [],
+    "tables": 10
+   },
+   "synced": {
+    "differing": [],
+    "tables": 97
+   }
+  },
+  "reference": {
+   "cdc_reconcile.json": {
+    "equal": true
+   },
+   "dbt_run_results_full.json": {
+    "equal": true
+   },
+   "dbt_run_results_incr.json": {
+    "equal": true
+   },
+   "initial": {
+    "differing": [],
+    "tables": 97
+   },
+   "replayed": {
+    "differing": [],
+    "tables": 87
+   },
+   "seed": {
+    "differing": [],
+    "tables": 10
+   },
+   "synced": {
+    "differing": [],
+    "tables": 97
+   }
+  }
+ },
+ "harness": [
+  {
+   "run": "eqh0502r3",
+   "verdict": {
+    "blocked": 11,
+    "divergent": 0,
+    "equivalent": 12,
+    "inconclusive": 1,
+    "not_applicable": 2,
+    "not_executed": 8
+   }
+  },
+  {
+   "run": "eqh0502r4",
+   "verdict": {
+    "blocked": 11,
+    "divergent": 0,
+    "equivalent": 12,
+    "inconclusive": 1,
+    "not_applicable": 2,
+    "not_executed": 8
+   }
+  }
+ ],
+ "harness_cases_identical": true,
+ "rounds_case_states": [
+  {
+   "B-CDC-CURRENT": "equivalent",
+   "B-CDC-EVENTS": "equivalent",
+   "B-CDC-RECONCILE": "equivalent",
+   "B-CDC-REPLAY": "equivalent",
+   "B-CDC-SNAPSHOT": "equivalent",
+   "B-CHANGE-BATCH-TEST": "equivalent",
+   "B-FHIR-LEGACY": "equivalent",
+   "B-INCREMENTAL-DBT": "equivalent",
+   "B-PG-SEED": "equivalent",
+   "B-PROVIDER-ACCESS-DATA": "equivalent",
+   "B-SOURCE-FINAL": "equivalent",
+   "C-BRONZE-PBM": "equivalent",
+   "C-DBT-MODELS": "equivalent",
+   "C-DBT-RESULTS": "equivalent",
+   "C-DEDUP": "equivalent",
+   "C-LAKEHOUSE-STATE": "equivalent",
+   "C-PIPELINE-STEPS": "equivalent",
+   "C-SPLINK": "equivalent",
+   "C-VIEWS-LEGACY": "equivalent"
+  },
+  {
+   "B-CDC-CURRENT": "equivalent",
+   "B-CDC-EVENTS": "equivalent",
+   "B-CDC-RECONCILE": "equivalent",
+   "B-CDC-REPLAY": "equivalent",
+   "B-CDC-SNAPSHOT": "equivalent",
+   "B-CHANGE-BATCH-TEST": "equivalent",
+   "B-FHIR-LEGACY": "equivalent",
+   "B-INCREMENTAL-DBT": "equivalent",
+   "B-PG-SEED": "equivalent",
+   "B-PROVIDER-ACCESS-DATA": "equivalent",
+   "B-SOURCE-FINAL": "equivalent",
+   "C-BRONZE-PBM": "equivalent",
+   "C-DBT-MODELS": "equivalent",
+   "C-DBT-RESULTS": "equivalent",
+   "C-DEDUP": "equivalent",
+   "C-LAKEHOUSE-STATE": "equivalent",
+   "C-PIPELINE-STEPS": "equivalent",
+   "C-SPLINK": "equivalent",
+   "C-VIEWS-LEGACY": "equivalent"
+  }
+ ],
+ "runs_not_used": [
+  {
+   "reason": "development run of the campaign runner before the measured rounds (same code); not a measured round",
+   "run": "eqmdev1"
+  },
+  {
+   "reason": "harness infrastructure failure: files written by the reference image user (uid 10001) could not be removed by the host; no comparison result used; fixed by a run-labelled chmod release step",
+   "run": "eqh0502r1"
+  },
+  {
+   "reason": "same failure as eqh0502r1 (run before the fix)",
+   "run": "eqh0502r2"
+  }
+ ],
+ "venv_control": {
+  "python": "3.12.15",
+  "run": "eqh0502ctl",
+  "same_states_as_image_reference": true
+ }
+}

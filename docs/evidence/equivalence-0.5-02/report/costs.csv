@@ -1,0 +1,2 @@
+kind,service,value,currency,period,exchange rate,source
+billed_gross,,unavailable (not applicable; no cloud call and no cloud resource),USD,,,

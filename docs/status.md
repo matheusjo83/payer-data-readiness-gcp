@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-14 (A-23).** PR #11 merged as `e1231dc` (A-22.1). Offline matrix 0.5-02 on
+`equivalence-matrix-offline` (doc 42): reproducible reference environment (`reference_env.py`;
+reference image Python 3.12.16 = candidate's patch; hashed lock); local PostgreSQL/CDC and
+lakehouse/dbt campaign, 2 independent rounds, 19 cases each, all equivalent; 30 rows: 8 equivalent
+locally, 18 blocked, 1 inconclusive, 1 not executed, 2 not applicable; global verdict **not shown
+equivalent**. 909 tests. No cloud call or cost. G-14 not authorized.
+
 **Update 2026-12-14 (A-22).** PR #10 merged as `89d69d9` (A-21.3). Offline functional-equivalence
 harness 0.5-01 implemented on `equivalence-harness-offline` (doc 41, `tools/equivalence/`): baseline
 v3.10.0 `659ffa0` from a read-only copy, 30-row inventory, contract `pdr.equivalence/1.0`, comparators,

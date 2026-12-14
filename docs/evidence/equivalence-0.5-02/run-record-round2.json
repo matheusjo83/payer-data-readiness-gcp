@@ -1,0 +1,7840 @@
+{
+ "baseline": {
+  "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+  "repository": "https://github.com/matheusjo83/payer-data-readiness",
+  "tag": "v3.10.0",
+  "tag_object": "c1abc16304d99135127c2113d10b878e57f179b9",
+  "verified": {
+   "archive_sha256": "25855e9fdeedf42258c467d1736ae44e7c8944359dcfaa4f368499fde7dc6be6",
+   "files": 340,
+   "head": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+   "path_kind": "read-only shallow clone",
+   "tag_object": "c1abc16304d99135127c2113d10b878e57f179b9"
+  },
+  "version": "v3.10.0"
+ },
+ "candidate": {
+  "image": "pdrgcp/pipeline:0.3.0-local",
+  "image_id": "sha256:97a059d6a81a976dc027894603877a399fdb723cc3bdb6477485371b724a4a1b",
+  "kind": "GCP pipeline runtime image (local build)"
+ },
+ "cases": [
+  {
+   "comparator": "exit code per step",
+   "criterion": "identical exit codes, all steps run",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "C-PIPELINE-STEPS",
+   "inventory": "INV-03",
+   "normalization": [],
+   "result": {
+    "details": {
+     "candidate": {
+      "cdc_snapshot": 0,
+      "cdc_sync": 0,
+      "change_batch_test": 0,
+      "changes": 0,
+      "dbt_full": 0,
+      "dbt_incremental": 0,
+      "extract_initial": 0,
+      "extract_replayed": 0,
+      "extract_seed": 0,
+      "extract_synced": 0,
+      "load_pbm": 0,
+      "pbm": 0,
+      "reconcile": 0,
+      "replay": 0,
+      "seed": 0
+     },
+     "reference": {
+      "cdc_snapshot": 0,
+      "cdc_sync": 0,
+      "change_batch_test": 0,
+      "changes": 0,
+      "dbt_full": 0,
+      "dbt_incremental": 0,
+      "extract_initial": 0,
+      "extract_replayed": 0,
+      "extract_seed": 0,
+      "extract_synced": 0,
+      "load_pbm": 0,
+      "pbm": 0,
+      "reconcile": 0,
+      "replay": 0,
+      "seed": 0
+     }
+    },
+    "equal": true,
+    "level": "functional"
+   },
+   "state": "equivalent",
+   "title": "upstream pipeline steps complete with the same exit codes on both sides"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates, keys)",
+   "criterion": "identical schema, types, nullability, row multisets and keys per table",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "B-PG-SEED",
+   "inventory": "INV-01",
+   "normalization": [],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "clm_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        25000,
+        25000
+       ],
+       "schema_equal": true,
+       "table": "legacy.clm_hdr"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "clm_id",
+         "ln_nbr"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        62795,
+        62795
+       ],
+       "schema_equal": true,
+       "table": "legacy.clm_ln"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "elig_sk"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "legacy.elig_span"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "cnsnt_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        132,
+        132
+       ],
+       "schema_equal": true,
+       "table": "legacy.mbr_cnsnt"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "mbr_sk"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        5094,
+        5094
+       ],
+       "schema_equal": true,
+       "table": "legacy.mbr_mstr"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "rvk_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "legacy.mbr_p2p_rvk"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "pa_id",
+         "item_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "legacy.pa_doc"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "pa_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "legacy.pa_req"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "pln_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        5,
+        5
+       ],
+       "schema_equal": true,
+       "table": "legacy.pln"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "prv_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "legacy.prv"
+      }
+     ],
+     "rows_candidate": 101326,
+     "rows_reference": 101326,
+     "tables": 10,
+     "tables_empty_on_both_sides": [
+      "legacy.mbr_p2p_rvk",
+      "legacy.pa_doc"
+     ],
+     "tables_equal": 10
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "local legacy Postgres after the generator (seed 42): every table, by primary key"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates, keys)",
+   "criterion": "identical tables after inserts, updates and deletes",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "B-SOURCE-FINAL",
+   "inventory": "INV-19",
+   "normalization": [],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "clm_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        25064,
+        25064
+       ],
+       "schema_equal": true,
+       "table": "legacy.clm_hdr"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "clm_id",
+         "ln_nbr"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        62938,
+        62938
+       ],
+       "schema_equal": true,
+       "table": "legacy.clm_ln"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "elig_sk"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "legacy.elig_span"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "cnsnt_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        137,
+        137
+       ],
+       "schema_equal": true,
+       "table": "legacy.mbr_cnsnt"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "mbr_sk"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        5094,
+        5094
+       ],
+       "schema_equal": true,
+       "table": "legacy.mbr_mstr"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "rvk_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "legacy.mbr_p2p_rvk"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "pa_id",
+         "item_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "legacy.pa_doc"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "pa_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        3042,
+        3042
+       ],
+       "schema_equal": true,
+       "table": "legacy.pa_req"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "pln_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        5,
+        5
+       ],
+       "schema_equal": true,
+       "table": "legacy.pln"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "prv_id"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "legacy.prv"
+      }
+     ],
+     "rows_candidate": 101580,
+     "rows_reference": 101580,
+     "tables": 10,
+     "tables_empty_on_both_sides": [
+      "legacy.mbr_p2p_rvk",
+      "legacy.pa_doc"
+     ],
+     "tables_equal": 10
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "local legacy Postgres after the change batch (seed 42, as-of 2026-09-28, 300 events)"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates)",
+   "criterion": "identical snapshot rows (op S) after the declared CDC rules",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "B-CDC-SNAPSHOT",
+   "inventory": "INV-02",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 75000,
+         "lsn-ordinal": 25000,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 75000,
+         "lsn-ordinal": 25000,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25000,
+        25000
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_clm_hdr_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 188385,
+         "lsn-ordinal": 62795,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 188385,
+         "lsn-ordinal": 62795,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        62795,
+        62795
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_clm_ln_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15000,
+         "lsn-ordinal": 5000,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15000,
+         "lsn-ordinal": 5000,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_elig_span_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 396,
+         "lsn-ordinal": 132,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 396,
+         "lsn-ordinal": 132,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        132,
+        132
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_mbr_cnsnt_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15282,
+         "lsn-ordinal": 5094,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15282,
+         "lsn-ordinal": 5094,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5094,
+        5094
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_mbr_mstr_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_mbr_p2p_rvk_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_pa_doc_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 9000,
+         "lsn-ordinal": 3000,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 9000,
+         "lsn-ordinal": 3000,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_pa_req_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15,
+         "lsn-ordinal": 5,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15,
+         "lsn-ordinal": 5,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5,
+        5
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_pln_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 900,
+         "lsn-ordinal": 300,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 900,
+         "lsn-ordinal": 300,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_prv_changes"
+      }
+     ],
+     "rows_candidate": 101326,
+     "rows_reference": 101326,
+     "tables": 10,
+     "tables_empty_on_both_sides": [
+      "bronze.legacy_mbr_p2p_rvk_changes",
+      "bronze.legacy_pa_doc_changes"
+     ],
+     "tables_equal": 10
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "bronze change tables after the CDC snapshot"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates)",
+   "criterion": "identical event multisets incl. op, sequence and LSN order",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "B-CDC-EVENTS",
+   "inventory": "INV-02",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 75492,
+         "lsn-ordinal": 25164,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 75492,
+         "lsn-ordinal": 25164,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25164,
+        25164
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_clm_hdr_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 189486,
+         "lsn-ordinal": 63162,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 189486,
+         "lsn-ordinal": 63162,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        63162,
+        63162
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_clm_ln_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15000,
+         "lsn-ordinal": 5000,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15000,
+         "lsn-ordinal": 5000,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_elig_span_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 441,
+         "lsn-ordinal": 147,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 441,
+         "lsn-ordinal": 147,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        147,
+        147
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_mbr_cnsnt_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15342,
+         "lsn-ordinal": 5114,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15342,
+         "lsn-ordinal": 5114,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5114,
+        5114
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_mbr_mstr_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_mbr_p2p_rvk_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_pa_doc_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 9303,
+         "lsn-ordinal": 3101,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 9303,
+         "lsn-ordinal": 3101,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3101,
+        3101
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_pa_req_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15,
+         "lsn-ordinal": 5,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15,
+         "lsn-ordinal": 5,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5,
+        5
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_pln_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 900,
+         "lsn-ordinal": 300,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 900,
+         "lsn-ordinal": 300,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_prv_changes"
+      }
+     ],
+     "rows_candidate": 101993,
+     "rows_reference": 101993,
+     "tables": 10,
+     "tables_empty_on_both_sides": [
+      "bronze.legacy_mbr_p2p_rvk_changes",
+      "bronze.legacy_pa_doc_changes"
+     ],
+     "tables_equal": 10
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "bronze change tables after the incremental sync (snapshot + I/U/D events, order as LSN ordinals)"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates)",
+   "criterion": "identical current state per table",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "B-CDC-CURRENT",
+   "inventory": "INV-02",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 75237,
+         "lsn-ordinal": 50158,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 75237,
+         "lsn-ordinal": 50158,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25079,
+        25079
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__clm_hdr"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 188928,
+         "lsn-ordinal": 125952,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 188928,
+         "lsn-ordinal": 125952,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        62976,
+        62976
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__clm_ln"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15000,
+         "lsn-ordinal": 10000,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15000,
+         "lsn-ordinal": 10000,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__elig_span"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 411,
+         "lsn-ordinal": 274,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 411,
+         "lsn-ordinal": 274,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        137,
+        137
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__mbr_cnsnt"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15282,
+         "lsn-ordinal": 10188,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15282,
+         "lsn-ordinal": 10188,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5094,
+        5094
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__mbr_mstr"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__mbr_p2p_rvk"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__pa_doc"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 9126,
+         "lsn-ordinal": 6084,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 9126,
+         "lsn-ordinal": 6084,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3042,
+        3042
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__pa_req"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15,
+         "lsn-ordinal": 10,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15,
+         "lsn-ordinal": 10,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5,
+        5
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__pln"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 900,
+         "lsn-ordinal": 600,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 900,
+         "lsn-ordinal": 600,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__prv"
+      }
+     ],
+     "rows_candidate": 101633,
+     "rows_reference": 101633,
+     "tables": 10,
+     "tables_empty_on_both_sides": [
+      "silver.cdc_current__mbr_p2p_rvk",
+      "silver.cdc_current__pa_doc"
+     ],
+     "tables_equal": 10
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "incremental current state (silver.cdc_current__*) after the sync"
+  },
+  {
+   "comparator": "json_semantic",
+   "criterion": "identical report and zero differences on both sides",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "B-CDC-RECONCILE",
+   "inventory": "INV-02",
+   "normalization": [],
+   "result": {
+    "details": {
+     "difference_count": 0,
+     "differences": [],
+     "zero_differences_both_sides": true
+    },
+    "equal": true,
+    "level": "semantic"
+   },
+   "state": "equivalent",
+   "title": "cdc_reconcile.json (lakehouse current state vs Postgres, row by row)"
+  },
+  {
+   "comparator": "tables within each side (synced vs replayed) and across sides",
+   "criterion": "on each side no bronze table changes; replayed state identical across sides",
+   "dimension": "D",
+   "evidence": "measured",
+   "id": "B-CDC-REPLAY",
+   "inventory": "INV-02",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "cross_side_tables": 10,
+     "cross_side_tables_equal": 10,
+     "per_side": {
+      "candidate": {
+       "changed_by_replay": [],
+       "tables": 10
+      },
+      "reference": {
+       "changed_by_replay": [],
+       "tables": 10
+      }
+     }
+    },
+    "equal": true,
+    "level": "behavioural (idempotence)"
+   },
+   "state": "equivalent",
+   "title": "second CDC sync with no source change (replay / idempotence)"
+  },
+  {
+   "comparator": "dbt_results",
+   "criterion": "same nodes, status and failures",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "B-INCREMENTAL-DBT",
+   "inventory": "INV-19",
+   "normalization": [],
+   "result": {
+    "details": {
+     "extra_in_candidate": [],
+     "missing_in_candidate": [],
+     "nodes_candidate": 53,
+     "nodes_reference": 53,
+     "status_counts_candidate": {
+      "pass": 43,
+      "success": 10
+     },
+     "status_counts_reference": {
+      "pass": 43,
+      "success": 10
+     },
+     "status_or_failures_changed": []
+    },
+    "equal": true,
+    "level": "semantic"
+   },
+   "state": "equivalent",
+   "title": "incremental dbt build of the current-state models + assert_cdc_current_state_matches_full"
+  },
+  {
+   "comparator": "logs_outcomes",
+   "criterion": "identical outcome lines and exit code",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "B-CHANGE-BATCH-TEST",
+   "inventory": "INV-19",
+   "normalization": [
+    "trailing-whitespace"
+   ],
+   "result": {
+    "details": {
+     "exit_candidate": 0,
+     "exit_reference": 0,
+     "only_in_candidate": [],
+     "only_in_reference": [],
+     "outcome_lines_candidate": 5,
+     "outcome_lines_reference": 5,
+     "unittest_ran": [
+      null,
+      null
+     ],
+     "unittest_result": [
+      null,
+      null
+     ]
+    },
+    "equal": true,
+    "level": "semantic (check outcomes)"
+   },
+   "state": "equivalent",
+   "title": "scripts/change_batch_test.py (repeatability of the change batch)"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates)",
+   "criterion": "identical tables after the declared load rules",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "C-BRONZE-PBM",
+   "inventory": "INV-03",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 10550,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 10550,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5275,
+        5275
+       ],
+       "schema_equal": true,
+       "table": "bronze.pbm_claims"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 6538,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 6538,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3269,
+        3269
+       ],
+       "schema_equal": true,
+       "table": "bronze.pbm_members"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 50,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 50,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25,
+        25
+       ],
+       "schema_equal": true,
+       "table": "bronze.pbm_pharmacies"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 6538,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 6538,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3269,
+        3269
+       ],
+       "schema_equal": true,
+       "table": "bronze.pbm_truth"
+      }
+     ],
+     "rows_candidate": 11838,
+     "rows_reference": 11838,
+     "tables": 4,
+     "tables_empty_on_both_sides": [],
+     "tables_equal": 4
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "bronze PBM feed tables in the lakehouse"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates)",
+   "criterion": "identical per table",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "C-LAKEHOUSE-STATE",
+   "inventory": "INV-03",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "equal": true,
+       "level": "schema + row count (operational-tables)",
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 1
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 1
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "rows": [
+        1,
+        1
+       ],
+       "schema_equal": true,
+       "table": "bronze._cdc_slot_status"
+      },
+      {
+       "equal": true,
+       "level": "schema + row count (operational-tables)",
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 1
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 1
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "rows": [
+        1,
+        1
+       ],
+       "schema_equal": true,
+       "table": "bronze._cdc_state"
+      },
+      {
+       "equal": true,
+       "level": "schema + row count (operational-tables)",
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 14
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 14
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "rows": [
+        14,
+        14
+       ],
+       "schema_equal": true,
+       "table": "bronze._load_log"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "bronze._quality_metrics"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "bronze._quality_runs"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 75000,
+         "lsn-ordinal": 25000,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 75000,
+         "lsn-ordinal": 25000,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25000,
+        25000
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_clm_hdr_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 188385,
+         "lsn-ordinal": 62795,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 188385,
+         "lsn-ordinal": 62795,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        62795,
+        62795
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_clm_ln_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15000,
+         "lsn-ordinal": 5000,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15000,
+         "lsn-ordinal": 5000,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_elig_span_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 396,
+         "lsn-ordinal": 132,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 396,
+         "lsn-ordinal": 132,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        132,
+        132
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_mbr_cnsnt_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15282,
+         "lsn-ordinal": 5094,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15282,
+         "lsn-ordinal": 5094,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5094,
+        5094
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_mbr_mstr_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_mbr_p2p_rvk_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_pa_doc_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 9000,
+         "lsn-ordinal": 3000,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 9000,
+         "lsn-ordinal": 3000,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_pa_req_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15,
+         "lsn-ordinal": 5,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15,
+         "lsn-ordinal": 5,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5,
+        5
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_pln_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 900,
+         "lsn-ordinal": 300,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 900,
+         "lsn-ordinal": 300,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "bronze.legacy_prv_changes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 10550,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 10550,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5275,
+        5275
+       ],
+       "schema_equal": true,
+       "table": "bronze.pbm_claims"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 6538,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 6538,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3269,
+        3269
+       ],
+       "schema_equal": true,
+       "table": "bronze.pbm_members"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 50,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 50,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25,
+        25
+       ],
+       "schema_equal": true,
+       "table": "bronze.pbm_pharmacies"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 6538,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 6538,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3269,
+        3269
+       ],
+       "schema_equal": true,
+       "table": "bronze.pbm_truth"
+      },
+      {
+       "equal": true,
+       "level": "schema + row count (operational-tables)",
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "gold.cdc_latency"
+      },
+      {
+       "equal": true,
+       "level": "schema + row count (operational-tables)",
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 1
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 1
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "rows": [
+        1,
+        1
+       ],
+       "schema_equal": true,
+       "table": "gold.cdc_slot_lag"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "gold.dim_member"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5,
+        5
+       ],
+       "schema_equal": true,
+       "table": "gold.dim_plan"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "gold.dim_provider"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        7,
+        7
+       ],
+       "schema_equal": true,
+       "table": "gold.dq_issue_summary"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25000,
+        25000
+       ],
+       "schema_equal": true,
+       "table": "gold.fct_claims"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        178823,
+        178823
+       ],
+       "schema_equal": true,
+       "table": "gold.fct_member_months"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5275,
+        5275
+       ],
+       "schema_equal": true,
+       "table": "gold.fct_pbm_claims"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "gold.fct_prior_auth_timeliness"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_coverage"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        29194,
+        29194
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_explanation_of_benefit"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        29194,
+        29194
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_explanation_of_benefit_basis"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        326,
+        326
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_organization"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_p2p_consent_revocation"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_patient"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_prior_authorization"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        132,
+        132
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_provider_consent"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_provider_group"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        2,
+        2
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_dedupe_quality"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        84,
+        84
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_eval_metrics"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        48,
+        48
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_match_quality"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        2809,
+        2809
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_matches_deterministic"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3206,
+        3206
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_matches_splink"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        130,
+        130
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_pbm_duplicates_splink"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        8269,
+        8269
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_people"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        34,
+        34
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_pr_curve"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        183,
+        183
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_review_audit"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        20,
+        20
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_review_queue"
+      },
+      {
+       "equal": true,
+       "level": "schema + row count (operational-tables)",
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 14
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 14
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "rows": [
+        14,
+        14
+       ],
+       "schema_equal": true,
+       "table": "gold.load_reliability"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3269,
+        3269
+       ],
+       "schema_equal": true,
+       "table": "gold.member_xref"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        120,
+        120
+       ],
+       "schema_equal": true,
+       "table": "gold.pbm_duplicate_pairs"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3269,
+        3269
+       ],
+       "schema_equal": true,
+       "table": "gold.pbm_persons"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        16539,
+        16539
+       ],
+       "schema_equal": true,
+       "table": "gold.provider_attribution"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "gold.quality_history"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "gold.quality_runs"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "gold.vd_legacy__coverage_summary"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        65915,
+        65915
+       ],
+       "schema_equal": true,
+       "table": "gold.vd_legacy__eob_items"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        29194,
+        29194
+       ],
+       "schema_equal": true,
+       "table": "gold.vd_legacy__eob_summary"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "gold.vd_legacy__patient_demographics"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "gold.vd_legacy__prior_auth_summary"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 75000,
+         "lsn-ordinal": 50000,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 75000,
+         "lsn-ordinal": 50000,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25000,
+        25000
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__clm_hdr"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 188385,
+         "lsn-ordinal": 125590,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 188385,
+         "lsn-ordinal": 125590,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        62795,
+        62795
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__clm_ln"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15000,
+         "lsn-ordinal": 10000,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15000,
+         "lsn-ordinal": 10000,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__elig_span"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 396,
+         "lsn-ordinal": 264,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 396,
+         "lsn-ordinal": 264,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        132,
+        132
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__mbr_cnsnt"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15282,
+         "lsn-ordinal": 10188,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15282,
+         "lsn-ordinal": 10188,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5094,
+        5094
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__mbr_mstr"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__mbr_p2p_rvk"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__pa_doc"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 9000,
+         "lsn-ordinal": 6000,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 9000,
+         "lsn-ordinal": 6000,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__pa_req"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 15,
+         "lsn-ordinal": 10,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 15,
+         "lsn-ordinal": 10,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5,
+        5
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__pln"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 900,
+         "lsn-ordinal": 600,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 900,
+         "lsn-ordinal": 600,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "silver.cdc_current__prv"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        29,
+        29
+       ],
+       "schema_equal": true,
+       "table": "silver.first_name_nicknames"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        1144,
+        1144
+       ],
+       "schema_equal": true,
+       "table": "silver.first_name_nicknames_public"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        183,
+        183
+       ],
+       "schema_equal": true,
+       "table": "silver.identity_review_decisions"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        52,
+        52
+       ],
+       "schema_equal": true,
+       "table": "silver.place_of_service_codes"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        62795,
+        62795
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__claim_lines"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25000,
+        25000
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__claims"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        132,
+        132
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__consents"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__eligibility"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__members"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__p2p_revocations"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5,
+        5
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__plans"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__prior_auth_documents"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__prior_auths"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__providers"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5275,
+        5275
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_pbm__claims"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3269,
+        3269
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_pbm__members"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25,
+        25
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_pbm__pharmacies"
+      }
+     ],
+     "rows_candidate": 761377,
+     "rows_reference": 761377,
+     "tables": 87,
+     "tables_empty_on_both_sides": [
+      "bronze._quality_metrics",
+      "bronze._quality_runs",
+      "bronze.legacy_mbr_p2p_rvk_changes",
+      "bronze.legacy_pa_doc_changes",
+      "gold.fhir_p2p_consent_revocation",
+      "gold.quality_history",
+      "gold.quality_runs",
+      "silver.cdc_current__mbr_p2p_rvk",
+      "silver.cdc_current__pa_doc",
+      "silver.stg_legacy__p2p_revocations",
+      "silver.stg_legacy__prior_auth_documents"
+     ],
+     "tables_equal": 87
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "every lakehouse table and view after the initial load and dbt (operational tables: schema and count)"
+  },
+  {
+   "comparator": "dbt_results",
+   "criterion": "same nodes, status and failures",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "C-DBT-RESULTS",
+   "inventory": "INV-04",
+   "normalization": [],
+   "result": {
+    "details": {
+     "extra_in_candidate": [],
+     "missing_in_candidate": [],
+     "nodes_candidate": 358,
+     "nodes_reference": 358,
+     "status_counts_candidate": {
+      "pass": 284,
+      "success": 68,
+      "warn": 6
+     },
+     "status_counts_reference": {
+      "pass": 284,
+      "success": 68,
+      "warn": 6
+     },
+     "status_or_failures_changed": []
+    },
+    "equal": true,
+    "level": "semantic"
+   },
+   "state": "equivalent",
+   "title": "dbt build (models and tests not depending on FHIR or terminology sources)"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates)",
+   "criterion": "identical model outputs",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "C-DBT-MODELS",
+   "inventory": "INV-04",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "gold.dim_member"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5,
+        5
+       ],
+       "schema_equal": true,
+       "table": "gold.dim_plan"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "gold.dim_provider"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        7,
+        7
+       ],
+       "schema_equal": true,
+       "table": "gold.dq_issue_summary"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25000,
+        25000
+       ],
+       "schema_equal": true,
+       "table": "gold.fct_claims"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        178823,
+        178823
+       ],
+       "schema_equal": true,
+       "table": "gold.fct_member_months"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5275,
+        5275
+       ],
+       "schema_equal": true,
+       "table": "gold.fct_pbm_claims"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "gold.fct_prior_auth_timeliness"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        16539,
+        16539
+       ],
+       "schema_equal": true,
+       "table": "gold.provider_attribution"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "gold.quality_history"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "gold.quality_runs"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        62795,
+        62795
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__claim_lines"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25000,
+        25000
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__claims"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        132,
+        132
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__consents"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__eligibility"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__members"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__p2p_revocations"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5,
+        5
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__plans"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__prior_auth_documents"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__prior_auths"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_legacy__providers"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5275,
+        5275
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_pbm__claims"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3269,
+        3269
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_pbm__members"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        25,
+        25
+       ],
+       "schema_equal": true,
+       "table": "silver.stg_pbm__pharmacies"
+      }
+     ],
+     "rows_candidate": 343750,
+     "rows_reference": 343750,
+     "tables": 24,
+     "tables_empty_on_both_sides": [
+      "gold.quality_history",
+      "gold.quality_runs",
+      "silver.stg_legacy__p2p_revocations",
+      "silver.stg_legacy__prior_auth_documents"
+     ],
+     "tables_equal": 24
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "dbt staging and mart outputs (non-identity)"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates)",
+   "criterion": "identical identity outputs",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "C-SPLINK",
+   "inventory": "INV-05",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        2,
+        2
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_dedupe_quality"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        84,
+        84
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_eval_metrics"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        48,
+        48
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_match_quality"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        2809,
+        2809
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_matches_deterministic"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3206,
+        3206
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_matches_splink"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        130,
+        130
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_pbm_duplicates_splink"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        8269,
+        8269
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_people"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        34,
+        34
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_pr_curve"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        183,
+        183
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_review_audit"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        20,
+        20
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_review_queue"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3269,
+        3269
+       ],
+       "schema_equal": true,
+       "table": "gold.member_xref"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        120,
+        120
+       ],
+       "schema_equal": true,
+       "table": "gold.pbm_duplicate_pairs"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3269,
+        3269
+       ],
+       "schema_equal": true,
+       "table": "gold.pbm_persons"
+      }
+     ],
+     "rows_candidate": 21443,
+     "rows_reference": 21443,
+     "tables": 13,
+     "tables_empty_on_both_sides": [],
+     "tables_equal": 13
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "identity resolution outputs (Splink 5.0.0 and deterministic matches, people, xref, review queue)"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates)",
+   "criterion": "identical outputs and duplicate counts",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "C-DEDUP",
+   "inventory": "INV-20",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        2,
+        2
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_dedupe_quality"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        130,
+        130
+       ],
+       "schema_equal": true,
+       "table": "gold.identity_pbm_duplicates_splink"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        120,
+        120
+       ],
+       "schema_equal": true,
+       "table": "gold.pbm_duplicate_pairs"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "key": {
+        "columns": [
+         "mbr_sk"
+        ],
+        "duplicate_keys_candidate": 0,
+        "duplicate_keys_reference": 0,
+        "keys_extra_in_candidate": 0,
+        "keys_missing_in_candidate": 0
+       },
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {},
+        "reference": {},
+        "rules": []
+       },
+       "null_violations": 0,
+       "rows": [
+        5094,
+        5094
+       ],
+       "schema_equal": true,
+       "table": "legacy.mbr_mstr"
+      }
+     ],
+     "rows_candidate": 5346,
+     "rows_reference": 5346,
+     "tables": 4,
+     "tables_empty_on_both_sides": [],
+     "tables_equal": 4
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "deduplication outputs (dedupe quality, PBM duplicate pairs, Splink PBM duplicates) and source duplicates"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates)",
+   "criterion": "identical view rows",
+   "dimension": "B",
+   "evidence": "measured",
+   "id": "C-VIEWS-LEGACY",
+   "inventory": "INV-09",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "gold.vd_legacy__coverage_summary"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        65915,
+        65915
+       ],
+       "schema_equal": true,
+       "table": "gold.vd_legacy__eob_items"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        29194,
+        29194
+       ],
+       "schema_equal": true,
+       "table": "gold.vd_legacy__eob_summary"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "gold.vd_legacy__patient_demographics"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "gold.vd_legacy__prior_auth_summary"
+      }
+     ],
+     "rows_candidate": 108109,
+     "rows_reference": 108109,
+     "tables": 5,
+     "tables_empty_on_both_sides": [],
+     "tables_equal": 5
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "SQL on FHIR ViewDefinition outputs over the legacy-derived resources (gold.vd_legacy__*)"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates)",
+   "criterion": "identical resource rows",
+   "dimension": "B",
+   "evidence": "measured",
+   "id": "B-FHIR-LEGACY",
+   "inventory": "INV-07",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_coverage"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        29194,
+        29194
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_explanation_of_benefit"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        326,
+        326
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_organization"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        5000,
+        5000
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_patient"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        3000,
+        3000
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_prior_authorization"
+      }
+     ],
+     "rows_candidate": 42520,
+     "rows_reference": 42520,
+     "tables": 5,
+     "tables_empty_on_both_sides": [],
+     "tables_equal": 5
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "legacy-derived FHIR resources prepared for publication (gold.fhir_* CARIN/PDex models)"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, multiset, duplicates)",
+   "criterion": "identical mart rows",
+   "dimension": "B",
+   "evidence": "measured",
+   "id": "B-PROVIDER-ACCESS-DATA",
+   "inventory": "INV-12",
+   "normalization": [
+    "load-operational-columns",
+    "lsn-ordinal",
+    "operational-tables"
+   ],
+   "result": {
+    "details": {
+     "per_table": [
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        29194,
+        29194
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_explanation_of_benefit_basis"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": true,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        0,
+        0
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_p2p_consent_revocation"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        132,
+        132
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_provider_consent"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        300,
+        300
+       ],
+       "schema_equal": true,
+       "table": "gold.fhir_provider_group"
+      },
+      {
+       "duplicates": [
+        0,
+        0
+       ],
+       "empty_both": false,
+       "equal": true,
+       "extra_in_candidate": 0,
+       "level": "structural+semantic",
+       "missing_in_candidate": 0,
+       "normalization": {
+        "candidate": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "reference": {
+         "load-operational-columns": 0,
+         "lsn-ordinal": 0,
+         "operational-tables": 0
+        },
+        "rules": [
+         "load-operational-columns",
+         "lsn-ordinal",
+         "operational-tables"
+        ]
+       },
+       "null_violations": 0,
+       "rows": [
+        16539,
+        16539
+       ],
+       "schema_equal": true,
+       "table": "gold.provider_attribution"
+      }
+     ],
+     "rows_candidate": 46165,
+     "rows_reference": 46165,
+     "tables": 5,
+     "tables_empty_on_both_sides": [
+      "gold.fhir_p2p_consent_revocation"
+     ],
+     "tables_equal": 5
+    },
+    "equal": true,
+    "level": "structural + semantic (tables)"
+   },
+   "state": "equivalent",
+   "title": "Provider Access / P2P data marts (attribution, groups, consent, basis EOB, P2P revocation)"
+  }
+ ],
+ "configuration": {
+  "change_batch": "300 events, --duration 0",
+  "databases": "legacy Postgres 16.16 + wal2json 2.7 (pdrgcp/legacy-db:0.3.0-local), DuckLake catalog postgres:16 (lock digest)",
+  "dbt_selection": "--exclude source:fhir+ source:terminology+",
+  "duckdb_extensions": {
+   "duckdb": "v1.5.6",
+   "files": [
+    "ducklake.duckdb_extension",
+    "postgres_scanner.duckdb_extension"
+   ]
+  },
+  "networks": "one internal Docker network per side (no egress)"
+ },
+ "dataset": {
+  "class": "regenerated",
+  "note": "legacy and PBM data generated by upstream's generators with fixed seeds on each side (same seed, same parameters); no Synthea data (generator image blocked)"
+ },
+ "dependencies": {
+  "lock": "tools/equivalence/reference-requirements.lock",
+  "lock_sha256": "cb862096be7d85429135cf17ab37f5556320f51eecdf2d9636a58922a3a8565a"
+ },
+ "limitations": [
+  "local run on one developer machine; not a GCP run, no evidence of Cloud SQL, GCS or Cloud Run behaviour",
+  "the local Postgres represents the CDC source only; DuckLake on a local directory is not GCS",
+  "dbt models depending on FHIR (Synthea) or terminology sources were not built",
+  "equivalence of these cases does not imply equivalence of the whole pipeline"
+ ],
+ "provenance": {
+  "harness": {
+   "path": "tools/equivalence",
+   "version": "0.2.0"
+  },
+  "spec_sha256": "b4bff45e1d87f87d8e9d556daa8f4294baeb447e2dfc9b0e739227048d43e39a"
+ },
+ "run": {
+  "artifacts": {
+   "candidate": {
+    "cdc_reconcile.json": "c74a38f277b5bf4a67438d80c7cbdb82c075b4f9748a6c34ce06ebefe263e20c",
+    "dbt_run_results_full.json": "27ff5f870f6954438cc90a2d31725fdbc701188e9ecd568ba3d06458d9c99846",
+    "dbt_run_results_incr.json": "b663b786df213dfcb6cd24e97643316d0d4442f911b1b122c423312a8621c15c",
+    "extract/initial": {
+     "files": 97,
+     "sha256": "66dd1994fe52e0a242430798feeacb335d670252d6eba0545a6f23140e95609b"
+    },
+    "extract/replayed": {
+     "files": 87,
+     "sha256": "9a46786696c3884d3606136f061878b010e98c64998334a31c5665b5be1e7389"
+    },
+    "extract/seed": {
+     "files": 10,
+     "sha256": "f9f079f6cc0ba8fef01a5a5146403b55bd8412928e0c3b2e371585c8c1531c37"
+    },
+    "extract/synced": {
+     "files": 97,
+     "sha256": "f0adee31722b7b6377f3f19e39f3a94e46ec17c897c8d99c9edd55b04aced3d9"
+    }
+   },
+   "reference": {
+    "cdc_reconcile.json": "c74a38f277b5bf4a67438d80c7cbdb82c075b4f9748a6c34ce06ebefe263e20c",
+    "dbt_run_results_full.json": "e8d4db6ef30fb3170b89d1fa4f60a26edfc2522054ed89cc62f8b14615c14f50",
+    "dbt_run_results_incr.json": "61e7d84a780a25f5179471590497006be8328eece38a9705556c476143554152",
+    "extract/initial": {
+     "files": 97,
+     "sha256": "a04d48761c3f9a431a6c156748dff88f20eaa4f0d0a642b0787a61c240a7f52d"
+    },
+    "extract/replayed": {
+     "files": 87,
+     "sha256": "300199d6322786a58479bb9109ba9e3daacbe490469298e05a885e5c7368d4ac"
+    },
+    "extract/seed": {
+     "files": 10,
+     "sha256": "f9f079f6cc0ba8fef01a5a5146403b55bd8412928e0c3b2e371585c8c1531c37"
+    },
+    "extract/synced": {
+     "files": 97,
+     "sha256": "bcba96fad5213022f67696eb58484327cea3b1f03e259da9e69b10b0eeaefeb9"
+    }
+   }
+  },
+  "cleanup": {
+   "left": {
+    "containers": [],
+    "networks": []
+   },
+   "removed": {
+    "containers": [
+     "pdrm-eqm0502r2-candidate-catalog",
+     "pdrm-eqm0502r2-candidate-cdc-snapshot",
+     "pdrm-eqm0502r2-candidate-cdc-sync",
+     "pdrm-eqm0502r2-candidate-change-batch-test",
+     "pdrm-eqm0502r2-candidate-changes",
+     "pdrm-eqm0502r2-candidate-dbt-full",
+     "pdrm-eqm0502r2-candidate-dbt-incremental",
+     "pdrm-eqm0502r2-candidate-extract-initial",
+     "pdrm-eqm0502r2-candidate-extract-replayed",
+     "pdrm-eqm0502r2-candidate-extract-seed",
+     "pdrm-eqm0502r2-candidate-extract-synced",
+     "pdrm-eqm0502r2-candidate-legacy",
+     "pdrm-eqm0502r2-candidate-load-pbm",
+     "pdrm-eqm0502r2-candidate-pbm",
+     "pdrm-eqm0502r2-candidate-reconcile",
+     "pdrm-eqm0502r2-candidate-release",
+     "pdrm-eqm0502r2-candidate-replay",
+     "pdrm-eqm0502r2-candidate-seed",
+     "pdrm-eqm0502r2-reference-catalog",
+     "pdrm-eqm0502r2-reference-cdc-snapshot",
+     "pdrm-eqm0502r2-reference-cdc-sync",
+     "pdrm-eqm0502r2-reference-change-batch-test",
+     "pdrm-eqm0502r2-reference-changes",
+     "pdrm-eqm0502r2-reference-dbt-full",
+     "pdrm-eqm0502r2-reference-dbt-incremental",
+     "pdrm-eqm0502r2-reference-extract-initial",
+     "pdrm-eqm0502r2-reference-extract-replayed",
+     "pdrm-eqm0502r2-reference-extract-seed",
+     "pdrm-eqm0502r2-reference-extract-synced",
+     "pdrm-eqm0502r2-reference-legacy",
+     "pdrm-eqm0502r2-reference-load-pbm",
+     "pdrm-eqm0502r2-reference-pbm",
+     "pdrm-eqm0502r2-reference-reconcile",
+     "pdrm-eqm0502r2-reference-release",
+     "pdrm-eqm0502r2-reference-replay",
+     "pdrm-eqm0502r2-reference-seed"
+    ],
+    "networks": [
+     "pdrm-eqm0502r2-candidate",
+     "pdrm-eqm0502r2-reference"
+    ]
+   }
+  },
+  "elapsed_seconds_by_side": {
+   "candidate": 103.7,
+   "reference": 98.0
+  },
+  "harness_version": "0.2.0",
+  "host": "local developer machine (not GCP)",
+  "id": "eqm0502r2",
+  "inventory": {
+   "added": {
+    "containers": [],
+    "networks": [],
+    "volumes": []
+   },
+   "after": {
+    "containers": 14,
+    "networks": 7,
+    "volumes": 34
+   },
+   "before": {
+    "containers": 14,
+    "networks": 7,
+    "volumes": 34
+   },
+   "removed": {
+    "containers": [],
+    "networks": [],
+    "volumes": []
+   }
+  },
+  "label": "round 2",
+  "steps": [
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "17a081410efb067c0239a52acc1194d8cbec6abf1b97fd2ff576ef3dfc49f65e",
+    "seconds": 2.29,
+    "side": "reference",
+    "step": "seed"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "21ea18d7b0c42e39969d458609be1c5dd28825f12e7c06ccd37992d74babc0a0",
+    "seconds": 0.8,
+    "side": "reference",
+    "step": "pbm"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 1.62,
+    "side": "reference",
+    "step": "extract_seed"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "929599cb919fceae555f115734fa8bc9dce0cb9035ebe592c78fca9cb6b7a18f",
+    "seconds": 2.92,
+    "side": "reference",
+    "step": "cdc_snapshot"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "3dfda34a6986caee6fe62c4c22039df8d265a4fd7e28e49af4e42a7c7463d88e",
+    "seconds": 1.04,
+    "side": "reference",
+    "step": "load_pbm"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "08476f219c9eb0c41703caa01315c7ae2186bee31a5ac975828d6e9ad001f41c",
+    "seconds": 26.81,
+    "side": "reference",
+    "step": "dbt_full"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 13.8,
+    "side": "reference",
+    "step": "extract_initial"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "eb7e2bfc1d30a68b44d5caf446862414e601ec23e16008268eaeb513cb6e7c91",
+    "seconds": 1.36,
+    "side": "reference",
+    "step": "changes"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "527e7c7736ea01399a727f019018784e7bf606c8200e855fa96876a09ed1685f",
+    "seconds": 3.21,
+    "side": "reference",
+    "step": "cdc_sync"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "12a6eefbdef98506acbab4d668654a46b0057a3562b0b532de5a5532fc247c7c",
+    "seconds": 6.3,
+    "side": "reference",
+    "step": "dbt_incremental"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "21e321251c54ffedf0d51edf56f1771a60050068dd2bd2cca624a893e9add93d",
+    "seconds": 1.74,
+    "side": "reference",
+    "step": "reconcile"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 13.75,
+    "side": "reference",
+    "step": "extract_synced"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "d7a116c8d6bfd12e52d474604cb8c320ead3815b32353cb8e4ec1addd9e76d90",
+    "seconds": 1.43,
+    "side": "reference",
+    "step": "replay"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 13.27,
+    "side": "reference",
+    "step": "extract_replayed"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "415adf90da2b8386bde6dbecd76ddb5bea480ae7f6589fde24ce854cde49da23",
+    "seconds": 7.69,
+    "side": "reference",
+    "step": "change_batch_test"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "17a081410efb067c0239a52acc1194d8cbec6abf1b97fd2ff576ef3dfc49f65e",
+    "seconds": 1.64,
+    "side": "candidate",
+    "step": "seed"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "21ea18d7b0c42e39969d458609be1c5dd28825f12e7c06ccd37992d74babc0a0",
+    "seconds": 0.96,
+    "side": "candidate",
+    "step": "pbm"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 1.72,
+    "side": "candidate",
+    "step": "extract_seed"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "ae816602f9774e351581b2a9c6dd6d823ec684465f53796ee73f0a7f352c64c5",
+    "seconds": 2.77,
+    "side": "candidate",
+    "step": "cdc_snapshot"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "01e74301eca4c4f3310096a3cea4dc1c0341c91d28599c6759f7a0ded1d8853f",
+    "seconds": 1.07,
+    "side": "candidate",
+    "step": "load_pbm"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "ee3dfc5480463612cb3513f8f23ca137df102a4330ee007ddcbeef22e3e2d49a",
+    "seconds": 26.75,
+    "side": "candidate",
+    "step": "dbt_full"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 15.8,
+    "side": "candidate",
+    "step": "extract_initial"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "eb7e2bfc1d30a68b44d5caf446862414e601ec23e16008268eaeb513cb6e7c91",
+    "seconds": 2.98,
+    "side": "candidate",
+    "step": "changes"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "7e051542eaf75c83ea47c9073600d117c371d71037751883cd258898b0a7d74e",
+    "seconds": 1.59,
+    "side": "candidate",
+    "step": "cdc_sync"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "d191ff2cacd41c0400d538fbcee0c86ae3fc3fc60cb141f00288c7575a76d8fb",
+    "seconds": 8.45,
+    "side": "candidate",
+    "step": "dbt_incremental"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "21e321251c54ffedf0d51edf56f1771a60050068dd2bd2cca624a893e9add93d",
+    "seconds": 1.69,
+    "side": "candidate",
+    "step": "reconcile"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 13.21,
+    "side": "candidate",
+    "step": "extract_synced"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "d7a116c8d6bfd12e52d474604cb8c320ead3815b32353cb8e4ec1addd9e76d90",
+    "seconds": 1.3,
+    "side": "candidate",
+    "step": "replay"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seconds": 12.88,
+    "side": "candidate",
+    "step": "extract_replayed"
+   },
+   {
+    "exit": 0,
+    "kind": "completed",
+    "log_sha256": "415adf90da2b8386bde6dbecd76ddb5bea480ae7f6589fde24ce854cde49da23",
+    "seconds": 10.87,
+    "side": "candidate",
+    "step": "change_batch_test"
+   }
+  ],
+  "window": {
+   "end": "2026-12-14T00:52:09Z",
+   "start": "2026-12-14T00:48:35Z"
+  }
+ },
+ "schema": "pdr.equivalence/1.0",
+ "seeds": {
+  "PYTHONHASHSEED": "0",
+  "as_of": "2026-09-28",
+  "change_batch": 42,
+  "generator": 42,
+  "pbm_feed": 42,
+  "splink_u_sampling": "42 (upstream model, threads 1)"
+ },
+ "verdict": {
+  "blocked": [],
+  "counts": {
+   "blocked": 0,
+   "divergent": 0,
+   "equivalent": 19,
+   "inconclusive": 0,
+   "not_applicable": 0,
+   "not_executed": 0
+  },
+  "divergent": [],
+  "doc08_class": "EQUIVALENT (locally)",
+  "inconclusive": [],
+  "not_executed": [],
+  "note": "partial results and blocks are kept; equivalence of one dimension never implies another",
+  "retrospective": [],
+  "simulated": [],
+  "state": "equivalent"
+ },
+ "versions": {
+  "duckdb_both": "1.5.6",
+  "python_both": "3.12.16",
+  "reference_image": "pdreq-reference:v3.10.0",
+  "reference_image_id": "sha256:0174f3fa027fd2177c615ad6dbfb5734f70b4c64d0bb94fa763cd2bc0395c341"
+ }
+}

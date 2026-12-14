@@ -9,6 +9,13 @@ Code: `tools/equivalence/` (package), `tests/test_equivalence_harness.py` (71 te
 `docs/evidence/equivalence-0.5-01/` (run record, CEC document, kit report, inventory, adversarial
 results). Method: doc 08, which this document implements for the local level.
 
+Update 2026-12-14 (A-23): the reference side now runs by default in the reference image
+`pdreq-reference:v3.10.0` (Python 3.12.16, the candidate's patch), rebuilt by
+`tools/equivalence/reference_env.py`; the host venv is a control (`--reference-python`). Preconditions
+are probed on both sides; files of the image user are released before cleanup. The opt-in
+integration test is now `PDR_EQ_INTEGRATION=1`. The 0.5-02 matrix and campaign are doc 42; §11 below
+is superseded by doc 42 §5.
+
 ## 1. Baseline and preflight
 
 - Preflight (A-22 §1) [M]: `main` at `89d69d9` (PR #10), clean tree, one worktree, no open PR,

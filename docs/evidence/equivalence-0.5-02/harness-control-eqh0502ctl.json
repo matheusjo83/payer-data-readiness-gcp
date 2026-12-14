@@ -1,0 +1,1128 @@
+{
+ "baseline": {
+  "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+  "reference_copy": "read-only shallow clone of the tag, outside the active repositories",
+  "repository": "https://github.com/matheusjo83/payer-data-readiness",
+  "tag": "v3.10.0",
+  "tag_object": "c1abc16304d99135127c2113d10b878e57f179b9",
+  "verified_head": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+  "version": "v3.10.0"
+ },
+ "candidate": {
+  "image": "pdrgcp/pipeline:0.3.0-local",
+  "image_id": "sha256:97a059d6a81a976dc027894603877a399fdb723cc3bdb6477485371b724a4a1b",
+  "kind": "GCP pipeline runtime image (local build)"
+ },
+ "cases": [
+  {
+   "comparator": "tree listing (path + SHA-256 of every file; generated data excluded); binary and semantic levels reported",
+   "criterion": "no missing, extra or changed file after the declared rules; the raw binary difference is kept in the result",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "A-CODE-TREE",
+   "inventory": "INV-26",
+   "normalization": [
+    "build-context-metadata"
+   ],
+   "result": {
+    "details": {
+     "after_rules": {
+      "changed": [],
+      "extra": [],
+      "missing": []
+     },
+     "binary_equal": false,
+     "candidate": {
+      "files": 339,
+      "sha256": "c3dc712cea92fd078bcf811b78df7522b07a5bb4f7b5f4bff02e64915d39d001"
+     },
+     "candidate_upstream_sha": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+     "normalization_applied": {
+      "build-context-metadata": 1
+     },
+     "raw_difference": {
+      "changed": [],
+      "extra": [],
+      "missing": [
+       ".dockerignore"
+      ]
+     },
+     "reference": {
+      "files": 340,
+      "sha256": "211d3b6ba763cdbf1e89a52023c0183f9e4b9120440f736cf989e45b229444f5"
+     }
+    },
+    "equal": true,
+    "level": "semantic (tree, declared rules)"
+   },
+   "state": "equivalent",
+   "title": "candidate image carries the pinned upstream tree unchanged"
+  },
+  {
+   "comparator": "aggregates (exact) over the versions of the packages pinned in requirements.txt",
+   "criterion": "identical versions",
+   "dimension": "A",
+   "evidence": "measured",
+   "id": "A-DEPENDENCY-PINS",
+   "inventory": "INV-27",
+   "normalization": [],
+   "result": {
+    "details": {
+     "candidate": {
+      "cryptography": "50.0.2",
+      "dbt-core": "1.12.5",
+      "dbt-duckdb": "1.11.0",
+      "duckdb": "1.5.6",
+      "psycopg": "3.3.6",
+      "pyarrow": "25.0.1",
+      "pyjwt": "2.15.1",
+      "splink": "5.0.0"
+     },
+     "differences": [],
+     "reference": {
+      "cryptography": "50.0.2",
+      "dbt-core": "1.12.5",
+      "dbt-duckdb": "1.11.0",
+      "duckdb": "1.5.6",
+      "psycopg": "3.3.6",
+      "pyarrow": "25.0.1",
+      "pyjwt": "2.15.1",
+      "splink": "5.0.0"
+     },
+     "tolerances_used": [],
+     "unpinned_transitive_differences": []
+    },
+    "equal": true,
+    "level": "semantic"
+   },
+   "state": "equivalent",
+   "title": "pinned Python dependencies identical on both sides"
+  },
+  {
+   "comparator": "logs_outcomes + json_semantic(reports)",
+   "criterion": "identical exit code, outcome lines and unittest summary after the declared log rules; identical data reports (canonical JSON)",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "C-REF-INTEGRITY",
+   "inventory": "INV-18",
+   "normalization": [
+    "tmp-paths",
+    "workdir-paths",
+    "unittest-timing",
+    "trailing-whitespace"
+   ],
+   "result": {
+    "details": {
+     "exit_candidate": 0,
+     "exit_reference": 0,
+     "normalization_applied": {
+      "candidate": {
+       "tmp-paths": 1,
+       "trailing-whitespace": 0,
+       "unittest-timing": 1,
+       "workdir-paths": 0
+      },
+      "reference": {
+       "tmp-paths": 1,
+       "trailing-whitespace": 0,
+       "unittest-timing": 1,
+       "workdir-paths": 0
+      }
+     },
+     "only_in_candidate": [],
+     "only_in_reference": [],
+     "outcome_lines_candidate": 5,
+     "outcome_lines_reference": 5,
+     "reports": {
+      "fhir_reference_integrity_patient-access.json": {
+       "details": {
+        "binary_equal": true,
+        "difference_count": 0,
+        "differences": [],
+        "sha256": [
+         "f29d347188c7d00932c7b1ab5e19f06b452c9b7c6f790f2d89a0fd507ce43dd1",
+         "f29d347188c7d00932c7b1ab5e19f06b452c9b7c6f790f2d89a0fd507ce43dd1"
+        ]
+       },
+       "equal": true,
+       "level": "semantic"
+      },
+      "fhir_reference_integrity_provider-access.json": {
+       "details": {
+        "binary_equal": true,
+        "difference_count": 0,
+        "differences": [],
+        "sha256": [
+         "9ecd0fcb699b8692d862b686a81d2ca57a43f75035dafaa0d2caad11d0978b65",
+         "9ecd0fcb699b8692d862b686a81d2ca57a43f75035dafaa0d2caad11d0978b65"
+        ]
+       },
+       "equal": true,
+       "level": "semantic"
+      }
+     },
+     "unittest_ran": [
+      5,
+      5
+     ],
+     "unittest_result": [
+      "OK",
+      "OK"
+     ]
+    },
+    "equal": true,
+    "level": "semantic (check outcomes)"
+   },
+   "runs": {
+    "candidate": {
+     "exit": 0,
+     "seconds": 1.968
+    },
+    "reference": {
+     "exit": 0,
+     "seconds": 1.652
+    }
+   },
+   "state": "equivalent",
+   "title": "FHIR reference integrity fixtures and publication gate"
+  },
+  {
+   "comparator": "logs_outcomes",
+   "criterion": "identical exit code, outcome lines and unittest summary after the declared log rules",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "C-REF-AUDIT",
+   "inventory": "INV-18",
+   "normalization": [
+    "tmp-paths",
+    "workdir-paths",
+    "unittest-timing",
+    "trailing-whitespace"
+   ],
+   "result": {
+    "details": {
+     "exit_candidate": 0,
+     "exit_reference": 0,
+     "normalization_applied": {
+      "candidate": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 1,
+       "workdir-paths": 0
+      },
+      "reference": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 1,
+       "workdir-paths": 0
+      }
+     },
+     "only_in_candidate": [],
+     "only_in_reference": [],
+     "outcome_lines_candidate": 4,
+     "outcome_lines_reference": 4,
+     "reports": {},
+     "unittest_ran": [
+      4,
+      4
+     ],
+     "unittest_result": [
+      "OK",
+      "OK"
+     ]
+    },
+    "equal": true,
+    "level": "semantic (check outcomes)"
+   },
+   "runs": {
+    "candidate": {
+     "exit": 0,
+     "seconds": 1.014
+    },
+    "reference": {
+     "exit": 0,
+     "seconds": 0.707
+    }
+   },
+   "state": "equivalent",
+   "title": "FHIR reference audit tests"
+  },
+  {
+   "comparator": "logs_outcomes",
+   "criterion": "identical exit code, outcome lines and unittest summary after the declared log rules",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "C-REF-REGRESSION",
+   "inventory": "INV-18",
+   "normalization": [
+    "tmp-paths",
+    "workdir-paths",
+    "unittest-timing",
+    "trailing-whitespace"
+   ],
+   "result": {
+    "details": {
+     "exit_candidate": 0,
+     "exit_reference": 0,
+     "normalization_applied": {
+      "candidate": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 1,
+       "workdir-paths": 0
+      },
+      "reference": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 1,
+       "workdir-paths": 0
+      }
+     },
+     "only_in_candidate": [],
+     "only_in_reference": [],
+     "outcome_lines_candidate": 5,
+     "outcome_lines_reference": 5,
+     "reports": {},
+     "unittest_ran": [
+      5,
+      5
+     ],
+     "unittest_result": [
+      "OK",
+      "OK"
+     ]
+    },
+    "equal": true,
+    "level": "semantic (check outcomes)"
+   },
+   "runs": {
+    "candidate": {
+     "exit": 0,
+     "seconds": 0.701
+    },
+    "reference": {
+     "exit": 0,
+     "seconds": 0.252
+    }
+   },
+   "state": "equivalent",
+   "title": "FHIR reference regression tests"
+  },
+  {
+   "comparator": "logs_outcomes",
+   "criterion": "identical exit code, outcome lines and unittest summary after the declared log rules",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "C-REF-HISTORY",
+   "inventory": "INV-18",
+   "normalization": [
+    "tmp-paths",
+    "workdir-paths",
+    "unittest-timing",
+    "trailing-whitespace"
+   ],
+   "result": {
+    "details": {
+     "exit_candidate": 0,
+     "exit_reference": 0,
+     "normalization_applied": {
+      "candidate": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 1,
+       "workdir-paths": 0
+      },
+      "reference": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 1,
+       "workdir-paths": 0
+      }
+     },
+     "only_in_candidate": [],
+     "only_in_reference": [],
+     "outcome_lines_candidate": 7,
+     "outcome_lines_reference": 7,
+     "reports": {},
+     "unittest_ran": [
+      7,
+      7
+     ],
+     "unittest_result": [
+      "OK",
+      "OK"
+     ]
+    },
+    "equal": true,
+    "level": "semantic (check outcomes)"
+   },
+   "runs": {
+    "candidate": {
+     "exit": 0,
+     "seconds": 0.459
+    },
+    "reference": {
+     "exit": 0,
+     "seconds": 0.08
+    }
+   },
+   "state": "equivalent",
+   "title": "FHIR reference history tests"
+  },
+  {
+   "comparator": "logs_outcomes",
+   "criterion": "identical exit code, outcome lines and unittest summary after the declared log rules",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "C-FHIR-SCALE-TEST",
+   "inventory": "INV-25",
+   "normalization": [
+    "tmp-paths",
+    "workdir-paths",
+    "unittest-timing",
+    "trailing-whitespace"
+   ],
+   "result": {
+    "details": {
+     "exit_candidate": 0,
+     "exit_reference": 0,
+     "normalization_applied": {
+      "candidate": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 1,
+       "workdir-paths": 0
+      },
+      "reference": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 1,
+       "workdir-paths": 0
+      }
+     },
+     "only_in_candidate": [],
+     "only_in_reference": [],
+     "outcome_lines_candidate": 3,
+     "outcome_lines_reference": 3,
+     "reports": {},
+     "unittest_ran": [
+      3,
+      3
+     ],
+     "unittest_result": [
+      "OK",
+      "OK"
+     ]
+    },
+    "equal": true,
+    "level": "semantic (check outcomes)"
+   },
+   "runs": {
+    "candidate": {
+     "exit": 0,
+     "seconds": 0.563
+    },
+    "reference": {
+     "exit": 0,
+     "seconds": 0.14
+    }
+   },
+   "state": "equivalent",
+   "title": "FHIR scale tooling unit tests"
+  },
+  {
+   "comparator": "logs_outcomes",
+   "criterion": "identical exit code, outcome lines and unittest summary after the declared log rules",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "C-EVIDENCE-SELFTEST",
+   "inventory": "INV-23",
+   "normalization": [
+    "tmp-paths",
+    "workdir-paths",
+    "unittest-timing",
+    "trailing-whitespace"
+   ],
+   "result": {
+    "details": {
+     "exit_candidate": 0,
+     "exit_reference": 0,
+     "normalization_applied": {
+      "candidate": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 0,
+       "workdir-paths": 0
+      },
+      "reference": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 0,
+       "workdir-paths": 0
+      }
+     },
+     "only_in_candidate": [],
+     "only_in_reference": [],
+     "outcome_lines_candidate": 28,
+     "outcome_lines_reference": 28,
+     "reports": {},
+     "unittest_ran": [
+      null,
+      null
+     ],
+     "unittest_result": [
+      null,
+      null
+     ]
+    },
+    "equal": true,
+    "level": "semantic (check outcomes)"
+   },
+   "runs": {
+    "candidate": {
+     "exit": 0,
+     "seconds": 0.485
+    },
+    "reference": {
+     "exit": 0,
+     "seconds": 0.091
+    }
+   },
+   "state": "equivalent",
+   "title": "evidence package self-test"
+  },
+  {
+   "comparator": "logs_outcomes",
+   "criterion": "identical exit code, outcome lines and unittest summary after the declared log rules",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "C-VALIDATE-SELFTEST",
+   "inventory": "INV-17",
+   "normalization": [
+    "tmp-paths",
+    "workdir-paths",
+    "unittest-timing",
+    "trailing-whitespace"
+   ],
+   "result": {
+    "details": {
+     "exit_candidate": 0,
+     "exit_reference": 0,
+     "normalization_applied": {
+      "candidate": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 0,
+       "workdir-paths": 0
+      },
+      "reference": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 0,
+       "workdir-paths": 0
+      }
+     },
+     "only_in_candidate": [],
+     "only_in_reference": [],
+     "outcome_lines_candidate": 8,
+     "outcome_lines_reference": 8,
+     "reports": {},
+     "unittest_ran": [
+      null,
+      null
+     ],
+     "unittest_result": [
+      null,
+      null
+     ]
+    },
+    "equal": true,
+    "level": "semantic (check outcomes)"
+   },
+   "runs": {
+    "candidate": {
+     "exit": 0,
+     "seconds": 0.431
+    },
+    "reference": {
+     "exit": 0,
+     "seconds": 0.099
+    }
+   },
+   "state": "equivalent",
+   "title": "validator code-system classification self-test"
+  },
+  {
+   "comparator": "logs_outcomes",
+   "criterion": "identical exit code, outcome lines and unittest summary after the declared log rules",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "C-NAMES-SELFTEST",
+   "inventory": "INV-24",
+   "normalization": [
+    "tmp-paths",
+    "workdir-paths",
+    "unittest-timing",
+    "trailing-whitespace"
+   ],
+   "result": {
+    "details": {
+     "exit_candidate": 0,
+     "exit_reference": 0,
+     "normalization_applied": {
+      "candidate": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 0,
+       "workdir-paths": 0
+      },
+      "reference": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 0,
+       "unittest-timing": 0,
+       "workdir-paths": 0
+      }
+     },
+     "only_in_candidate": [],
+     "only_in_reference": [],
+     "outcome_lines_candidate": 8,
+     "outcome_lines_reference": 8,
+     "reports": {},
+     "unittest_ran": [
+      null,
+      null
+     ],
+     "unittest_result": [
+      null,
+      null
+     ]
+    },
+    "equal": true,
+    "level": "semantic (check outcomes)"
+   },
+   "runs": {
+    "candidate": {
+     "exit": 0,
+     "seconds": 0.664
+    },
+    "reference": {
+     "exit": 0,
+     "seconds": 0.281
+    }
+   },
+   "state": "equivalent",
+   "title": "public-names scenario self-test"
+  },
+  {
+   "comparator": "logs_outcomes",
+   "criterion": "identical exit code, outcome lines and unittest summary after the declared log rules",
+   "dimension": "D",
+   "evidence": "measured",
+   "id": "D-QARCHIVE-SELFTEST",
+   "inventory": "INV-22",
+   "normalization": [
+    "tmp-paths",
+    "workdir-paths",
+    "unittest-timing",
+    "trailing-whitespace"
+   ],
+   "reason": "precondition not met: `git` is not available in the candidate (runtime image, by design) environment; not run, so no comparison and no divergence",
+   "state": "inconclusive",
+   "title": "quality-history archive self-test (append-only, idempotent writers)"
+  },
+  {
+   "comparator": "normalized_text + json_semantic(reports)",
+   "criterion": "identical exit code and normalized log text; identical data reports (canonical JSON)",
+   "dimension": "C",
+   "evidence": "measured",
+   "id": "C-SOF-CONFORMANCE",
+   "inventory": "INV-08",
+   "normalization": [
+    "tmp-paths",
+    "workdir-paths",
+    "unittest-timing",
+    "trailing-whitespace"
+   ],
+   "result": {
+    "details": {
+     "exit_candidate": 0,
+     "exit_reference": 0,
+     "first_differing_lines": [],
+     "lines_candidate": 25,
+     "lines_reference": 25,
+     "normalization_applied": {
+      "candidate": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 22,
+       "unittest-timing": 0,
+       "workdir-paths": 0
+      },
+      "reference": {
+       "tmp-paths": 0,
+       "trailing-whitespace": 22,
+       "unittest-timing": 0,
+       "workdir-paths": 0
+      }
+     },
+     "reports": {
+      "sof_conformance.json": {
+       "details": {
+        "binary_equal": true,
+        "difference_count": 0,
+        "differences": [],
+        "sha256": [
+         "ad69def88c6ee6affe6cbdb24d5828ffbae4b5d90c3504b8928c101917f3f17b",
+         "ad69def88c6ee6affe6cbdb24d5828ffbae4b5d90c3504b8928c101917f3f17b"
+        ]
+       },
+       "equal": true,
+       "level": "semantic"
+      }
+     }
+    },
+    "equal": true,
+    "level": "semantic (normalized text)"
+   },
+   "runs": {
+    "candidate": {
+     "exit": 0,
+     "seconds": 3.276
+    },
+    "reference": {
+     "exit": 0,
+     "seconds": 2.046
+    }
+   },
+   "state": "equivalent",
+   "title": "SQL on FHIR v2 official suite against the DuckDB compiler"
+  },
+  {
+   "artifact": {
+    "path": "docs/evidence/v0.3.0/images/synthea-equivalence.json",
+    "sha256": "6b6cd7e5be0e9ada99f7f5130abb59c78bd3166870b0599ea34c56847d789bec"
+   },
+   "comparator": "records_multiset per NDJSON file (raw lines, Counter)",
+   "criterion": "identical multisets in all 3 runs",
+   "dimension": "A",
+   "evidence": "retrospective",
+   "id": "A-SYN-RETRO",
+   "inventory": "INV-06",
+   "normalization": [],
+   "result": {
+    "details": {
+     "byte_identical_same_image_twice": false,
+     "files": 24,
+     "records_total": 609078
+    },
+    "equal": true,
+    "level": "semantic (record multiset)"
+   },
+   "scope": "both sides are GCP image layouts running upstream's generate_synthea.sh unchanged with the same seeds; this is NOT a comparison with an upstream host run and NOT a new run (the generator image stays blocked)",
+   "state": "equivalent",
+   "title": "Synthea record multisets: pipeline-image layout vs generator image (retrospective, 2026-12-11)"
+  },
+  {
+   "comparator": "tables (schema, types, nullability, keys) + records_multiset of the seeded tables",
+   "criterion": "identical seeded tables (legacy_table_digest per table)",
+   "dimension": "A",
+   "evidence": "none",
+   "gate": "S-02B / G-14 (Cloud SQL)",
+   "id": "INV-CASE-01",
+   "inventory": "INV-01",
+   "normalization": [],
+   "state": "blocked",
+   "title": "PostgreSQL / wal2json: legacy OLTP source with logical decoding (wal2json) and a replication slot"
+  },
+  {
+   "comparator": "json_semantic on cdc_reconcile.json; tables on bronze change tables",
+   "criterion": "reconciliation ok on both sides; same change multiset for the same seed and change batch",
+   "dimension": "A",
+   "evidence": "none",
+   "id": "INV-CASE-02",
+   "inventory": "INV-02",
+   "normalization": [],
+   "reason": "planned for the 0.5-02 local matrix run (needs a local Postgres campaign); not run in 0.5-01",
+   "state": "not_executed",
+   "title": "CDC: snapshot then incremental sync from the slot into bronze (ingestion/cdc_legacy.py sync)"
+  },
+  {
+   "comparator": "tables per layer (schema, types, nullability, keys, EXCEPT ALL both ways)",
+   "criterion": "identical gold tables for the same inputs",
+   "dimension": "A",
+   "evidence": "none",
+   "id": "INV-CASE-03",
+   "inventory": "INV-03",
+   "normalization": [],
+   "reason": "needs the full pipeline inputs (Synthea output is generator-gated); 0.5-02",
+   "state": "not_executed",
+   "title": "DuckDB / DuckLake: lakehouse (bronze/silver/gold) on DuckDB 1.5.6 with the DuckLake extension"
+  },
+  {
+   "comparator": "dbt_results (per node status and failures; timing excluded) + tables on marts",
+   "criterion": "same nodes, same status and failures per node",
+   "dimension": "C",
+   "evidence": "none",
+   "id": "INV-CASE-04",
+   "inventory": "INV-04",
+   "normalization": [],
+   "reason": "needs bronze inputs; 0.5-02",
+   "state": "not_executed",
+   "title": "dbt: dbt build: staging/marts models and 13 singular data tests (dbt/tests)"
+  },
+  {
+   "comparator": "records_multiset on candidate pairs + dbt_results on assert_identity_*",
+   "criterion": "same candidate pairs and match decisions for the same inputs and seeds",
+   "dimension": "A",
+   "evidence": "none",
+   "id": "INV-CASE-05",
+   "inventory": "INV-05",
+   "normalization": [],
+   "reason": "needs silver inputs; 0.5-02",
+   "state": "not_executed",
+   "title": "Identity resolution (Splink): Splink 5.0.0 identity matching, dedup quality tests, review queue"
+  },
+  {
+   "comparator": "records_multiset per NDJSON file (record order is run-dependent)",
+   "criterion": "identical record multisets per file",
+   "dimension": "A",
+   "evidence": "none",
+   "gate": "generator image block (A-09 §6.4; deployment gate not authorized)",
+   "id": "INV-CASE-06",
+   "inventory": "INV-06",
+   "normalization": [],
+   "state": "blocked",
+   "title": "Synthea: synthetic FHIR generation (Synthea v4.0.0, seed 42, clinician seed 42, population 500)"
+  },
+  {
+   "comparator": "fhir_resources (semantic multiset; fhir-meta-operational rule) + api_checks",
+   "criterion": "same resources served; same API outcomes",
+   "dimension": "B",
+   "evidence": "none",
+   "gate": "HAPI block (derived image not approved; HAPI deployment blocked)",
+   "id": "INV-CASE-07",
+   "inventory": "INV-07",
+   "normalization": [],
+   "state": "blocked",
+   "title": "HAPI FHIR server: two HAPI FHIR servers behind the gateways; publication of gold resources"
+  },
+  {
+   "comparator": "dbt_results",
+   "criterion": "same status/failures",
+   "dimension": "C",
+   "evidence": "none",
+   "id": "INV-CASE-09",
+   "inventory": "INV-09",
+   "normalization": [],
+   "reason": "0.5-02",
+   "state": "not_executed",
+   "title": "SQL on FHIR views parity: dbt fhir_views vs ViewDefinition parity (assert_fhir_view_parity)"
+  },
+  {
+   "comparator": "validation_summary + api_checks",
+   "criterion": "same errors/warnings per profile; same search results",
+   "dimension": "B",
+   "evidence": "none",
+   "gate": "HAPI block; external terminology service (network) out of offline scope",
+   "id": "INV-CASE-10",
+   "inventory": "INV-10",
+   "normalization": [],
+   "state": "blocked",
+   "title": "CARIN Blue Button: CARIN BB 2.1.0 profiles: validation (Java + tx.fhir.org) and API searches"
+  },
+  {
+   "comparator": "validation_summary + api_checks",
+   "criterion": "same outcomes",
+   "dimension": "B",
+   "evidence": "none",
+   "gate": "HAPI block",
+   "id": "INV-CASE-11",
+   "inventory": "INV-11",
+   "normalization": [],
+   "state": "blocked",
+   "title": "PDex: Da Vinci PDex 2.1.0 (prior authorizations, provider access data)"
+  },
+  {
+   "comparator": "api_checks + authorization",
+   "criterion": "same checks, statuses and outcomes",
+   "dimension": "C",
+   "evidence": "none",
+   "gate": "HAPI block",
+   "id": "INV-CASE-12",
+   "inventory": "INV-12",
+   "normalization": [],
+   "state": "blocked",
+   "title": "Provider Access: Provider Access API: attribution lists, opt-outs, claims without financial data (CARIN Basis)"
+  },
+  {
+   "comparator": "api_checks + fhir_resources",
+   "criterion": "same match outcome",
+   "dimension": "C",
+   "evidence": "none",
+   "gate": "HAPI block",
+   "id": "INV-CASE-13",
+   "inventory": "INV-13",
+   "normalization": [],
+   "state": "blocked",
+   "title": "Payer-to-Payer: $bulk-member-match request/response (PDex 2.1.0)"
+  },
+  {
+   "comparator": "api_checks + fhir_resources + validation_summary",
+   "criterion": "same decisions and statuses",
+   "dimension": "C",
+   "evidence": "none",
+   "gate": "HAPI block",
+   "id": "INV-CASE-14",
+   "inventory": "INV-14",
+   "normalization": [],
+   "state": "blocked",
+   "title": "CRD / DTR / PAS: prior authorization exchange (Da Vinci CRD, DTR, PAS 2.1.0) through the gateway"
+  },
+  {
+   "comparator": "authorization (allow/deny per principal/action/resource) + api_checks (HTTP status)",
+   "criterion": "identical decisions; no widened access",
+   "dimension": "F",
+   "evidence": "none",
+   "gate": "HAPI block (the security check needs both FHIR servers)",
+   "id": "INV-CASE-15",
+   "inventory": "INV-15",
+   "normalization": [],
+   "state": "blocked",
+   "title": "SMART on FHIR: SMART backend services: discovery, signed JWT client assertions, scopes, compartments"
+  },
+  {
+   "comparator": "none: reported as a platform difference",
+   "criterion": "n/a",
+   "dimension": "F",
+   "evidence": "none",
+   "id": "INV-CASE-16",
+   "inventory": "INV-16",
+   "normalization": [],
+   "reason": "no upstream counterpart; a GCP control is never presented as equivalent to an upstream behaviour",
+   "state": "not_applicable",
+   "title": "Security (platform): IAM, keyless identities, guardrails"
+  },
+  {
+   "comparator": "dbt_results + tables",
+   "criterion": "parity holds on both sides; same change batch for the same seed/as-of",
+   "dimension": "D",
+   "evidence": "none",
+   "id": "INV-CASE-19",
+   "inventory": "INV-19",
+   "normalization": [],
+   "reason": "0.5-02",
+   "state": "not_executed",
+   "title": "Incremental processing: incremental dbt build parity with a full rebuild (assert_cdc_current_state_matches_full), change batch repeatability"
+  },
+  {
+   "comparator": "dbt_results + records_multiset duplicates",
+   "criterion": "same",
+   "dimension": "A",
+   "evidence": "none",
+   "id": "INV-CASE-20",
+   "inventory": "INV-20",
+   "normalization": [],
+   "reason": "0.5-02",
+   "state": "not_executed",
+   "title": "Deduplication: identity dedup quality (assert_identity_dedupe_quality) and duplicate checks"
+  },
+  {
+   "comparator": "json_semantic on drill outcome",
+   "criterion": "same alerts and recovery outcome",
+   "dimension": "D",
+   "evidence": "none",
+   "gate": "S-02B / PG-WAL-01 (authenticated)",
+   "id": "INV-CASE-21",
+   "inventory": "INV-21",
+   "normalization": [],
+   "state": "blocked",
+   "title": "Recovery: replication slot WAL cap, alerts and recovery (slot drill)"
+  },
+  {
+   "comparator": "none: values with conditions",
+   "criterion": "not an equivalence criterion",
+   "dimension": "E",
+   "evidence": "none",
+   "id": "INV-CASE-28",
+   "inventory": "INV-28",
+   "normalization": [],
+   "reason": "dimension E records values only; no GCP measurement authorized",
+   "state": "not_executed",
+   "title": "Performance: step durations and memory (scale benchmark; C1 local benchmark)"
+  },
+  {
+   "comparator": "none",
+   "criterion": "n/a",
+   "dimension": "C",
+   "evidence": "none",
+   "id": "INV-CASE-29",
+   "inventory": "INV-29",
+   "normalization": [],
+   "reason": "not implemented upstream; X12 codes inside FHIR are not an X12 278 implementation",
+   "state": "not_applicable",
+   "title": "X12 278: X12 278 transactions"
+  },
+  {
+   "comparator": "step results (pdr-step/1 records) per step",
+   "criterion": "same step outcomes and outputs",
+   "dimension": "D",
+   "evidence": "none",
+   "gate": "C1 (not authorized)",
+   "id": "INV-CASE-30",
+   "inventory": "INV-30",
+   "normalization": [],
+   "state": "blocked",
+   "title": "Orchestration (Airflow): local Airflow DAGs over the same steps"
+  }
+ ],
+ "configuration": {
+  "log_normalization": [
+   "tmp-paths",
+   "workdir-paths",
+   "unittest-timing",
+   "trailing-whitespace"
+  ],
+  "timeout_s": 300
+ },
+ "dataset": {
+  "class": "synthetic_fixture",
+  "note": "upstream's own committed fixtures and the pinned SQL on FHIR suite; no Synthea or legacy data generated"
+ },
+ "dependencies": {
+  "pinned": [
+   "duckdb",
+   "dbt-core",
+   "dbt-duckdb",
+   "psycopg",
+   "splink",
+   "pyarrow",
+   "PyJWT",
+   "cryptography"
+  ],
+  "sof_suite": {
+   "commit": "0821b673346bb859658dfc65f6b4808c23e028db",
+   "files": 22,
+   "repository": "FHIR/sql-on-fhir.js",
+   "sha256": "7fe3a3e71c64429bd98c121cbc28342af7e1ec7f0f81d90c447297f6cc5b725e"
+  }
+ },
+ "limitations": [
+  "local run on one developer machine; not a GCP run and no evidence of GCP behaviour",
+  "only upstream checks that run offline without Postgres, HAPI, Java or network were measured; the rest is blocked or not executed",
+  "the reference interpreter is a host Python 3.12 venv (control run for the patch-version variable)",
+  "Python versions of both sides are recorded in versions; upstream pins only 3.12",
+  "the Synthea case is retrospective (2026-12-11) and compares two GCP image layouts, not an upstream host run",
+  "equivalence of the measured dimensions does not imply equivalence of other dimensions or of the whole system"
+ ],
+ "provenance": {
+  "harness": {
+   "path": "tools/equivalence",
+   "version": "0.1.0"
+  },
+  "inventory_sha256": "f3c85243a5ef5894d9a6a7d3a105e26d856929d5b1ba626bf252ca812c7d1b79"
+ },
+ "run": {
+  "cleanup": {
+   "left_after": [],
+   "removed": []
+  },
+  "harness_version": "0.1.0",
+  "host": "local developer machine (not GCP)",
+  "id": "eqh0502ctl",
+  "isolation": {
+   "candidate": "docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges, run label, one run-owned data mount, no environment, no credentials",
+   "reference": "fresh git-archive export per case in a private work directory; the read-only copy is never written; host venv (control)"
+  },
+  "window": {
+   "end": "2026-12-14T00:53:17Z",
+   "start": "2026-12-14T00:52:59Z"
+  }
+ },
+ "schema": "pdr.equivalence/1.0",
+ "seeds": {
+  "PYTHONHASHSEED": "0",
+  "note": "the measured checks carry their own fixed seeds (public_names: generator random state; no Synthea run); Synthea seeds 42/42 apply only to the retrospective case"
+ },
+ "verdict": {
+  "blocked": [
+   {
+    "gate": "S-02B / G-14 (Cloud SQL)",
+    "id": "INV-CASE-01"
+   },
+   {
+    "gate": "generator image block (A-09 §6.4; deployment gate not authorized)",
+    "id": "INV-CASE-06"
+   },
+   {
+    "gate": "HAPI block (derived image not approved; HAPI deployment blocked)",
+    "id": "INV-CASE-07"
+   },
+   {
+    "gate": "HAPI block; external terminology service (network) out of offline scope",
+    "id": "INV-CASE-10"
+   },
+   {
+    "gate": "HAPI block",
+    "id": "INV-CASE-11"
+   },
+   {
+    "gate": "HAPI block",
+    "id": "INV-CASE-12"
+   },
+   {
+    "gate": "HAPI block",
+    "id": "INV-CASE-13"
+   },
+   {
+    "gate": "HAPI block",
+    "id": "INV-CASE-14"
+   },
+   {
+    "gate": "HAPI block (the security check needs both FHIR servers)",
+    "id": "INV-CASE-15"
+   },
+   {
+    "gate": "S-02B / PG-WAL-01 (authenticated)",
+    "id": "INV-CASE-21"
+   },
+   {
+    "gate": "C1 (not authorized)",
+    "id": "INV-CASE-30"
+   }
+  ],
+  "counts": {
+   "blocked": 11,
+   "divergent": 0,
+   "equivalent": 12,
+   "inconclusive": 1,
+   "not_applicable": 2,
+   "not_executed": 8
+  },
+  "divergent": [],
+  "doc08_class": "NOT SHOWN EQUIVALENT",
+  "inconclusive": [
+   "D-QARCHIVE-SELFTEST"
+  ],
+  "not_executed": [
+   "INV-CASE-02",
+   "INV-CASE-03",
+   "INV-CASE-04",
+   "INV-CASE-05",
+   "INV-CASE-09",
+   "INV-CASE-19",
+   "INV-CASE-20",
+   "INV-CASE-28"
+  ],
+  "note": "partial results and blocks are kept; equivalence of one dimension never implies another",
+  "retrospective": [
+   "A-SYN-RETRO"
+  ],
+  "simulated": [],
+  "state": "inconclusive"
+ },
+ "versions": {
+  "candidate_duckdb": "1.5.6",
+  "candidate_python": "3.12.16",
+  "reference_duckdb": "1.5.6",
+  "reference_python": "3.12.15"
+ }
+}

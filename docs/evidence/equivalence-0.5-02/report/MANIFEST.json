@@ -1,0 +1,162 @@
+{
+ "content_sha256": "e2737c92b242df27e7e777f8f149042da25d6699651c2a653de9fe7111db02db",
+ "entries": [
+  {
+   "bytes": 11900,
+   "derived_from": [
+    "tools/equivalence/matrix.py"
+   ],
+   "path": "cec.json",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "ae736695a6f91bafafb5928e9a8c3f29eb19d88426cd1a4ee0dbc02b2d031b1b",
+   "transformation": "eef.core.report contract document"
+  },
+  {
+   "bytes": 1382,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "chart-costs.svg",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "4ce96b7aac639adedcd147355760e3aee57a92216a7b019cd11753c951268881",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 1840,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "chart-tests.svg",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "2fba19966ad212b25f6d4e2ef581f16d4b92a830a2e29cd412e40ee993b886b6",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 559,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "checkpoints.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "737b2b2ad446d23a294398df7ccaab51ed84ffe0646404757dcf8c29a2aaaf5d",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 143,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "costs.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "f070a5ebbc3f65580029b6994e748e24dd8f05fa88482ce6968866ddcf2048c5",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 71,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "metrics.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "db1eb5ed33d88999db47ed13eea2f82cee474019c3a3aa6885bef21d70b7c7ae",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 17786,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "report.html",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "7d708ae59099a70279e4109c55479b7c4df088827729e97c61dc78fd09d41ec5",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 10993,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "report.md",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "c5c816904baebdbc496b3092ba2c2a793b02ea131b5de91b98dd6f0ec1769334",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 56,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "resources.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "75e0d5acee5379730eee18590fcdb1abe0d364374db2266ea3fdd60f3538d923",
+   "transformation": "eef.core.report rendering of cec.json"
+  },
+  {
+   "bytes": 6896,
+   "derived_from": [
+    "cec.json"
+   ],
+   "path": "tests.csv",
+   "role": "derived",
+   "sanitization": {
+    "findings": [],
+    "status": "clean"
+   },
+   "sha256": "c1368bda26962dec77b648dc2a08e3e54b380e4e6e09ef1b608dad1bff3bb855",
+   "transformation": "eef.core.report rendering of cec.json"
+  }
+ ],
+ "generated_at": "2026-12-14T01:11:49Z",
+ "generator": {
+  "name": "eef",
+  "version": "1.0.0"
+ },
+ "integrity_note": "SHA-256 digests prove that each file is unchanged since this manifest was written; they do not prove that the measurements are true (integrity, not authenticity).",
+ "limitations": [
+  "a row is equivalent only if all its subresults are; blocked cloud subresults keep their rows blocked",
+  "local runs on one developer machine; no GCP behaviour is shown",
+  "measured rounds: 2; harness cases re-run with the reference image (Python 3.12.16) and a host venv control (3.12.15)"
+ ],
+ "manifest_schema": "pdr.eef-manifest/1.0",
+ "nondeterministic_fields": [
+  "generated_at"
+ ],
+ "schema_version": "pdr.cec/1.0",
+ "source_commit": "e1231dc1cfdb"
+}

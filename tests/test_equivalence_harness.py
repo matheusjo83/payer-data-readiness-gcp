@@ -76,7 +76,7 @@ class Normalization(unittest.TestCase):
     def test_every_rule_is_documented(self):
         for r in N.RULES.values():
             self.assertTrue(r.justification and r.risk and r.affects, r.id)
-            self.assertIn(r.scope, ("text", "json", "tree"))
+            self.assertIn(r.scope, ("text", "json", "tree", "rows"))
 
     def test_unknown_rule_refused(self):
         with self.assertRaises(N.RuleError):
@@ -535,15 +535,27 @@ class Published(unittest.TestCase):
         self.assertIn("cec.json", names)
 
 
-@unittest.skipUnless(all(os.environ.get(k) for k in ("PDR_EQ_REFERENCE_COPY", "PDR_EQ_REFERENCE_PYTHON", "PDR_EQ_CANDIDATE_IMAGE",
-                                                      "PDR_EQ_SOF_SUITE")) and shutil.which("docker"), "opt-in local integration run")
+@unittest.skipUnless(os.environ.get("PDR_EQ_INTEGRATION") == "1" and shutil.which("docker"), "opt-in local integration run")
 class Integration(unittest.TestCase):
-    def test_full_run(self):
+    """Needs `python3 tools/equivalence/reference_env.py all` (root: $PDR_EQ_ROOT or ~/.cache/pdr-equivalence) and the
+    candidate image; PDR_EQ_REFERENCE_PYTHON adds the host-venv control run."""
+
+    def _run(self, extra):
         with tempfile.TemporaryDirectory() as d:
-            rc = R.main(["--reference-copy", os.environ["PDR_EQ_REFERENCE_COPY"], "--reference-python", os.environ["PDR_EQ_REFERENCE_PYTHON"],
-                         "--candidate-image", os.environ["PDR_EQ_CANDIDATE_IMAGE"], "--sof-suite", os.environ["PDR_EQ_SOF_SUITE"],
-                         "--work", d, "--out", str(Path(d) / "out"), "--run-id", "eqintegration"])
+            rc = R.main(["--candidate-image", os.environ.get("PDR_EQ_CANDIDATE_IMAGE", "pdrgcp/pipeline:0.3.0-local"),
+                         "--work", d, "--out", str(Path(d) / "out"), "--run-id", "eqintegration", *extra])
             self.assertEqual(rc, 0)
+            rec = json.loads((Path(d) / "out" / "run-record.json").read_text())
+            self.assertEqual(rec["verdict"]["counts"]["divergent"], 0)
+            return rec
+
+    def test_reference_image_run(self):
+        rec = self._run([])
+        self.assertEqual(rec["versions"]["reference_python"], rec["versions"]["candidate_python"])
+
+    @unittest.skipUnless(os.environ.get("PDR_EQ_REFERENCE_PYTHON"), "no host venv control")
+    def test_host_venv_control_run(self):
+        self._run(["--reference-python", os.environ["PDR_EQ_REFERENCE_PYTHON"]])
 
 
 if __name__ == "__main__":
