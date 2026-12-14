@@ -45,13 +45,13 @@ PINNED_PACKAGES = ("duckdb", "dbt-core", "dbt-duckdb", "psycopg", "splink", "pya
 # Measured cases: the same argv on both sides; `reports` are data/ files compared semantically.
 MEASURED = [
     {"id": "C-REF-INTEGRITY", "inv": "INV-18", "dimension": "C", "title": "FHIR reference integrity fixtures and publication gate",
-     "argv": ["fhir/test_reference_integrity.py"], "reports": ["fhir_reference_integrity_patient-access.json",
+     "argv": ["fhir/test_reference_integrity.py", "-v"], "reports": ["fhir_reference_integrity_patient-access.json",
                                                                "fhir_reference_integrity_provider-access.json"]},
-    {"id": "C-REF-AUDIT", "inv": "INV-18", "dimension": "C", "title": "FHIR reference audit tests", "argv": ["fhir/test_reference_audit.py"]},
+    {"id": "C-REF-AUDIT", "inv": "INV-18", "dimension": "C", "title": "FHIR reference audit tests", "argv": ["fhir/test_reference_audit.py", "-v"]},
     {"id": "C-REF-REGRESSION", "inv": "INV-18", "dimension": "C", "title": "FHIR reference regression tests",
-     "argv": ["fhir/test_reference_regression.py"]},
-    {"id": "C-REF-HISTORY", "inv": "INV-18", "dimension": "C", "title": "FHIR reference history tests", "argv": ["scripts/test_reference_history.py"]},
-    {"id": "C-FHIR-SCALE-TEST", "inv": "INV-25", "dimension": "C", "title": "FHIR scale tooling unit tests", "argv": ["scripts/test_fhir_scale.py"]},
+     "argv": ["fhir/test_reference_regression.py", "-v"]},
+    {"id": "C-REF-HISTORY", "inv": "INV-18", "dimension": "C", "title": "FHIR reference history tests", "argv": ["scripts/test_reference_history.py", "-v"]},
+    {"id": "C-FHIR-SCALE-TEST", "inv": "INV-25", "dimension": "C", "title": "FHIR scale tooling unit tests", "argv": ["scripts/test_fhir_scale.py", "-v"]},
     {"id": "C-EVIDENCE-SELFTEST", "inv": "INV-23", "dimension": "C", "title": "evidence package self-test", "argv": ["scripts/evidence.py", "selftest"]},
     {"id": "C-VALIDATE-SELFTEST", "inv": "INV-17", "dimension": "C", "title": "validator code-system classification self-test",
      "argv": ["fhir/validate.py", "selftest"]},

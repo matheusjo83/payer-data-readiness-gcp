@@ -204,6 +204,8 @@ def authorization(ref: dict, cand: dict) -> dict:
 
 OUTCOME_LINE = re.compile(r"^\s*(ok|FAIL|FAILED|ERROR|not ok|PASS|SKIP)\b[ :]*(.*)$")
 UNITTEST_RESULT = re.compile(r"^(OK|FAILED)\b(.*)$|^Ran (\d+) tests?")
+# unittest -v: "test_name (module.Class.test_name) ... ok" (outcome per test, by name)
+UNITTEST_VERBOSE = re.compile(r"^(test\w*) \(([\w.]+)\) \.\.\. (ok|FAIL|ERROR|skipped|expected failure|unexpected success)\b")
 
 
 def check_outcomes(text: str) -> dict:
@@ -213,8 +215,11 @@ def check_outcomes(text: str) -> dict:
     outcomes = Counter()
     ran, result = None, None
     for ln in lines:
+        v = UNITTEST_VERBOSE.match(ln)
         m = OUTCOME_LINE.match(ln)
-        if m:
+        if v:
+            outcomes[(v.group(3), f"{v.group(2)}")] += 1
+        elif m:
             outcomes[(m.group(1), m.group(2).strip())] += 1
         u = UNITTEST_RESULT.match(ln.strip())
         if u:

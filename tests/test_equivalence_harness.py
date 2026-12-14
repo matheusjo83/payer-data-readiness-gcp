@@ -207,6 +207,14 @@ class Comparators(unittest.TestCase):
         with self.assertRaises(C.Unreadable):
             C.logs_outcomes("nothing\n", "nothing\n", 0, 0)
 
+    def test_unittest_verbose_outcomes_by_name(self):
+        log = "test_a (__main__.T.test_a) ... ok\ntest_b (__main__.T.test_b) ... ok\n\nRan 2 tests in 0.1s\n\nOK\n"
+        o = C.check_outcomes(log)
+        self.assertEqual(o["outcomes"][("ok", "__main__.T.test_b")], 1)
+        self.assertFalse(C.logs_outcomes(log, log.replace("test_b (__main__.T.test_b) ... ok", "test_b (__main__.T.test_b) ... FAIL"), 0, 0)["equal"])
+        renamed = log.replace("test_b (__main__.T.test_b)", "test_c (__main__.T.test_c)")
+        self.assertFalse(C.logs_outcomes(log, renamed, 0, 0)["equal"])
+
     def test_normalized_text(self):
         self.assertTrue(C.normalized_text("a\nb\n", "a\nb\n", 0, 0)["equal"])
         self.assertFalse(C.normalized_text("a\nb\n", "a\nc\n", 0, 0)["equal"])
