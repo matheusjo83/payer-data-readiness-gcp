@@ -8,14 +8,14 @@ It suppresses nothing and is not a gate: tools/images/gate.py and its policy are
 finding keeps the severity the scanner gave it.
 
     # baseline vs candidate image scans made with the same scanner and database
-    python3 tools/images/scan_compare.py images --baseline-scan B.grype.json --candidate-scan C.grype.json \
+    python3 tools/security/scan_compare.py images --baseline-scan B.grype.json --candidate-scan C.grype.json \
         [--baseline-sbom B.spdx.json --candidate-sbom C.spdx.json] [--vendor-severity V.json] --out R.json
 
     # CycloneDX SBOM for compiled components that package catalogers cannot see (to be scanned by Grype)
-    python3 tools/images/scan_compare.py sbom --inventory components.json --out components.cdx.json
+    python3 tools/security/scan_compare.py sbom --inventory components.json --out components.cdx.json
 
     # findings of that SBOM scan, per compiled component, with the unidentified components listed
-    python3 tools/images/scan_compare.py embedded --inventory components.json --scan components.grype.json \
+    python3 tools/security/scan_compare.py embedded --inventory components.json --scan components.grype.json \
         [--vendor-severity V.json] --out R.json
 
 Inventory (schema pdr.embedded-components/1.0): {"schema", "artifacts": [{"name", "sha256",

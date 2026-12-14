@@ -1,4 +1,4 @@
-"""tools/images/scan_compare.py (A-24a-R2 §4.3; doc 43 §5): offline analysis of previously produced
+"""tools/security/scan_compare.py (A-24a-R2 §4.3; doc 43 §5): offline analysis of previously produced
 scan artifacts. Synthetic fixtures only: no Docker, no scanner, no image, no analysed binary."""
 
 import gzip
@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.images import scan_compare as SC  # noqa: E402
+from tools.security import scan_compare as SC  # noqa: E402
 
 DB = {"status": {"built": "2026-01-01T00:00:00Z", "schemaVersion": "v6.1.10", "from": "https://example.invalid/db.tar.zst"}}
 
@@ -120,7 +120,7 @@ class Embedded(unittest.TestCase):
 
 class Cli(unittest.TestCase):
     def test_cli_reads_gz_and_never_calls_docker(self):
-        src = (ROOT / "tools/images/scan_compare.py").read_text()
+        src = (ROOT / "tools/security/scan_compare.py").read_text()
         for forbidden in ("subprocess", "docker", "urllib", "socket", "build_and_scan"):
             self.assertNotIn(f"import {forbidden}", src)
         with tempfile.TemporaryDirectory() as d:
@@ -128,7 +128,7 @@ class Cli(unittest.TestCase):
             with gzip.open(d / "b.json.gz", "wt") as f:
                 json.dump(scan(match("CVE-1", "a", "1", "High")), f)
             (d / "c.json").write_text(json.dumps(scan()))
-            r = subprocess.run([sys.executable, "-I", str(ROOT / "tools/images/scan_compare.py"), "images", "--baseline-scan",
+            r = subprocess.run([sys.executable, "-I", str(ROOT / "tools/security/scan_compare.py"), "images", "--baseline-scan",
                                 str(d / "b.json.gz"), "--candidate-scan", str(d / "c.json"), "--out", str(d / "r.json")],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
