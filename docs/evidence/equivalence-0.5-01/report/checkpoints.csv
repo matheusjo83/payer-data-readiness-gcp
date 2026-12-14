@@ -1,0 +1,5 @@
+checkpoint,status,started,ended,duration,source,errors,limitations
+preflight,observed,,,unavailable (not recorded),baseline pin verified against upstream.lock and the read-only copy,,
+functional_tests,partial,,,unavailable (not recorded),measured cases only,,blocked and not executed cases did not run
+cleanup,observed,,,unavailable (not recorded),run-labelled containers and run directories removed,,
+financial_reconciliation,not_applicable,,,unavailable (not recorded),no cloud resource,,local run; no cost incurred

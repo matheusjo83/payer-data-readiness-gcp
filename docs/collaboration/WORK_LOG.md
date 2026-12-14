@@ -592,3 +592,19 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - Cherry-pick of `bdc49b5` on `a21-1-integration` (identical tree); recovery of interrupted
   publications added; records and FinOps figures (doc 39 §13).
 - No cloud call, billing query, tag, release or change to other repositories.
+
+## 2026-12-13 — Claude Code (Opus 5.5), A-21.3: merge of PR #10
+
+- Squash merge at head `7a6dc25` with head-match protection: `89d69d9`; tree equal to the head's; CI and
+  manual `images` green on `main`.
+
+## 2026-12-14 — Claude Code (Opus 5.5), A-22: equivalence harness 0.5-01
+
+- Read-only upstream copy (v3.10.0) and reference venv in the session scratch directory; nothing
+  written to the owner's checkouts.
+- Harness, inventory, adversarial tests and doc 41; local runs labelled `pdr.equivalence.run=<run>`
+  with `--network none`; only own containers and directories removed; no prune.
+- First version of the code-tree case found a real one-file difference (`.dockerignore`); kept as a
+  binary difference with a declared tree rule. The archive self-test is inconclusive (no `git` in the
+  runtime image).
+- No cloud call, billing query, tag, release or change to other repositories or to the kit.

@@ -1,0 +1,10 @@
+{
+ "note": "counts per kind only",
+ "sanitization": {
+  "policy": "eef-20/1.0",
+  "pseudonyms": {},
+  "replacements": {
+   "secret field": 1
+  }
+ }
+}

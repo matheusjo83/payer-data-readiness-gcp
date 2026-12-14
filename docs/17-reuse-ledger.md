@@ -30,6 +30,7 @@ Copyright (c) 2026 Matheus Julio de Oliveira (notice kept in each file header).
 | 2026-12-11 | payer-data-readiness-aws | `docs/19`, `docs/20` @ `1b8d7c1` | lease requirements, validation levels S/P/M/A/C | method adapted to GCP |
 | 2026-12-11 | payer-data-readiness-aws | `lifecycle/pdr_lifecycle/cleanup.py`, `watchdog.py` @ `11c345a` | plan/execute/verify stages, ownership cross-check, intent before destructive call | idea only; `cleanup.py`, `watchdog.py`, `inventory.py` written new for GCP (no AWS code) |
 | 2026-12-11 | payer-data-readiness-aws | `AGENTS.md`, `docs/collaboration/*` @ `1b8d7c1` | collaboration protocol shape | adapted |
+| 2026-12-14 | payer-data-readiness (upstream, v3.10.0) | `scripts/terminology_equivalence.py`, `scripts/evidence.py` @ `659ffa0` | `EXCEPT ALL` both ways; provenance classes of evidence facts | idea only; `tools/equivalence/` written new (doc 41) |
 
 ## 3. Licence review (2026-12-11)
 
