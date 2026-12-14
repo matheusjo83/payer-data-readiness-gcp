@@ -1,5 +1,40 @@
 # Handoff
 
+
+## A-24a / A-24a-R1 / A-24a-R2 (2026-12-14): extension packaging blocked; independent deliveries
+
+- A-24a packaged ducklake, postgres_scanner and httpfs (DuckDB v1.5.6) in the pipeline image. The
+  separate scan of their compiled components (OpenSSL 3.6.0, curl 8.17.0) found 18 Critical / 61 High:
+  **gate failed, no exception** (owner, A-24a-R1). The candidate had already run (build with
+  INSTALL/LOAD, level A, two isolated rounds, supply-chain hash run): recorded as a process deviation,
+  results diagnostic only (doc 43 §3).
+- R1 investigation (static only): 9 CONFIRMED, 1 unknown, 8 N/A-DEMONSTRATED, 0 KEV; libpq 18.3 from the
+  official manifest (unidentified in the binary), roaring pending; DuckDB 2.0.1 still 11 Critical
+  (doc 43 §4).
+- R2: `a24a-full-preserved` = `runtime-supply-chain-offline` = `c307195` (local, not published).
+  `a24a-independent-offline` from `e25b941` carries only: A-23.1 records, the offline checkpoint
+  comparator (not in the campaign), `tools/security/scan_compare.py` (artifacts only), docs 43 and 44.
+- Local images: `pdrgcp/pipeline:a24a-baseline` (97a059d6), `pdrgcp/pipeline:a24a-candidate`
+  (8845eb1c, blocked); `0.3.0-local` points to the baseline as a preventive measure, not an approval.
+- Do not run: the candidate; equivalence opt-ins; `PDR_S01_PYTHON` tests (they `LOAD httpfs`).
+- Next: A-24a-R3 preventive gate proposal (doc 44 §1); GCS path without httpfs (doc 44 §2).
+
+## A-23.1 (2026-12-14): review and merge of PR #12
+
+- Preflight equal to the A-23 close (main `e1231dc`, PR #12 CLEAN at `71a9909`, 4 checks green, no thread,
+  ruleset without bypass, kit tar `70718580…`, adapter 1.0.1, `reference_env.py verify` rc 0).
+- Review: adversarial set = 14 scenarios (10 divergent, 2 equivalent, 2 inconclusive); an earlier
+  report's "3 equivalent" was a reporting error (ADV-CDC-10 covers instance values and row order).
+  "667 changes" is derivable from the evidence (101 993 events − 101 326 snapshot rows). Normalizations:
+  upstream orders current state by `_lsn desc, _seq desc`, not `_commit_ts`; LSN ranks keep order and
+  watermark. Gap recorded: `operational-tables` reduces `bronze._cdc_state` (the CDC checkpoint) to
+  schema + count; addressed in A-24a. Operational tables = structural equivalence only; 11 empty tables
+  = weak evidence.
+- Suite 909 with every opt-in: 908 OK + EEF-18 expected failure (the venv-control test, which needs
+  `PDR_EQ_REFERENCE_PYTHON`, passed in its own run). K1–K9 pass. Docker inventory unchanged.
+- Squash merge with head match: `e25b94124dd6069be5c502d0720f0fc1b3a89f0e` (20:53:38Z), tree equal to
+  `71a9909`, linear; `ci` and manual `images` green on `main`. No commit added, no other PR.
+
 ## A-23 (2026-12-14): offline functional-equivalence matrix 0.5-02 (PR open, not merged)
 
 - A-22.1: PR #11 squash-merged as `e1231dc`. Branch `equivalence-matrix-offline` from `e1231dc`.
