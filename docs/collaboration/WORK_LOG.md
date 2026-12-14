@@ -620,3 +620,13 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   run-labelled release step, re-run. A development run and a cancellation test are also on record.
 - No cloud call, billing query, tag, release or change to other repositories or to the kit.
 
+## 2026-12-14 — Claude Code (Opus 5.5), A-23.1: review and merge of PR #12
+
+- Session 20:42–20:58Z. Read-only preflight (fetch, PR, ruleset, releases, kit, reference environment).
+- Evidence review (matrix 30 rows, 2 × 19 cases, adversarial 14 scenarios, normalizations against
+  upstream `cdc_current_state.sql` and `cdc_legacy.py`); full suite with every opt-in (6 min 22 s).
+- `gh pr merge 12 --squash --match-head-commit 71a9909…` → `e25b941`; `ci` (1 min 29 s) and manual
+  `images` (3 min 00 s) green on `main`.
+- Records were not committed then (no extra commit or PR allowed); they are in the A-24a PR.
+- No cloud call, billing query, tag, release or change to other repositories.
+

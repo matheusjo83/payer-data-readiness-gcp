@@ -1,5 +1,21 @@
 # Handoff
 
+## A-23.1 (2026-12-14): review and merge of PR #12
+
+- Preflight equal to the A-23 close (main `e1231dc`, PR #12 CLEAN at `71a9909`, 4 checks green, no thread,
+  ruleset without bypass, kit tar `70718580…`, adapter 1.0.1, `reference_env.py verify` rc 0).
+- Review: adversarial set = 14 scenarios (10 divergent, 2 equivalent, 2 inconclusive); an earlier
+  report's "3 equivalent" was a reporting error (ADV-CDC-10 covers instance values and row order).
+  "667 changes" is derivable from the evidence (101 993 events − 101 326 snapshot rows). Normalizations:
+  upstream orders current state by `_lsn desc, _seq desc`, not `_commit_ts`; LSN ranks keep order and
+  watermark. Gap recorded: `operational-tables` reduces `bronze._cdc_state` (the CDC checkpoint) to
+  schema + count; addressed in A-24a. Operational tables = structural equivalence only; 11 empty tables
+  = weak evidence.
+- Suite 909 with every opt-in: 908 OK + EEF-18 expected failure (the venv-control test, which needs
+  `PDR_EQ_REFERENCE_PYTHON`, passed in its own run). K1–K9 pass. Docker inventory unchanged.
+- Squash merge with head match: `e25b94124dd6069be5c502d0720f0fc1b3a89f0e` (20:53:38Z), tree equal to
+  `71a9909`, linear; `ci` and manual `images` green on `main`. No commit added, no other PR.
+
 ## A-23 (2026-12-14): offline functional-equivalence matrix 0.5-02 (PR open, not merged)
 
 - A-22.1: PR #11 squash-merged as `e1231dc`. Branch `equivalence-matrix-offline` from `e1231dc`.

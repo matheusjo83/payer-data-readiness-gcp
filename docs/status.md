@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-14 (A-23.1).** PR #12 squash-merged as `e25b941` at head `71a9909` (tree equal;
+`ci` and manual `images` green). Review: adversarial count 14 (10/2/2), normalizations sound;
+checkpoint gap (`bronze._cdc_state` compared by schema and count only) assigned to A-24a.
+
 **Update 2026-12-14 (A-23).** PR #11 merged as `e1231dc` (A-22.1). Offline matrix 0.5-02 on
 `equivalence-matrix-offline` (doc 42): reproducible reference environment (`reference_env.py`;
 reference image Python 3.12.16 = candidate's patch; hashed lock); local PostgreSQL/CDC and
