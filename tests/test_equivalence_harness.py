@@ -58,6 +58,7 @@ class States(unittest.TestCase):
         v = S.aggregate([case("a", S.EQUIVALENT, evidence="simulated")])
         self.assertEqual(v["state"], S.INCONCLUSIVE)
         self.assertEqual(v["simulated"], ["a"])
+        self.assertEqual(S.aggregate([case("r", S.EQUIVALENT, evidence="retrospective")])["retrospective"], ["r"])
         self.assertEqual(S.cec_pair(S.EQUIVALENT, "simulated"), ("passed", "simulated"))
 
     def test_not_applicable_does_not_block_equivalence(self):
@@ -95,6 +96,10 @@ class Normalization(unittest.TestCase):
         self.assertEqual((s, n["tmp-paths"]), ("wrote <tmpdir>/x\n", 1))
         s, n = N.text("wrote /tmp/data/x\n", ["tmp-paths"])
         self.assertEqual(n["tmp-paths"], 0)
+
+    def test_no_implicit_normalization(self):
+        self.assertEqual(N.text("a\n\n", ["tmp-paths"])[0], "a\n\n")
+        self.assertEqual(N.text("a  \n\n", ["trailing-whitespace"])[0], "a\n")
 
     def test_unittest_timing_keeps_test_count(self):
         a = N.text("Ran 4 tests in 0.4s\n", ["unittest-timing"])[0]

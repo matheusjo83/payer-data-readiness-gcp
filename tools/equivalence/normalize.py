@@ -89,7 +89,9 @@ def text(s: str, ids: list[str], prefixes: list[str] | None = None) -> tuple[str
             continue
         s, n = re.subn(r.pattern, r.replacement, s, flags=re.MULTILINE)
         counts[r.id] = n
-    return s.rstrip("\n") + "\n", counts
+    if "trailing-whitespace" in ids:  # the final newline is part of the declared rule, never implicit
+        s = s.rstrip("\n") + "\n"
+    return s, counts
 
 
 def tree(diff: dict, ids: list[str]) -> tuple[dict, dict]:

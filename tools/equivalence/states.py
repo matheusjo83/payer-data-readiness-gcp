@@ -71,4 +71,5 @@ def aggregate(cases: list[dict]) -> dict:
             "not_executed": [c["id"] for c in cases if c["state"] == NOT_EXECUTED],
             "inconclusive": [c["id"] for c in cases if c["state"] == INCONCLUSIVE],
             "simulated": simulated,
+            "retrospective": [c["id"] for c in applicable if c.get("evidence") == "retrospective"],
             "note": "partial results and blocks are kept; equivalence of one dimension never implies another"}
