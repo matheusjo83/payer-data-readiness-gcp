@@ -5,7 +5,7 @@ inventory. Nothing here called a cloud API, created a resource or touched billin
 of the local run is **not shown equivalent** (inconclusive), because blocked and not executed cases are
 kept. Labels: [M] measured, [R] retrospective, [S] simulated, [D] documented, [P] pending.
 
-Code: `tools/equivalence/` (package), `tests/test_equivalence_harness.py` (70 tests). Evidence:
+Code: `tools/equivalence/` (package), `tests/test_equivalence_harness.py` (71 tests). Evidence:
 `docs/evidence/equivalence-0.5-01/` (run record, CEC document, kit report, inventory, adversarial
 results). Method: doc 08, which this document implements for the local level.
 
@@ -185,8 +185,8 @@ because the run found a real binary difference (§9): it does not hide it.
 - Determinism:
   - Seeds: `PYTHONHASHSEED=0`; the checks carry their own fixed seeds.
   - Versions and the suite pin are recorded.
-  - [M] Repeat control: a second full run (`eq0501run4`) gave the same state and the same result in
-    34 of 34 cases, timings excluded. The adversarial and inventory files are byte-identical between
+  - [M] Repeat control: a second full run (`eq0501run6`) gave the same state and the same result in
+    34 of 34 cases, timings excluded (the same held for the earlier pairs run1/run2 and run3/run4). The adversarial and inventory files are byte-identical between
     runs.
 - Dataset classes: original, regenerated, synthetic_fixture, retrospective, measured. This run's
   measured cases use **synthetic fixtures** committed upstream and the pinned suite. No Synthea or
@@ -231,7 +231,7 @@ state, published as `adversarial-simulated.json`.
 
 ## 9. Results of the local run
 
-Run `eq0501run3`, 2026-12-14T00:00:03Z–00:00:19Z, local machine, not GCP. Harness commit `736c265`.
+Run `eq0501run5`, 2026-12-14T00:07:47Z–00:08:05Z, local machine, not GCP. Harness commit `21966cc`.
 
 | Case | Dim. | State | Evidence | Detail |
 |---|---|---|---|---|
@@ -254,7 +254,7 @@ The verdict is **inconclusive (NOT SHOWN EQUIVALENT)**. What the measured cases 
 "equivalent locally" for the offline checks listed, in dimensions A and C only.
 
 Performance [M, dimension E, not a criterion]: the candidate's per-check times include container
-start-up (0.44–2.28 s against 0.09–1.99 s on the reference). They are recorded and not compared.
+start-up (0.45–2.65 s against 0.10–2.37 s on the reference). They are recorded and not compared.
 
 ## 10. Blocked and not executed
 
@@ -349,8 +349,8 @@ reference artifact, candidate artifact, comparator, criterion, dependency, state
 - Observed effort [M], agent wall-clock from local timestamps (branch, files and commits):
   - branch created 2026-12-13T23:34:19Z;
   - harness commit 23:51:38Z;
-  - published run 2026-12-14T00:00:19Z;
-  - documentation after that.
+  - first published run 2026-12-14T00:00:19Z; draft PR #11 after that;
+  - review fix and final published run 00:08:05Z.
   - Each harness run: 15–27 s.
   - Owner time is not measured here.
 

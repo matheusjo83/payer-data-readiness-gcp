@@ -11,7 +11,7 @@
 - Local run (doc 41 §9): 12 equivalent, 0 divergent, 1 inconclusive (`git` absent in runtime image),
   8 not executed, 11 blocked, 2 not applicable; verdict not shown equivalent; repeat run identical.
   Real finding: the image lacks upstream's `.dockerignore` (binary tree difference, declared rule).
-- Tests 868 (798 + 70). Kit and adapter unchanged. 0.5-02 not done. Next: owner review of the PR;
+- Tests 869 (798 + 71). Kit and adapter unchanged. 0.5-02 not done. Next: owner review of the PR;
   0.5-02 needs its own brief (local Postgres campaign; HAPI and generator blocks stay).
 
 ## A-21.2 (2026-12-13): integration of the A-21.1 adjustments

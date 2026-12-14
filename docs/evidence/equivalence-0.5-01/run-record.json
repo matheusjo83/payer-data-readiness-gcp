@@ -176,11 +176,11 @@
    "runs": {
     "candidate": {
      "exit": 0,
-     "seconds": 1.796
+     "seconds": 1.838
     },
     "reference": {
      "exit": 0,
-     "seconds": 1.447
+     "seconds": 1.459
     }
    },
    "state": "equivalent",
@@ -237,11 +237,11 @@
    "runs": {
     "candidate": {
      "exit": 0,
-     "seconds": 1.118
+     "seconds": 1.209
     },
     "reference": {
      "exit": 0,
-     "seconds": 0.615
+     "seconds": 0.647
     }
    },
    "state": "equivalent",
@@ -298,11 +298,11 @@
    "runs": {
     "candidate": {
      "exit": 0,
-     "seconds": 0.684
+     "seconds": 0.689
     },
     "reference": {
      "exit": 0,
-     "seconds": 0.245
+     "seconds": 0.308
     }
    },
    "state": "equivalent",
@@ -359,11 +359,11 @@
    "runs": {
     "candidate": {
      "exit": 0,
-     "seconds": 0.45
+     "seconds": 0.532
     },
     "reference": {
      "exit": 0,
-     "seconds": 0.093
+     "seconds": 0.098
     }
    },
    "state": "equivalent",
@@ -420,11 +420,11 @@
    "runs": {
     "candidate": {
      "exit": 0,
-     "seconds": 0.534
+     "seconds": 0.695
     },
     "reference": {
      "exit": 0,
-     "seconds": 0.158
+     "seconds": 0.149
     }
    },
    "state": "equivalent",
@@ -481,11 +481,11 @@
    "runs": {
     "candidate": {
      "exit": 0,
-     "seconds": 0.437
+     "seconds": 0.547
     },
     "reference": {
      "exit": 0,
-     "seconds": 0.102
+     "seconds": 0.11
     }
    },
    "state": "equivalent",
@@ -542,11 +542,11 @@
    "runs": {
     "candidate": {
      "exit": 0,
-     "seconds": 0.438
+     "seconds": 0.448
     },
     "reference": {
      "exit": 0,
-     "seconds": 0.109
+     "seconds": 0.13
     }
    },
    "state": "equivalent",
@@ -603,11 +603,11 @@
    "runs": {
     "candidate": {
      "exit": 0,
-     "seconds": 0.621
+     "seconds": 0.746
     },
     "reference": {
      "exit": 0,
-     "seconds": 0.279
+     "seconds": 0.292
     }
    },
    "state": "equivalent",
@@ -686,11 +686,11 @@
    "runs": {
     "candidate": {
      "exit": 0,
-     "seconds": 2.278
+     "seconds": 2.647
     },
     "reference": {
      "exit": 0,
-     "seconds": 1.994
+     "seconds": 2.373
     }
    },
    "state": "equivalent",
@@ -1027,14 +1027,14 @@
   },
   "harness_version": "0.1.0",
   "host": "local developer machine (not GCP)",
-  "id": "eq0501run3",
+  "id": "eq0501run5",
   "isolation": {
    "candidate": "docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges, run label, one run-owned data mount, no environment, no credentials",
    "reference": "fresh git-archive export per case in a private work directory; the read-only copy is never written"
   },
   "window": {
-   "end": "2026-12-14T00:00:19Z",
-   "start": "2026-12-14T00:00:03Z"
+   "end": "2026-12-14T00:08:05Z",
+   "start": "2026-12-14T00:07:47Z"
   }
  },
  "schema": "pdr.equivalence/1.0",
@@ -1113,6 +1113,9 @@
    "INV-CASE-28"
   ],
   "note": "partial results and blocks are kept; equivalence of one dimension never implies another",
+  "retrospective": [
+   "A-SYN-RETRO"
+  ],
   "simulated": [],
   "state": "inconclusive"
  },

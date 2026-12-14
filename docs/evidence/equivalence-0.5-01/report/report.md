@@ -1,13 +1,13 @@
-# eq0501run3: 0.5-01 offline functional-equivalence harness, local run
+# eq0501run5: 0.5-01 offline functional-equivalence harness, local run
 
 _Common Evidence Contract pdr.cec/1.0; collection mode: live._
 
 ## 1. Executive summary
 
-- Experiment eq0501run3 — 0.5-01 offline functional-equivalence harness, local run (rehearsal, authorization <redacted>).
+- Experiment eq0501run5 — 0.5-01 offline functional-equivalence harness, local run (rehearsal, authorization <redacted>).
 - Classification: local offline comparison; global verdict inconclusive (blocked and not executed cases kept); no cloud [partial].
 - Provider: local, region unavailable (not applicable; local run, no cloud region).
-- Application payer-data-readiness-gcp 0.5-01 at 736c26544f5c; upstream v3.10.0 (659ffa0de138ac3d9293a1387317a6646c96acaa).
+- Application payer-data-readiness-gcp 0.5-01 at 21966cc89f5e; upstream v3.10.0 (659ffa0de138ac3d9293a1387317a6646c96acaa).
 - Test outcomes: not run 21, partial 1, passed 12.
 - Cleanup: observed; financial reconciliation: not_applicable.
 
@@ -103,8 +103,8 @@ Reconciliation: not_applicable. Next reading: none: no cloud resource.
 |---|---|
 | status | observed |
 | verified by | docker ps -a by the run label; run directories removed |
-| started | 2026-12-14T00:00:19Z |
-| finished | 2026-12-14T00:00:19Z |
+| started | 2026-12-14T00:08:05Z |
+| finished | 2026-12-14T00:08:05Z |
 | residual: containers_left | 0 count [observed] |
 
 ## 11. Limitations

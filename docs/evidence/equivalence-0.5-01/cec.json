@@ -1,6 +1,6 @@
 {
  "application": {
-  "commit": "736c26544f5c",
+  "commit": "21966cc89f5e",
   "repository": "payer-data-readiness-gcp",
   "upstream": {
    "commit": "659ffa0de138ac3d9293a1387317a6646c96acaa",
@@ -9,7 +9,7 @@
   "version": "0.5-01"
  },
  "cleanup": {
-  "finished_at": "2026-12-14T00:00:19Z",
+  "finished_at": "2026-12-14T00:08:05Z",
   "residuals": [
    {
     "key": "containers_left",
@@ -20,7 +20,7 @@
     }
    }
   ],
-  "started_at": "2026-12-14T00:00:19Z",
+  "started_at": "2026-12-14T00:08:05Z",
   "status": "observed",
   "verified_by": "docker ps -a by the run label; run directories removed"
  },
@@ -49,12 +49,12 @@
    "summary": "local offline comparison; global verdict inconclusive (blocked and not executed cases kept); no cloud"
   },
   "collection_mode": "live",
-  "id": "eq0501run3",
+  "id": "eq0501run5",
   "kind": "rehearsal",
   "title": "0.5-01 offline functional-equivalence harness, local run",
   "window": {
-   "end": "2026-12-14T00:00:19Z",
-   "start": "2026-12-14T00:00:03Z"
+   "end": "2026-12-14T00:08:05Z",
+   "start": "2026-12-14T00:07:47Z"
   }
  },
  "lifecycle": {
