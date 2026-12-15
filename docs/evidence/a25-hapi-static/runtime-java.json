@@ -1,0 +1,152 @@
+{
+ "assessment": [
+  {
+   "text": "<v0> is within the affected range of all four advisories, including two CVSS 9.1 issues (CVE-2026-91403, CVE-2026-114820) [documentary; vendor CVSS, not a scanner result]",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     12,
+     1
+    ]
+   }
+  },
+  {
+   "text": "whether Temurin <v0>+2 (2026-11-18) contains every fix, in particular those of 2026-10-24 and 2026-11-17, is not documented in the material read [hypothesis]",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ]
+   }
+  }
+ ],
+ "class": "historical-measured (SBOM, scan) + documentary (OpenJDK advisories, Adoptium) + hypothesis (version mapping)",
+ "installed": {
+  "upstream_rc1_rc2": [
+   "temurin-21-jre=21.0.12.1.0+1-0"
+  ],
+  "v9.0.0-1": {
+   "text": "JAVA_VERSION=<v0> (image config)",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ]
+   }
+  }
+ },
+ "openjdk_advisories": {
+  "2026-10-20": {
+   "affected_up_to": {
+    "text": "27, <v0>, <v1>, <v2>, <v3>, 8u504",
+    "versions": {
+     "<v0>": [
+      25,
+      0,
+      4,
+      1
+     ],
+     "<v1>": [
+      21,
+      0,
+      12,
+      1
+     ],
+     "<v2>": [
+      17,
+      0,
+      20,
+      1
+     ],
+     "<v3>": [
+      11,
+      0,
+      32,
+      1
+     ]
+    }
+   },
+   "cves": 54,
+   "cvss_9_or_more": [],
+   "max_cvss": 7.5
+  },
+  "2026-10-21": {
+   "affected_up_to": {
+    "text": "27.0.1, 25.0.5, 21.0.13, 17.0.21, <v0>, 8u504",
+    "versions": {
+     "<v0>": [
+      11,
+      0,
+      32,
+      1
+     ]
+    }
+   },
+   "cves": 1,
+   "cvss_9_or_more": [
+    {
+     "component": "security-libs/java.security",
+     "cve": "CVE-2026-91403",
+     "cvss": 9.1
+    }
+   ],
+   "max_cvss": 9.1
+  },
+  "2026-10-24": {
+   "affected_up_to": {
+    "text": "27.0.1.0.2, 25.0.5.0.2, 21.0.13.0.2, 17.0.21.0.2, <v0>, 8u504",
+    "versions": {
+     "<v0>": [
+      11,
+      0,
+      32,
+      1
+     ]
+    }
+   },
+   "cves": 1,
+   "cvss_9_or_more": [
+    {
+     "component": "security-libs/java.security",
+     "cve": "CVE-2026-114820",
+     "cvss": 9.1
+    }
+   ],
+   "max_cvss": 9.1
+  },
+  "2026-11-17": {
+   "affected_up_to": "27.0.1.0.3, 25.0.5.0.3, 21.0.13.0.3, 17.0.21.0.3, 11.0.33, 8u512",
+   "cves": 11,
+   "cvss_9_or_more": [],
+   "max_cvss": 8.1
+  }
+ },
+ "scanner_coverage": {
+  "finding": "the JRE is a Temurin .deb in a Debian base; the dpkg matcher found no record for it, so the 2026-12-11 scan reported nothing for Java",
+  "matchers": {
+   "dpkg-matcher": 118,
+   "java-matcher": 26
+  },
+  "temurin_matches_in_rc2_scan": 0
+ },
+ "temurin_latest_21": {
+  "published": "2026-11-18T15:41:19Z",
+  "release": {
+   "text": "jdk-<v0>+2",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ]
+   }
+  },
+  "updated": "2026-12-08T15:32:10Z"
+ }
+}

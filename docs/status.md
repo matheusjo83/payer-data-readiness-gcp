@@ -1,5 +1,16 @@
 # Project status
 
+**Update 2026-12-15 (A-24b phase 1.1, A-25 phase 1).** PR #18 merged as `bca92e1`, with `main` ci green.
+A-25 phase 1 (doc 50, branch `hapi-security-static-investigation`) is a static investigation of the HAPI
+FHIR Server:
+- rc2's two remaining Spring MVC Critical findings have no open-source 6.2 fix;
+- the Temurin JRE 21.0.12.1 is invisible to the scanner and falls within the range of two OpenJDK issues the
+  vendor rates 9.1;
+- the v8 line therefore cannot reach zero Critical;
+- the only path is the HAPI 9 line, which needs an owner decision (ADR) and SIGN.3 before anything runs.
+
+Nothing was run. No cloud call or cost.
+
 **Update 2026-12-15 (A24A-SIGN.2.1, A-24b phase 1).** PR #17 merged as `73ce395` at head `67d9450`, with `main`
 ci green (1101 tests). The owner adopted trust-boundary **alternative 1** for now: gate offline, approvals
 disabled. A-24b phase 1 (doc 49, branch `generator-security-static-investigation`) is a static investigation:
