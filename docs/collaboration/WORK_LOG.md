@@ -787,3 +787,30 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - Not done: no sudo, install, `/etc`, `/usr/local`, key, container, build, pull, scan, extension, campaign,
   functional verify, workflow or ruleset change, protected-file change, tag, release, cloud call or billing
   query.
+
+## 2026-12-15 — Claude Code (Opus 5.5), A24A-SIGN.2.1
+
+- Preflight at 22:49:37Z: main = `36905c1`; PR #17 ready, CLEAN, 4 checks green at `67d9450`, 0 threads.
+- Static review of the diff and the controls. No blocking finding. Two residual items moved to backlog
+  A24A-SIGN.R.
+- Merge `gh pr merge 17 --squash --match-head-commit 67d9450…` at 22:51:31Z, giving `73ce395`. Tree equal.
+  `main` ci green at 22:52:58Z.
+- Read-only WSL interop check: enabled. `wsl.exe` was not executed.
+
+## 2026-12-15 — Claude Code (Opus 5.5), A-24b phase 1
+
+- Preflight at 22:57:18Z: main = origin/main = `73ce395`, clean tree, 22 branches, ruleset intact,
+  gate and policy 1.2.0, approvals disabled, kit `70718580…`, upstream v3.10.0 `659ffa0`, 150 files intact.
+- Sources:
+  - committed SBOM and scan (2026-12-11);
+  - project-cache upstream export;
+  - GitHub API (releases, tags, compare, contents) and the GitHub Advisory Database;
+  - Maven Central POMs;
+  - the official v4.0.0 jar's central directory and small metadata entries, by HTTP Range: never
+    downloaded whole, never executed.
+- Reading the owner's separate upstream checkout was refused by the session permission controls and not
+  retried.
+- Evidence `docs/evidence/a24b-generator-static/` (6 files). Two sanitizer false positives were avoided by
+  renaming a key and omitting non-Critical four-part ranges; 0 replacements.
+- Not done: no Java, JAR, Gradle/Maven, container, build, pull, scan, dependency or Dockerfile change,
+  policy change, `wsl.exe`, cloud call or billing query.

@@ -1,6 +1,25 @@
 # Handoff
 
 
+## A-24b phase 1 (2026-12-15): static generator investigation (doc 49)
+
+- Branch `generator-security-static-investigation`, one draft PR; no merge without authorization.
+- Trust boundary: alternative 1, adopted temporarily. Alternative 2 + B is a candidate, not authorized.
+- Results:
+  - historical 17 Critical = 17 pairs, 5 advisories, 10 components, KEV 0;
+  - FreeMarker 2.3.31 Critical (CVE-2026-84939) found statically;
+  - the release jar was built one commit before the v4.0.0 tag;
+  - `master-branch-latest` has the same dependencies, so no fixed release exists;
+  - recommendation C, with acceptance criteria in doc 49 §12.
+- Evidence: `docs/evidence/a24b-generator-static/`.
+- Next (each needs a brief): phase 2 (build authorization); A24A-SIGN.R before any enablement; SIGN.3.
+
+## A24A-SIGN.2.1 (2026-12-15): PR #17 merged
+
+- Squash merge at `67d9450`, giving `73ce395`. `main` ci is green.
+- Review findings, test reconciliation, the WSL interop observation and the boundary decision are in
+  doc 48 §18.
+
 ## A24A-SIGN.2 (2026-12-15): operational trust of the Security Gate, offline (doc 48)
 
 - Branch `security-gate-operational-trust-offline`, one draft PR; no merge without authorization.

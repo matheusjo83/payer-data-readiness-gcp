@@ -459,3 +459,32 @@ Status categories:
 ## 17. Effort
 
 See `docs/collaboration/effort.md` (A24A-SIGN.2).
+
+## 18. A24A-SIGN.2.1 review (2026-12-15) and boundary decision
+
+- PR #17 was merged as `73ce395` at the authorized head `67d9450`. Tree equal, history linear, `main` ci green.
+- **Test reconciliation [M]:**
+
+| Run | Collected | Passed | Skipped | Expected failures | Unexpected failures |
+|---|---|---|---|---|---|
+| Base `36905c1` | 1066 | 1055 | 10 | 1 | 0 |
+| Head, local | 1101 | 1092 | 8 | 1 | 0 |
+| Head, CI | 1101 | 1090 | 10 | 1 | 0 |
+
+  - Net delta +35: 0 removed, 35 added in `test_security_gate_sign2`; R3 (60) and SIGN.1 (38) unchanged in number and names.
+  - The 2 extra CI skips need git history that is absent from the shallow checkout.
+- **`test_20` rework:**
+  - The first CI run failed on Python 3.13: the planted `base64` was never imported there.
+  - Fixed in `67d9450` with a planted `sitecustomize`, which `site` always imports without `-S`.
+  - About 5 min, including one CI cycle.
+- **WSL interop.**
+  - *Static observation [M]:* `/proc/sys/fs/binfmt_misc/WSLInterop` is `enabled`, `/etc/wsl.conf` has no `[interop]` section, and `wsl.exe` is on the agent's `PATH`.
+  - *Hypothesis, not executed:* with interop the agent can obtain root through `wsl.exe -u root`, independently of the `sudo` and `docker` groups. §2.2 therefore also holds without those groups. Alternative 2 needs interop and the `/mnt/c` automount disabled for the agent.
+- **Boundary alternatives** (proposal in the SIGN.2.1 report):
+  - the three of §2.4;
+  - a category B: a dedicated WSL distribution for the agent, without `sudo`, interop or automount, with the launcher and verifier installed by the owner. Distributions share the WSL2 VM kernel;
+  - a category C: a separate host.
+- **Owner decision (A-24b brief):** alternative 1 is adopted temporarily. Alternative 2 + B is a SIGN.3 candidate and is **not authorized**.
+- **Mandatory before any real enablement** (backlog A24A-SIGN.R, not implemented):
+  - re-check the subject of the SG1 and SG2 records;
+  - verifiable layer handling when there are several SG3 records.

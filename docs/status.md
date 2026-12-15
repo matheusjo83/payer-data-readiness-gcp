@@ -1,5 +1,16 @@
 # Project status
 
+**Update 2026-12-15 (A24A-SIGN.2.1, A-24b phase 1).** PR #17 merged as `73ce395` at head `67d9450`, with `main`
+ci green (1101 tests). The owner adopted trust-boundary **alternative 1** for now: gate offline, approvals
+disabled. A-24b phase 1 (doc 49, branch `generator-security-static-investigation`) is a static investigation:
+- the 17 historical generator Critical findings are 5 advisories on 10 components;
+- FreeMarker 2.3.31, embedded without Maven metadata, adds a Critical the scanner could not see;
+- no official Synthea release fixes them;
+- recommended phase 2: a reproducible rebuild of the v4.0.0 tag with fixed dependency lines, blocked from
+  running until SIGN.3.
+
+Nothing was run. No cloud call or cost. G-14 not authorized.
+
 **Update 2026-12-15 (A24A-SIGN.2).** Branch `security-gate-operational-trust-offline` (doc 48), draft PR:
 B1–B4 and items A–H implemented offline and tested with fixtures. Gate 1.2.0, policy 1.2.0 (additive),
 authorization contract 1.1 (SG0–SG3 stage records bound), trust configuration 1.1 (strict, protected read,
