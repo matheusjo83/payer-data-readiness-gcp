@@ -1,10 +1,12 @@
-"""SG5: check immediately before execution (fail closed; A24A-SIGN.1 R1-R2). pdr: security-relevant
+"""SG5: check immediately before execution (fail closed; A24A-SIGN.1 R1-R2, A24A-SIGN.2). pdr: security-relevant
 
-`check(reference)` resolves a **local** image reference to its image ID with `docker image inspect`
-(never a pull), then requires: an explicit reference (no implicit `latest`), an image neither blocked nor
-revoked, a configured authorization source, a verified **signed execution authorization** for exactly
-that ID (SG4: signature, signer, scope, evidence, policy, verifier, time), and a manifest resolver that
-confirms the daemon holds the authorized manifest and config for the authorized platform. A second
+`check(reference)` is the decision the **protected verifier** makes (`verifier.py`; in production the clone
+never decides): it resolves a **local** image reference to its image ID (never a pull), then requires an
+explicit reference (no implicit `latest`), an image neither blocked nor revoked, an authorization source that
+yields exactly one record (`source.py`), a verified **signed execution authorization** for exactly that ID
+(SG4: trust with rollback state, single policy pin, signature, signer, scope, evidence, the SG0-SG3 records,
+verifier identity, time), and the OCI resolver (`oci_identity.py`) confirming that the daemon holds the
+authorized manifest for the authorized platform (and the authorized layers when visible). A second
 inspection right before returning must give the same ID.
 
 It returns an `ApprovedImage`: the image ID plus the authorized platform, manifest and authorization.
@@ -72,10 +74,12 @@ def platform_str(p: dict) -> str:
 
 @fail_closed("SG5")
 def check(subject: str, *, reference: str, pol: dict, inspect: Callable[[str], str | None] = docker_inspect_id,
-          source: Callable[[str], tuple | None] | None = None, resolver: Callable[[str, str], dict | None] | None = None,
-          trust_cfg: dict | None = None, clock=None, runner=None, verifier_root=None) -> dict:
-    """`source(image_id)` -> (record bytes, signature bytes, evidence dict) or None; `resolver(image_id,
-    platform)` -> {"manifest_digest", "config_digest"} of what the daemon would run, or None."""
+          source: Callable[[str], tuple | None] | None = None, resolver: Callable[[str, dict, list | None], dict] | None = None,
+          trust=None, clock=None, runner=None, verifier_root=None) -> dict:
+    """`source(image_id)` -> (record bytes, signature bytes, evidence dict), or raises `source.SourceError`;
+    `resolver(image_id, artifact, layers)` -> identity dict (`oci_identity.resolve`), or raises `ResolveError`."""
+    from tools.security.gate.oci_identity import ResolveError
+    from tools.security.gate.source import SourceError
     p = pol["policy"]
     if not explicit(reference):
         return result("SG5", subject, reasons=[reason("implicit_tag", "a bare name resolves to :latest; refused")], policy=p)
@@ -91,10 +95,15 @@ def check(subject: str, *, reference: str, pol: dict, inspect: Callable[[str], s
     rs: list[dict] = []
     if source is None:
         rs.append(reason("authorization_source_not_configured"))
-    bundle = source(first) if source else None
+    bundle = None
+    if source is not None:
+        try:
+            bundle = source(first)
+        except SourceError as e:
+            rs.append(reason(e.code, str(e)))
     rec, sig, ev = bundle if bundle else (None, None, None)
     v = sg4_approval.verify(subject, kind="execution", entry_point=subject, record=rec, signature=sig, evidence=ev, pol=pol,
-                            trust_cfg=trust_cfg, clock=clock, runner=runner, verifier_root=verifier_root)
+                            trust=trust, clock=clock, runner=runner, verifier_root=verifier_root)
     rs += v.get("reasons", []) if v.get("status") != "pass" else []
     if v.get("status") != "pass" and not v.get("reasons"):
         rs.append(reason("approval_invalid"))
@@ -107,16 +116,12 @@ def check(subject: str, *, reference: str, pol: dict, inspect: Callable[[str], s
         if resolver is None:
             rs.append(reason("manifest_unverifiable", "no resolver confirms the manifest the daemon would run"))
         else:
-            got = resolver(first, plat)
-            if not got:
-                rs.append(reason("manifest_absent", f"no local manifest for {plat}"))
-            else:
-                if got.get("manifest_digest") != art["manifest_digest"]:
+            try:
+                got = resolver(first, art, _layers(ev))
+                if got.get("manifest_digest") != art["manifest_digest"] or got.get("platform") != plat:
                     rs.append(reason("manifest_mismatch"))
-                if got.get("config_digest") != art["config_digest"]:
-                    rs.append(reason("config_mismatch"))
-                if got.get("platform", plat) != plat:
-                    rs.append(reason("platform_mismatch"))
+            except ResolveError as e:
+                rs.append(reason(e.code, str(e)))
         out_ev.update(platform=plat, manifest_digest=art["manifest_digest"], authorization_id=v["evidence"]["authorization_id"],
                       effective_until=v["evidence"]["effective_until"])
     second = inspect(first)
@@ -124,6 +129,16 @@ def check(subject: str, *, reference: str, pol: dict, inspect: Callable[[str], s
         rs.append(reason("artifact_changed_or_removed", "image ID changed or vanished during the check"))
     return result("SG5", subject, reasons=rs, policy=p, evidence=out_ev,
                   limits=["the caller must run exactly the returned ID with --platform and --pull=never; manual docker commands are out of scope"])
+
+
+def _layers(ev: dict | None) -> list | None:
+    """Authorized layer digests from the SG3 record bound by the authorization (verified by SG4)."""
+    import json
+    recs = ((ev or {}).get("stages") or {}).get("SG3") or []
+    if len(recs) != 1:
+        return None
+    layers = (json.loads(recs[0]).get("evidence") or {}).get("diff_ids")
+    return layers if isinstance(layers, list) else None
 
 
 def approved(res: dict) -> ApprovedImage:

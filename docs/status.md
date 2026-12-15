@@ -1,5 +1,20 @@
 # Project status
 
+**Update 2026-12-15 (A24A-SIGN.2).** Branch `security-gate-operational-trust-offline` (doc 48), draft PR:
+B1–B4 and items A–H implemented offline and tested with fixtures. Gate 1.2.0, policy 1.2.0 (additive),
+authorization contract 1.1 (SG0–SG3 stage records bound), trust configuration 1.1 (strict, protected read,
+single pins), rollback state, protected verifier package (standard library, isolated, identity by hash; **not
+installed**), OCI manifest and platform resolver, per-action tool grants from the pinned policy only. SG5 blocks
+(`trust_root_not_configured`). The agent is root-equivalent on this host (`docker` and `sudo` groups); the
+operational boundary is an owner decision before SIGN.3. Approvals remain **disabled**. No installation, sudo,
+container, pull or cloud call; cloud cost USD 0.00. G-14 not authorized.
+
+**Update 2026-12-15 (A24A-SIGN.1.3).** PR #16 squash-merged as `36905c1` at head `30a4bc3`; post-merge `ci`
+green on `main` (python 1066 collected, 1055 passed, 10 skipped, 1 expected failure; the 150-file S-02 content
+check ran in the shallow checkout). **B5 closed.** Origin of the protected set reconciled (142 + 7 + 1 = 150
+files, 7 698 771 bytes). B1–B4 open; SIGN.2 authorized offline. Approvals remain **disabled**. No cloud call or
+cost. G-14 not authorized.
+
 **Update 2026-12-15 (A24A-SIGN.1.1, A24A-SIGN.1.2).** PR #15 squash-merged as `00a0fde` (gate 1.1.0). Post-merge
 `ci` `python` failed: the S-02 integrity test needed `febfc42`, absent from CI's shallow checkout. Fix on
 `ci-s02-integrity-offline` (doc 47): a mandatory content check of the 150 S-02 protected files against a

@@ -2,8 +2,8 @@
 image or loading native code on the host. pdr: security-relevant
 
     from tools.security.gate import guard
-    image = guard.require_image(ref, "purpose")           # SG5: ApprovedImage; run it with sg5_preexec.run_argv
-    guard.require_tool_image(ref, "tool-execution")        # pinned tool image + action granted by the trusted policy
+    image = guard.require_image(ref, "purpose")           # SG5 by the protected verifier: ApprovedImage; run it with sg5_preexec.run_argv
+    guard.require_tool_image(ref, "tool-execution")        # pinned tool image + one grant of the pinned policy
     guard.require_pull(ref)                                # pull of an analyzed (non-tool) image: trusted policy only
     guard.require_build(image, dockerfile_text)            # SG2
     guard.require_host_load(paths)                         # DuckDB extensions on the host
@@ -13,7 +13,8 @@ Every function raises `GateBlocked` (a RuntimeError) on block; none has a switch
 variable or flag that turns it off. The policy is read from the trusted commit; when that commit does
 not carry the gate yet (bootstrap), the working-tree policy is used **restrict-only**: it can block,
 never approve. Signed authorizations are verified only against the trust configuration outside the
-clone (`trust.load_production`, doc 46); none is configured, so every execution blocks. Shell scripts call `python3 -m tools.security.gate.guard refuse <path-id>`.
+clone (`trust.load_production`, docs 46 and 48) and decided by the protected verifier outside the clone
+(`verifier.invoke`); none is installed, so every execution blocks. Shell scripts call `python3 -m tools.security.gate.guard refuse <path-id>`.
 """
 
 from __future__ import annotations
@@ -31,36 +32,99 @@ def _policy(pol: dict | None) -> dict:
     return pol if pol is not None else P.load_for_enforcement()
 
 
-def require_image(reference: str, purpose: str, *, pol: dict | None = None, inspect=None, source=None, resolver=None,
-                  trust_cfg=None, clock=None) -> sg5_preexec.ApprovedImage:
-    """SG5. Production: trust from `trust.load_production()` (absent: blocks), no authorization source and
-    no manifest resolver configured (blocks). The returned ApprovedImage carries ID and platform."""
-    kw = {"inspect": inspect} if inspect is not None else {}
-    cfg = trust_cfg if trust_cfg is not None else T.load_production()
-    res = sg5_preexec.check(purpose, reference=reference, pol=_policy(pol), source=source, resolver=resolver, trust_cfg=cfg,
-                            clock=clock, **kw)
-    require_pass(res)
-    return sg5_preexec.approved(res)
+AUTHORIZATION_SOURCE = Path.home() / ".local" / "share" / "pdr-security-gate" / "authorizations"  # untrusted storage (doc 48 §4)
 
 
-def require_tool_image(reference: str, action: str, *, pol: dict | None = None) -> str:
-    """Tool images (Syft, Grype) read the artifact; they are not the artifact. Allowed only when the
-    **trusted** policy lists the exact digest-pinned reference and grants `action` (pull,
-    tool-execution, db-update). A restrict-only (untrusted) policy never authorizes a tool. Static
-    inspection needs no tool authorization; executing the analyzed artifact is never a tool action."""
+def _blocked(stage: str, subject: str, code: str, detail: str = "", pol: dict | None = None):
+    raise GateBlocked(result(stage, subject, reasons=[reason(code, detail)], policy=(pol or {}).get("policy")))
+
+
+def _trust(loader):
+    try:
+        return loader()
+    except T.TrustError as e:
+        return e
+
+
+def require_image(reference: str, purpose: str, *, pol: dict | None = None, trust_loader=None, invoke=None,
+                  source_root: Path | str | None = None) -> sg5_preexec.ApprovedImage:
+    """SG5 in production: the decision is made by the **protected verifier** outside the clone (`verifier.invoke`),
+    never in this process. Blocks before that when the reference is implicit or blocked by name, when the policy is
+    not trusted, or when no trust configuration with its rollback state is installed (today: always)."""
+    from tools.security.gate import verifier as V
     po = _policy(pol)
+    p = po["policy"]
+    if not sg5_preexec.explicit(reference):
+        _blocked("SG5", purpose, "implicit_tag", "a bare name resolves to :latest; refused", po)
+    if any(b in reference for b in p["blocked_image_names"]):
+        _blocked("SG5", purpose, "image_blocked_by_policy", "", po)
+    trust = _trust(trust_loader or T.load_production)
+    if isinstance(trust, T.TrustError):
+        _blocked("SG5", purpose, trust.code, str(trust), po)
+    if trust is None:
+        _blocked("SG5", purpose, "trust_root_not_configured", "", po)
+    if not po.get("trusted"):
+        _blocked("SG5", purpose, "policy_not_trusted", "", po)
+    try:
+        out = (invoke or V.invoke)(reference, purpose, pol=po, trust=trust, source_root=str(source_root or AUTHORIZATION_SOURCE))
+    except Exception as e:  # noqa: BLE001 - a failing verifier is a block, never a pass
+        _blocked("SG5", purpose, "verifier_failed", type(e).__name__, po)
+    if not isinstance(out, dict) or out.get("status") != "pass" or not isinstance(out.get("approved"), dict):
+        raise GateBlocked(result("SG5", purpose, reasons=[reason(c) for c in (out.get("reasons") or ["verifier_failed"])], policy=p))
+    a = out["approved"]
+    return sg5_preexec.ApprovedImage(a["image_id"], a["platform"], a["manifest_digest"], a["authorization_id"])
+
+
+def require_tool_image(reference: str, action: str, *, purpose: str = "image-scan", pol: dict | None = None, trust_loader=None,
+                       clock=None, db: dict | None = None) -> str:
+    """Tool images (Syft, Grype) read the artifact; they are not the artifact (item G, doc 48 §7). Allowed only
+    when: the policy is trusted **and** is the trust configuration's single pin (a candidate or merely merged
+    policy never authorizes a tool); the exact digest-pinned reference is listed with its role; exactly one
+    `tool_grants` entry names this reference, action and purpose, for the tool's platform, inside its validity
+    window (at most 24 h); network only for `pull` and `db-update`; a vulnerability scan runs only with the pinned
+    DB snapshot (`db`: sha256 and built) no older than the execution window. `pull`, `tool-execution`,
+    `db-update`, `artifact-read` and `result-publication` are separate actions; none authorizes executing the
+    analyzed artifact. Static inspection needs no tool authorization."""
+    import datetime as dt
+
+    from tools.security.gate import clock as C
+    po = _policy(pol)
+    p = po["policy"]
     rs = []
-    if action not in P.TOOL_ACTIONS:
+    if action not in P.GRANT_ACTIONS:
         rs.append(reason("tool_action_unknown", action))
     if not po.get("trusted"):
         rs.append(reason("policy_not_trusted", "restrict-only policy: tool images are never authorized from it"))
-    entry = next((t for t in po["policy"]["tool_authorizations"] if t["reference"] == reference), None)
-    if reference not in po["policy"]["tool_images"] or entry is None:
+    trust = _trust(trust_loader or T.load_production)
+    if isinstance(trust, T.TrustError):
+        rs.append(reason(trust.code))
+    elif trust is None:
+        rs.append(reason("trust_root_not_configured"))
+    elif trust["policy_pin"]["sha256"] != po["sha256"]:
+        rs.append(reason("policy_not_pinned"))
+    entry = next((t for t in p["tool_authorizations"] if t["reference"] == reference), None)
+    if reference not in p["tool_images"] or entry is None:
         rs.append(reason("tool_image_not_pinned_in_policy"))
-    elif action not in entry["actions"]:
-        rs.append(reason("tool_action_not_authorized", f"{entry['name']}: {action}"))
-    require_pass(result("SG5", f"tool:{action}", reasons=rs, policy=po["policy"],
-                        evidence={"reference": reference, "platform": entry["platform"] if entry else None}))
+    grants = [g for g in p.get("tool_grants", []) if g["reference"] == reference and g["action"] == action and g["purpose"] == purpose]
+    if entry is not None and not grants:
+        rs.append(reason("tool_action_not_authorized", f"{entry['name']}: {action} for {purpose}"))
+    elif len(grants) > 1:
+        rs.append(reason("tool_grant_ambiguous"))
+    elif grants and entry is not None:
+        g = grants[0]
+        now = C.read(clock or C.SystemClock())
+        if not C.parse_utc(g["valid_from"]) <= now < C.parse_utc(g["valid_until"]):
+            rs.append(reason("tool_grant_expired"))
+        if g["platform"] != entry["platform"]:
+            rs.append(reason("tool_platform_mismatch"))
+        if g["db"] is not None:
+            if not db or db.get("sha256") != g["db"]["sha256"] or db.get("built") != g["db"]["built"]:
+                rs.append(reason("db_mismatch", "not the pinned DB snapshot"))
+            elif now - C.parse_utc(g["db"]["built"]) > dt.timedelta(hours=p["vulnerability_db"]["max_age_hours_at_execution"]):
+                rs.append(reason("db_outdated"))
+    require_pass(result("SG5", f"tool:{action}", reasons=rs, policy=p,
+                        evidence={"reference": reference, "purpose": purpose, "platform": entry["platform"] if entry else None,
+                                  "does_not_authorize": ["artifact-execution"]}))
     return reference
 
 

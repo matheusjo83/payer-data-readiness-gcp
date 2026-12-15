@@ -263,7 +263,7 @@ def check(subject: str, *, archive: Path, pol: dict, expected_image_id: str, exp
     ev = {"identity": {"image_id": expected_image_id, "id_kind": kind, "config_digest": img["identities"]["config"],
                        "manifest_digest": img["manifest_digest"], "chain": img["identities"].get("chain", []),
                        "registry_digests": registry_digests or [], "used_for_decisions": "image_id"},
-          "platform": img["platform"], "layers": img["layers"], "user": img["user"], "binaries": found,
+          "platform": img["platform"], "layers": img["layers"], "diff_ids": img["diff_ids"], "user": img["user"], "binaries": found,
           "files_indexed": len(img["files"])}
     return result("SG3", subject, reasons=rs, evidence=ev, policy=p,
                   limits=["files outside `watch` are listed, not hashed; content not executed"])

@@ -1,0 +1,102 @@
+{
+ "classes": {
+  "crypto-local": "disposable keys in an isolated temporary directory",
+  "functional": "none: nothing was executed",
+  "operational-validation": "none: no trust root, state or verifier installed",
+  "real-approvals": "none",
+  "simulated": "synthetic fixtures and mocks",
+  "static": "identities and digests only"
+ },
+ "generated_at": "2026-12-15T22:37:22+00:00",
+ "schema": "pdr.security-gate-evidence/1.0",
+ "sources": [
+  {
+   "path": "tools/security/gate/evidence_sign.py",
+   "sha256": "42f3b8ef1a2fde28e13abd5026a3db09fdef01d4dd8049cdb8673b92c07e8ac3"
+  },
+  {
+   "path": "tools/security/gate/policy.json",
+   "sha256": "b34c49064ec08cc796974906165b273f2107ef5e85ca1d6ffb861f544ae4298b"
+  },
+  {
+   "path": "tools/security/gate/guard.py",
+   "sha256": "041aa72aed0a307f0b1794d9003ab08b5c967f17dbb104c73c2bfef137e831e6"
+  },
+  {
+   "path": "tools/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "tools/security/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "tools/security/scan_compare.py",
+   "sha256": "037b458070b01380ddc92a9fcb1cf5a057c5dbd0cb876fea79a8a2bf93d1823b"
+  },
+  {
+   "path": "tools/security/gate/__init__.py",
+   "sha256": "d6e7460f7aea34b72391f8a4e5209b1db2683bff0f7f62d2f84a426d06fe33fb"
+  },
+  {
+   "path": "tools/security/gate/authorization.py",
+   "sha256": "c80f348d45a3fc812b197781679eb9a8c04283094d221997268ed3c1b3079e81"
+  },
+  {
+   "path": "tools/security/gate/clock.py",
+   "sha256": "aa6f615b09817d38b0f66bfc3d0e6d06f480ed92e9c517a7ad9a77fefd0acb47"
+  },
+  {
+   "path": "tools/security/gate/contract.py",
+   "sha256": "be1a835d415fd0e4a9b02e9c6dc561edf5c3e75760e004a36c8a9bf5086956ae"
+  },
+  {
+   "path": "tools/security/gate/oci_identity.py",
+   "sha256": "537fc024f9b67e2c521b304951fb71ec2a1a75bf3cf19ba5eefabfa2fcda997c"
+  },
+  {
+   "path": "tools/security/gate/policy.py",
+   "sha256": "6219d97647bf5cf5aa29c1e9f1291db41f3ff1b58aba5a6159f93fa2d531d327"
+  },
+  {
+   "path": "tools/security/gate/protected_file.py",
+   "sha256": "4348f9ed3a5dfdb5182687b851190d0bd48cfdb1f3304c51d5428ffa5169db06"
+  },
+  {
+   "path": "tools/security/gate/rollback.py",
+   "sha256": "19a2835d27cf3b31acffcb1f42cfd23ee86a7342aca023840eb703f2c31fa404"
+  },
+  {
+   "path": "tools/security/gate/sg4_approval.py",
+   "sha256": "89143399cc90926445333fbb8000ce6430ff8df601256c7bf7687c5e0bcc9d8c"
+  },
+  {
+   "path": "tools/security/gate/sg5_preexec.py",
+   "sha256": "953561347fe6e6f6a7afc50727057b0b04fce77cab0c267042151566036ba361"
+  },
+  {
+   "path": "tools/security/gate/source.py",
+   "sha256": "46b0294e690041b27afccbd936418f8ec1c28f16e190e17174d27d5a09626378"
+  },
+  {
+   "path": "tools/security/gate/strictjson.py",
+   "sha256": "23412c1fc5f8e8a5b7e7fd05542805e3d69d58798d078c2ee502c776567c6d46"
+  },
+  {
+   "path": "tools/security/gate/trust.py",
+   "sha256": "3feb548e16bca8774dd3e679a0175744d1817e35961a6d18510c95fdedf283cd"
+  },
+  {
+   "path": "tools/security/gate/trusted.py",
+   "sha256": "cf8e5ceff7590991f6957ca9194d64dfe03ed51f5c1ff4e8726447d214a7d4b3"
+  },
+  {
+   "path": "tools/security/gate/verifier.py",
+   "sha256": "9f58272859132c5c13292978ee7d359b9e863b5fa8526177a1a998e1696f3ab8"
+  },
+  {
+   "path": "tools/security/gate/verifier_entry.py",
+   "sha256": "71dd8e4e28b3bb43efab72195360773214ff3cb25664373eb5d59b17e0a36f36"
+  }
+ ]
+}

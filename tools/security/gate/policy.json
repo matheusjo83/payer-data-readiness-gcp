@@ -1,7 +1,7 @@
 {
  "schema": "pdr.security-gate-policy/1.0",
- "version": "1.1.0",
- "about": "Preventive security gate policy (A-24a-R3, A24A-SIGN.1; docs 45 and 46). Trusted only as read from the protected branch (origin/main locally, the pull request base in CI); a pull request cannot change the policy that judges it. Thresholds preserved from tools/images/policy.json (block Critical, no exception) and tools/images/triage.json (every new High evaluated). Changing this file never makes an artifact pass by itself: approvals are disabled. Signed authorizations are verified only against a trust configuration outside the clone (doc 46); none is configured.",
+ "version": "1.2.0",
+ "about": "Preventive security gate policy (A-24a-R3, A24A-SIGN.1, A24A-SIGN.2; docs 45, 46 and 48). Trusted only as read from the protected branch (origin/main locally, the pull request base in CI); a pull request cannot change the policy that judges it. Thresholds preserved from tools/images/policy.json (block Critical, no exception) and tools/images/triage.json (every new High evaluated). Changing this file never makes an artifact pass by itself: approvals are disabled. Signed authorizations are verified only by the protected verifier against a trust configuration and rollback state outside the clone (docs 46 and 48); none is configured. Fields added in 1.2.0 (stage_requirements, prebuilt_images, tool_grants) are additive: absent, they grant nothing.",
  "severity": {
   "block": [
    "Critical"
@@ -31,8 +31,8 @@
  },
  "approval": {
   "enabled": false,
-  "disabled_reason": "signed authorizations are verifiable (A24A-SIGN.1, doc 46) but no trust root is configured and the owner has not enabled approvals; real authorization stays blocked",
-  "contract": "pdr.signed-authorization/1.0",
+  "disabled_reason": "signed authorizations are verifiable by the protected verifier (A24A-SIGN.1/2, docs 46 and 48) but no trust root or rollback state is installed, the operational boundary (doc 48 \u00a72) is not decided, and the owner has not enabled approvals; real authorization stays blocked",
+  "contract": "pdr.signed-authorization/1.1",
   "signature": "ssh-sshsig",
   "namespace": "pdr-security-gate-authorization@v1",
   "validity_hours": 24,
@@ -195,6 +195,54 @@
   "pull": "download of the pinned tool image (network)",
   "tool-execution": "the tool image runs in a container without network",
   "db-update": "the scanner image runs in a container with network to refresh its database",
-  "artifact-execution": "never a tool action: needs a signed execution authorization (SG4/SG5)"
- }
+  "artifact-execution": "never a tool action: needs a signed execution authorization (SG4/SG5)",
+  "artifact-read": "the tool reads the analyzed artifact (archive or SBOM) without network; never executes it",
+  "result-publication": "publication of tool results through safe_publish; never an approval"
+ },
+ "stage_requirements": {
+  "build": {
+   "SG0": [
+    "no_gated_components"
+   ],
+   "SG1": [
+    "build_precedes_image"
+   ],
+   "SG2": [],
+   "SG3": [
+    "build_precedes_image"
+   ]
+  },
+  "execution": {
+   "SG0": [
+    "no_gated_components"
+   ],
+   "SG1": [],
+   "SG2": [
+    "prebuilt_image_pinned_in_policy"
+   ],
+   "SG3": []
+  },
+  "test": {
+   "SG0": [
+    "no_gated_components"
+   ],
+   "SG1": [],
+   "SG2": [
+    "prebuilt_image_pinned_in_policy"
+   ],
+   "SG3": []
+  },
+  "publication": {
+   "SG0": [
+    "no_gated_components"
+   ],
+   "SG1": [],
+   "SG2": [
+    "prebuilt_image_pinned_in_policy"
+   ],
+   "SG3": []
+  }
+ },
+ "prebuilt_images": [],
+ "tool_grants": []
 }

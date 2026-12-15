@@ -1,0 +1,86 @@
+{
+ "authorization_contract": "pdr.signed-authorization/1.1",
+ "contract": "pdr.security-gate/1.0",
+ "evidence_class": "static",
+ "implementation": "1.2.0",
+ "namespace": "pdr-security-gate-authorization@v1",
+ "policy": {
+  "approvals_enabled": false,
+  "build_authorizations": 0,
+  "db_max_age_hours": {
+   "at_approval": 24,
+   "at_execution": 24
+  },
+  "prebuilt_images": 0,
+  "pull_authorizations": 0,
+  "schema": "pdr.security-gate-policy/1.0",
+  "sha256": "2162f06202523899d6261a24feffb35cea930f27c436c23943ac3112ee13b042",
+  "stage_requirements": {
+   "build": {
+    "SG0": [
+     "no_gated_components"
+    ],
+    "SG1": [
+     "build_precedes_image"
+    ],
+    "SG2": [],
+    "SG3": [
+     "build_precedes_image"
+    ]
+   },
+   "execution": {
+    "SG0": [
+     "no_gated_components"
+    ],
+    "SG1": [],
+    "SG2": [
+     "prebuilt_image_pinned_in_policy"
+    ],
+    "SG3": []
+   },
+   "publication": {
+    "SG0": [
+     "no_gated_components"
+    ],
+    "SG1": [],
+    "SG2": [
+     "prebuilt_image_pinned_in_policy"
+    ],
+    "SG3": []
+   },
+   "test": {
+    "SG0": [
+     "no_gated_components"
+    ],
+    "SG1": [],
+    "SG2": [
+     "prebuilt_image_pinned_in_policy"
+    ],
+    "SG3": []
+   }
+  },
+  "tool_grants": 0,
+  "version": "1.2.0"
+ },
+ "production_locations": {
+  "state": {
+   "path": "/var/lib/pdr-security-gate/state.json",
+   "present": false
+  },
+  "trust": {
+   "path": "/etc/pdr-security-gate/trust.json",
+   "present": false
+  },
+  "verifier": {
+   "path": "/usr/local/lib/pdr-security-gate",
+   "present": false
+  }
+ },
+ "trust_schema": "pdr.security-gate-trust/1.1",
+ "verifier": {
+  "bundle_sha256": "67eb58004debfd2ef5e46af1de5a0309081efc6c7265ec3b1168a7a68c0de9a4",
+  "files": 19,
+  "install_root": "/usr/local/lib/pdr-security-gate",
+  "installed": false
+ }
+}

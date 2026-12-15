@@ -26,6 +26,7 @@ from tools.security.gate import clock as C  # noqa: E402
 from tools.security.gate import guard, sg4_approval, sg5_preexec  # noqa: E402
 from tools.security.gate import policy as P  # noqa: E402
 from tools.security.gate import trust as T  # noqa: E402
+from tools.security.gate import verifier as V  # noqa: E402
 from tools.security.gate.contract import GateBlocked  # noqa: E402
 
 
@@ -47,17 +48,26 @@ class Base(unittest.TestCase):
     def sg4(self, *, kind="execution", entry="t", rec=None, sig=None, ev=None, pol=None, cfg="default", now=F.NOW, clock=None, **kw):
         return sg4_approval.verify("t", kind=kind, entry_point=entry, record=self.rec if rec is None else rec,
                                    signature=self.sig if sig is None else sig, evidence=self.ev if ev is None else ev,
-                                   pol=pol or self.pol, trust_cfg=self.cfg if cfg == "default" else cfg,
+                                   pol=pol or self.pol, trust=self.cfg if cfg == "default" else cfg,
                                    clock=clock or C.FixedClock(now), **kw)
 
     def sg5(self, *, inspect=None, manifest=S.MANIFEST, config=S.CONFIG, plat=None, resolver="default", source="default", ref="synthetic/app:1",
             now=F.NOW, pol=None, cfg="default"):
-        def res(i, p):
-            return {"manifest_digest": manifest, "config_digest": config, **({"platform": plat} if plat else {})}
+        from tools.security.gate.oci_identity import ResolveError
+
+        def res(i, art, layers):
+            if manifest != art["manifest_digest"]:
+                raise ResolveError("manifest_mismatch")
+            if config != art["config_digest"]:
+                raise ResolveError("config_mismatch")
+            got = plat or sg5_preexec.platform_str(art["platform"])
+            if got != sg5_preexec.platform_str(art["platform"]):
+                raise ResolveError("platform_mismatch")
+            return {"manifest_digest": manifest, "platform": got}
         return sg5_preexec.check("t", reference=ref, pol=pol or self.pol, inspect=inspect or (lambda r: S.ID),
                                  source=(lambda i: (self.rec, self.sig, self.ev)) if source == "default" else source,
                                  resolver=res if resolver == "default" else resolver,
-                                 trust_cfg=self.cfg if cfg == "default" else cfg, clock=C.FixedClock(now))
+                                 trust=self.cfg if cfg == "default" else cfg, clock=C.FixedClock(now))
 
 
 # ------------------------------------------------------------------------------------------------
@@ -82,8 +92,15 @@ class Adversarial(Base):
         self.assertIn("bad_signature", codes(self.sg4(sig=self.keys.sign("stranger", self.rec))))
 
     def test_04_revoked_signer(self):
-        self.cfg = S.trust_cfg(self.keys, self.pol, revoked=True)
-        self.assertIn("signer_revoked", codes(self.sg4()))
+        # a revoked key cannot also be listed as a signer (ambiguous configuration: refused at load)
+        with self.assertRaises(T.TrustError):
+            S.trust_cfg(self.keys, self.pol, revoked_keys=[self.keys.pub["owner"]])
+        # rotation: the owner's old key revoked, a new key listed; a record signed with the old key is refused
+        self.keys.make("owner2")
+        cfg = S.trust_dict(self.keys, self.pol, signer="owner2", revoked_keys=[self.keys.pub["owner"]])
+        self.cfg = S.load(cfg)
+        self.assertIn("bad_signature", codes(self.sg4()))
+        self.assertNotIn(self.keys.pub["owner"], T.allowed_signers(self.cfg))
 
     def test_05_revoked_authorization(self):
         rid = json.loads(self.rec)["id"]
@@ -134,9 +151,10 @@ class Adversarial(Base):
 
     def test_11_divergent_verifier(self):
         with tempfile.TemporaryDirectory() as d:
-            for n in T.VERIFIER_FILES:
-                (Path(d) / n).write_bytes((ROOT / "tools/security/gate" / n).read_bytes())
-            (Path(d) / "sg4_approval.py").write_text("# modified verifier\n")
+            for n in V.BUNDLE_FILES:
+                (Path(d) / n).parent.mkdir(parents=True, exist_ok=True)
+                (Path(d) / n).write_bytes((ROOT / n).read_bytes())
+            (Path(d) / "tools/security/gate/sg4_approval.py").write_text("# modified verifier\n")
             self.assertIn("verifier_divergent", codes(self.sg4(verifier_root=Path(d))))
 
     def test_12_allowed_signers_replaced(self):
@@ -148,38 +166,34 @@ class Adversarial(Base):
         self.assertIn("unknown_signer", codes(self.sg4(rec=rec, sig=sig)))
         with tempfile.TemporaryDirectory(dir=ROOT / "tests") as d:
             f = Path(d) / "trust.json"
-            f.write_text(json.dumps(S.trust_cfg(self.keys, self.pol, signer="agent", principal=S.AGENT, mode="production")))
+            f.write_text(json.dumps(S.trust_dict(self.keys, self.pol, signer="agent", principal=S.AGENT, mode="production")))
             with self.assertRaises(T.TrustError):
                 T.load_production(f)
         self.assertEqual(T.allowed_signers(self.cfg).count("\n"), 1)
 
     def test_13_approval_produced_by_the_pr(self):
         # nothing in the repository is consulted for trust: the default guard sees no trust configuration
-        self.assertIsNone(T.load_production(Path(tempfile.gettempdir()) / "pdr-absent" / "trust.json"))
+        self.assertIsNone(T.load_production(Path("/nonexistent-pdr-test/trust.json")))
         with self.assertRaises(GateBlocked) as cm:
-            guard.require_image("synthetic/app:1", "t", pol=self.pol, inspect=lambda r: S.ID, trust_cfg={})
+            guard.require_image("synthetic/app:1", "t", pol=self.pol, trust_loader=lambda: None)
         self.assertIn("trust_root_not_configured", codes(cm.exception.result))
         # a record and signature placed in the working tree are not an authorization source either
         self.assertIn("authorization_source_not_configured", codes(self.sg5(source=None)))
 
     def test_14_test_key_in_real_configuration(self):
+        from tools.security.gate import strictjson as SJ
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "trust.json"
-            f.write_text(json.dumps(self.cfg))  # mode "test"
-            root = os.lstat(f)
-
-            def as_root(p):
-                st = os.lstat(p)
-                return os.stat_result((st.st_mode & ~0o022, *st[1:4], 0, *st[5:]))
-            self.assertNotEqual(root.st_uid, 0)
+            f.write_bytes(SJ.canonical(S.trust_dict(self.keys, self.pol)))  # mode "test"
+            self.assertNotEqual(os.lstat(f).st_uid, 0)
             with self.assertRaises(T.TrustError):
-                T.load_production(f)  # not root-owned
+                T.load_production(f)  # not in a root-owned chain
+            # ownership simulated: the temporary directory stands for the root-owned chain (owner_uid = this user)
             with self.assertRaisesRegex(T.TrustError, "mode"):
-                T.load_production(f, lstat=as_root)
-            prod = dict(self.cfg, mode="production")
-            f.write_text(json.dumps(prod))
+                T.load_production(f, owner_uid=os.getuid(), anchor=d)
+            f.write_bytes(SJ.canonical(S.trust_dict(self.keys, self.pol, mode="production")))
             with self.assertRaisesRegex(T.TrustError, "test principal"):
-                T.load_production(f, lstat=as_root)
+                T.load_production(f, owner_uid=os.getuid(), anchor=d)
 
     def test_15_db_expired_at_execution(self):
         # issued at the edge of the 24 h DB window: the DB bound, not the approval, ends validity
@@ -231,9 +245,11 @@ class Adversarial(Base):
 
     def test_19_platform_mismatch(self):
         self.assertIn("platform_mismatch", codes(self.sg5(plat="linux/arm64")))
-        rec = S.record(self.pol, self.ev, art=S.artifact(arch="arm64"))
+        art = S.artifact(arch="arm64")
+        self.ev = S.evidence(self.pol, art=art)
+        rec = S.record(self.pol, self.ev, art=art)
         self.rec, self.sig = rec, self.keys.sign("owner", rec)
-        r = self.sg5(resolver=lambda i, p: None if p != "linux/arm64" else {"manifest_digest": S.MANIFEST, "config_digest": S.CONFIG})
+        r = self.sg5(resolver=lambda i, a, layers: {"manifest_digest": S.MANIFEST, "platform": sg5_preexec.platform_str(a["platform"])})
         self.assertEqual(r["status"], "pass", r["reasons"])
         self.assertEqual(sg5_preexec.platform_args(sg5_preexec.approved(r)), ["--platform", "linux/arm64"])
         with self.assertRaises(ValueError):
@@ -242,7 +258,11 @@ class Adversarial(Base):
     def test_20_manifest_mismatch(self):
         self.assertIn("manifest_mismatch", codes(self.sg5(manifest="sha256:" + "9" * 64)))
         self.assertIn("config_mismatch", codes(self.sg5(config="sha256:" + "9" * 64)))
-        self.assertIn("manifest_absent", codes(self.sg5(resolver=lambda i, p: None)))
+        from tools.security.gate.oci_identity import ResolveError
+
+        def absent(i, a, layers):
+            raise ResolveError("manifest_absent")
+        self.assertIn("manifest_absent", codes(self.sg5(resolver=absent)))
         self.assertIn("manifest_unverifiable", codes(self.sg5(resolver=None)))
 
     def test_21_artifact_removed(self):
@@ -267,20 +287,22 @@ class Adversarial(Base):
 
     def test_23_unauthorized_tool_image(self):
         syft = self.pol["policy"]["tool_images"][0]
+        tl = lambda: self.cfg  # noqa: E731
         with self.assertRaises(GateBlocked) as cm:
-            guard.require_tool_image(syft, "tool-execution", pol=self.pol)  # pinned but no action granted
+            guard.require_tool_image(syft, "tool-execution", pol=self.pol, trust_loader=tl)  # pinned but no grant
         self.assertIn("tool_action_not_authorized", codes(cm.exception.result))
         with self.assertRaises(GateBlocked) as cm:
-            guard.require_tool_image("anchore/syft:latest", "pull", pol=self.pol)
+            guard.require_tool_image("anchore/syft:latest", "pull", pol=self.pol, trust_loader=tl)
         self.assertIn("tool_image_not_pinned_in_policy", codes(cm.exception.result))
-        granted = S.enabled_policy()
-        granted["policy"]["tool_authorizations"][0]["actions"] = ["tool-execution"]
-        self.assertEqual(guard.require_tool_image(syft, "tool-execution", pol=granted), syft)
+        granted = S.enabled_policy(tool_grants=[S.grant(syft, "tool-execution")])
+        cfg = S.trust_cfg(self.keys, granted)
+        self.assertEqual(guard.require_tool_image(syft, "tool-execution", pol=granted, trust_loader=lambda: cfg, clock=C.FixedClock(F.NOW)), syft)
         with self.assertRaises(GateBlocked) as cm:  # same grant read from a restrict-only (candidate) policy
-            guard.require_tool_image(syft, "tool-execution", pol=dict(granted, trusted=False, commit=None))
+            guard.require_tool_image(syft, "tool-execution", pol=dict(granted, trusted=False, commit=None), trust_loader=lambda: cfg,
+                                     clock=C.FixedClock(F.NOW))
         self.assertIn("policy_not_trusted", codes(cm.exception.result))
         with self.assertRaises(GateBlocked):
-            guard.require_tool_image(syft, "artifact-execution", pol=granted)
+            guard.require_tool_image(syft, "artifact-execution", pol=granted, trust_loader=lambda: cfg, clock=C.FixedClock(F.NOW))
         with self.assertRaises(GateBlocked):
             guard.require_pull("hapiproject/hapi@sha256:" + "1" * 64, pol=self.pol)
 
@@ -316,8 +338,12 @@ class Adversarial(Base):
         self.assertEqual(r["status"], "block")
 
         class Rc:
+            returncode, stdout, stderr = 0, b'Good "pdr-security-gate-authorization@v1" signature', b""
+
+        class Silent:
             returncode, stdout, stderr = 0, b"", b""
-        self.assertNotIn("bad_signature", codes(self.sg4(runner=lambda *a, **k: Rc())))  # documented: rc 0 is the only success signal
+        self.assertNotIn("bad_signature", codes(self.sg4(runner=lambda *a, **k: Rc())))  # rc 0 and "Good": the success signal
+        self.assertIn("bad_signature", codes(self.sg4(runner=lambda *a, **k: Silent())))  # rc 0 alone is not enough (SIGN.2)
         self.assertIn("bad_signature", codes(self.sg4(sig=b"x", runner=lambda *a, **k: Rc())))  # malformed never reaches the tool
 
     def test_29_trust_configuration_absent(self):
@@ -328,7 +354,7 @@ class Adversarial(Base):
     def test_30_enabling_without_trust_root(self):
         # approvals enabled in a (test) trusted policy, but no trust configuration: still blocked
         with self.assertRaises(GateBlocked) as cm:
-            guard.require_image("synthetic/app:1", "t", pol=self.pol, inspect=lambda r: S.ID)
+            guard.require_image("synthetic/app:1", "t", pol=self.pol)
         self.assertIn("trust_root_not_configured", codes(cm.exception.result))
         committed = P.load_untrusted(ROOT / P.POLICY_PATH)["policy"]
         self.assertFalse(committed["approval"]["enabled"])
@@ -362,7 +388,7 @@ class ContractUnits(Base):
             A.parse(json.dumps(r, indent=1).encode())
 
     def test_agent_never_signs(self):
-        src = "".join((ROOT / "tools/security/gate" / n).read_text() for n in T.VERIFIER_FILES)
+        src = "".join((ROOT / n).read_text() for n in V.BUNDLE_FILES)
         self.assertNotIn('"-Y", "sign"', src)
         self.assertNotIn("SSH_AUTH_SOCK\"]", src)
         self.assertIn('"-Y", "verify"', (ROOT / "tools/security/gate/trust.py").read_text())
@@ -377,35 +403,37 @@ class ContractUnits(Base):
                 returncode = 1
             return R()
         os.environ.setdefault("SSH_AUTH_SOCK", "/nonexistent")
-        T.verify_signature(self.rec, self.sig, principal=S.OWNER, cfg=self.cfg, namespace=A.NAMESPACE, at="2026-12-14T12:00:00Z", runner=spy)
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"TMPDIR": "/nonexistent-agent-tmp"}):  # never used as a root of trust
+            T.verify_signature(self.rec, self.sig, principal=S.OWNER, trust=self.cfg, namespace=A.NAMESPACE, at="2026-12-14T12:00:00Z", runner=spy)
         self.assertNotIn("SSH_AUTH_SOCK", seen["env"])
+        self.assertFalse(any(k.startswith(("LD_", "PYTHON")) for k in seen["env"]))
+        self.assertEqual(seen["env"]["PATH"], "/nonexistent")
+        self.assertTrue(seen["env"]["HOME"].startswith(str(self.keys.work) + "/pdr-sshsig-"))
+        self.assertTrue(seen["argv"][0].startswith("/proc/self/fd/"))  # the checked descriptor, not a path lookup
+        self.assertEqual(list(self.keys.work.iterdir()), [])  # temporary files removed
         self.assertNotEqual(seen["env"]["HOME"], os.path.expanduser("~"))
         self.assertIn("-Overify-time=20261214120000Z", seen["argv"])
         self.assertEqual(seen["argv"][seen["argv"].index("-n") + 1], A.NAMESPACE)
 
     def test_production_trust_location_rules(self):
-        with self.assertRaisesRegex(T.TrustError, "inside the working clone"):
+        with self.assertRaisesRegex(T.TrustError, "inside_forbidden_root"):
             f = ROOT / "tests" / "trust-probe.json"
             try:
                 f.write_text("{}")
                 T.load_production(f)
             finally:
                 f.unlink(missing_ok=True)
+        from tools.security.gate import strictjson as SJ
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "trust.json"
-            f.write_text(json.dumps(dict(self.cfg, mode="production", enabled=False)))
-
-            def as_root(p):
-                st = os.lstat(p)
-                return os.stat_result((st.st_mode & ~0o022, *st[1:4], 0, *st[5:]))
-
-            def writable(p):
-                st = os.lstat(p)
-                return os.stat_result((st.st_mode | stat.S_IWOTH, *st[1:4], 0, *st[5:]))
+            cfg = S.trust_dict(self.keys, self.pol, mode="production", principal="owner@pdr.example")
+            f.write_bytes(SJ.canonical(dict(cfg, enabled=False)))
             with self.assertRaisesRegex(T.TrustError, "disabled"):
-                T.load_production(f, lstat=as_root)
+                T.load_production(f, owner_uid=os.getuid(), anchor=d)
+            os.chmod(f, 0o646)
             with self.assertRaisesRegex(T.TrustError, "writable"):
-                T.load_production(f, lstat=writable)
+                T.load_production(f, owner_uid=os.getuid(), anchor=d)
 
     def test_policy_1_0_0_is_read_restrictively(self):
         # the 1.0.0 shape (main at f5a6575): the four fields added by A24A-SIGN.1 absent (no git history needed:

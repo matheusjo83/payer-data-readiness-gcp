@@ -333,6 +333,10 @@ No Security Gate Kit is created in this stage.
 
 ## 15. Limits still present
 
+**A24A-SIGN.2 (doc 48)** addresses the SG5 interfaces, the stage binding (R4), strict trust parsing, rollback
+and the protected verifier package offline; contract 1.0 and trust 1.0 are superseded by 1.1. The limits below
+are kept as recorded for SIGN.1; doc 48 §16 lists the current ones.
+
 - **(d) and (e) classes:** the code that verifies runs from the clone (row 3 of §2). A root-owned
   installed verifier is a SIGN.3 decision.
 - **SG5 interfaces not implemented:** there is no authorization source and no manifest resolver, so
