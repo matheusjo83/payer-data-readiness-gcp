@@ -408,9 +408,12 @@ class ContractUnits(Base):
                 T.load_production(f, lstat=writable)
 
     def test_policy_1_0_0_is_read_restrictively(self):
-        import subprocess
-        raw = json.loads(subprocess.run(["git", "-C", str(ROOT), "show", "f5a6575:tools/security/gate/policy.json"], capture_output=True,
-                                        text=True, check=True).stdout)
+        # the 1.0.0 shape (main at f5a6575): the four fields added by A24A-SIGN.1 absent (no git history needed:
+        # CI checks out shallow)
+        raw = json.loads((ROOT / P.POLICY_PATH).read_text())
+        for k in ("tool_authorizations", "pull_authorizations", "revocations"):
+            raw.pop(k)
+        raw["vulnerability_db"].pop("max_age_hours_at_execution")
         p = P.validate(raw)  # main's 1.0.0 policy read by this code: the new fields default to "nothing granted"
         self.assertEqual(p["tool_authorizations"], [])
         self.assertEqual(p["pull_authorizations"], [])
