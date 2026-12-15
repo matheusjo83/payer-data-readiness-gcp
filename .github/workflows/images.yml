@@ -1,25 +1,23 @@
-# Images (backlog 0.3-06; A-09 §6.6). Builds the images locally on the runner, SBOM (Syft) and
-# scan (Grype) pinned by digest, the deduplicated inventory and the deployment gate. Offline with
-# respect to GCP: no cloud identity, no registry push, no secrets.
+# Images (backlog 0.3-06; A-09 §6.6; preventive security gate A-24a-R3, doc 45 §9).
 #
-# Two separate outcomes, never mixed:
-#   - reference scan: every finding of every image stays visible in the artifact; findings do not
-#     fail this workflow (the upstream images carry them, doc 27);
-#   - deployment gate: verdict per deployment candidate ("blocked" while a Critical has no valid
-#     exception). It fails this workflow only on a policy error (an image listed as deployable
-#     while blocked, an invalid or generic exception). A green run is not a security approval.
-# Cost: the build runs only when image inputs change or by hand (~20-30 runner minutes, artifact
-# ~15 MB, 14 days retention).
+# The `images` check reports one explicit state on every pull request and never builds, scans or runs
+# an image unless the preventive security gate decides `build_authorized` from the **trusted** policy
+# (the pull request base commit; tools/security/gate/policy.json `build_authorizations`, empty today).
+# States (tools/security/gate/ci_images.py): not_applicable, static_evaluation_completed,
+# static_evaluation_failed, build_not_authorized, build_blocked, build_authorized (then scan_incomplete,
+# scan_failed, scan_rejected, artifact_not_approved or artifact_approved). The step summary states what was actually
+# evaluated. A green images check is never an image approval; a security block is never green.
 #
-# Conclusive on every pull request (A-14 §16, A-15 §8): the workflow is triggered by every pull
-# request, so the "images" check always reports. Its first step lists the paths changed between the
-# pull request's merge commit and its base (HEAD^1; renames as two paths) and asks
-# tools/workflows/image_inputs.py, taken from the base commit when present, whether any is an image
-# input. When none is (for example a docs-only change), the job ends successfully without
-# building. Fail safe: no merge commit, a git error or an empty list means build. Image inputs
-# (defined in tools/workflows/image_inputs.py): runtime/images/, runtime/pdr_step/, runtime/bin/,
-# tools/images/ (build, scanners pinned by digest, gate policy), tools/requirements/,
-# upstream.lock, everything under .github/, and the classifier itself.
+# Judge: the decision code is taken from the base commit (git archive HEAD^1) when it carries the gate,
+# so a pull request cannot weaken the code that judges it; on the bootstrap pull request (base without
+# the gate) this tree's copy runs, restrict-only (its policy cannot authorize anything). Residual risk:
+# a pull request can edit this YAML; such a change is security-relevant and visible in review, and the
+# job has read-only permissions and no secrets. Classification is by path and by content in any
+# directory (tools/workflows/image_inputs.py); renames count as two paths.
+#
+# Fail closed: a manual run, no merge commit, a git error, an empty change list or an internal error
+# gives build_not_authorized (failure). Previously (before A-24a-R3) image inputs triggered a full
+# build of every image, including blocked ones; that path is removed.
 name: images
 
 on:
@@ -42,55 +40,50 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - name: Image inputs changed? (always true when run by hand; fail safe)
-        id: changes
+      - name: Security gate state (judge from the base commit; fail closed)
+        id: gate
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" != "pull_request" ]; then
-            echo "build=true" >> "$GITHUB_OUTPUT"; echo "manual run: build"; exit 0
-          fi
-          if ! git rev-parse --verify -q 'HEAD^2' > /dev/null; then
-            echo "build=true" >> "$GITHUB_OUTPUT"; echo "HEAD is not the pull request merge commit: build (fail safe)"; exit 0
-          fi
-          # the base commit's classifier judges the pull request (it cannot weaken its own judge)
-          cls=tools/workflows/image_inputs.py
-          if git show 'HEAD^1:tools/workflows/image_inputs.py' > "$RUNNER_TEMP/image_inputs.py" 2> /dev/null; then
-            cls="$RUNNER_TEMP/image_inputs.py"; echo "classifier: base commit copy"
+          judge="$PWD"
+          mkdir -p "$RUNNER_TEMP/judge"
+          if git rev-parse --verify -q 'HEAD^2' > /dev/null \
+             && git archive 'HEAD^1' tools/__init__.py tools/security tools/workflows 2> /dev/null | tar -x -C "$RUNNER_TEMP/judge" 2> /dev/null \
+             && [ -f "$RUNNER_TEMP/judge/tools/security/gate/ci_images.py" ]; then
+            judge="$RUNNER_TEMP/judge"; echo "judge: base commit copy"
           else
-            echo "classifier: pull request copy (absent from the base)"
+            echo "judge: this tree (bootstrap: base has no gate; restrict-only)"
           fi
-          out=$(python3 -I "$cls" --base 'HEAD^1' --head HEAD) || out="build=true"
-          if [ "$out" = "build=false" ]; then
-            echo "build=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "build=true" >> "$GITHUB_OUTPUT"
-          fi
+          python3 -I "$judge/tools/security/gate/ci_images.py" decide --repo "$PWD" --event "$EVENT" \
+            --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
-        if: steps.changes.outputs.build == 'true'
+        if: steps.gate.outputs.state == 'build_authorized'
         with:
           python-version: "3.13"
       - name: Upstream at the pinned tag, commit verified against upstream.lock
-        if: steps.changes.outputs.build == 'true'
+        if: steps.gate.outputs.state == 'build_authorized'
         run: |
           tag=$(python -c "import json;print(json.load(open('upstream.lock'))['pinned']['tag'])")
           sha=$(python -c "import json;print(json.load(open('upstream.lock'))['pinned']['commit'])")
           git clone --quiet --depth 1 --branch "$tag" https://github.com/matheusjo83/payer-data-readiness "$RUNNER_TEMP/upstream"
           test "$(git -C "$RUNNER_TEMP/upstream" rev-parse HEAD)" = "$sha"
-      - name: Build, verify digests and labels, SBOM and reference scan
-        if: steps.changes.outputs.build == 'true'
+      - name: Build (each through SG2), SBOM and reference scan
+        if: steps.gate.outputs.state == 'build_authorized'
         run: python tools/images/build_and_scan.py "$RUNNER_TEMP/upstream" --work "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/evidence"
       - name: Deduplicated inventory and derived-versus-base comparison
-        if: steps.changes.outputs.build == 'true'
+        if: steps.gate.outputs.state == 'build_authorized'
         run: python tools/images/inventory.py --evidence "$RUNNER_TEMP/evidence"
       - name: Package sets against the committed evidence (informative)
-        if: steps.changes.outputs.build == 'true'
+        if: steps.gate.outputs.state == 'build_authorized'
         run: python tools/images/compare.py --committed docs/evidence/v0.3.0/images --built "$RUNNER_TEMP/evidence"
       - name: Deployment gate (policy consistency; verdicts reported, not approvals)
-        if: steps.changes.outputs.build == 'true'
+        if: steps.gate.outputs.state == 'build_authorized'
         run: python tools/images/gate.py --inventory "$RUNNER_TEMP/evidence/vulnerability-inventory.json"
+      - name: Scan state (never approval by itself)
+        if: always() && steps.gate.outputs.state == 'build_authorized'
+        run: python3 -I tools/security/gate/ci_images.py after-scan --evidence "$RUNNER_TEMP/evidence" --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        if: always() && steps.changes.outputs.build == 'true'
+        if: always() && steps.gate.outputs.state == 'build_authorized'
         with:
           name: images-evidence
           path: ${{ runner.temp }}/evidence

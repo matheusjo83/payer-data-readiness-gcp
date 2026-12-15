@@ -1,0 +1,117 @@
+{
+ "evidence_class": "simulated",
+ "results": [
+  {
+   "contract": "pdr.security-gate/1.0",
+   "evidence": {
+    "authorization": false,
+    "dockerfile": {
+     "block": 1,
+     "findings": [
+      {
+       "code": "download",
+       "level": "block",
+       "line": 2
+      }
+     ],
+     "review": 0,
+     "runs": [
+      {
+       "kinds": [
+        "download"
+       ],
+       "line": 2
+      }
+     ],
+     "sha256": "8401c6c740e803125c2412ef31e6f13620cbd5ace81bc657fb2e57c80cd722bb"
+    }
+   },
+   "evidence_class": "simulated",
+   "implementation": "1.0.0",
+   "inputs": {},
+   "limits": [
+    "static analysis of instructions; indirect execution (copied scripts, package maintainer scripts, ONBUILD of the base) is flagged, not proven absent; enforcement relies on the build entry points calling the guard"
+   ],
+   "policy": {
+    "sha256": "79b56426860d92db3ed2d9ac715401fe1d7ff20d2d411d37647be58f79adbc1d",
+    "version": "1.0.0"
+   },
+   "reasons": [
+    {
+     "code": "download",
+     "detail": "line 2"
+    },
+    {
+     "code": "policy_not_trusted",
+     "detail": "restrict-only: no build can be authorized"
+    }
+   ],
+   "stage": "SG2",
+   "status": "block",
+   "subject": "synthetic-dockerfile"
+  },
+  {
+   "contract": "pdr.security-gate/1.0",
+   "evidence": {},
+   "evidence_class": "simulated",
+   "implementation": "1.0.0",
+   "inputs": {},
+   "limits": [],
+   "policy": {
+    "sha256": "79b56426860d92db3ed2d9ac715401fe1d7ff20d2d411d37647be58f79adbc1d",
+    "version": "1.0.0"
+   },
+   "reasons": [
+    {
+     "code": "implicit_tag",
+     "detail": "a bare name resolves to :latest; refused"
+    }
+   ],
+   "stage": "SG5",
+   "status": "block",
+   "subject": "synthetic-implicit-tag"
+  },
+  {
+   "contract": "pdr.security-gate/1.0",
+   "evidence": {},
+   "evidence_class": "simulated",
+   "implementation": "1.0.0",
+   "inputs": {},
+   "limits": [],
+   "policy": {
+    "sha256": "79b56426860d92db3ed2d9ac715401fe1d7ff20d2d411d37647be58f79adbc1d",
+    "version": "1.0.0"
+   },
+   "reasons": [
+    {
+     "code": "image_absent",
+     "detail": "not present locally; no pull, no fallback"
+    }
+   ],
+   "stage": "SG5",
+   "status": "block",
+   "subject": "synthetic-absent"
+  },
+  {
+   "contract": "pdr.security-gate/1.0",
+   "evidence": {},
+   "evidence_class": "simulated",
+   "implementation": "1.0.0",
+   "inputs": {},
+   "limits": [],
+   "policy": {
+    "sha256": "79b56426860d92db3ed2d9ac715401fe1d7ff20d2d411d37647be58f79adbc1d",
+    "version": "1.0.0"
+   },
+   "reasons": [
+    {
+     "code": "archive_invalid",
+     "detail": "truncated header"
+    }
+   ],
+   "stage": "SG3",
+   "status": "block",
+   "subject": "synthetic-malformed-archive"
+  }
+ ]
+}

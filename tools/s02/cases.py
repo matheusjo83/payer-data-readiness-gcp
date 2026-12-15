@@ -254,9 +254,11 @@ class Battery:
 
     def _catalog(self, up: bool):
         if up:
-            subprocess.run(["docker", "run", "-d", "--name", CATALOG_CONTAINER, "--label", "pdr-spike=s02",
+            from tools.security.gate import guard as security_gate  # A-24a-R3: SG5 before the container starts
+            image_id = security_gate.require_image(CATALOG_IMAGE, "s02-catalog")
+            subprocess.run(["docker", "run", "--pull=never", "-d", "--name", CATALOG_CONTAINER, "--label", "pdr-spike=s02",
                             "-p", f"127.0.0.1:{CATALOG_PORT}:5432", "-e", "POSTGRES_DB=lakehouse", "-e", "POSTGRES_USER=lakehouse",
-                            "-e", "POSTGRES_PASSWORD=lakehouse", CATALOG_IMAGE], check=True, capture_output=True)
+                            "-e", "POSTGRES_PASSWORD=lakehouse", image_id], check=True, capture_output=True)
             for _ in range(60):
                 if subprocess.run(["docker", "exec", CATALOG_CONTAINER, "pg_isready", "-U", "lakehouse"],
                                   capture_output=True).returncode == 0:

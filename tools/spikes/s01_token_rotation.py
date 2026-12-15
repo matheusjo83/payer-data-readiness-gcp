@@ -132,7 +132,17 @@ def _shapes(log) -> dict:
     return out
 
 
+def _security_gate():
+    """Preventive security gate (A-24a-R3; doc 45); imported lazily with the repository root on the path."""
+    import importlib
+    root = str(Path(__file__).resolve().parents[2])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    return importlib.import_module("tools.security.gate.guard")
+
+
 def main() -> int:
+    _security_gate().refuse("spike-s01-token-rotation", "host DuckDB INSTALL/LOAD of v1.5.6 extensions blocked")  # A-24a-R3 preventive gate (doc 45)
     ap = argparse.ArgumentParser()
     ap.add_argument("--python", required=True)
     ap.add_argument("--out")

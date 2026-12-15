@@ -1,0 +1,48 @@
+{
+ "evidence_class": "static",
+ "functional": "blocked",
+ "functional_note": "the functional check (container start, pip freeze) is not replaced by this; it runs only behind the security gate",
+ "mode": "static",
+ "parts": {
+  "extensions": {
+   "blocked_by_policy": [
+    "ducklake.duckdb_extension",
+    "postgres_scanner.duckdb_extension"
+   ],
+   "duckdb": "v1.5.6",
+   "files": [
+    "ducklake.duckdb_extension",
+    "postgres_scanner.duckdb_extension"
+   ],
+   "status": "passed"
+  },
+  "image": {
+   "id_kind": "index or manifest digest (containerd image store)",
+   "identity_chain": [
+    "sha256:0174f3fa027fd2177c615ad6dbfb5734f70b4c64d0bb94fa763cd2bc0395c341",
+    "sha256:8025e6fb0cb011ace67e52f35d73ada7ff1709a259203eb0539f203bc54c6c5e"
+   ],
+   "image_id": "sha256:0174f3fa027fd2177c615ad6dbfb5734f70b4c64d0bb94fa763cd2bc0395c341",
+   "packages": "68 equal to the lock (dist-info names in the saved image)",
+   "platform": "linux/amd64",
+   "python_declared": "3.12.16",
+   "status": "passed"
+  },
+  "suite": {
+   "commit": "0821b673346bb859658dfc65f6b4808c23e028db",
+   "files": 22,
+   "sha256": "7fe3a3e71c64429bd98c121cbc28342af7e1ec7f0f81d90c447297f6cc5b725e",
+   "status": "passed"
+  },
+  "upstream": {
+   "archive_sha256": "25855e9fdeedf42258c467d1736ae44e7c8944359dcfaa4f368499fde7dc6be6",
+   "files": 340,
+   "head": "659ffa0de138ac3d9293a1387317a6646c96acaa",
+   "path_kind": "read-only shallow clone",
+   "status": "passed",
+   "tag_object": "c1abc16304d99135127c2113d10b878e57f179b9"
+  }
+ },
+ "root_kind": "XDG cache",
+ "static": "passed"
+}

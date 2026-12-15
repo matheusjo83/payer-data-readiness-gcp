@@ -1,6 +1,24 @@
 # Handoff
 
 
+## A-24a-R2.1 / A-24a-R3 (2026-12-14/15): PR #13 merged; preventive security gate (offline)
+
+- R2.1: PR #13 squash-merged as `febfc42` at head `04a460c` (tree equal); post-merge `ci` green; `images`
+  not run on `main` (no push trigger; the old manual run would have built every image).
+- R3: `tools/security/gate/` (SG0 acquisition, SG1 pre-build inspection, SG2 controlled build, SG3 image
+  archive without execution, SG4 approval verifier, SG5 pre-execution check), policy
+  `tools/security/gate/policy.json` read from the trusted commit, `guard.py` wired into every project
+  entry point that starts a container, builds or loads host extensions; unwired paths refuse
+  (`exec_paths.json`, tripwire in CI). **Approvals are disabled**: nothing can run through the gated
+  entry points today (equivalence campaigns, reference functional verify, S-02 catalog, image builds).
+- `reference_env.py verify --static [--image-archive]` replaces the functional verify for preflights
+  (no container); functional verify is behind SG5 (blocked).
+- `images` workflow: explicit states; builds only in `build_authorized` (never today). Green is never
+  an approval.
+- Containerd image store on this host: image ID = OCI index digest (doc 45 §4).
+- Next: owner decision on the approval signing mechanism (doc 45 §6) before any authorization; GCS path
+  proposal (doc 44 §2); cost reconciliation after 2026-12-15T23:13Z.
+
 ## A-24a / A-24a-R1 / A-24a-R2 (2026-12-14): extension packaging blocked; independent deliveries
 
 - A-24a packaged ducklake, postgres_scanner and httpfs (DuckDB v1.5.6) in the pipeline image. The

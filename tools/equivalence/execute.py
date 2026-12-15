@@ -28,6 +28,12 @@ import time
 from pathlib import Path
 
 BLOCKED_IMAGES = ("generator", "hapi-derived", "hapiproject/hapi")
+
+
+def default_gate(image: str, purpose: str) -> str:
+    """Preventive security gate SG5 (A-24a-R3; doc 45): returns the approved image ID or raises."""
+    from tools.security.gate import guard
+    return guard.require_image(image, purpose)
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 
 
@@ -66,9 +72,10 @@ def run_reference(checkout: Path, python: str, argv: list[str], timeout_s: float
 class Docker:
     """Thin docker CLI wrapper restricted to this run's containers. `cli` is injectable for tests."""
 
-    def __init__(self, run_id: str, cli=subprocess.run):
+    def __init__(self, run_id: str, cli=subprocess.run, gate=None):
         if not NAME.match(run_id):
             raise Refused("run id must be a plain lower-case name")
+        self.gate = gate or default_gate  # injectable for tests only; no switch turns it off
         self.run_id, self.cli, self.label = run_id, cli, f"pdr.equivalence.run={run_id}"
         self.started: list[str] = []
 
@@ -83,8 +90,9 @@ class Docker:
         """`mount_root`: mount `data_dir` as the whole working directory (the reference image carries no code)."""
         if any(b in image for b in BLOCKED_IMAGES):
             raise Refused(f"image {image!r} is blocked (HAPI/generator gates); not executed")
+        image = self.gate(image, f"equivalence-{case}")
         name = self.name(case)
-        cmd = ["docker", "run", "--rm", "--name", name, "--label", self.label, "--network", "none",
+        cmd = ["docker", "run", "--pull=never", "--rm", "--name", name, "--label", self.label, "--network", "none",
                "--security-opt", "no-new-privileges", "--cap-drop", "ALL", "-e", "PYTHONHASHSEED=0",
                "-v", f"{data_dir}:{workdir}" if mount_root else f"{data_dir}:{workdir}/data", "-w", workdir,
                "--entrypoint", "python", image, *argv]
@@ -104,9 +112,10 @@ class Docker:
     def exec_python(self, image: str, case: str, code: str, args: list[str], timeout_s: float = 120) -> dict:
         if any(b in image for b in BLOCKED_IMAGES):
             raise Refused(f"image {image!r} is blocked")
+        image = self.gate(image, f"equivalence-{case}")
         name = self.name(case)
         self.started.append(name)
-        r = self.cli(["docker", "run", "--rm", "--name", name, "--label", self.label, "--network", "none",
+        r = self.cli(["docker", "run", "--pull=never", "--rm", "--name", name, "--label", self.label, "--network", "none",
                       "--entrypoint", "python", image, "-c", code, *args], capture_output=True, text=True, timeout=timeout_s)
         return {"exit": r.returncode, "stdout": r.stdout, "stderr": r.stderr}
 
@@ -115,9 +124,10 @@ class Docker:
         (chmod inside a run-labelled container, no network, only `host_dir` mounted)."""
         if any(b in image for b in BLOCKED_IMAGES):
             raise Refused(f"image {image!r} is blocked")
+        image = self.gate(image, f"equivalence-{case}-release")
         name = self.name(case)
         self.started.append(name)
-        r = self.cli(["docker", "run", "--rm", "--name", name, "--label", self.label, "--network", "none", "-v", f"{host_dir}:/d",
+        r = self.cli(["docker", "run", "--pull=never", "--rm", "--name", name, "--label", self.label, "--network", "none", "-v", f"{host_dir}:/d",
                       "--entrypoint", "chmod", image, "-R", "-f", "a+rwX", "/d"], capture_output=True, text=True, timeout=timeout_s)
         return r.returncode
 

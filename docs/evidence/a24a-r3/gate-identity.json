@@ -1,0 +1,17 @@
+{
+ "contract": "pdr.security-gate/1.0",
+ "evidence_class": "static",
+ "exec_path_inventory": {
+  "sha256": "eb023c98ef7a50ef58d693e7effe16b4288b7e3bd0fa4f4f44720cd7b4483988",
+  "version": "1.0.0"
+ },
+ "implementation": "1.0.0",
+ "policy": {
+  "approvals_enabled": false,
+  "build_authorizations": 0,
+  "db_max_age_hours_at_approval": 24,
+  "schema": "pdr.security-gate-policy/1.0",
+  "sha256": "79b56426860d92db3ed2d9ac715401fe1d7ff20d2d411d37647be58f79adbc1d",
+  "version": "1.0.0"
+ }
+}

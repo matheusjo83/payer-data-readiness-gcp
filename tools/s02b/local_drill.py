@@ -193,7 +193,17 @@ class Drill:
         return out
 
 
+def _security_gate():
+    """Preventive security gate (A-24a-R3; doc 45); imported lazily with the repository root on the path."""
+    import importlib
+    root = str(Path(__file__).resolve().parents[2])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    return importlib.import_module("tools.security.gate.guard")
+
+
 def main(argv=None) -> int:
+    _security_gate().refuse("s02b-local-drill", "S-02B drill blocked: S-02B not authorized")  # A-24a-R3 preventive gate (doc 45)
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)

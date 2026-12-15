@@ -119,7 +119,8 @@ class Cli(unittest.TestCase):
 
 
 class ImagesWorkflowConclusive(unittest.TestCase):
-    """A-14 §16: the images check must report on every pull request, docs-only included."""
+    """A-14 §16: the images check must report on every pull request, docs-only included. A-24a-R3 (doc 45 §9):
+    the decision is the preventive security gate's state; build steps run only in `build_authorized`."""
 
     def setUp(self):
         self.text = (ROOT / ".github" / "workflows" / "images.yml").read_text()
@@ -128,23 +129,25 @@ class ImagesWorkflowConclusive(unittest.TestCase):
         on_block = self.text.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
         self.assertNotIn("paths", on_block)
         self.assertIn("pull_request:", on_block)
-        self.assertIn("id: changes", self.text)
-        self.assertIn("tools/workflows/image_inputs.py", self.text)
-        self.assertIn("HEAD^1:tools/workflows/image_inputs.py", self.text)
+        self.assertIn("id: gate", self.text)
+        self.assertIn("tools/security/gate/ci_images.py", self.text)
+        self.assertIn("git archive 'HEAD^1'", self.text)  # the judge comes from the base commit when present
 
     def test_every_build_step_is_gated_on_the_change_detection(self):
         steps = self.text.split("    steps:\n", 1)[1].split("\n      - ")[1:]
         for st in steps:
-            if "id: changes" in st or st.startswith("uses: actions/checkout"):
+            if "id: gate" in st or st.startswith("uses: actions/checkout"):
                 continue
-            self.assertIn("steps.changes.outputs.build == 'true'", st, st.splitlines()[0])
+            self.assertIn("steps.gate.outputs.state == 'build_authorized'", st, st.splitlines()[0])
 
     def test_fail_safe_paths_in_the_step(self):
-        step = self.text.split("id: changes", 1)[1].split("\n      - ", 1)[0]
-        self.assertIn("HEAD^2", step)                          # not a merge commit -> build
-        self.assertIn('|| out="build=true"', step)             # classifier error -> build
-        self.assertIn('if [ "$out" = "build=false" ]', step)   # only an explicit false skips
+        step = self.text.split("id: gate", 1)[1].split("\n      - ", 1)[0]
+        self.assertIn("HEAD^2", step)                      # not a merge commit -> this tree's copy, which fails closed
+        self.assertNotIn("|| true", step)                  # a gate error fails the step (never green)
+        self.assertNotIn("continue-on-error", self.text)
         self.assertIn("fetch-depth: 2", self.text)
+        from tools.security.gate import ci_images
+        self.assertEqual(ci_images.decide("workflow_dispatch", "HEAD^1", "HEAD")["state"], "build_not_authorized")
 
 
 class ImageInputClassifier(unittest.TestCase):

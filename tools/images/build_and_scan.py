@@ -31,6 +31,9 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+from tools.security.gate import guard  # noqa: E402  preventive security gate (A-24a-R3; doc 45)
 TAG = "0.3.0-local"
 LABEL = "org.opencontainers.image.source=payer-data-readiness-gcp"
 SYFT = "anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
@@ -141,7 +144,8 @@ def sbom(ref: str, name: str, work: Path, out: Path) -> Path:
     tar = work / f"{name}.tar"
     sh(["docker", "save", "-o", str(tar), ref])
     try:
-        sh(["docker", "run", "--rm", "--tmpfs", "/tmp:rw,mode=1777", "--network", "none", "-v", f"{work}:/in:ro", "-v", f"{out}:/out",
+        guard.require_tool_image(SYFT)
+        sh(["docker", "run", "--pull=never", "--rm", "--tmpfs", "/tmp:rw,mode=1777", "--network", "none", "-v", f"{work}:/in:ro", "-v", f"{out}:/out",
             "--user", f"{_uid()}", "-e", "SYFT_CHECK_FOR_APP_UPDATE=false", SYFT,
             f"docker-archive:/in/{tar.name}", "-o", f"spdx-json=/out/{name}.spdx.json", "-q"])
     finally:
@@ -150,7 +154,8 @@ def sbom(ref: str, name: str, work: Path, out: Path) -> Path:
 
 
 def scan(sbom_file: Path, name: str, db: Path) -> dict:
-    r = subprocess.run(["docker", "run", "--rm", "--tmpfs", "/tmp:rw,mode=1777", "--network", "none", "-v", f"{sbom_file.parent}:/in:ro",
+    guard.require_tool_image(GRYPE)
+    r = subprocess.run(["docker", "run", "--pull=never", "--rm", "--tmpfs", "/tmp:rw,mode=1777", "--network", "none", "-v", f"{sbom_file.parent}:/in:ro",
                         "-v", f"{db}:/db", "--user", _uid(), "-e", "GRYPE_DB_CACHE_DIR=/db", "-e", "GRYPE_DB_AUTO_UPDATE=false",
                         "-e", "GRYPE_CHECK_FOR_APP_UPDATE=false", GRYPE, f"sbom:/in/{sbom_file.name}", "-o", "json", "-q"],
                        capture_output=True, text=True, check=True)
@@ -212,16 +217,18 @@ def main(argv=None) -> int:
     started = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     for s in specs:
         if "build" in s and not a.skip_build:
+            # SG2: static Dockerfile analysis plus a build authorization from the trusted policy; blocks otherwise.
+            guard.require_build(s["ref"], Path(s["build"][s["build"].index("--file") + 1]).read_text())
             sh(["docker", "buildx", "build", "--load", "--label", LABEL, "--label",
                 f"org.opencontainers.image.revision={sha}", "--tag", s["ref"], *s["build"]])
         elif "build" not in s:
             pull(s["ref"])
     for tool in (SYFT, GRYPE):
-        pull(tool)
+        pull(guard.require_tool_image(tool))
     verify(specs, sha)
     db = work / "grype-db"
     db.mkdir(exist_ok=True)
-    sh(["docker", "run", "--rm", "--tmpfs", "/tmp:rw,mode=1777", "-v", f"{db}:/db", "--user", _uid(), "-e", "GRYPE_DB_CACHE_DIR=/db",
+    sh(["docker", "run", "--pull=never", "--rm", "--tmpfs", "/tmp:rw,mode=1777", "-v", f"{db}:/db", "--user", _uid(), "-e", "GRYPE_DB_CACHE_DIR=/db",
         "-e", "GRYPE_CHECK_FOR_APP_UPDATE=false", GRYPE, "db", "update"])
     raw = out / "sbom"
     raw.mkdir(exist_ok=True)

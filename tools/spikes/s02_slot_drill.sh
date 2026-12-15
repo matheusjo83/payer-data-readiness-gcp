@@ -10,6 +10,9 @@
 # LOGIN REPLICATION role, which is the property the drill needs. What Cloud SQL adds or removes
 # is for G-14.
 set -euo pipefail
+# Preventive security gate (A-24a-R3; doc 45): this path starts containers outside the SG5 check and
+# is blocked until it is wired to an approved image ID. Runs before anything else.
+( cd "$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)" && python3 -m tools.security.gate.guard refuse spike-s02-slot-drill ) || exit 3
 UP="${1:?upstream checkout}"; OUT="${2:-/dev/stdout}"
 [[ "$(git -C "$UP" rev-parse HEAD)" == "659ffa0de138ac3d9293a1387317a6646c96acaa" ]] || { echo "upstream not at the pinned commit" >&2; exit 2; }
 IMG=pdr-s02-legacy-db:v3.10.0; NAME=pdr-s02-drill-$$

@@ -1,0 +1,17 @@
+{
+ "evidence_class": "simulated",
+ "note": "a green images check is never an image approval",
+ "states": {
+  "artifact_approved": "success",
+  "artifact_not_approved": "failure",
+  "build_authorized": "pending",
+  "build_blocked": "failure",
+  "build_not_authorized": "failure",
+  "not_applicable": "success",
+  "scan_failed": "failure",
+  "scan_incomplete": "failure",
+  "scan_rejected": "failure",
+  "static_evaluation_completed": "success",
+  "static_evaluation_failed": "failure"
+ }
+}

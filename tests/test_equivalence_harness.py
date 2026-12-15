@@ -316,10 +316,18 @@ class FakeCli:
         return subprocess.CompletedProcess(cmd, 0, "sha256:x", "")
 
 
+APPROVED = "sha256:" + "0" * 64
+
+
+def fake_gate(image, purpose):
+    """Test double for the SG5 gate (A-24a-R3): returns an approved ID; the real gate blocks today."""
+    return APPROVED
+
+
 class Isolation(unittest.TestCase):
     def test_container_flags(self):
         cli = FakeCli(stdout="ok   x\n")
-        d = X.Docker("eqtest", cli=cli)
+        d = X.Docker("eqtest", cli=cli, gate=fake_gate)
         r = d.run("pdrgcp/pipeline:0.3.0-local", "c-one", ["fhir/x.py"], Path("/w/data"), 10)
         cmd = cli.calls[0]
         self.assertEqual(r["kind"], "completed")
@@ -327,6 +335,9 @@ class Isolation(unittest.TestCase):
             i = cmd.index(flag[0])
             self.assertEqual(cmd[i:i + 2], flag)
         self.assertIn("--rm", cmd)
+        self.assertIn("--pull=never", cmd)  # A-24a-R3: the approved ID, never a pull or a tag
+        self.assertIn(APPROVED, cmd)
+        self.assertNotIn("pdrgcp/pipeline:0.3.0-local", cmd)
         env = [cmd[i + 1] for i, x in enumerate(cmd) if x == "-e"]
         self.assertEqual(env, ["PYTHONHASHSEED=0"])
         self.assertFalse(any("GOOGLE" in x or "gcloud" in x or ".config" in x for x in cmd))
@@ -334,25 +345,32 @@ class Isolation(unittest.TestCase):
         self.assertEqual(vols, ["/w/data:/opt/upstream/data"])
 
     def test_blocked_images_refused(self):
-        d = X.Docker("eqtest", cli=FakeCli())
+        d = X.Docker("eqtest", cli=FakeCli(), gate=fake_gate)
         for img in ("pdrgcp/generator:0.3.0-local", "pdrgcp/hapi-derived:rc2", "hapiproject/hapi:v8.12.0-2"):
             with self.assertRaises(X.Refused):
                 d.run(img, "c", ["x"], Path("/w"), 1)
+
+    def test_default_gate_blocks_without_approval(self):
+        cli = FakeCli()
+        d = X.Docker("eqtest", cli=cli)  # the real gate: approvals are disabled, nothing starts
+        with self.assertRaises(RuntimeError):
+            d.run("pdrgcp/pipeline:0.3.0-local", "c", ["x"], Path("/w"), 1)
+        self.assertFalse([c for c in cli.calls if c[:2] == ["docker", "run"]])
 
     def test_bad_run_id_refused(self):
         with self.assertRaises(X.Refused):
             X.Docker("Bad Name;rm")
 
     def test_infrastructure_failures_are_not_completed(self):
-        d = X.Docker("eqtest", cli=FakeCli(rc=125, stderr="Unable to find image"))
+        d = X.Docker("eqtest", cli=FakeCli(rc=125, stderr="Unable to find image"), gate=fake_gate)
         self.assertEqual(d.run("img", "c", ["x"], Path("/w"), 1)["kind"], "infrastructure")
-        d = X.Docker("eqtest", cli=FakeCli(raise_timeout=True))
+        d = X.Docker("eqtest", cli=FakeCli(raise_timeout=True), gate=fake_gate)
         self.assertEqual(d.run("img", "c", ["x"], Path("/w"), 1)["kind"], "infrastructure")
 
     def test_cleanup_only_own_containers(self):
         cli = FakeCli()
         cli.alive = ["pdreq-eqtest-c1", "someone-else", "pdreq-other-c1"]
-        d = X.Docker("eqtest", cli=cli)
+        d = X.Docker("eqtest", cli=cli, gate=fake_gate)
         out = d.cleanup()
         self.assertEqual(out["removed"], ["pdreq-eqtest-c1"])
         removed = [c[3] for c in cli.calls if c[:3] == ["docker", "rm", "-f"]]

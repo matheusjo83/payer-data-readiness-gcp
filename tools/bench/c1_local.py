@@ -197,7 +197,17 @@ def summarize(runs: list[dict]) -> dict:
     return out
 
 
+def _security_gate():
+    """Preventive security gate (A-24a-R3; doc 45); imported lazily with the repository root on the path."""
+    import importlib
+    root = str(Path(__file__).resolve().parents[2])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    return importlib.import_module("tools.security.gate.guard")
+
+
 def main() -> int:
+    _security_gate().refuse("bench-c1-local", "C1 local benchmark (compose with HAPI and generator inputs) blocked: C1 not authorized")  # A-24a-R3 preventive gate (doc 45)
     ap = argparse.ArgumentParser()
     ap.add_argument("upstream", type=Path)
     ap.add_argument("--python", required=True)
