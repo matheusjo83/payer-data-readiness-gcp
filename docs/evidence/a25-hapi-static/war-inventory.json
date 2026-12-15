@@ -1,0 +1,5597 @@
+{
+ "class": "static-measured (ZIP metadata of main.war in the pinned upstream image; no class loaded)",
+ "coverage": {
+  "multiple_components": [
+   {
+    "components": [
+     {
+      "artifact": "guava",
+      "group": "com.google.guava",
+      "version": "32.1.2-jre"
+     },
+     {
+      "artifact": "antlr4-runtime",
+      "group": "org.antlr",
+      "version": "4.11.1"
+     }
+    ],
+    "jar": "graphql-java-23.1.jar"
+   },
+   {
+    "components": [
+     {
+      "artifact": "collate",
+      "group": "com.ibm.icu",
+      "version": "78.1"
+     },
+     {
+      "artifact": "core",
+      "group": "com.ibm.icu",
+      "version": "78.1"
+     },
+     {
+      "artifact": "currdata",
+      "group": "com.ibm.icu",
+      "version": "78.1"
+     },
+     {
+      "artifact": "icu4j",
+      "group": "com.ibm.icu",
+      "version": "78.1"
+     },
+     {
+      "artifact": "langdata",
+      "group": "com.ibm.icu",
+      "version": "78.1"
+     },
+     {
+      "artifact": "regiondata",
+      "group": "com.ibm.icu",
+      "version": "78.1"
+     },
+     {
+      "artifact": "tools_taglets",
+      "group": "com.ibm.icu",
+      "version": "78.1"
+     },
+     {
+      "artifact": "translit",
+      "group": "com.ibm.icu",
+      "version": "78.1"
+     }
+    ],
+    "jar": "icu4j-78.1.jar"
+   },
+   {
+    "components": [
+     {
+      "artifact": "woodstox-core",
+      "group": "com.fasterxml.woodstox",
+      "version": "6.4.0"
+     },
+     {
+      "artifact": "isorelax",
+      "group": "com.sun.xml.bind.jaxb",
+      "version": "20090621"
+     },
+     {
+      "artifact": "xsdlib",
+      "group": "net.java.dev.msv",
+      "version": "2013.6.1"
+     }
+    ],
+    "jar": "woodstox-core-6.4.0.jar"
+   },
+   {
+    "components": [
+     {
+      "artifact": "angus-core",
+      "group": "org.eclipse.angus",
+      "version": "2.0.4"
+     },
+     {
+      "artifact": "angus-mail",
+      "group": "org.eclipse.angus",
+      "version": "2.0.4"
+     },
+     {
+      "artifact": "imap",
+      "group": "org.eclipse.angus",
+      "version": "2.0.4"
+     },
+     {
+      "artifact": "logging-mailhandler",
+      "group": "org.eclipse.angus",
+      "version": "2.0.4"
+     },
+     {
+      "artifact": "pop3",
+      "group": "org.eclipse.angus",
+      "version": "2.0.4"
+     },
+     {
+      "artifact": "smtp",
+      "group": "org.eclipse.angus",
+      "version": "2.0.4"
+     }
+    ],
+    "jar": "angus-mail-2.0.4.jar"
+   },
+   {
+    "components": [
+     {
+      "artifact": "jakarta.mail-api",
+      "group": "jakarta.mail",
+      "version": "2.1.3"
+     },
+     {
+      "artifact": "angus-core",
+      "group": "org.eclipse.angus",
+      "version": "2.0.3"
+     },
+     {
+      "artifact": "angus-mail",
+      "group": "org.eclipse.angus",
+      "version": "2.0.3"
+     },
+     {
+      "artifact": "imap",
+      "group": "org.eclipse.angus",
+      "version": "2.0.3"
+     },
+     {
+      "artifact": "jakarta.mail",
+      "group": "org.eclipse.angus",
+      "version": "2.0.3"
+     },
+     {
+      "artifact": "logging-mailhandler",
+      "group": "org.eclipse.angus",
+      "version": "2.0.3"
+     },
+     {
+      "artifact": "pop3",
+      "group": "org.eclipse.angus",
+      "version": "2.0.3"
+     },
+     {
+      "artifact": "smtp",
+      "group": "org.eclipse.angus",
+      "version": "2.0.3"
+     }
+    ],
+    "jar": "jakarta.mail-2.0.3.jar"
+   },
+   {
+    "components": [
+     {
+      "artifact": "jcip-annotations",
+      "group": "com.github.stephenc.jcip",
+      "version": "1.0-1"
+     },
+     {
+      "artifact": "gson",
+      "group": "com.google.code.gson",
+      "version": "2.12.1"
+     },
+     {
+      "artifact": "nimbus-jose-jwt",
+      "group": "com.nimbusds",
+      "version": "10.0.2"
+     }
+    ],
+    "jar": "nimbus-jose-jwt-10.0.2.jar"
+   }
+  ],
+  "native_libraries": [
+   {
+    "files": [
+     "org/sqlite/native/Linux/riscv64/libsqlitejdbc.so",
+     "org/sqlite/native/Linux/x86/libsqlitejdbc.so",
+     "org/sqlite/native/Linux/armv6/libsqlitejdbc.so",
+     "org/sqlite/native/Linux/x86_64/libsqlitejdbc.so",
+     "org/sqlite/native/Linux/ppc64/libsqlitejdbc.so",
+     "org/sqlite/native/Linux/aarch64/libsqlitejdbc.so",
+     "org/sqlite/native/Linux/armv7/libsqlitejdbc.so",
+     "org/sqlite/native/Linux/arm/libsqlitejdbc.so",
+     "org/sqlite/native/Windows/x86/sqlitejdbc.dll",
+     "org/sqlite/native/Windows/x86_64/sqlitejdbc.dll",
+     "org/sqlite/native/Windows/aarch64/sqlitejdbc.dll",
+     "org/sqlite/native/Windows/armv7/sqlitejdbc.dll",
+     "org/sqlite/native/Mac/x86_64/libsqlitejdbc.dylib",
+     "org/sqlite/native/Mac/aarch64/libsqlitejdbc.dylib",
+     "org/sqlite/native/Linux-Musl/x86/libsqlitejdbc.so",
+     "org/sqlite/native/Linux-Musl/x86_64/libsqlitejdbc.so",
+     "org/sqlite/native/Linux-Musl/aarch64/libsqlitejdbc.so",
+     "org/sqlite/native/FreeBSD/x86/libsqlitejdbc.so",
+     "org/sqlite/native/FreeBSD/x86_64/libsqlitejdbc.so",
+     "org/sqlite/native/FreeBSD/aarch64/libsqlitejdbc.so"
+    ],
+    "jar": "sqlite-jdbc-3.53.2.0.jar",
+    "total": 20
+   },
+   {
+    "files": [
+     "nativelib/tcpfastopen/linux/aarch64/libtfojdbc1.so",
+     "nativelib/tcpfastopen/linux/x86_64/libtfojdbc1.so"
+    ],
+    "jar": "ojdbc11-23.6.0.24.10.jar",
+    "total": 2
+   }
+  ],
+  "nested_archives": [
+   {
+    "archives": [
+     "org/h2/util/data.zip"
+    ],
+    "jar": "h2-2.3.232.jar"
+   }
+  ],
+  "no_maven_metadata": [
+   "spring-tx-6.2.19.jar",
+   "spring-boot-actuator-3.5.14.jar",
+   "spring-boot-actuator-autoconfigure-3.5.14.jar",
+   "lucene-analysis-common-9.11.1.jar",
+   "lucene-core-9.11.1.jar",
+   "spring-orm-6.2.19.jar",
+   "okio-3.16.4.jar",
+   "kotlin-stdlib-2.3.20.jar",
+   "checker-qual-3.42.0.jar",
+   "cqf-fhir-cr-hapi-4.13.0.jar",
+   "jtokkit-1.1.0.jar",
+   "libthrift-0.24.0.jar",
+   "kotlin-logging-jvm-8.0.01.jar",
+   "elasticsearch-rest-client-sniffer-8.19.19.jar",
+   "kotlinx-serialization-json-jvm-1.9.0.jar",
+   "elasticsearch-rest-client-8.19.19.jar",
+   "spring-jdbc-6.2.19.jar",
+   "engine-fhir-jvm-5.4.0.jar",
+   "cql-to-elm-jvm-5.4.0.jar",
+   "cqf-fhir-cql-4.13.0.jar",
+   "opentelemetry-api-1.62.0.jar",
+   "jackson-coreutils-1.6.jar",
+   "tomcat-embed-el-10.1.59.jar",
+   "spring-boot-autoconfigure-3.5.14.jar",
+   "protobuf-java-4.31.1.jar",
+   "asm-9.7.1.jar",
+   "h2-2.3.232.jar",
+   "okhttp-jvm-5.3.2.jar",
+   "java-dataloader-4.0.0.jar",
+   "kotlin-stdlib-jdk7-2.0.0.jar",
+   "elm-fhir-5.4.0.jar",
+   "junit-4.13.2.jar",
+   "cqf-fhir-5.4.0.jar",
+   "spring-core-6.2.19.jar",
+   "micrometer-observation-1.15.12.jar",
+   "kotlinx-io-core-jvm-0.8.0.jar",
+   "elasticsearch-java-8.19.19.jar",
+   "spring-webmvc-6.2.19.jar",
+   "json-patch-1.15.jar",
+   "RoaringBitmap-1.3.0.jar",
+   "kotlin-stdlib-jdk8-2.0.0.jar",
+   "okio-jvm-3.16.4.jar",
+   "spring-messaging-6.2.19.jar",
+   "cqf-fhir-npm-5.4.0.jar",
+   "engine-jvm-5.4.0.jar",
+   "micrometer-registry-prometheus-1.16.7.jar",
+   "cqf-fhir-utility-4.13.0.jar",
+   "hibernate-core-6.6.4.Final.jar",
+   "lucene-analysis-phonetic-9.11.1.jar",
+   "tomcat-embed-core-10.1.59.jar",
+   "cql-jvm-5.4.0.jar",
+   "thymeleaf-3.1.5.RELEASE.jar",
+   "shared-jvm-5.4.0.jar",
+   "spring-websocket-6.2.19.jar",
+   "opentelemetry-instrumentation-annotations-2.28.0.jar",
+   "reactive-streams-1.0.3.jar",
+   "xmlresolver-6.0.23-data.jar",
+   "hibernate-commons-annotations-7.0.3.Final.jar",
+   "kotlinx-io-bytestring-jvm-0.8.0.jar",
+   "lucene-highlighter-9.11.1.jar",
+   "reactor-core-3.7.19.jar",
+   "lucene-sandbox-9.11.1.jar",
+   "xml-patch-0.3.1.jar",
+   "context-propagation-1.1.4.jar",
+   "cqf-fhir-cr-4.13.0.jar",
+   "third-party-jackson-core-2.26.4.jar",
+   "kotlinx-datetime-jvm-0.7.1.jar",
+   "xmlresolver-6.0.23.jar",
+   "json-path-2.9.0.jar",
+   "lucene-join-9.11.1.jar",
+   "annotations-26.0.1.jar",
+   "spring-context-6.2.19.jar",
+   "lucene-queryparser-9.11.1.jar",
+   "lucene-facet-9.11.1.jar",
+   "attoparser-2.0.7.RELEASE.jar",
+   "kotlin-stdlib-common-2.0.0.jar",
+   "thymeleaf-spring6-3.1.5.RELEASE.jar",
+   "hppc-0.10.0.jar",
+   "spring-beans-6.2.19.jar",
+   "jakarta-regexp-1.4.jar",
+   "quick-5.4.0.jar",
+   "plantuml-mit-1.2026.1.jar",
+   "ojdbc11-23.6.0.24.10.jar",
+   "spring-aop-6.2.19.jar",
+   "unbescape-1.1.6.RELEASE.jar",
+   "kotlinx-serialization-core-jvm-1.9.0.jar",
+   "antlr-kotlin-runtime-jvm-1.0.12.jar",
+   "opentelemetry-context-1.62.0.jar",
+   "lucene-queries-9.11.1.jar",
+   "spring-context-support-6.2.19.jar",
+   "tomcat-embed-websocket-10.1.59.jar",
+   "msg-simple-1.1.jar",
+   "btf-1.2.jar",
+   "elm-jvm-5.4.0.jar",
+   "hibernate-envers-6.6.4.Final.jar",
+   "collection-0.7.jar",
+   "micrometer-registry-prometheus-simpleclient-1.16.7.jar",
+   "micrometer-commons-1.16.7.jar",
+   "lucene-memory-9.11.1.jar",
+   "spring-boot-3.5.14.jar",
+   "bignum-jvm-0.3.10.jar",
+   "spring-test-6.2.19.jar",
+   "opentelemetry-common-1.62.0.jar",
+   "ucum-5.4.0.jar",
+   "spring-expression-6.2.19.jar",
+   "postgresql-42.7.12.jar",
+   "kotlinx-serialization-json-io-jvm-1.9.0.jar",
+   "caffeine-3.1.8.jar",
+   "Saxon-HE-13.0.jar",
+   "micrometer-jakarta9-1.15.11.jar",
+   "jspecify-1.0.1.jar",
+   "jscience-4.3.1.jar",
+   "spring-web-6.2.19.jar",
+   "micrometer-core-1.16.7.jar",
+   "spring-boot-jarmode-tools-3.5.14.jar"
+  ],
+  "relocated_packages": [
+   {
+    "count": 1,
+    "jar": "spring-orm-6.2.19.jar",
+    "sample": [
+     "org.springframework.orm.jpa.vendor"
+    ]
+   },
+   {
+    "count": 1,
+    "jar": "guava-33.2.1-jre.jar",
+    "sample": [
+     "com.google.thirdparty.publicsuffix"
+    ]
+   },
+   {
+    "count": 6,
+    "jar": "jackson-core-3.1.6.jar",
+    "sample": [
+     "META-INF.versions.17.tools.jackson.core.internal.shaded.fdp",
+     "META-INF.versions.21.tools.jackson.core.internal.shaded.fdp",
+     "META-INF.versions.23.tools.jackson.core.internal.shaded.fdp",
+     "tools.jackson.core.internal.shaded.fdp",
+     "tools.jackson.core.internal.shaded.fdp.bte"
+    ]
+   },
+   {
+    "count": 62,
+    "jar": "woodstox-core-6.4.0.jar",
+    "sample": [
+     "com.ctc.wstx.shaded.msv.org_isorelax.catalog",
+     "com.ctc.wstx.shaded.msv.org_isorelax.dispatcher",
+     "com.ctc.wstx.shaded.msv.org_isorelax.dispatcher.impl",
+     "com.ctc.wstx.shaded.msv.org_isorelax.jaxp",
+     "com.ctc.wstx.shaded.msv.org_isorelax.verifier"
+    ]
+   },
+   {
+    "count": 40,
+    "jar": "xml-patch-0.3.1.jar",
+    "sample": [
+     "com.github.dnault.xmlpatch.repackaged.joptsimple",
+     "com.github.dnault.xmlpatch.repackaged.joptsimple.internal",
+     "com.github.dnault.xmlpatch.repackaged.joptsimple.util",
+     "com.github.dnault.xmlpatch.repackaged.org.apache.commons.io",
+     "com.github.dnault.xmlpatch.repackaged.org.apache.commons.io.comparator"
+    ]
+   },
+   {
+    "count": 14,
+    "jar": "third-party-jackson-core-2.26.4.jar",
+    "sample": [
+     "software.amazon.awssdk.thirdparty.jackson.core",
+     "software.amazon.awssdk.thirdparty.jackson.core.async",
+     "software.amazon.awssdk.thirdparty.jackson.core.base",
+     "software.amazon.awssdk.thirdparty.jackson.core.exc",
+     "software.amazon.awssdk.thirdparty.jackson.core.filter"
+    ]
+   },
+   {
+    "count": 1,
+    "jar": "opentelemetry-context-1.62.0.jar",
+    "sample": [
+     "io.opentelemetry.context.internal.shaded"
+    ]
+   },
+   {
+    "count": 6,
+    "jar": "jackson-core-2.21.6.jar",
+    "sample": [
+     "META-INF.versions.11.com.fasterxml.jackson.core.internal.shaded.fdp.v2_21_6",
+     "META-INF.versions.17.com.fasterxml.jackson.core.internal.shaded.fdp.v2_21_6",
+     "META-INF.versions.21.com.fasterxml.jackson.core.internal.shaded.fdp.v2_21_6",
+     "com.fasterxml.jackson.core.internal.shaded.fdp.v2_21_6",
+     "com.fasterxml.jackson.core.internal.shaded.fdp.v2_21_6.bte"
+    ]
+   },
+   {
+    "count": 2,
+    "jar": "prometheus-metrics-exposition-formats-1.4.3.jar",
+    "sample": [
+     "io.prometheus.metrics.shaded.com_google_protobuf_4_33_0",
+     "io.prometheus.metrics.shaded.com_google_protobuf_4_33_0.compiler"
+    ]
+   },
+   {
+    "count": 10,
+    "jar": "nimbus-jose-jwt-10.0.2.jar",
+    "sample": [
+     "com.nimbusds.jose.shaded.gson",
+     "com.nimbusds.jose.shaded.gson.annotations",
+     "com.nimbusds.jose.shaded.gson.internal",
+     "com.nimbusds.jose.shaded.gson.internal.bind",
+     "com.nimbusds.jose.shaded.gson.internal.bind.util"
+    ]
+   },
+   {
+    "count": 6,
+    "jar": "postgresql-42.7.12.jar",
+    "sample": [
+     "org.postgresql.shaded.com.ongres.saslprep",
+     "org.postgresql.shaded.com.ongres.scram.client",
+     "org.postgresql.shaded.com.ongres.scram.common",
+     "org.postgresql.shaded.com.ongres.scram.common.exception",
+     "org.postgresql.shaded.com.ongres.scram.common.util"
+    ]
+   }
+  ],
+  "version_files_only": [
+   "elasticsearch-rest-client-8.19.19.jar",
+   "opentelemetry-api-1.62.0.jar",
+   "elasticsearch-java-8.19.19.jar",
+   "opentelemetry-context-1.62.0.jar",
+   "opentelemetry-common-1.62.0.jar"
+  ]
+ },
+ "limits": {
+  "max_depth": 2,
+  "max_entries": 200000,
+  "max_nested": 2000,
+  "max_nested_bytes": 134217728,
+  "max_small_bytes": 1048576,
+  "max_total_bytes": 4294967296
+ },
+ "nested_jars": [
+  {
+   "bytes": 8011,
+   "classes": 2,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/simpleclient_common-0.16.0.jar",
+   "manifest_version": "0.16.0",
+   "maven": [
+    {
+     "artifact": "simpleclient_common",
+     "group": "io.prometheus",
+     "version": "0.16.0"
+    }
+   ],
+   "sha256": "eba6ec26ce7e40cbb8725e05fb83247a9f4f44945b9e7522e3375dde67b9f059"
+  },
+  {
+   "bytes": 5423,
+   "classes": 5,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-caching-api-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-caching-api",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "21af176417e34fa703de1d3a2080b1c95a42eb92432191827cdc293a5f9860b1"
+  },
+  {
+   "bytes": 216941,
+   "classes": 78,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commons-dbcp2-2.11.0.jar",
+   "manifest_version": "2.11.0",
+   "maven": [
+    {
+     "artifact": "commons-dbcp2",
+     "group": "org.apache.commons",
+     "version": "2.11.0"
+    }
+   ],
+   "sha256": "58d144d6327b4a054ca0e71a4438456bd66c0ca8d0c1aa799f59dcfb0ec599cc"
+  },
+  {
+   "bytes": 6576142,
+   "classes": 2016,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.convertors-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.convertors",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "9bfa74172b92f398e02a97cfbc00e69d55c22bf3a452271599abd069d26f8000"
+  },
+  {
+   "bytes": 19604,
+   "classes": 16,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commonmark-ext-gfm-tables-0.21.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "commonmark-ext-gfm-tables",
+     "group": "org.commonmark",
+     "version": "0.21.0"
+    }
+   ],
+   "sha256": "fc05fe991f2254ab0c8f6ccb9f0b6ec1c2b6df350389ed3e411ac6f52e7a75e5"
+  },
+  {
+   "bytes": 3741285,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-validation-resources-r4b-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-validation-resources-r4b",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "972b2f9b1fae3a410a5c64a6f258c1b1edc00039e35f4ee58f58ff6ee1a2a66f"
+  },
+  {
+   "bytes": 67815,
+   "classes": 40,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/classmate-1.5.1.jar",
+   "manifest_version": "1.5.1",
+   "maven": [
+    {
+     "artifact": "classmate",
+     "group": "com.fasterxml",
+     "version": "1.5.1"
+    }
+   ],
+   "sha256": "aab4de3006808c09d25dd4ff4a3611cfb63c95463cfd99e73d2e1680d229a33b"
+  },
+  {
+   "bytes": 702952,
+   "classes": 414,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commons-lang3-3.18.0.jar",
+   "manifest_version": "3.18.0",
+   "maven": [
+    {
+     "artifact": "commons-lang3",
+     "group": "org.apache.commons",
+     "version": "3.18.0"
+    }
+   ],
+   "sha256": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720"
+  },
+  {
+   "bytes": 289958,
+   "classes": 209,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-tx-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "34a1b6f5d87ef4cca6849e1bc70a0f965eec6476737b3cae73ff2561a266ef73"
+  },
+  {
+   "bytes": 130002,
+   "classes": 115,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jakarta.xml.bind-api-4.0.1.jar",
+   "manifest_version": "4.0.1",
+   "maven": [
+    {
+     "artifact": "jakarta.xml.bind-api",
+     "group": "jakarta.xml.bind",
+     "version": "4.0.1"
+    }
+   ],
+   "sha256": "287f3b6d0600082e0b60265d7de32be403ee7d7269369c9718d9424305b89d95"
+  },
+  {
+   "bytes": 4630879,
+   "classes": 1365,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-jpaserver-base-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-jpaserver-base",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "3871f2f0833fa3a5786e1ae20cebb649677c684f07019b3f08e9f09ae184ccd5"
+  },
+  {
+   "bytes": 162773,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/select2-4.0.13.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "select2",
+     "group": "org.webjars",
+     "version": "4.0.13"
+    }
+   ],
+   "sha256": "b0f41824dfd60306340d73780addce9f55e972827145d902af294063504627a1"
+  },
+  {
+   "bytes": 236743,
+   "classes": 98,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flexmark-util-sequence-0.64.8.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flexmark-util-sequence",
+     "group": "com.vladsch.flexmark",
+     "version": "0.64.8"
+    }
+   ],
+   "sha256": "6e22976fe4e9b8de94fd529991ecb2d79cc482aad94985367470a93be1d82631"
+  },
+  {
+   "bytes": 707482,
+   "classes": 514,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-boot-actuator-3.5.14.jar",
+   "manifest_version": "3.5.14",
+   "maven": [],
+   "sha256": "d2ba98fa7c7ba5f0b5e80d50bd86293a5f09e1f2d2f9585eeb666c012910bf87"
+  },
+  {
+   "bytes": 842200,
+   "classes": 565,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-boot-actuator-autoconfigure-3.5.14.jar",
+   "manifest_version": "3.5.14",
+   "maven": [],
+   "sha256": "97e8056deea80c96a0919e4910e474099761f272cf20e9759fc3bf3813381010"
+  },
+  {
+   "bytes": 1168007,
+   "classes": 313,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.validation-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.validation",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "c7bf3ae46ba5d1dd6fe7dcdaf3a8946d1c518fa78af6b16dc9e06330f4ac717f"
+  },
+  {
+   "bytes": 1138166,
+   "classes": 806,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hibernate-search-mapper-pojo-base-7.2.1.Final.jar",
+   "manifest_version": "7.2.1.Final",
+   "maven": [
+    {
+     "artifact": "hibernate-search-mapper-pojo-base",
+     "group": "org.hibernate.search",
+     "version": "7.2.1.Final"
+    }
+   ],
+   "sha256": "36239b72b9acac31fb35504252be4a7e8a5f5f529fe471988cc7d9fae3ff4015"
+  },
+  {
+   "bytes": 1723718,
+   "classes": 631,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/lucene-analysis-common-9.11.1.jar",
+   "manifest_version": "9.11.1 0c087dfdd10e0f6f3f6faecc6af4415e671a9e69- 2024-06-23 12:31:02",
+   "maven": [],
+   "sha256": "8dfda34e75bc53906a611bae1b5870b38fd5aa3779a390565da40aa71e98d5d9"
+  },
+  {
+   "bytes": 112720,
+   "classes": 43,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-jpaserver-mdm-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-jpaserver-mdm",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "46c7be318e28dd71051738ae2030322552ed0d9afa4f691865d30f2edd04b334"
+  },
+  {
+   "bytes": 29807,
+   "classes": 24,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/istack-commons-runtime-3.0.12.jar",
+   "manifest_version": "3.0.12",
+   "maven": [
+    {
+     "artifact": "istack-commons-runtime",
+     "group": "com.sun.istack",
+     "version": "3.0.12"
+    }
+   ],
+   "sha256": "27d85fc134c9271d5c79d3300fc4669668f017e72409727c428f54f2417f04cd"
+  },
+  {
+   "bytes": 4218654,
+   "classes": 2504,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/lucene-core-9.11.1.jar",
+   "manifest_version": "9.11.1 0c087dfdd10e0f6f3f6faecc6af4415e671a9e69- 2024-06-23 12:31:02",
+   "maven": [],
+   "sha256": "cb7a9b121bce4ce054ab690ab43ac13ee11ae516d6cef67650130066beee7c9b"
+  },
+  {
+   "bytes": 8479893,
+   "classes": 2677,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.dstu2016may-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.dstu2016may",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "92423f4c4bfc1f1602a21a314d7a6ced49514ec0b26b66b258e0fba9f81135d4"
+  },
+  {
+   "bytes": 515978,
+   "classes": 351,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commons-io-2.17.0.jar",
+   "manifest_version": "2.17.0",
+   "maven": [
+    {
+     "artifact": "commons-io",
+     "group": "commons-io",
+     "version": "2.17.0"
+    }
+   ],
+   "sha256": "4aa4ca48f3dfd30b78220b7881d8cb93eac4093ec94361b6befa9487998a550b"
+  },
+  {
+   "bytes": 297625,
+   "classes": 157,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/titanium-json-ld-1.6.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "titanium-json-ld",
+     "group": "com.apicatalog",
+     "version": "1.6.0"
+    }
+   ],
+   "sha256": "64e3b7e7dc5209d175e1b9fdc271436a030ef6c76895e2f889e3b1eeb258cc87"
+  },
+  {
+   "bytes": 235232,
+   "classes": 105,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-orm-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "32c1221bfb2eac7a73beee46da4150a6d941aa90f00228d0a2c80a5772c5c03d"
+  },
+  {
+   "bytes": 9396972,
+   "classes": 1759,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.r4b-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.r4b",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "3e8f3a1b7c2bcc6918341d2b005f8b817acbba80172007d266a9ab65bdbd543b"
+  },
+  {
+   "bytes": 3051356,
+   "classes": 2020,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/guava-33.2.1-jre.jar",
+   "manifest_version": "33.2.1.jre",
+   "maven": [
+    {
+     "artifact": "guava",
+     "group": "com.google.guava",
+     "version": "33.2.1-jre"
+    }
+   ],
+   "sha256": "452b2d9787b7d366fa8cf5ed9a1c40404542d05effa7a598da03bbbbb76d9f31"
+  },
+  {
+   "bytes": 14434,
+   "classes": 6,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jaxb2-fluent-api-3.0.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "jaxb2-fluent-api",
+     "group": "codes.rafael.jaxb2_commons",
+     "version": "3.0.0"
+    }
+   ],
+   "sha256": "d5393e72c111705925d3d1a96f80dfa4ca51f8046a5c5d20ef9f03ca3531f3b4"
+  },
+  {
+   "bytes": 228123,
+   "classes": 115,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-jpaserver-subscription-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-jpaserver-subscription",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "472b594ffa0faa772f44b72ac700e9e517061a4666146d2723f50549f04256f7"
+  },
+  {
+   "bytes": 24198,
+   "classes": 11,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/springdoc-openapi-starter-webmvc-ui-2.8.17.jar",
+   "manifest_version": "2.8.17",
+   "maven": [
+    {
+     "artifact": "springdoc-openapi-starter-webmvc-ui",
+     "group": "org.springdoc",
+     "version": "2.8.17"
+    }
+   ],
+   "sha256": "0db126b58f7d1c10e9bb1a1b2be094315e56ff5800f38573a4d29b5536b47c38"
+  },
+  {
+   "bytes": 1711044,
+   "classes": 1069,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jena-core-5.5.0.jar",
+   "manifest_version": "5.5.0",
+   "maven": [
+    {
+     "artifact": "jena-core",
+     "group": "org.apache.jena",
+     "version": "5.5.0"
+    }
+   ],
+   "sha256": "068ab3d6b3445fc56d4c8f5d1801fc324550e28fe881c1e39165dfa2d6e971e4"
+  },
+  {
+   "bytes": 63777,
+   "classes": 106,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/validation-api-1.1.0.Final.jar",
+   "manifest_version": "1.1.0.Final",
+   "maven": [
+    {
+     "artifact": "validation-api",
+     "group": "javax.validation",
+     "version": "1.1.0.Final"
+    }
+   ],
+   "sha256": "f39d7ba7253e35f5ac48081ec1bc28c5df9b32ac4b7db20853e5a8e76bf7b0ed"
+  },
+  {
+   "bytes": 65326,
+   "classes": 45,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-ai-autoconfigure-mcp-server-common-1.1.8.jar",
+   "manifest_version": "1.1.8",
+   "maven": [
+    {
+     "artifact": "spring-ai-autoconfigure-mcp-server-common",
+     "group": "org.springframework.ai",
+     "version": "1.1.8"
+    }
+   ],
+   "sha256": "90c1797b07240dd18b2e6998576025f69ab1380be5dbae7480af7d720b0bf8be"
+  },
+  {
+   "bytes": 327891,
+   "classes": 253,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/httpcore-4.4.16.jar",
+   "manifest_version": "4.4.16",
+   "maven": [
+    {
+     "artifact": "httpcore",
+     "group": "org.apache.httpcomponents",
+     "version": "4.4.16"
+    }
+   ],
+   "sha256": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f"
+  },
+  {
+   "bytes": 78430,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/okio-3.16.4.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "c9964f394c4cd32b79bf338afbfa2f2297221eee08311787061cea55f87dd60e"
+  },
+  {
+   "bytes": 139857,
+   "classes": 69,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/swagger-models-jakarta-2.2.30.jar",
+   "manifest_version": "2.2.30",
+   "maven": [
+    {
+     "artifact": "swagger-models-jakarta",
+     "group": "io.swagger.core.v3",
+     "version": "2.2.30"
+    }
+   ],
+   "sha256": "e96d031483cbda22deeaa5157bc73d6d46bfcca2d2e955ab56a198b2ae55693e"
+  },
+  {
+   "bytes": 1804720,
+   "classes": 988,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/kotlin-stdlib-2.3.20.jar",
+   "manifest_version": "2.3.20-release-208",
+   "maven": [],
+   "sha256": "0ae12504a5040ebaf37703908483420d1a5624dd1d93f357665f8c77c848a01e"
+  },
+  {
+   "bytes": 85507,
+   "classes": 44,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jena-iri3986-5.5.0.jar",
+   "manifest_version": "5.5.0",
+   "maven": [
+    {
+     "artifact": "jena-iri3986",
+     "group": "org.apache.jena",
+     "version": "5.5.0"
+    }
+   ],
+   "sha256": "d883f9b8d4b93f63b8c97b544e6455ad3698604a5234238f782a5d80478118f1"
+  },
+  {
+   "bytes": 230830,
+   "classes": 369,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/checker-qual-3.42.0.jar",
+   "manifest_version": "3.42.0",
+   "maven": [],
+   "sha256": "ccaedd33af0b7894d9f2f3b644f4d19e43928e32902e61ac4d10777830f5aac7"
+  },
+  {
+   "bytes": 29779,
+   "classes": 22,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/LatencyUtils-2.0.3.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "LatencyUtils",
+     "group": "org.latencyutils",
+     "version": "2.0.3"
+    }
+   ],
+   "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec"
+  },
+  {
+   "bytes": 287613,
+   "classes": 110,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.eclipse.persistence.asm-9.5.0.jar",
+   "manifest_version": "9.5.0",
+   "maven": [
+    {
+     "artifact": "org.eclipse.persistence.asm",
+     "group": "org.eclipse.persistence",
+     "version": "9.5.0"
+    }
+   ],
+   "sha256": "7636adcfd53733331eba9ef58792781b47123ad09733ee5dc49f30338aae95a0"
+  },
+  {
+   "bytes": 295701,
+   "classes": 169,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/cqf-fhir-cr-hapi-4.13.0.jar",
+   "manifest_version": "4.13.0",
+   "maven": [],
+   "sha256": "740278ee93605d499efc87af4a306126b4b2759033e7b271dedd8172d29d4433"
+  },
+  {
+   "bytes": 249862,
+   "classes": 207,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/sqlbuilder-3.0.2.jar",
+   "manifest_version": "3.0.2",
+   "maven": [
+    {
+     "artifact": "sqlbuilder",
+     "group": "com.healthmarketscience.sqlbuilder",
+     "version": "3.0.2"
+    }
+   ],
+   "sha256": "ab30a861dcf510fa13f98ddd6afd6a3a5165a1c5f34ff4effe705167005d918a"
+  },
+  {
+   "bytes": 342681,
+   "classes": 217,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hibernate-search-mapper-orm-7.2.1.Final.jar",
+   "manifest_version": "7.2.1.Final",
+   "maven": [
+    {
+     "artifact": "hibernate-search-mapper-orm",
+     "group": "org.hibernate.search",
+     "version": "7.2.1.Final"
+    }
+   ],
+   "sha256": "9a27ced49f29f9f31f2f41a069330a7fcefa637e54ba33acf24047af32508fe8"
+  },
+  {
+   "bytes": 371053,
+   "classes": 263,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/xpp3-1.1.6.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "xpp3",
+     "group": "org.ogce",
+     "version": "1.1.6"
+    }
+   ],
+   "sha256": "6a808919712867f0c4cb6e3f77457466a6fc186a4b6c41433eef79deee01ca16"
+  },
+  {
+   "bytes": 59478,
+   "classes": 27,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flexmark-util-misc-0.64.8.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flexmark-util-misc",
+     "group": "com.vladsch.flexmark",
+     "version": "0.64.8"
+    }
+   ],
+   "sha256": "74472ca81a9080e51ea1a4f11c270898e3d6c242c92275fab47eb993806c8f2b"
+  },
+  {
+   "bytes": 3246331,
+   "classes": 24,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jtokkit-1.1.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "1501ce0259ab897c6746ccfafa1d208acd404fb17e1ac62e157172f2678b1183"
+  },
+  {
+   "bytes": 3220710,
+   "classes": 796,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.dstu2-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.dstu2",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "9c3e6b9070b5ba18734a67d28d576b4a80d41ef403fcad97990346289475ff1f"
+  },
+  {
+   "bytes": 17474,
+   "classes": 10,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/http-auth-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "http-auth",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "9d36be1e830e766d20b127bf3f4fb203859b1c53235bab1af85f11ef16fa4b0e"
+  },
+  {
+   "bytes": 5571026,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/font-awesome-5.15.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "font-awesome",
+     "group": "org.webjars",
+     "version": "5.15.4"
+    }
+   ],
+   "sha256": "a9f53484b9842f39496919c76ec9ccd3f270c3db0a8fdcf58b4db50c1f6c5911"
+  },
+  {
+   "bytes": 33524,
+   "classes": 28,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/java-string-similarity-1.2.1.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "java-string-similarity",
+     "group": "info.debatty",
+     "version": "1.2.1"
+    }
+   ],
+   "sha256": "1c1f2f3f8c11512b12befdfd57c3a5a1a00e1660f91d9cb4ccd370e4aa7ae645"
+  },
+  {
+   "bytes": 370856,
+   "classes": 262,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/libthrift-0.24.0.jar",
+   "manifest_version": "0.24.0",
+   "maven": [],
+   "sha256": "b72e321ff144e3e5211964764bd45794b96fdf250085f153c44416b35df89a07"
+  },
+  {
+   "bytes": 558697,
+   "classes": 257,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/springdoc-openapi-starter-common-2.8.17.jar",
+   "manifest_version": "2.8.17",
+   "maven": [
+    {
+     "artifact": "springdoc-openapi-starter-common",
+     "group": "org.springdoc",
+     "version": "2.8.17"
+    }
+   ],
+   "sha256": "f0b54bace3ced0acfac30be0e4f1910eb25817ee61fdd85c6b7244ea271e5d72"
+  },
+  {
+   "bytes": 49523,
+   "classes": 27,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/profiles-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "profiles",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "06aca9191e8a587a4a7adbec0dddb8de39e38fe086fa7f7d10b0cf66c837f775"
+  },
+  {
+   "bytes": 18911,
+   "classes": 8,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/titanium-rdf-n-quads-1.0.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "titanium-rdf-n-quads",
+     "group": "com.apicatalog",
+     "version": "1.0.0"
+    }
+   ],
+   "sha256": "3fe1e678c648ca6671cbdda614b58799656bd8fd48a185688b372cc3444649c6"
+  },
+  {
+   "bytes": 750417,
+   "classes": 376,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-storage-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-storage",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "1c2e334a14e961d8de392af1d54fafbeac4a9d6777e1e0b004ab04b0ff71f8bc"
+  },
+  {
+   "bytes": 368896,
+   "classes": 242,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/httpcore-nio-4.4.16.jar",
+   "manifest_version": "4.4.16",
+   "maven": [
+    {
+     "artifact": "httpcore-nio",
+     "group": "org.apache.httpcomponents",
+     "version": "4.4.16"
+    }
+   ],
+   "sha256": "4018736ede2d321034e8517ea90baefb31831a8608afccc446d8a699fb1d00d4"
+  },
+  {
+   "bytes": 27265,
+   "classes": 16,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/metrics-spi-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "metrics-spi",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "752c6a931192b565b8293f03ad41f384b34b424624659048991f5a9a0d7b7f6e"
+  },
+  {
+   "bytes": 26358,
+   "classes": 12,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-data-envers-3.5.13.jar",
+   "manifest_version": "3.5.13",
+   "maven": [
+    {
+     "artifact": "spring-data-envers",
+     "group": "org.springframework.data",
+     "version": "3.5.13"
+    }
+   ],
+   "sha256": "e56e3d218e7c76e94a6a7557cf3ae8a978d18c501a9aed431ed82501225e8e0a"
+  },
+  {
+   "bytes": 34888,
+   "classes": 16,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jena-langtag-5.5.0.jar",
+   "manifest_version": "5.5.0",
+   "maven": [
+    {
+     "artifact": "jena-langtag",
+     "group": "org.apache.jena",
+     "version": "5.5.0"
+    }
+   ],
+   "sha256": "0c99333dbb7ecda2219ee0b7ada0e6f3b9b8400a32b95c879d2765619e7bc801"
+  },
+  {
+   "bytes": 119787,
+   "classes": 70,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/kotlin-logging-jvm-8.0.01.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "555b08c841370bd21871f41aed6562f19372def45cca505b96ebc94af17159f9"
+  },
+  {
+   "bytes": 315631,
+   "classes": 141,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-storage-batch2-jobs-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-storage-batch2-jobs",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "d6251f0bfbdc8836a9a4515e94807cb9fb21ae8b30d6a323ca804a691952ff3f"
+  },
+  {
+   "bytes": 237000,
+   "classes": 136,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-storage-batch2-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-storage-batch2",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "9ff3e5f1e1b31a35b323ad0a0b0ba1cb96e3e83c060a32595b34febb2845a512"
+  },
+  {
+   "bytes": 23675,
+   "classes": 13,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/elasticsearch-rest-client-sniffer-8.19.19.jar",
+   "manifest_version": "8.19.19",
+   "maven": [],
+   "sha256": "90cc0885f5696f12f3588e3523157c456192d3889de344910d12dcb8c732fcb6"
+  },
+  {
+   "bytes": 101334,
+   "classes": 80,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/prometheus-metrics-model-1.4.3.jar",
+   "manifest_version": "1.4.3",
+   "maven": [
+    {
+     "artifact": "prometheus-metrics-model",
+     "group": "io.prometheus",
+     "version": "1.4.3"
+    }
+   ],
+   "sha256": "bc3f1825014a14006626086ea779b62893e647e71d1eab075c0bb65057c245f8"
+  },
+  {
+   "bytes": 24321183,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-validation-resources-r5-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-validation-resources-r5",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "a81c0f594100522c274440d8cf1308467a944af3f1c69dbc3600b321c8e8ffda"
+  },
+  {
+   "bytes": 9338,
+   "classes": 2,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/checksums-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "checksums",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "5b0efbc2843f704f5df4a236b5657dfce3f63fc4f74470b06c066168e9b1cd62"
+  },
+  {
+   "bytes": 1171766,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/swagger-ui-5.32.13.jar",
+   "manifest_version": "5.32.13",
+   "maven": [
+    {
+     "artifact": "swagger-ui",
+     "group": "org.webjars",
+     "version": "5.32.13"
+    }
+   ],
+   "sha256": "1ff250c8697bbe3353cd8c28172c71ac3f2a3b91c23a08e131f05cc07514df41"
+  },
+  {
+   "bytes": 278414,
+   "classes": 137,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/kotlinx-serialization-json-jvm-1.9.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "d94cc34cae39246a1af74fda63f9c4812ce12216ef641d5fa3bbbb539a6922d8"
+  },
+  {
+   "bytes": 374726,
+   "classes": 193,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jandex-3.2.0.jar",
+   "manifest_version": "3.2.0",
+   "maven": [
+    {
+     "artifact": "jandex",
+     "group": "io.smallrye",
+     "version": "3.2.0"
+    }
+   ],
+   "sha256": "6da3e9ce8d0c0a433f3e7ce610a3c66accb00c71fee67aa0ff3e5a841395ac15"
+  },
+  {
+   "bytes": 138618,
+   "classes": 59,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jena-iri-5.5.0.jar",
+   "manifest_version": "5.5.0",
+   "maven": [
+    {
+     "artifact": "jena-iri",
+     "group": "org.apache.jena",
+     "version": "5.5.0"
+    }
+   ],
+   "sha256": "ae3104e31f1f7a259f1eb7feddc572f2eff3c0c0e44745ee70b5f2dc359246ed"
+  },
+  {
+   "bytes": 3876,
+   "classes": 2,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/java10-shim-20260102.1.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "java10-shim",
+     "group": "com.googlecode.owasp-java-html-sanitizer",
+     "version": "20260102.1"
+    }
+   ],
+   "sha256": "b81dad39ed33222dd38f4218f5891669233133d58806c27bbd21def92f695c9a"
+  },
+  {
+   "bytes": 25270,
+   "classes": 14,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hibernate-search-backend-elasticsearch-aws-7.2.1.Final.jar",
+   "manifest_version": "7.2.1.Final",
+   "maven": [
+    {
+     "artifact": "hibernate-search-backend-elasticsearch-aws",
+     "group": "org.hibernate.search",
+     "version": "7.2.1.Final"
+    }
+   ],
+   "sha256": "f09b4dcee23c1e19d09c0c1087b57f47564d826e8862744af8c8817127300ddf"
+  },
+  {
+   "bytes": 44429,
+   "classes": 19,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flexmark-util-html-0.64.8.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flexmark-util-html",
+     "group": "com.vladsch.flexmark",
+     "version": "0.64.8"
+    }
+   ],
+   "sha256": "5b19e6506aff7913c74ad725af7c2b8a9f23958e6324bf0710c5a645a4663017"
+  },
+  {
+   "bytes": 74114,
+   "classes": 48,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/elasticsearch-rest-client-8.19.19.jar",
+   "manifest_version": "8.19.19",
+   "maven": [],
+   "sha256": "3852017cfffcd091fb6b404d11e1226af76194986c1ecc708a13c8b024c67b26"
+  },
+  {
+   "bytes": 12342919,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/ace-builds-1.36.3.jar",
+   "manifest_version": "1.36.3",
+   "maven": [
+    {
+     "artifact": "ace-builds",
+     "group": "org.webjars.npm",
+     "version": "1.36.3"
+    }
+   ],
+   "sha256": "b6c2d7addae0edc66b90276250f902444328db77c3128947cd401a978856806f"
+  },
+  {
+   "bytes": 12467,
+   "classes": 18,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/j2objc-annotations-3.0.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "j2objc-annotations",
+     "group": "com.google.j2objc",
+     "version": "3.0.0"
+    }
+   ],
+   "sha256": "88241573467ddca44ffd4d74aa04c2bbfd11bf7c17e0c342c94c9de7a70a7c64"
+  },
+  {
+   "bytes": 87342,
+   "classes": 72,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/http-client-spi-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "http-client-spi",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "aa385bdee6924f38803af9dd7a8df6afb85a756776ad90bb77be3b1302a11f6e"
+  },
+  {
+   "bytes": 475809,
+   "classes": 305,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-jdbc-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "c81fd8aca952aac243d9327af12596c2058012c9d3784f1313477a6d2cc56306"
+  },
+  {
+   "bytes": 3752775,
+   "classes": 2258,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/graphql-java-23.1.jar",
+   "manifest_version": "23.1.0",
+   "maven": [
+    {
+     "artifact": "guava",
+     "group": "com.google.guava",
+     "version": "32.1.2-jre"
+    },
+    {
+     "artifact": "antlr4-runtime",
+     "group": "org.antlr",
+     "version": "4.11.1"
+    }
+   ],
+   "sha256": "1fdbbc6b7dceebe0164560055e47e3999a7142f76ca05905c595543fc5a43036"
+  },
+  {
+   "bytes": 926868,
+   "classes": 642,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/sdk-core-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "sdk-core",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "42bd60cac224d6758c191bccc0db9bf0d068b7e3475eaae88cd02ac0bf63c226"
+  },
+  {
+   "bytes": 13103980,
+   "classes": 3649,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.r4-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.r4",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "eb95034c79c5a3a6de2a82afaad3a8beec6ed6b2c720da430a40b2d0924bf0f8"
+  },
+  {
+   "bytes": 69435,
+   "classes": 56,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/slf4j-api-2.0.16.jar",
+   "manifest_version": "2.0.16",
+   "maven": [
+    {
+     "artifact": "slf4j-api",
+     "group": "org.slf4j",
+     "version": "2.0.16"
+    }
+   ],
+   "sha256": "a12578dde1ba00bd9b816d388a0b879928d00bab3c83c240f7013bf4196c579a"
+  },
+  {
+   "bytes": 3586,
+   "classes": 2,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/greenmail-junit5-2.1.0-rc-1.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "greenmail-junit5",
+     "group": "com.icegreen",
+     "version": "2.1.0-rc-1"
+    }
+   ],
+   "sha256": "f0ee39a07618932eff89dbcc62237f6784bfa5e3c45f1a3b2a07c35181dacb0c"
+  },
+  {
+   "bytes": 205538,
+   "classes": 70,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/engine-fhir-jvm-5.4.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "280d0c3ca5c073586d4fd0a5433814ccf28ec40afebbb2d5c6c8dfbc5df1f282"
+  },
+  {
+   "bytes": 4611,
+   "classes": 1,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/simpleclient_tracer_otel_agent-0.16.0.jar",
+   "manifest_version": "0.16.0",
+   "maven": [
+    {
+     "artifact": "simpleclient_tracer_otel_agent",
+     "group": "io.prometheus",
+     "version": "0.16.0"
+    }
+   ],
+   "sha256": "7ad2bb40df74a772d9f5445a3d03579b49d6b37a47d5e90f6cf3f59ecf41ad06"
+  },
+  {
+   "bytes": 136877,
+   "classes": 65,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-datatype-jsr310-2.21.6.jar",
+   "manifest_version": "2.21.6",
+   "maven": [
+    {
+     "artifact": "jackson-datatype-jsr310",
+     "group": "com.fasterxml.jackson.datatype",
+     "version": "2.21.6"
+    }
+   ],
+   "sha256": "1d82027afe574c63e24df72eb109f98de02dff3bb5adf81f0174b27088490067"
+  },
+  {
+   "bytes": 595679,
+   "classes": 209,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/cql-to-elm-jvm-5.4.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "bcf1659c3096e2e4b66d6dabac2992c0209f66475ac13fc237fed68ed67baad7"
+  },
+  {
+   "bytes": 37132,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/awesome-bootstrap-checkbox-1.0.2.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "awesome-bootstrap-checkbox",
+     "group": "org.webjars.bower",
+     "version": "1.0.2"
+    }
+   ],
+   "sha256": "b73cd9fa2cb463bedd1eecc0d76672d58defbea909215d3d449a04569bd266fd"
+  },
+  {
+   "bytes": 127996,
+   "classes": 47,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/cqf-fhir-cql-4.13.0.jar",
+   "manifest_version": "4.13.0",
+   "maven": [],
+   "sha256": "dd78d061c6e75baa4ad1fd1e5e92c9b766c18dc5c1aeb9886b845c4a7023fcc0"
+  },
+  {
+   "bytes": 195482,
+   "classes": 90,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/core-module-8.12.2.jar",
+   "manifest_version": "8.12.2",
+   "maven": [
+    {
+     "artifact": "core-module",
+     "group": "org.simplejavamail",
+     "version": "8.12.2"
+    }
+   ],
+   "sha256": "1940e579a9f0a4dce25a187b7df72506f7cbcc5d81fac281e3321b552cab9e15"
+  },
+  {
+   "bytes": 177206,
+   "classes": 97,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/HdrHistogram-2.2.2.jar",
+   "manifest_version": "2.2.2",
+   "maven": [
+    {
+     "artifact": "HdrHistogram",
+     "group": "org.hdrhistogram",
+     "version": "2.2.2"
+    }
+   ],
+   "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
+  },
+  {
+   "bytes": 175114,
+   "classes": 171,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/opentelemetry-api-1.62.0.jar",
+   "manifest_version": "1.62.0",
+   "maven": [],
+   "sha256": "d58143928c049233653e6bf1282ff8a767ebdd5e6a82b3f336158c30e40b431d"
+  },
+  {
+   "bytes": 30716,
+   "classes": 14,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-coreutils-1.6.jar",
+   "manifest_version": "1.6",
+   "maven": [],
+   "sha256": "d84b416924fb061a26c48a5c90e98cf4d4e718179eb1df702aa8f1021163eed6"
+  },
+  {
+   "bytes": 265899,
+   "classes": 155,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/tomcat-embed-el-10.1.59.jar",
+   "manifest_version": "5.0",
+   "maven": [],
+   "sha256": "a6ce5e204631a91b718fd22697c633ead2315f38506945944ebea3b17b39301e"
+  },
+  {
+   "bytes": 2192,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.support-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.support",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "96703a8e9bda65fa06df6a52c4afcb88eaee11837bdc3b97294869691e9114bf"
+  },
+  {
+   "bytes": 348428,
+   "classes": 213,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/log4j-api-2.24.1.jar",
+   "manifest_version": "2.24.1",
+   "maven": [
+    {
+     "artifact": "log4j-api",
+     "group": "org.apache.logging.log4j",
+     "version": "2.24.1"
+    }
+   ],
+   "sha256": "6e77bb229fc8dcaf09038beeb5e9030b22e9e01b51b458b0183ce669ebcc92ef"
+  },
+  {
+   "bytes": 2087353,
+   "classes": 1483,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-boot-autoconfigure-3.5.14.jar",
+   "manifest_version": "3.5.14",
+   "maven": [],
+   "sha256": "af850d1c416d329947dfcf2a145b91663f415aecf3bb1c73953283f03a708962"
+  },
+  {
+   "bytes": 57633,
+   "classes": 34,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/itu-1.14.0.jar",
+   "manifest_version": "1.14.0",
+   "maven": [
+    {
+     "artifact": "itu",
+     "group": "com.ethlo.time",
+     "version": "1.14.0"
+    }
+   ],
+   "sha256": "5cf40ab0cc77828ab2b875b1f3ecd71c8295d7721933476abc2e08fddcea164a"
+  },
+  {
+   "bytes": 49751,
+   "classes": 60,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/swagger-annotations-jakarta-2.2.30.jar",
+   "manifest_version": "2.2.30",
+   "maven": [
+    {
+     "artifact": "swagger-annotations-jakarta",
+     "group": "io.swagger.core.v3",
+     "version": "2.2.30"
+    }
+   ],
+   "sha256": "2a3f16f20c6567e3e5e9a146acef8d6aa71cab68baea621556ac2d37978e06e2"
+  },
+  {
+   "bytes": 2563341,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/bootstrap-5.3.3.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "bootstrap",
+     "group": "org.webjars",
+     "version": "5.3.3"
+    }
+   ],
+   "sha256": "7cd698a335b16b0c55d901aa0c0657b1e1165163197c6139458b4e758df8c7f9"
+  },
+  {
+   "bytes": 1873183,
+   "classes": 756,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/protobuf-java-4.31.1.jar",
+   "manifest_version": "4.31.1",
+   "maven": [],
+   "sha256": "d60dfe7c68a0d38a248cca96924f289dc7e1966a887ee7cae397701af08575ae"
+  },
+  {
+   "bytes": 181512,
+   "classes": 86,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/httpasyncclient-4.1.5.jar",
+   "manifest_version": "4.1.5",
+   "maven": [
+    {
+     "artifact": "httpasyncclient",
+     "group": "org.apache.httpcomponents",
+     "version": "4.1.5"
+    }
+   ],
+   "sha256": "0c1877489a9d1ba4fa50f6cfcab11d1123618858cb31d56afaab5afdd5064d99"
+  },
+  {
+   "bytes": 693050,
+   "classes": 353,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/quartz-2.3.2.jar",
+   "manifest_version": "2.3.2",
+   "maven": [
+    {
+     "artifact": "quartz",
+     "group": "org.quartz-scheduler",
+     "version": "2.3.2"
+    }
+   ],
+   "sha256": "639c6a675bc472e1568df9d8c954ff702da6f83ed27da0ff9a7bd12ed73b8bf0"
+  },
+  {
+   "bytes": 61422,
+   "classes": 24,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-dataformat-yaml-2.21.6.jar",
+   "manifest_version": "2.21.6",
+   "maven": [
+    {
+     "artifact": "jackson-dataformat-yaml",
+     "group": "com.fasterxml.jackson.dataformat",
+     "version": "2.21.6"
+    }
+   ],
+   "sha256": "e5a4ea8c86f9f8d068bb280b69be5c450f263343b4bf1d81be8586d4e8d5c698"
+  },
+  {
+   "bytes": 126093,
+   "classes": 39,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/asm-9.7.1.jar",
+   "manifest_version": "9.7.1",
+   "maven": [],
+   "sha256": "8cadd43ac5eb6d09de05faecca38b917a040bb9139c7edeb4cc81c740b713281"
+  },
+  {
+   "bytes": 588337,
+   "classes": 460,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commons-collections-3.2.2.jar",
+   "manifest_version": "3.2.2",
+   "maven": [
+    {
+     "artifact": "commons-collections",
+     "group": "commons-collections",
+     "version": "3.2.2"
+    }
+   ],
+   "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8"
+  },
+  {
+   "bytes": 30358,
+   "classes": 13,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/accessors-smart-2.5.2.jar",
+   "manifest_version": "2.5.2",
+   "maven": [
+    {
+     "artifact": "accessors-smart",
+     "group": "net.minidev",
+     "version": "2.5.2"
+    }
+   ],
+   "sha256": "9b8a7bc43861d6156c021166d941fb7dddbe4463e2fa5ee88077e4b01452a836"
+  },
+  {
+   "bytes": 276338,
+   "classes": 132,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-client-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-client",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "a5a1638855255665e45c7afd2deb6e29fa223824d18c3f40bfca3969c47f3cad"
+  },
+  {
+   "bytes": 18026,
+   "classes": 10,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/mcp-json-jackson2-0.18.3.jar",
+   "manifest_version": "0.18.3",
+   "maven": [
+    {
+     "artifact": "mcp-json-jackson2",
+     "group": "io.modelcontextprotocol.sdk",
+     "version": "0.18.3"
+    }
+   ],
+   "sha256": "d1e118f4457b8e4649031e90b1ffd41ffee4f88258411860fbf40df9ac1b794f"
+  },
+  {
+   "bytes": 2651157,
+   "classes": 1055,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/h2-2.3.232.jar",
+   "manifest_version": "2.3.232",
+   "maven": [],
+   "sha256": "8dae62d22db8982c3dcb3826edb9c727c5d302063a67eef7d63d82de401f07d3"
+  },
+  {
+   "bytes": 5179,
+   "classes": 1,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flexmark-util-builder-0.64.8.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flexmark-util-builder",
+     "group": "com.vladsch.flexmark",
+     "version": "0.64.8"
+    }
+   ],
+   "sha256": "afb9c88d9f652451e75f1ab069ad7ddd791d712eb211c51d8d2a83494240875d"
+  },
+  {
+   "bytes": 169870,
+   "classes": 178,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jaxb2-basics-runtime-3.0.0.jar",
+   "manifest_version": "3.0.0",
+   "maven": [
+    {
+     "artifact": "jaxb2-basics-runtime",
+     "group": "codes.rafael.jaxb2_commons",
+     "version": "3.0.0"
+    }
+   ],
+   "sha256": "c913f8a4e176af9023943b661b5afec8190197e7a5865df9124af1c1edfbb91a"
+  },
+  {
+   "bytes": 3166875,
+   "classes": 396,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.utilities-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.utilities",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "f36f062e9cb561143691bf7908c6fb6ecbcefacda53e478fada82b1b534788eb"
+  },
+  {
+   "bytes": 868403,
+   "classes": 336,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/okhttp-jvm-5.3.2.jar",
+   "manifest_version": "5.3.2",
+   "maven": [],
+   "sha256": "c771f48075b763f6c322055e21129a94b7de4c1faf3f8f58ace320b0c9517a30"
+  },
+  {
+   "bytes": 1233352,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/moment-2.29.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "moment",
+     "group": "org.webjars.bower",
+     "version": "2.29.4"
+    }
+   ],
+   "sha256": "2f42fb11204ab149da52f50d372b11161c9ecde815c1d2f4272fbc2174eba8f2"
+  },
+  {
+   "bytes": 1837201,
+   "classes": 877,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-data-jpa-3.5.13.jar",
+   "manifest_version": "3.5.13",
+   "maven": [
+    {
+     "artifact": "spring-data-jpa",
+     "group": "org.springframework.data",
+     "version": "3.5.13"
+    }
+   ],
+   "sha256": "28cb8754567abc5bef9aa18331e1bf72018bedeef7969a2af82a12eb170a35c7"
+  },
+  {
+   "bytes": 18594,
+   "classes": 8,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-jpa-hibernate-services-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-jpa-hibernate-services",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "3480a5bb62cfd393d4ba9097fb376ce84699b30f8c4fa5854a12c77e337da409"
+  },
+  {
+   "bytes": 6785,
+   "classes": 2,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/titanium-jcs-1.0.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "titanium-jcs",
+     "group": "com.apicatalog",
+     "version": "1.0.0"
+    }
+   ],
+   "sha256": "0f658492a25b3b8d56896115f930a367d26308283f3a2560fb54845b60ea3a81"
+  },
+  {
+   "bytes": 211390,
+   "classes": 104,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/http-auth-aws-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "http-auth-aws",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "76b684e9a1bd999a9fe13dc1c6cef6d6dc4bfe93db0a055bd65cc9d83a964188"
+  },
+  {
+   "bytes": 19746,
+   "classes": 13,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/throwing-function-1.5.1.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "throwing-function",
+     "group": "com.pivovarit",
+     "version": "1.5.1"
+    }
+   ],
+   "sha256": "58bd59445478dfa429db17338520cdcbd6b8d0ed80cd20ef51837a89e938f313"
+  },
+  {
+   "bytes": 66096,
+   "classes": 45,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jakarta.activation-api-2.1.2.jar",
+   "manifest_version": "2.1.2",
+   "maven": [
+    {
+     "artifact": "jakarta.activation-api",
+     "group": "jakarta.activation",
+     "version": "2.1.2"
+    }
+   ],
+   "sha256": "f53f578dd0eb4170c195a4e215c59a38abfb4123dcb95dd902fef92876499fbb"
+  },
+  {
+   "bytes": 41057,
+   "classes": 17,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/springdoc-openapi-starter-webmvc-api-2.8.17.jar",
+   "manifest_version": "2.8.17",
+   "maven": [
+    {
+     "artifact": "springdoc-openapi-starter-webmvc-api",
+     "group": "org.springdoc",
+     "version": "2.8.17"
+    }
+   ],
+   "sha256": "be6a4890014a2d761013c431207088cafa4305c0a21ef51a20d30a3fc9a251fe"
+  },
+  {
+   "bytes": 104575,
+   "classes": 76,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/java-dataloader-4.0.0.jar",
+   "manifest_version": "4.0.0",
+   "maven": [],
+   "sha256": "1d5562f5d3e51889ea4beaabc33f968413aebf1794a614d771be21b9b0c05975"
+  },
+  {
+   "bytes": 858772,
+   "classes": 420,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/regions-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "regions",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "a82f55b9c2df928657d6db03e22e859b9309dad24f5eb1cc8d8cc42c3d10ba3a"
+  },
+  {
+   "bytes": 30765,
+   "classes": 9,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-structures-r5-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-structures-r5",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "fe3f03177d14d8c9dca14fa2ce0504d92a7e1c7d46c08d19f2a109dce99be552"
+  },
+  {
+   "bytes": 961,
+   "classes": 1,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/kotlin-stdlib-jdk7-2.0.0.jar",
+   "manifest_version": "2.0.0-release-341",
+   "maven": [],
+   "sha256": "dd958064f946b01f745365c2efa11e4c5812a22e26b6caa4433f207fb5b4a5c5"
+  },
+  {
+   "bytes": 126630,
+   "classes": 69,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/parsson-1.1.9.jar",
+   "manifest_version": "1.1.9",
+   "maven": [
+    {
+     "artifact": "parsson",
+     "group": "org.eclipse.parsson",
+     "version": "1.1.9"
+    }
+   ],
+   "sha256": "03dc4dc834a928730d52a50952de0f30c35e0daf048889132be19ee1e5053a6c"
+  },
+  {
+   "bytes": 65820,
+   "classes": 51,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flexmark-util-ast-0.64.8.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flexmark-util-ast",
+     "group": "com.vladsch.flexmark",
+     "version": "0.64.8"
+    }
+   ],
+   "sha256": "a5342f644c6a5f37d502f225c3a0cb699c263621c82e720d9c08eba5a9f3b8d3"
+  },
+  {
+   "bytes": 136132,
+   "classes": 40,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/elm-fhir-5.4.0.jar",
+   "manifest_version": "5.4.0",
+   "maven": [],
+   "sha256": "416c4671e727f8734c3c64408aa4c395e12764722b6ce904eaf526ed00659991"
+  },
+  {
+   "bytes": 62260,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/Eonasdan-bootstrap-datetimepicker-4.17.49.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "Eonasdan-bootstrap-datetimepicker",
+     "group": "org.webjars",
+     "version": "4.17.49"
+    }
+   ],
+   "sha256": "914a4b038200f2fed11fbd00b7154381177bdb5e6f0f4cc138f196c9c84fd000"
+  },
+  {
+   "bytes": 170750,
+   "classes": 156,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commonmark-0.21.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "commonmark",
+     "group": "org.commonmark",
+     "version": "0.21.0"
+    }
+   ],
+   "sha256": "81084a7035046fe306f0dbf16ef57a68d08ee5c97004ea867e62b5db46e98afb"
+  },
+  {
+   "bytes": 15155186,
+   "classes": 1670,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/icu4j-78.1.jar",
+   "manifest_version": "78.1",
+   "maven": [
+    {
+     "artifact": "icu4j",
+     "group": "com.ibm.icu",
+     "version": "78.1"
+    },
+    {
+     "artifact": "core",
+     "group": "com.ibm.icu",
+     "version": "78.1"
+    },
+    {
+     "artifact": "tools_taglets",
+     "group": "com.ibm.icu",
+     "version": "78.1"
+    },
+    {
+     "artifact": "collate",
+     "group": "com.ibm.icu",
+     "version": "78.1"
+    },
+    {
+     "artifact": "currdata",
+     "group": "com.ibm.icu",
+     "version": "78.1"
+    },
+    {
+     "artifact": "langdata",
+     "group": "com.ibm.icu",
+     "version": "78.1"
+    },
+    {
+     "artifact": "regiondata",
+     "group": "com.ibm.icu",
+     "version": "78.1"
+    },
+    {
+     "artifact": "translit",
+     "group": "com.ibm.icu",
+     "version": "78.1"
+    }
+   ],
+   "sha256": "bbb70d3be23110d7295823eee0c2e896ac3b619b3c0f26168f65eb972df51d2a"
+  },
+  {
+   "bytes": 598694,
+   "classes": 218,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-core-3.1.6.jar",
+   "manifest_version": "3.1.6",
+   "maven": [
+    {
+     "artifact": "jackson-core",
+     "group": "tools.jackson.core",
+     "version": "3.1.6"
+    }
+   ],
+   "sha256": "d4938937b819b48f273a25929dc4fbc72ac03b0753c9c6398f54c3905caf7d0e"
+  },
+  {
+   "bytes": 243236,
+   "classes": 115,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/owasp-java-html-sanitizer-20260102.1.jar",
+   "manifest_version": "20260102.1.0",
+   "maven": [
+    {
+     "artifact": "owasp-java-html-sanitizer",
+     "group": "com.googlecode.owasp-java-html-sanitizer",
+     "version": "20260102.1"
+    }
+   ],
+   "sha256": "b2a7cb47d674efc2136dcfdba708e5d23b4a959104fe6cef53d6947d66d025cc"
+  },
+  {
+   "bytes": 214955,
+   "classes": 181,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/datasource-proxy-1.10.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "datasource-proxy",
+     "group": "net.ttddyy",
+     "version": "1.10"
+    }
+   ],
+   "sha256": "0819cac02d146aa05f54b38277d0e46e52eae373b966ff9f322c5f781ddba5c3"
+  },
+  {
+   "bytes": 384581,
+   "classes": 350,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/junit-4.13.2.jar",
+   "manifest_version": "4.13.2",
+   "maven": [],
+   "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3"
+  },
+  {
+   "bytes": 4216077,
+   "classes": 2430,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jena-arq-5.5.0.jar",
+   "manifest_version": "5.5.0",
+   "maven": [
+    {
+     "artifact": "jena-arq",
+     "group": "org.apache.jena",
+     "version": "5.5.0"
+    }
+   ],
+   "sha256": "959dd65ca3922a347aa81dad291b73d6ee22790f475fa4845c417b0eb91bf876"
+  },
+  {
+   "bytes": 55762,
+   "classes": 40,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-ai-mcp-annotations-1.1.8.jar",
+   "manifest_version": "1.1.8",
+   "maven": [
+    {
+     "artifact": "spring-ai-mcp-annotations",
+     "group": "org.springframework.ai",
+     "version": "1.1.8"
+    }
+   ],
+   "sha256": "28e9c61eaa0c3966bb6dd81723074a87975abdd73daf1b6c7468fdc98749d9e8"
+  },
+  {
+   "bytes": 19373,
+   "classes": 28,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/error_prone_annotations-2.26.1.jar",
+   "manifest_version": "2.26.1",
+   "maven": [
+    {
+     "artifact": "error_prone_annotations",
+     "group": "com.google.errorprone",
+     "version": "2.26.1"
+    }
+   ],
+   "sha256": "de25f2d9a2156529bd765f51d8efdfc0dfa7301e04efb9cc75b7f10cf5d0e0fb"
+  },
+  {
+   "bytes": 1948538,
+   "classes": 905,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-databind-3.1.6.jar",
+   "manifest_version": "3.1.6",
+   "maven": [
+    {
+     "artifact": "jackson-databind",
+     "group": "tools.jackson.core",
+     "version": "3.1.6"
+    }
+   ],
+   "sha256": "f0ff64eaa9f1c4bca9d720cd70c542297b0b19fc8ad08531bc55e36c8eab8e4b"
+  },
+  {
+   "bytes": 21878,
+   "classes": 19,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/cqf-fhir-5.4.0.jar",
+   "manifest_version": "5.4.0",
+   "maven": [],
+   "sha256": "506c46cc98cbb03a9525e1bc35e366de08f68388222ed201df84f05ff1573051"
+  },
+  {
+   "bytes": 1031562,
+   "classes": 593,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-data-elasticsearch-5.5.13.jar",
+   "manifest_version": "5.5.13",
+   "maven": [
+    {
+     "artifact": "spring-data-elasticsearch",
+     "group": "org.springframework.data",
+     "version": "5.5.13"
+    }
+   ],
+   "sha256": "d2fbba93f5bd663fcaf5e9d4b457793b9686d90a9ea5730cff13cd20387b7405"
+  },
+  {
+   "bytes": 18918,
+   "classes": 6,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jsonschema-module-swagger-2-4.38.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "jsonschema-module-swagger-2",
+     "group": "com.github.victools",
+     "version": "4.38.0"
+    }
+   ],
+   "sha256": "b76c0df657bcf88cca46d7ad540938552e10127a7c28d2136f62b631666997c1"
+  },
+  {
+   "bytes": 230508,
+   "classes": 140,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-server-mdm-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-server-mdm",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "bd5b946d519c7bba102d65103480215b6bf9ce329863b25b78bbbc6fec29ac4d"
+  },
+  {
+   "bytes": 144113,
+   "classes": 80,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jaxb2-basics-3.0.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "jaxb2-basics",
+     "group": "codes.rafael.jaxb2_commons",
+     "version": "3.0.0"
+    }
+   ],
+   "sha256": "2f0db69758d1c20491b47ff374f2b31cdfda689de940cd768b11efb66be4909f"
+  },
+  {
+   "bytes": 167761,
+   "classes": 117,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/antlr-runtime-3.5.2.jar",
+   "manifest_version": "3.5.2",
+   "maven": [
+    {
+     "artifact": "antlr-runtime",
+     "group": "org.antlr",
+     "version": "3.5.2"
+    }
+   ],
+   "sha256": "ce3fc8ecb10f39e9a3cddcbb2ce350d272d9cd3d0b1e18e6fe73c3b9389c8734"
+  },
+  {
+   "bytes": 30941,
+   "classes": 17,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/json-utils-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "json-utils",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "7db5254266704a976b7fc3fd25e34fdb673bac6bcad963c84ee3c9a953176e2b"
+  },
+  {
+   "bytes": 225188,
+   "classes": 112,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-sql-migrate-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-sql-migrate",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "ad21dd35d83f212652e97f53c48750668fa88e4246a079812fbb84c4f3b6d85d"
+  },
+  {
+   "bytes": 326307,
+   "classes": 215,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/antlr4-runtime-4.13.2.jar",
+   "manifest_version": "4.13.2",
+   "maven": [
+    {
+     "artifact": "antlr4-runtime",
+     "group": "org.antlr",
+     "version": "4.13.2"
+    }
+   ],
+   "sha256": "dd3e8a13a2d669bf84fb8d834de35ce4875f27157698d206241ec8488aadcaf7"
+  },
+  {
+   "bytes": 152339,
+   "classes": 66,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/simple-java-mail-8.12.2.jar",
+   "manifest_version": "8.12.2",
+   "maven": [
+    {
+     "artifact": "simple-java-mail",
+     "group": "org.simplejavamail",
+     "version": "8.12.2"
+    }
+   ],
+   "sha256": "2d8b071b7875d14c8611d7f6d9443d757330c86c19278e0d7f4ce78153ae706f"
+  },
+  {
+   "bytes": 11982706,
+   "classes": 130,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/sqlite-jdbc-3.53.2.0.jar",
+   "manifest_version": {
+    "text": "<v0>",
+    "versions": {
+     "<v0>": [
+      3,
+      53,
+      2,
+      0
+     ]
+    }
+   },
+   "maven": [
+    {
+     "artifact": "sqlite-jdbc",
+     "group": "org.xerial",
+     "version": {
+      "text": "<v0>",
+      "versions": {
+       "<v0>": [
+        3,
+        53,
+        2,
+        0
+       ]
+      }
+     }
+    }
+   ],
+   "sha256": "dc320e4102884c135ccc30c3c6fc3fb190b750e1586a100e3aba3be783cf33a9"
+  },
+  {
+   "bytes": 1983775,
+   "classes": 1200,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-core-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "52146689e71a911c92bac26677d73c692512a739893a57710cc233591756bff6"
+  },
+  {
+   "bytes": 58198,
+   "classes": 24,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-testpage-overlay-8.12.0-classes.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-testpage-overlay",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "e93a5f9951055385354712a06d3a3794546389a4ac7066c757689d1f44f69acf"
+  },
+  {
+   "bytes": 161244,
+   "classes": 118,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-retry-2.0.13.jar",
+   "manifest_version": "2.0.13",
+   "maven": [
+    {
+     "artifact": "spring-retry",
+     "group": "org.springframework.retry",
+     "version": "2.0.13"
+    }
+   ],
+   "sha256": "213785750007f90b067ba43036cbffdad2890f6bb98917e199f6b049cf810040"
+  },
+  {
+   "bytes": 78726,
+   "classes": 68,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-module-jsonSchema-2.21.4.jar",
+   "manifest_version": "2.21.4",
+   "maven": [
+    {
+     "artifact": "jackson-module-jsonSchema",
+     "group": "com.fasterxml.jackson.module",
+     "version": "2.21.4"
+    }
+   ],
+   "sha256": "0423daa4dfa3cf8a930a610dfb16a67614426efcde27cbdd72ca18cc2f332077"
+  },
+  {
+   "bytes": 8044,
+   "classes": 1,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/checksums-spi-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "checksums-spi",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "6a3f05615ddfdad71db90bb92ee9ee281925df459c67e19fec31d60124d3ac31"
+  },
+  {
+   "bytes": 1019438,
+   "classes": 643,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jaxb-runtime-2.3.8.jar",
+   "manifest_version": "2.3.8",
+   "maven": [
+    {
+     "artifact": "jaxb-runtime",
+     "group": "org.glassfish.jaxb",
+     "version": "2.3.8"
+    }
+   ],
+   "sha256": "9e535d3b504b4ce09f3b78478ead09486c3a676ebe33c3102b7a1f88317d05b3"
+  },
+  {
+   "bytes": 16350,
+   "classes": 11,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flexmark-util-dependency-0.64.8.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flexmark-util-dependency",
+     "group": "com.vladsch.flexmark",
+     "version": "0.64.8"
+    }
+   ],
+   "sha256": "e41adb5e8144699b61b78d50eb004eeb7de84f90c4c63626609e6cee5ea28b42"
+  },
+  {
+   "bytes": 13538254,
+   "classes": 2484,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.r5-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.r5",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "54c640ecfad372fc521213ac0332d9cb58c3e32b67331f914068cd6776b97b82"
+  },
+  {
+   "bytes": 5233218,
+   "classes": 2106,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.eclipse.persistence.core-4.0.2.jar",
+   "manifest_version": "4.0.2",
+   "maven": [
+    {
+     "artifact": "org.eclipse.persistence.core",
+     "group": "org.eclipse.persistence",
+     "version": "4.0.2"
+    }
+   ],
+   "sha256": "262c362f02273e0dda101eeaaad253a523a430bf75b75e5f8c2db82ea5aee2d5"
+  },
+  {
+   "bytes": 66711,
+   "classes": 44,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flexmark-util-collection-0.64.8.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flexmark-util-collection",
+     "group": "com.vladsch.flexmark",
+     "version": "0.64.8"
+    }
+   ],
+   "sha256": "031ff01408d0f54c6235db18d451dc6e6b15b859b0ec1e40ff3429a82375082a"
+  },
+  {
+   "bytes": 76264,
+   "classes": 60,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/micrometer-observation-1.15.12.jar",
+   "manifest_version": "1.15.12",
+   "maven": [],
+   "sha256": "54483e68ed44af1bb0c36d1df2235d36f233e459d52f5a3be3e69813827a6300"
+  },
+  {
+   "bytes": 32314,
+   "classes": 10,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-structures-r4-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-structures-r4",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "f67959b790a6f7929088c14aa76c304ac84eeeab0bf8ed8819c01240ea1322c7"
+  },
+  {
+   "bytes": 1586060,
+   "classes": 942,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/woodstox-core-6.4.0.jar",
+   "manifest_version": "6.4.0",
+   "maven": [
+    {
+     "artifact": "woodstox-core",
+     "group": "com.fasterxml.woodstox",
+     "version": "6.4.0"
+    },
+    {
+     "artifact": "isorelax",
+     "group": "com.sun.xml.bind.jaxb",
+     "version": "20090621"
+    },
+    {
+     "artifact": "xsdlib",
+     "group": "net.java.dev.msv",
+     "version": "2013.6.1"
+    }
+   ],
+   "sha256": "d6eb9f2f40049a7a808baf11ffba0737648e62ff52fde9271d808e5d57a27279"
+  },
+  {
+   "bytes": 724046,
+   "classes": 357,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-server-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-server",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "70a48100ee8359830ee7671b98f951b442fa45bbd05b9994772417125a8a3f3a"
+  },
+  {
+   "bytes": 115255,
+   "classes": 4,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-server-openapi-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-server-openapi",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "be5cd8569aca7025868064ed465547494f1a313e1366d44269a8e26daa7f1681"
+  },
+  {
+   "bytes": 152882,
+   "classes": 69,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/kotlinx-io-core-jvm-0.8.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "610770cc855edf1c57d9fcd7c69fd040af57adaf8834505f91805de680783d13"
+  },
+  {
+   "bytes": 15339322,
+   "classes": 9960,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/elasticsearch-java-8.19.19.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "893c481fbfe85aa83f6232850c6e1356b0cd8ba713d113fc3ebf5badc0276ff7"
+  },
+  {
+   "bytes": 385116,
+   "classes": 210,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/mcp-annotations-0.9.0.jar",
+   "manifest_version": "0.9.0",
+   "maven": [
+    {
+     "artifact": "mcp-annotations",
+     "group": "org.springaicommunity",
+     "version": "0.9.0"
+    }
+   ],
+   "sha256": "838b927f936270fd289a984382d0b08cfcf9530e1859dfbcf6293772b3e8265f"
+  },
+  {
+   "bytes": 122358,
+   "classes": 93,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/json-smart-2.5.2.jar",
+   "manifest_version": "2.5.2",
+   "maven": [
+    {
+     "artifact": "json-smart",
+     "group": "net.minidev",
+     "version": "2.5.2"
+    }
+   ],
+   "sha256": "4fbdedb0105cedc7f766b95c297d2e88fb6a560da48f3bbaa0cc538ea8b7bf71"
+  },
+  {
+   "bytes": 265921,
+   "classes": 110,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-jpaserver-searchparam-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-jpaserver-searchparam",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "bfe0c1d7ae5349942c9fd5e515ceefc4e15b9ecf477f1f80160ff7aaa5cb51d1"
+  },
+  {
+   "bytes": 23833,
+   "classes": 10,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/log4j-to-slf4j-2.24.1.jar",
+   "manifest_version": "2.24.1",
+   "maven": [
+    {
+     "artifact": "log4j-to-slf4j",
+     "group": "org.apache.logging.log4j",
+     "version": "2.24.1"
+    }
+   ],
+   "sha256": "243044889b1383e350a9ec2137096859a2738e5ce558d1a4a31874cba448c06e"
+  },
+  {
+   "bytes": 1095229,
+   "classes": 547,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-webmvc-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "134f42320cedd31f54f683d2ca9936a4e015c011fb1882a31fa7213e2d8c7e94"
+  },
+  {
+   "bytes": 10681,
+   "classes": 7,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jakarta.inject-api-2.0.1.jar",
+   "manifest_version": "2.0",
+   "maven": [
+    {
+     "artifact": "jakarta.inject-api",
+     "group": "jakarta.inject",
+     "version": "2.0.1"
+    }
+   ],
+   "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
+  },
+  {
+   "bytes": 11507,
+   "classes": 9,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/java8-shim-20260102.1.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "java8-shim",
+     "group": "com.googlecode.owasp-java-html-sanitizer",
+     "version": "20260102.1"
+    }
+   ],
+   "sha256": "6e0d2b3e43b79e380ce723286ed57d4fdb787a9ade2d1d320ecdad21c795a7da"
+  },
+  {
+   "bytes": 36037,
+   "classes": 23,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-datatype-jdk8-2.21.2.jar",
+   "manifest_version": "2.21.2",
+   "maven": [
+    {
+     "artifact": "jackson-datatype-jdk8",
+     "group": "com.fasterxml.jackson.datatype",
+     "version": "2.21.2"
+    }
+   ],
+   "sha256": "e581bbf3fc5622d16b57366dd41e10fc56921fb202879de2ef487f87dd9b30e7"
+  },
+  {
+   "bytes": 62675,
+   "classes": 49,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/json-patch-1.15.jar",
+   "manifest_version": "1.15",
+   "maven": [],
+   "sha256": "146c532473c77393814ff5cff0bc9b66ff00c676d440c9f28a0a87fa26a32844"
+  },
+  {
+   "bytes": 18429,
+   "classes": 9,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jcl-over-slf4j-2.0.16.jar",
+   "manifest_version": "2.0.16",
+   "maven": [
+    {
+     "artifact": "jcl-over-slf4j",
+     "group": "org.slf4j",
+     "version": "2.0.16"
+    }
+   ],
+   "sha256": "5744d62c5af556e839ab922c9fa3f737f0a5971e478ba68b2eb5256b2842ec78"
+  },
+  {
+   "bytes": 459295,
+   "classes": 179,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/RoaringBitmap-1.3.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "73443a71a2e2401c7d518a487983539fcaf5f9652efbd178f929e7b6d36881d0"
+  },
+  {
+   "bytes": 967,
+   "classes": 1,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/kotlin-stdlib-jdk8-2.0.0.jar",
+   "manifest_version": "2.0.0-release-341",
+   "maven": [],
+   "sha256": "92035a0fa8b97a97bb430d30ba03e5ad51f4cfa839cf1559e55245cba735aa94"
+  },
+  {
+   "bytes": 55748,
+   "classes": 24,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-dataformat-toml-2.15.2.jar",
+   "manifest_version": "2.15.2",
+   "maven": [
+    {
+     "artifact": "jackson-dataformat-toml",
+     "group": "com.fasterxml.jackson.dataformat",
+     "version": "2.15.2"
+    }
+   ],
+   "sha256": "5d242fb0a42d3e4082441306a427d22b8d54d97c1e5590aeb5fb0990b419077d"
+  },
+  {
+   "bytes": 263180,
+   "classes": 183,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jena-base-5.5.0.jar",
+   "manifest_version": "5.5.0",
+   "maven": [
+    {
+     "artifact": "jena-base",
+     "group": "org.apache.jena",
+     "version": "5.5.0"
+    }
+   ],
+   "sha256": "b9d14a5c5524a465f9c7b1e9b467617ce3713e0d5dbed384a67b65afe0bf2609"
+  },
+  {
+   "bytes": 249957,
+   "classes": 125,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/swagger-core-jakarta-2.2.30.jar",
+   "manifest_version": "2.2.30",
+   "maven": [
+    {
+     "artifact": "swagger-core-jakarta",
+     "group": "io.swagger.core.v3",
+     "version": "2.2.30"
+    }
+   ],
+   "sha256": "af6e6d5ce2ce865a022bab9cc8652bdfbcb2dc45796387bcb1f3c5c2ad3fa12d"
+  },
+  {
+   "bytes": 316694,
+   "classes": 222,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/greenmail-2.1.0-rc-1.jar",
+   "manifest_version": "2.1.0.rc-1",
+   "maven": [
+    {
+     "artifact": "greenmail",
+     "group": "com.icegreen",
+     "version": "2.1.0-rc-1"
+    }
+   ],
+   "sha256": "ae14ec0270bf5c9b45a862c4948c1c9a2c457c3f82429ab411d0063136faa7b8"
+  },
+  {
+   "bytes": 383010,
+   "classes": 117,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/okio-jvm-3.16.4.jar",
+   "manifest_version": "3.16.4",
+   "maven": [],
+   "sha256": "2196b993cd34dbbd919e7e01f57a4781b58bee80f86106163e287c20343a96a7"
+  },
+  {
+   "bytes": 2431,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-ai-starter-mcp-server-1.1.8.jar",
+   "manifest_version": "1.1.8",
+   "maven": [
+    {
+     "artifact": "spring-ai-starter-mcp-server",
+     "group": "org.springframework.ai",
+     "version": "1.1.8"
+    }
+   ],
+   "sha256": "26e850307afaaf458a76924fe7b958327884c44203d131eb73a696d0dae2de09"
+  },
+  {
+   "bytes": 618779,
+   "classes": 338,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-messaging-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "9b063aad34a6876a640976c6657ab25cb2bf6c41e2eafaa5a7e50ccf3234390c"
+  },
+  {
+   "bytes": 16527,
+   "classes": 8,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/cqf-fhir-npm-5.4.0.jar",
+   "manifest_version": "5.4.0",
+   "maven": [],
+   "sha256": "1092c708ae9c0f6e3d26aa3279f2c0335a915eb5041824659898e8f6a0760098"
+  },
+  {
+   "bytes": 165250,
+   "classes": 207,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jakarta.persistence-api-3.1.0.jar",
+   "manifest_version": "3.1.0",
+   "maven": [
+    {
+     "artifact": "jakarta.persistence-api",
+     "group": "jakarta.persistence",
+     "version": "3.1.0"
+    }
+   ],
+   "sha256": "475389446d35c6f46c565728b756dc508c284644ea2690644e0d8e7e339d42fd"
+  },
+  {
+   "bytes": 8676,
+   "classes": 3,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/webjars-locator-lite-1.1.3.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "webjars-locator-lite",
+     "group": "org.webjars",
+     "version": "1.1.3"
+    }
+   ],
+   "sha256": "7b67c4e69437a9c32b9c901bfaa056c7e2f1db62401757f02387c1f014bd00c4"
+  },
+  {
+   "bytes": 819002,
+   "classes": 432,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/engine-jvm-5.4.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "0af0f4e46616a5e7d66f613f1203caff766d7ed15fcbe95453a0f9253f7d08a3"
+  },
+  {
+   "bytes": 43877,
+   "classes": 20,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/micrometer-registry-prometheus-1.16.7.jar",
+   "manifest_version": "1.16.7",
+   "maven": [],
+   "sha256": "73bcb0607d655167d2bfcf60a154102a481f25d96c9129f6d433c5f1e0f687e8"
+  },
+  {
+   "bytes": 264823,
+   "classes": 144,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/ognl-3.3.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "ognl",
+     "group": "ognl",
+     "version": "3.3.4"
+    }
+   ],
+   "sha256": "47fdd450407ff09b57df02f466f9b4c7d32818962d65f9d98e445c8b4d047603"
+  },
+  {
+   "bytes": 498833,
+   "classes": 207,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/angus-mail-2.0.4.jar",
+   "manifest_version": "2.0.4",
+   "maven": [
+    {
+     "artifact": "angus-core",
+     "group": "org.eclipse.angus",
+     "version": "2.0.4"
+    },
+    {
+     "artifact": "imap",
+     "group": "org.eclipse.angus",
+     "version": "2.0.4"
+    },
+    {
+     "artifact": "logging-mailhandler",
+     "group": "org.eclipse.angus",
+     "version": "2.0.4"
+    },
+    {
+     "artifact": "pop3",
+     "group": "org.eclipse.angus",
+     "version": "2.0.4"
+    },
+    {
+     "artifact": "smtp",
+     "group": "org.eclipse.angus",
+     "version": "2.0.4"
+    },
+    {
+     "artifact": "angus-mail",
+     "group": "org.eclipse.angus",
+     "version": "2.0.4"
+    }
+   ],
+   "sha256": "87301865584bad9170662b3eeef0350aaafea4522483e38e54ae87dc3df3e958"
+  },
+  {
+   "bytes": 28607,
+   "classes": 20,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jakarta.transaction-api-2.0.1.jar",
+   "manifest_version": "2.0.1",
+   "maven": [
+    {
+     "artifact": "jakarta.transaction-api",
+     "group": "jakarta.transaction",
+     "version": "2.0.1"
+    }
+   ],
+   "sha256": "50c0a7c760c13ae6c042acf182b28f0047413db95b4636fb8879bcffab5ba875"
+  },
+  {
+   "bytes": 24436,
+   "classes": 19,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/apm-agent-api-1.52.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "apm-agent-api",
+     "group": "co.elastic.apm",
+     "version": "1.52.0"
+    }
+   ],
+   "sha256": "7a1328331d4e5676eb43851779bb213268c340473842e163c72c365e071e6f85"
+  },
+  {
+   "bytes": 869656,
+   "classes": 392,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/cqf-fhir-utility-4.13.0.jar",
+   "manifest_version": "4.13.0",
+   "maven": [],
+   "sha256": "be0e9998ea711d032d050d0685051ebd365aa6b6bc3f952000d63675fa005e76"
+  },
+  {
+   "bytes": 1078422,
+   "classes": 727,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hibernate-search-backend-lucene-7.2.1.Final.jar",
+   "manifest_version": "7.2.1.Final",
+   "maven": [
+    {
+     "artifact": "hibernate-search-backend-lucene",
+     "group": "org.hibernate.search",
+     "version": "7.2.1.Final"
+    }
+   ],
+   "sha256": "c19585256a5c36625d99d0d77dd87ffc685f54dd2ba3ed6c625a76cbc535ecc4"
+  },
+  {
+   "bytes": 5291,
+   "classes": 3,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/titanium-rdf-api-1.0.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "titanium-rdf-api",
+     "group": "com.apicatalog",
+     "version": "1.0.0"
+    }
+   ],
+   "sha256": "1c414428e51cc08f3147f154d955860422e491c4856d2613bb63797a0450b161"
+  },
+  {
+   "bytes": 12047600,
+   "classes": 6899,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hibernate-core-6.6.4.Final.jar",
+   "manifest_version": "6.6.4.Final",
+   "maven": [],
+   "sha256": "a943d2e1983bfd43e93db4461ee7fff4334093893f228b2f4cdbc4b555f3a649"
+  },
+  {
+   "bytes": 27416,
+   "classes": 9,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/lucene-analysis-phonetic-9.11.1.jar",
+   "manifest_version": "9.11.1 0c087dfdd10e0f6f3f6faecc6af4415e671a9e69- 2024-06-23 12:31:02",
+   "maven": [],
+   "sha256": "eb769dd82361eb9bc749d7789f45417f62e70ca4551928bece68e01a2978dbaa"
+  },
+  {
+   "bytes": 3711665,
+   "classes": 1547,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/tomcat-embed-core-10.1.59.jar",
+   "manifest_version": "6.0",
+   "maven": [],
+   "sha256": "afc4ea11f79b3ade0851539703a2358b8f1b6c2d47abf21bfed6aaba1aecc947"
+  },
+  {
+   "bytes": 82104,
+   "classes": 76,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-annotations-2.21.jar",
+   "manifest_version": "2.21",
+   "maven": [
+    {
+     "artifact": "jackson-annotations",
+     "group": "com.fasterxml.jackson.core",
+     "version": "2.21"
+    }
+   ],
+   "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+  },
+  {
+   "bytes": 446356,
+   "classes": 258,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flexmark-0.64.8.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flexmark",
+     "group": "com.vladsch.flexmark",
+     "version": "0.64.8"
+    }
+   ],
+   "sha256": "3133878d108f0e1964d7d427f379a7433e1b71a45f9f3c1fab7ed0ac0301d3b0"
+  },
+  {
+   "bytes": 10182,
+   "classes": 5,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-module-parameter-names-2.21.2.jar",
+   "manifest_version": "2.21.2",
+   "maven": [
+    {
+     "artifact": "jackson-module-parameter-names",
+     "group": "com.fasterxml.jackson.module",
+     "version": "2.21.2"
+    }
+   ],
+   "sha256": "1f1c4449bde17778e9e8571667363923427b108622622a7d23206a465586864e"
+  },
+  {
+   "bytes": 6663,
+   "classes": 4,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flexmark-util-visitor-0.64.8.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flexmark-util-visitor",
+     "group": "com.vladsch.flexmark",
+     "version": "0.64.8"
+    }
+   ],
+   "sha256": "d9b3002a833a078c45e139568b306dab0ac117ff9046c6a1f9e180c0154563fc"
+  },
+  {
+   "bytes": 1787897,
+   "classes": 799,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/cql-jvm-5.4.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "21b75b012ae078054a505495e43d4ce151c544902b571dda37b21c0d1c6ff424"
+  },
+  {
+   "bytes": 945388,
+   "classes": 579,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/thymeleaf-3.1.5.RELEASE.jar",
+   "manifest_version": "3.1.5.RELEASE",
+   "maven": [],
+   "sha256": "4011795f8494dd69e764b7709443dd13d3068ba8ac37624f61d7084f4429cbe2"
+  },
+  {
+   "bytes": 42159,
+   "classes": 12,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-structures-dstu3-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-structures-dstu3",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "3123950902382984b574e4051bcd84aa820e5e7b915f0fd345d7fe6197af0ef5"
+  },
+  {
+   "bytes": 8953594,
+   "classes": 5928,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/byte-buddy-1.17.5.jar",
+   "manifest_version": "1.17.5",
+   "maven": [
+    {
+     "artifact": "byte-buddy",
+     "group": "net.bytebuddy",
+     "version": "1.17.5"
+    }
+   ],
+   "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db"
+  },
+  {
+   "bytes": 34095,
+   "classes": 21,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/shared-jvm-5.4.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "20a0dffbc1e3e08a1c72774e8591e626bef2a028d76b004951ec6de2a07cdbad"
+  },
+  {
+   "bytes": 445410,
+   "classes": 236,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-websocket-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "ee8bbae1c3889e16e2ec540310612597a3f573c03a113a7b0bd721b7690cf1e1"
+  },
+  {
+   "bytes": 2864,
+   "classes": 4,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/opentelemetry-instrumentation-annotations-2.28.0.jar",
+   "manifest_version": "2.28.0",
+   "maven": [],
+   "sha256": "b658258db2821c165fd3e9bc3b6afae4fb17afbd7d61aef989a572e8a367b19f"
+  },
+  {
+   "bytes": 170567,
+   "classes": 107,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/JavaEWAH-1.2.3.jar",
+   "manifest_version": "1.2.3",
+   "maven": [
+    {
+     "artifact": "JavaEWAH",
+     "group": "com.googlecode.javaewah",
+     "version": "1.2.3"
+    }
+   ],
+   "sha256": "d65226949713c4c61a784f41c51167e7b0316f93764398ebba9e4336b3d954c2"
+  },
+  {
+   "bytes": 238400,
+   "classes": 154,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commons-text-1.10.0.jar",
+   "manifest_version": "1.10.0",
+   "maven": [
+    {
+     "artifact": "commons-text",
+     "group": "org.apache.commons",
+     "version": "1.10.0"
+    }
+   ],
+   "sha256": "770cd903fa7b604d1f7ef7ba17f84108667294b2b478be8ed1af3bffb4ae0018"
+  },
+  {
+   "bytes": 11369,
+   "classes": 13,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/reactive-streams-1.0.3.jar",
+   "manifest_version": "1.0.3",
+   "maven": [],
+   "sha256": "1dee0481072d19c929b623e155e14d2f6085dc011529a0a0dbefc84cf571d865"
+  },
+  {
+   "bytes": 27050,
+   "classes": 11,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/angus-activation-2.0.2.jar",
+   "manifest_version": "2.0.2",
+   "maven": [
+    {
+     "artifact": "angus-activation",
+     "group": "org.eclipse.angus",
+     "version": "2.0.2"
+    }
+   ],
+   "sha256": "6dd3bcffc22bce83b07376a0e2e094e4964a3195d4118fb43e380ef35436cc1e"
+  },
+  {
+   "bytes": 109830,
+   "classes": 56,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flexmark-util-format-0.64.8.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flexmark-util-format",
+     "group": "com.vladsch.flexmark",
+     "version": "0.64.8"
+    }
+   ],
+   "sha256": "6c9ac87686474edf0117b3f838d9dcb3b965fa72be4998d2177b598013679f73"
+  },
+  {
+   "bytes": 1033132,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/xmlresolver-6.0.23-data.jar",
+   "manifest_version": "6.0.23",
+   "maven": [],
+   "sha256": "0614b78ce484ce33670dc842b75efc8961af9bd6145edb65a34865dc521629de"
+  },
+  {
+   "bytes": 67979,
+   "classes": 59,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hibernate-commons-annotations-7.0.3.Final.jar",
+   "manifest_version": "7.0.3.Final",
+   "maven": [],
+   "sha256": "0db2fd57d5e43688ac6ed5cdf36deaf05d84340dcc24c2dd2a2114de38e5175d"
+  },
+  {
+   "bytes": 80893,
+   "classes": 43,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-jpaserver-ips-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-jpaserver-ips",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "6bc14e5ff963e0171fc228aba4e4c415bb5bd19f289393a720d04a4182ae4768"
+  },
+  {
+   "bytes": 61853,
+   "classes": 35,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jboss-logging-3.6.1.Final.jar",
+   "manifest_version": "3.6.1.Final",
+   "maven": [
+    {
+     "artifact": "jboss-logging",
+     "group": "org.jboss.logging",
+     "version": "3.6.1.Final"
+    }
+   ],
+   "sha256": "5e08a4b092dc85b337f0910a740571d8720cfa565fabd880a8caf94a657ca416"
+  },
+  {
+   "bytes": 22535,
+   "classes": 12,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/kotlinx-io-bytestring-jvm-0.8.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "3da805e9da2ff3cb119f744dcd11de6a18e32a5b933518f17418ba5795cfa775"
+  },
+  {
+   "bytes": 274972,
+   "classes": 169,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/lucene-highlighter-9.11.1.jar",
+   "manifest_version": "9.11.1 0c087dfdd10e0f6f3f6faecc6af4415e671a9e69- 2024-06-23 12:31:02",
+   "maven": [],
+   "sha256": "af91d9a44a6519e6283ec004cf751dbd429018ae80881dd5073b3862fdfd404d"
+  },
+  {
+   "bytes": 4338,
+   "classes": 1,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/simpleclient_tracer_otel-0.16.0.jar",
+   "manifest_version": "0.16.0",
+   "maven": [
+    {
+     "artifact": "simpleclient_tracer_otel",
+     "group": "io.prometheus",
+     "version": "0.16.0"
+    }
+   ],
+   "sha256": "a2a84c59bef3796bb7f9c6f2ae8b7de8b905313ef28180ac3de7ff61dd68df3f"
+  },
+  {
+   "bytes": 1899418,
+   "classes": 944,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/reactor-core-3.7.19.jar",
+   "manifest_version": "3.7.19",
+   "maven": [],
+   "sha256": "50390c15320c578784f60ea9d4d3f7a3eff9ba90c6567f38c6cce5c9f1f69faa"
+  },
+  {
+   "bytes": 218572,
+   "classes": 145,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/utils-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "utils",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "e566d305abce461f6858ab438333be2d081d98066c0d3ec46b97460c63e3893e"
+  },
+  {
+   "bytes": 31040,
+   "classes": 16,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jmail-1.6.3.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "jmail",
+     "group": "com.sanctionco.jmail",
+     "version": "1.6.3"
+    }
+   ],
+   "sha256": "5006f8282533a255bfa697e6f7e4d22ab1744cc9043a29759f1cc667dcb4568d"
+  },
+  {
+   "bytes": 19936,
+   "classes": 35,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jsr305-3.0.2.jar",
+   "manifest_version": "3.0.2",
+   "maven": [
+    {
+     "artifact": "jsr305",
+     "group": "com.google.code.findbugs",
+     "version": "3.0.2"
+    }
+   ],
+   "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+  },
+  {
+   "bytes": 3311630,
+   "classes": 1678,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.eclipse.jgit-7.4.0.202509020913-r.jar",
+   "manifest_version": "7.4.0.202509020913-r",
+   "maven": [
+    {
+     "artifact": "org.eclipse.jgit",
+     "group": "org.eclipse.jgit",
+     "version": "7.4.0.202509020913-r"
+    }
+   ],
+   "sha256": "9bc7cf2d0400a130e3405e4ae9c78775d9bdb1037098d00b2d8ea79436f3a7f3"
+  },
+  {
+   "bytes": 143342,
+   "classes": 125,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jaxb2-basics-tools-3.0.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "jaxb2-basics-tools",
+     "group": "codes.rafael.jaxb2_commons",
+     "version": "3.0.0"
+    }
+   ],
+   "sha256": "1adb99305c823bdb8a2c1f87d1d544bf5a3d81acee9e23dd1b2ce9a4f48f858f"
+  },
+  {
+   "bytes": 73167,
+   "classes": 41,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-jpa-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-jpa",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "c228784ba015c7772baccac3e8d2dcaed78b71d6189c50063c1c08be596e9d37"
+  },
+  {
+   "bytes": 30963,
+   "classes": 25,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/identity-spi-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "identity-spi",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "e1873097f53d180d89edb6f120e85fde2a99041e8e7a6b977637f0b2fba1495f"
+  },
+  {
+   "bytes": 232518,
+   "classes": 120,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/lucene-sandbox-9.11.1.jar",
+   "manifest_version": "9.11.1 0c087dfdd10e0f6f3f6faecc6af4415e671a9e69- 2024-06-23 12:31:02",
+   "maven": [],
+   "sha256": "a1a9118709d5cc52ca160f439c32280f3ba54ec3ba6e3a0db0c1a73a3d790fdb"
+  },
+  {
+   "bytes": 8462,
+   "classes": 4,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-ai-template-st-1.1.8.jar",
+   "manifest_version": "1.1.8",
+   "maven": [
+    {
+     "artifact": "spring-ai-template-st",
+     "group": "org.springframework.ai",
+     "version": "1.1.8"
+    }
+   ],
+   "sha256": "873c8ceee840d5a354d018994ceacaa29df44adeafd360349a6c645c7508f0ca"
+  },
+  {
+   "bytes": 887371,
+   "classes": 591,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/xml-patch-0.3.1.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "c9648648ea2accaeda90064b319d494043b3985d561b01ae3f0cced241edebca"
+  },
+  {
+   "bytes": 35697,
+   "classes": 23,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/context-propagation-1.1.4.jar",
+   "manifest_version": "1.1.4",
+   "maven": [],
+   "sha256": "d9878c7286014663ff6b33321eb21197a9d1d75e5c8ddbe1e9e1823c17a4e8cf"
+  },
+  {
+   "bytes": 80861,
+   "classes": 62,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-ai-commons-1.1.8.jar",
+   "manifest_version": "1.1.8",
+   "maven": [
+    {
+     "artifact": "spring-ai-commons",
+     "group": "org.springframework.ai",
+     "version": "1.1.8"
+    }
+   ],
+   "sha256": "3aa084fbb5676af48312feb88f2fe565175e84b5074cae37ed2834662a365258"
+  },
+  {
+   "bytes": 1015299,
+   "classes": 396,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/cqf-fhir-cr-4.13.0.jar",
+   "manifest_version": "4.13.0",
+   "maven": [],
+   "sha256": "747c16bb009d4bca5d04125bc2a945f2be767017ec25c65ddbd5306b9f37a5df"
+  },
+  {
+   "bytes": 535001,
+   "classes": 185,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/third-party-jackson-core-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "efeaecf9a1b9bd4e3c5cebb8af0097ab85f98227b8eefdbd3ecc583969b34af6"
+  },
+  {
+   "bytes": 694336,
+   "classes": 430,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/kotlinx-datetime-jvm-0.7.1.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "3b8b98657c9aff3be7f6b4b575e9f3fb9a3a1f452a801da0f438901734acdade"
+  },
+  {
+   "bytes": 156557,
+   "classes": 93,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/xmlresolver-6.0.23.jar",
+   "manifest_version": "6.0.23",
+   "maven": [],
+   "sha256": "8bd99540e826dada93126fa05c3a0b54f5db00701d7be98193673099307e77e2"
+  },
+  {
+   "bytes": 32810,
+   "classes": 14,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-repositories-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-repositories",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "bf0254e704c21544e18437efb74079ddeaf82234e87f4a533f7d9b88ffa96ab5"
+  },
+  {
+   "bytes": 60964,
+   "classes": 21,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commons-csv-1.14.1.jar",
+   "manifest_version": "1.14.1",
+   "maven": [
+    {
+     "artifact": "commons-csv",
+     "group": "org.apache.commons",
+     "version": "1.14.1"
+    }
+   ],
+   "sha256": "32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe"
+  },
+  {
+   "bytes": 276633,
+   "classes": 203,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/json-path-2.9.0.jar",
+   "manifest_version": "task ':json-path:jar' property 'archiveVersion'",
+   "maven": [],
+   "sha256": "11a9ee6f88bb31f1450108d1cf6441377dec84aca075eb6bb2343be157575bea"
+  },
+  {
+   "bytes": 69810,
+   "classes": 41,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/ucum-1.0.9.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "ucum",
+     "group": "org.fhir",
+     "version": "1.0.9"
+    }
+   ],
+   "sha256": "82d3f91372667cc8ab72407cd9ef2e9ff7c917f75a27fd49bcebc526111227a0"
+  },
+  {
+   "bytes": 170512,
+   "classes": 115,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/lucene-join-9.11.1.jar",
+   "manifest_version": "9.11.1 0c087dfdd10e0f6f3f6faecc6af4415e671a9e69- 2024-06-23 12:31:02",
+   "maven": [],
+   "sha256": "f2c751e8e1dbc788dc890c25f81930af95fa082f4ced4f977058385c39d92d15"
+  },
+  {
+   "bytes": 31170,
+   "classes": 61,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/annotations-26.0.1.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "2037be378980d3ba9333e97955f3b2cde392aa124d04ca73ce2eee6657199297"
+  },
+  {
+   "bytes": 130661,
+   "classes": 92,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hibernate-search-util-common-7.2.1.Final.jar",
+   "manifest_version": "7.2.1.Final",
+   "maven": [
+    {
+     "artifact": "hibernate-search-util-common",
+     "group": "org.hibernate.search",
+     "version": "7.2.1.Final"
+    }
+   ],
+   "sha256": "e6c83e384332deaed8ba2a4f1e21b10807bcbd642a84806de059df593baed232"
+  },
+  {
+   "bytes": 232313,
+   "classes": 150,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/auth-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "auth",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "22f4d4df4827c57e1057fabff1edc5b288d3b14a2b752d0407360fe28a829105"
+  },
+  {
+   "bytes": 114767,
+   "classes": 57,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-jpaserver-hfql-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-jpaserver-hfql",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "d15da00a21395a4390f9c8867985d53a88d63c5b2792a1ac7e86a2b126b3c081"
+  },
+  {
+   "bytes": 723787,
+   "classes": 356,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jakarta.mail-2.0.3.jar",
+   "manifest_version": "2.0.3",
+   "maven": [
+    {
+     "artifact": "jakarta.mail-api",
+     "group": "jakarta.mail",
+     "version": "2.1.3"
+    },
+    {
+     "artifact": "angus-core",
+     "group": "org.eclipse.angus",
+     "version": "2.0.3"
+    },
+    {
+     "artifact": "angus-mail",
+     "group": "org.eclipse.angus",
+     "version": "2.0.3"
+    },
+    {
+     "artifact": "imap",
+     "group": "org.eclipse.angus",
+     "version": "2.0.3"
+    },
+    {
+     "artifact": "logging-mailhandler",
+     "group": "org.eclipse.angus",
+     "version": "2.0.3"
+    },
+    {
+     "artifact": "pop3",
+     "group": "org.eclipse.angus",
+     "version": "2.0.3"
+    },
+    {
+     "artifact": "smtp",
+     "group": "org.eclipse.angus",
+     "version": "2.0.3"
+    },
+    {
+     "artifact": "jakarta.mail",
+     "group": "org.eclipse.angus",
+     "version": "2.0.3"
+    }
+   ],
+   "sha256": "efb946424933806bc6f8136752d22fdb3ba887ea0527ff849c474e51f7b3715e"
+  },
+  {
+   "bytes": 1326496,
+   "classes": 903,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hibernate-validator-8.0.0.Final.jar",
+   "manifest_version": "8.0.0.Final",
+   "maven": [
+    {
+     "artifact": "hibernate-validator",
+     "group": "org.hibernate.validator",
+     "version": "8.0.0.Final"
+    }
+   ],
+   "sha256": "57a32cda0583444b19d02fd76c7b4f23035cdb877e0b6c73e834380094e22145"
+  },
+  {
+   "bytes": 1359997,
+   "classes": 863,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-context-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "ead4b645f94a7f665f00093eaafde634e97b34524294de653b51e43e0b3fc4a4"
+  },
+  {
+   "bytes": 405059,
+   "classes": 342,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-ai-model-1.1.8.jar",
+   "manifest_version": "1.1.8",
+   "maven": [
+    {
+     "artifact": "spring-ai-model",
+     "group": "org.springframework.ai",
+     "version": "1.1.8"
+    }
+   ],
+   "sha256": "98c2c6d58fb9d52f7a451bac17512d8d410034ac5d47457aafb15f53d2ec456a"
+  },
+  {
+   "bytes": 93298,
+   "classes": 144,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jakarta.validation-api-3.0.2.jar",
+   "manifest_version": "3.0.2",
+   "maven": [
+    {
+     "artifact": "jakarta.validation-api",
+     "group": "jakarta.validation",
+     "version": "3.0.2"
+    }
+   ],
+   "sha256": "291c25e6910cc6a7ebd96d4c6baebf6d7c37676c5482c2d96146e901b62c1fc9"
+  },
+  {
+   "bytes": 421480,
+   "classes": 250,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/lucene-queryparser-9.11.1.jar",
+   "manifest_version": "9.11.1 0c087dfdd10e0f6f3f6faecc6af4415e671a9e69- 2024-06-23 12:31:02",
+   "maven": [],
+   "sha256": "63e3f7d0cd7a08975d0cba31d2898de7fa00dc9f3677e37820f4413824538898"
+  },
+  {
+   "bytes": 29805,
+   "classes": 26,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/retries-spi-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "retries-spi",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "9425f0c32f5b4d9f02a916f3d211442729aa14f6981f3dcc37b25ff161a55a10"
+  },
+  {
+   "bytes": 195909,
+   "classes": 125,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/stax2-api-4.2.1.jar",
+   "manifest_version": "4.2.1",
+   "maven": [
+    {
+     "artifact": "stax2-api",
+     "group": "org.codehaus.woodstox",
+     "version": "4.2.1"
+    }
+   ],
+   "sha256": "678567e48b51a42c65c699f266539ad3d676d4b1a5b0ad7d89ece8b9d5772579"
+  },
+  {
+   "bytes": 239543,
+   "classes": 131,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/ST4-4.0.8.jar",
+   "manifest_version": "4.0.8",
+   "maven": [
+    {
+     "artifact": "ST4",
+     "group": "org.antlr",
+     "version": "4.0.8"
+    }
+   ],
+   "sha256": "58caabc40c9f74b0b5993fd868e0f64a50c0759094e6a251aaafad98edfc7a3b"
+  },
+  {
+   "bytes": 339845,
+   "classes": 203,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/lucene-facet-9.11.1.jar",
+   "manifest_version": "9.11.1 0c087dfdd10e0f6f3f6faecc6af4415e671a9e69- 2024-06-23 12:31:02",
+   "maven": [],
+   "sha256": "747b0f90002de8c625efc15075e68825725ba27739893a3b8b37a8ab84ca31ca"
+  },
+  {
+   "bytes": 246451,
+   "classes": 159,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/attoparser-2.0.7.RELEASE.jar",
+   "manifest_version": "2.0.7.RELEASE",
+   "maven": [],
+   "sha256": "75dd1c045492bff8e1963aabb28bfe903c2064e11e27fe2f0f0aff1ad3d84476"
+  },
+  {
+   "bytes": 1527458,
+   "classes": 947,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-data-commons-3.5.13.jar",
+   "manifest_version": "3.5.13",
+   "maven": [
+    {
+     "artifact": "spring-data-commons",
+     "group": "org.springframework.data",
+     "version": "3.5.13"
+    }
+   ],
+   "sha256": "0959c03a3c8777051afb8730ed82b1d0d116ecf52d78d71defda7a678c00dd75"
+  },
+  {
+   "bytes": 68453,
+   "classes": 43,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jakarta.activation-1.2.2.jar",
+   "manifest_version": "1.2.2",
+   "maven": [
+    {
+     "artifact": "jakarta.activation",
+     "group": "com.sun.activation",
+     "version": "1.2.2"
+    }
+   ],
+   "sha256": "02156773e4ae9d048d14a56ad35d644bee9f1052a791d072df3ded3c656e6e1a"
+  },
+  {
+   "bytes": 275513,
+   "classes": 71,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.dstu3.support-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.dstu3.support",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "f040f2eead369c145040ad29cb681569f661415ae8a4b27c5eff652768441955"
+  },
+  {
+   "bytes": 8923,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jstimezonedetect-1.0.6.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "jstimezonedetect",
+     "group": "org.webjars",
+     "version": "1.0.6"
+    }
+   ],
+   "sha256": "8c59bb2d96fcff56ed540980bcdbfcd9700764e41ecc74c99ebf50101bec9fbc"
+  },
+  {
+   "bytes": 72007,
+   "classes": 54,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/txw2-2.3.8.jar",
+   "manifest_version": "2.3.8",
+   "maven": [
+    {
+     "artifact": "txw2",
+     "group": "org.glassfish.jaxb",
+     "version": "2.3.8"
+    }
+   ],
+   "sha256": "b10b729087255ff255d82d9cb826b4f993cf112e972ec3ade21a5dd1852fa5d2"
+  },
+  {
+   "bytes": 45762,
+   "classes": 40,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/http-auth-spi-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "http-auth-spi",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "30afd608ddbe842f82423eb8abced56bb0b8d0f20df9bce32ccfa325781b85de"
+  },
+  {
+   "bytes": 1547706,
+   "classes": 458,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/mssql-jdbc-13.4.0.jre11.jar",
+   "manifest_version": "13.4.0.jre11",
+   "maven": [
+    {
+     "artifact": "mssql-jdbc",
+     "group": "com.microsoft.sqlserver",
+     "version": "13.4.0"
+    }
+   ],
+   "sha256": "e36f5237c1267983e5b88dc2169f6b9d7e50eceec6dc1ca31018e3877e14af66"
+  },
+  {
+   "bytes": 739582,
+   "classes": 402,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/javassist-3.22.0-GA.jar",
+   "manifest_version": "3.22.0.GA",
+   "maven": [
+    {
+     "artifact": "javassist",
+     "group": "org.javassist",
+     "version": "3.22.0-GA"
+    }
+   ],
+   "sha256": "59531c00f3e3aa1ff48b3a8cf4ead47d203ab0e2fd9e0ad401f764e05947e252"
+  },
+  {
+   "bytes": 90482,
+   "classes": 67,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/simpleclient-0.16.0.jar",
+   "manifest_version": "0.16.0",
+   "maven": [
+    {
+     "artifact": "simpleclient",
+     "group": "io.prometheus",
+     "version": "0.16.0"
+    }
+   ],
+   "sha256": "22c374f237f7bc4fdb1f0ec2da379c0ba00e69ad2ffe8b6ade543d73062d377f"
+  },
+  {
+   "bytes": 246806,
+   "classes": 135,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commons-beanutils-1.11.0.jar",
+   "manifest_version": "1.11.0",
+   "maven": [
+    {
+     "artifact": "commons-beanutils",
+     "group": "commons-beanutils",
+     "version": "1.11.0"
+    }
+   ],
+   "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709"
+  },
+  {
+   "bytes": 664238,
+   "classes": 392,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flyway-core-10.20.1.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flyway-core",
+     "group": "org.flywaydb",
+     "version": "10.20.1"
+    }
+   ],
+   "sha256": "47a4d564ded6c79835e3be1c493091109eeac3fef1094504e076ac072c8d1391"
+  },
+  {
+   "bytes": 2178,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.model-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.model",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "6c627c83a7d8808ed7b84996da5ae34ffffc400845846d1a338a228c54b1ed7c"
+  },
+  {
+   "bytes": 26233,
+   "classes": 15,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-storage-mdm-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-storage-mdm",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "2badaa7d72b8d59c996bcffd0861c01cf139136937bb674d7a3419e46e12e6e1"
+  },
+  {
+   "bytes": 228622,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/kotlin-stdlib-common-2.0.0.jar",
+   "manifest_version": "2.0.0-release-341",
+   "maven": [],
+   "sha256": "8248a6d31891cb93e78cc401f64a3aefb3a32d0d33c1b9e7fbd026dc2422938a"
+  },
+  {
+   "bytes": 29102,
+   "classes": 8,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-structures-hl7org-dstu2-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-structures-hl7org-dstu2",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "33279ac663b1195739866c4ce25e1550abd5f6f6e45ab8b9029742c72444ec46"
+  },
+  {
+   "bytes": 195073,
+   "classes": 101,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/thymeleaf-spring6-3.1.5.RELEASE.jar",
+   "manifest_version": "3.1.5.RELEASE",
+   "maven": [],
+   "sha256": "fd5d306052d7aa6769a8ec77778d328e6f7c83af5ac074df38035bbb1e9cd72b"
+  },
+  {
+   "bytes": 1529274,
+   "classes": 1041,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hppc-0.10.0.jar",
+   "manifest_version": "0.10.0",
+   "maven": [],
+   "sha256": "edc83b336476a2b06f7c17d09b17e98bb07678daf968c9825cc14275bdf20a26"
+  },
+  {
+   "bytes": 96722,
+   "classes": 60,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/prometheus-metrics-core-1.4.3.jar",
+   "manifest_version": "1.4.3",
+   "maven": [
+    {
+     "artifact": "prometheus-metrics-core",
+     "group": "io.prometheus",
+     "version": "1.4.3"
+    }
+   ],
+   "sha256": "7ecd546d5238e3d3f5f312f580eaaab10cb05d147597978ab90b78080cc58255"
+  },
+  {
+   "bytes": 1853,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/mcp-0.18.3.jar",
+   "manifest_version": "0.18.3",
+   "maven": [
+    {
+     "artifact": "mcp",
+     "group": "io.modelcontextprotocol.sdk",
+     "version": "0.18.3"
+    }
+   ],
+   "sha256": "d45474545797edb0706621a439ac20ad3db344f764ae33b640aeb58e7cc64d48"
+  },
+  {
+   "bytes": 1611894,
+   "classes": 684,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-structures-dstu2-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-structures-dstu2",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "d6dab624dc6614001155217b63427ed1c39e8bbeb4bd67ccd389b24f5966a865"
+  },
+  {
+   "bytes": 877394,
+   "classes": 807,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hibernate-search-engine-7.2.1.Final.jar",
+   "manifest_version": "7.2.1.Final",
+   "maven": [
+    {
+     "artifact": "hibernate-search-engine",
+     "group": "org.hibernate.search",
+     "version": "7.2.1.Final"
+    }
+   ],
+   "sha256": "0a58e061c12086f234304c41135ff099ae847a64c2939d4b31c80b204f13ba6a"
+  },
+  {
+   "bytes": 891594,
+   "classes": 452,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-beans-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "846dc8f30a639a36eb551ee99a30469be4d11bd285ca9daf164d98321571b404"
+  },
+  {
+   "bytes": 28576,
+   "classes": 17,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jakarta-regexp-1.4.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "85ea3985d7fec552d6de6f02d8e18789c3fcd539081eb8c7c444eabf6cb3f7bc"
+  },
+  {
+   "bytes": 41244,
+   "classes": 28,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/prometheus-metrics-config-1.4.3.jar",
+   "manifest_version": "1.4.3",
+   "maven": [
+    {
+     "artifact": "prometheus-metrics-config",
+     "group": "io.prometheus",
+     "version": "1.4.3"
+    }
+   ],
+   "sha256": "3da2d5f0123af9e313bcf26f04c1248afeacd1b0d5c3a35f220034604ac0ec47"
+  },
+  {
+   "bytes": 4791004,
+   "classes": 791,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/quick-5.4.0.jar",
+   "manifest_version": "5.4.0",
+   "maven": [],
+   "sha256": "b5b1b076711d7c6ddb700f7f6d7aacc210824dc37a41405fdfd9fab09d6a2ba4"
+  },
+  {
+   "bytes": 339825,
+   "classes": 237,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/snakeyaml-2.4.jar",
+   "manifest_version": "2.4.0",
+   "maven": [
+    {
+     "artifact": "snakeyaml",
+     "group": "org.yaml",
+     "version": "2.4"
+    }
+   ],
+   "sha256": "ef779af5d29a9dde8cc70ce0341f5c6f7735e23edff9685ceaa9d35359b7bb7f"
+  },
+  {
+   "bytes": 2201735,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-validation-resources-dstu2-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-validation-resources-dstu2",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "1dcd1d4516456a47fa07ef9526ac320875e0328c7e10bd6c5af75596b49a87b5"
+  },
+  {
+   "bytes": 207650,
+   "classes": 95,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-jpaserver-model-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-jpaserver-model",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "e466c587b3164865353c11f64dfd3ac59107ab024a5ca4dd84b26556cc24b41f"
+  },
+  {
+   "bytes": 13757,
+   "classes": 13,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/annotations-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "annotations",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "41dd5163ff9cc87631cf8bbefd8feb5cdbdb72f39e3c04a01f367611c9fa2c25"
+  },
+  {
+   "bytes": 17255401,
+   "classes": 3605,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/plantuml-mit-1.2026.1.jar",
+   "manifest_version": "1.2026.1",
+   "maven": [],
+   "sha256": "d364d790e3a1c9d3de47bf6f87cd1a3c29fe883622af0af741bdbcc975f530f9"
+  },
+  {
+   "bytes": 7270547,
+   "classes": 2662,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/ojdbc11-23.6.0.24.10.jar",
+   "manifest_version": "23.6.0.24.10",
+   "maven": [],
+   "sha256": "8e6af2c3401c64270922e0dca66879fd07281de3347ad1d1a0e1153ed41423a6"
+  },
+  {
+   "bytes": 420259,
+   "classes": 289,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-aop-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "a11b93539d80b02caf76171db2da96df39abebbfef49a2fadd6dda0779f2e20b"
+  },
+  {
+   "bytes": 420295,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/popper.js-2.11.7.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "popper.js",
+     "group": "org.webjars",
+     "version": "2.11.7"
+    }
+   ],
+   "sha256": "a775634bb858ee666374098592008653260d557d636db306e3bc2bd0bbcf7c8c"
+  },
+  {
+   "bytes": 173935,
+   "classes": 69,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/unbescape-1.1.6.RELEASE.jar",
+   "manifest_version": "1.1.6.RELEASE",
+   "maven": [],
+   "sha256": "597cf87d5b1a4f385b9d1cec974b7b483abb3ee85fc5b3f8b62af8e4bec95c2c"
+  },
+  {
+   "bytes": 163594,
+   "classes": 69,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jsonschema-generator-4.38.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "jsonschema-generator",
+     "group": "com.github.victools",
+     "version": "4.38.0"
+    }
+   ],
+   "sha256": "ade4aeb301db4028ac6bcba016c31405677e37aae6eebaf13c99de3fdb3531b4"
+  },
+  {
+   "bytes": 399128,
+   "classes": 229,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/kotlinx-serialization-core-jvm-1.9.0.jar",
+   "manifest_version": "1.9.0",
+   "maven": [],
+   "sha256": "1f0afa172110e45a7231ef1b44ae8fd84c1ebaff96f3fc3ad68ef8c48120b59c"
+  },
+  {
+   "bytes": 27081,
+   "classes": 12,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/prometheus-metrics-exposition-textformats-1.4.3.jar",
+   "manifest_version": "1.4.3",
+   "maven": [
+    {
+     "artifact": "prometheus-metrics-exposition-textformats",
+     "group": "io.prometheus",
+     "version": "1.4.3"
+    }
+   ],
+   "sha256": "4aeee30d937ae5baf34ca9daced0f84400ec0f034e7beaa8331d9c519d84e3d7"
+  },
+  {
+   "bytes": 481930,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jquery-3.5.1.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "jquery",
+     "group": "org.webjars.bower",
+     "version": "3.5.1"
+    }
+   ],
+   "sha256": "460f33421dda46bff4eba512827ac4c0fa4e7648d25ae6a039f2e9f4a17aca65"
+  },
+  {
+   "bytes": 520901,
+   "classes": 270,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/antlr-kotlin-runtime-jvm-1.0.12.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "0bf5561d9a90e029e5ba2c99d52584c0b9f5d28baf527cb226b45b05bb2cca79"
+  },
+  {
+   "bytes": 50758,
+   "classes": 42,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/opentelemetry-context-1.62.0.jar",
+   "manifest_version": "1.62.0",
+   "maven": [],
+   "sha256": "8ec86c3609222b9b6307bf40154c1f1c288d1f18ada0155409e7797adbdbe517"
+  },
+  {
+   "bytes": 511985,
+   "classes": 370,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/lucene-queries-9.11.1.jar",
+   "manifest_version": "9.11.1 0c087dfdd10e0f6f3f6faecc6af4415e671a9e69- 2024-06-23 12:31:02",
+   "maven": [],
+   "sha256": "b3787d26fcadf362f3be77aa4da42ad41e1cf5bf49f040eee731ea95d28acd5a"
+  },
+  {
+   "bytes": 785639,
+   "classes": 470,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/httpclient-4.5.14.jar",
+   "manifest_version": "4.5.14",
+   "maven": [
+    {
+     "artifact": "httpclient",
+     "group": "org.apache.httpcomponents",
+     "version": "4.5.14"
+    }
+   ],
+   "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
+  },
+  {
+   "bytes": 83062,
+   "classes": 55,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-server-cds-hooks-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-server-cds-hooks",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "7a9a52ab7fe067fc9fe76319ecab2324052920bd4b1549cc4f48705472319f44"
+  },
+  {
+   "bytes": 26141,
+   "classes": 18,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jakarta.annotation-api-2.1.1.jar",
+   "manifest_version": "2.1.1",
+   "maven": [
+    {
+     "artifact": "jakarta.annotation-api",
+     "group": "jakarta.annotation",
+     "version": "2.1.1"
+    }
+   ],
+   "sha256": "5f65fdaf424eee2b55e1d882ba9bb376be93fb09b37b808be6e22e8851c909fe"
+  },
+  {
+   "bytes": 34807,
+   "classes": 15,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-converter-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-converter",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "1c3c67dc29b2cc1df9ac438a02ec0869c7a7e806ba179a08b2f7e0122f4724b4"
+  },
+  {
+   "bytes": 576833,
+   "classes": 313,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/json-schema-validator-2.0.0.jar",
+   "manifest_version": "2.0.0",
+   "maven": [
+    {
+     "artifact": "json-schema-validator",
+     "group": "com.networknt",
+     "version": "2.0.0"
+    }
+   ],
+   "sha256": "ee940241043ae01801df5954bc3744bf723c449ff0da719f97e1b9a6889739d7"
+  },
+  {
+   "bytes": 1216523,
+   "classes": 691,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/xmlsec-4.0.4.jar",
+   "manifest_version": "4.0.4",
+   "maven": [
+    {
+     "artifact": "xmlsec",
+     "group": "org.apache.santuario",
+     "version": "4.0.4"
+    }
+   ],
+   "sha256": "8b2f8483b662ba5462126074dadf4d4f33966d8e8244889c6a81d53789da5402"
+  },
+  {
+   "bytes": 594296,
+   "classes": 221,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-core-2.21.6.jar",
+   "manifest_version": "2.21.6",
+   "maven": [
+    {
+     "artifact": "jackson-core",
+     "group": "com.fasterxml.jackson.core",
+     "version": "2.21.6"
+    }
+   ],
+   "sha256": "36111c3a4372cd5c2be6f4ec44a050382487920f3fc38ca3015c9c1678bd7c56"
+  },
+  {
+   "bytes": 25102,
+   "classes": 18,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/flexmark-util-data-0.64.8.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "flexmark-util-data",
+     "group": "com.vladsch.flexmark",
+     "version": "0.64.8"
+    }
+   ],
+   "sha256": "83ceb5989ab0205054bf1b42446f55cb6da14c10aa7c2bda05d6a2504670f353"
+  },
+  {
+   "bytes": 2110629,
+   "classes": 809,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/prometheus-metrics-exposition-formats-1.4.3.jar",
+   "manifest_version": "1.4.3",
+   "maven": [
+    {
+     "artifact": "prometheus-metrics-exposition-formats",
+     "group": "io.prometheus",
+     "version": "1.4.3"
+    }
+   ],
+   "sha256": "502ad6b37c44b1a6311f6070a18fc921ffa2e26abb43eaaaf7626aa1b97984b6"
+  },
+  {
+   "bytes": 175412,
+   "classes": 104,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-context-support-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "f99b9158ca52c8c2309663ae112f2c7ae10b1696b2350f401ee771a22722f7cc"
+  },
+  {
+   "bytes": 287161,
+   "classes": 179,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/tomcat-embed-websocket-10.1.59.jar",
+   "manifest_version": "2.1",
+   "maven": [],
+   "sha256": "8be40b8a06ad2ed1675a5833aef247def11948ce68b79991a16271382507dc65"
+  },
+  {
+   "bytes": 30800,
+   "classes": 9,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-structures-r4b-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-structures-r4b",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "f01848f02397b89e6a5b0f154158cb1879db73a3c00065ff050586c85fc5af47"
+  },
+  {
+   "bytes": 309747,
+   "classes": 63,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-validation-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-validation",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "d6ff8774a4de5dd2156d903e260ea3c1dc734f58b2bb759f3f249cb52bec7fd4"
+  },
+  {
+   "bytes": 36868,
+   "classes": 23,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/msg-simple-1.1.jar",
+   "manifest_version": "1.1",
+   "maven": [],
+   "sha256": "c3c5add3971a9a7f1868beb7607780d73f36bb611c7505de01f1baf49ab4ff75"
+  },
+  {
+   "bytes": 353793,
+   "classes": 106,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commons-codec-1.15.jar",
+   "manifest_version": "1.15",
+   "maven": [
+    {
+     "artifact": "commons-codec",
+     "group": "commons-codec",
+     "version": "1.15"
+    }
+   ],
+   "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63"
+  },
+  {
+   "bytes": 8929,
+   "classes": 3,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/btf-1.2.jar",
+   "manifest_version": "1.2",
+   "maven": [],
+   "sha256": "38a380577a186718cb97ee8af58d4f40f7fbfdc23ff68b5f4b3c2c68a1d5c05d"
+  },
+  {
+   "bytes": 150048,
+   "classes": 84,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commons-pool2-2.12.0.jar",
+   "manifest_version": "2.12.0",
+   "maven": [
+    {
+     "artifact": "commons-pool2",
+     "group": "org.apache.commons",
+     "version": "2.12.0"
+    }
+   ],
+   "sha256": "6d3bd18df8410f3e31b031aca582cc109342358a62a2759ebd0c4cdf30d06f8b"
+  },
+  {
+   "bytes": 43065,
+   "classes": 25,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-ai-mcp-1.1.8.jar",
+   "manifest_version": "1.1.8",
+   "maven": [
+    {
+     "artifact": "spring-ai-mcp",
+     "group": "org.springframework.ai",
+     "version": "1.1.8"
+    }
+   ],
+   "sha256": "0f1e4278b6fcc8fa8b1352b9abccaaba1a85bfba06a49b323f12b2c5cddb3b44"
+  },
+  {
+   "bytes": 2704015,
+   "classes": 817,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/elm-jvm-5.4.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "0baff9b7ca4bd47ddd9d8c3985079ac4cbcc20128ddf84136934370a941db754"
+  },
+  {
+   "bytes": 161840,
+   "classes": 76,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/HikariCP-5.1.0.jar",
+   "manifest_version": "5.1.0",
+   "maven": [
+    {
+     "artifact": "HikariCP",
+     "group": "com.zaxxer",
+     "version": "5.1.0"
+    }
+   ],
+   "sha256": "a47a6ee62379694ee52c30036f0931b72f9aee2a801d590341ed82bd839e2134"
+  },
+  {
+   "bytes": 607369,
+   "classes": 377,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hibernate-envers-6.6.4.Final.jar",
+   "manifest_version": "6.6.4.Final",
+   "maven": [],
+   "sha256": "819bc13bd04188d2dbc195e54a6282c8fba44f878fcdb85c6e758a044f56f0f4"
+  },
+  {
+   "bytes": 1292665,
+   "classes": 844,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-base-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-base",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "3538bf9c8293b686337e89ec16c30a18c0f768f008d074fe841427e67a2216b2"
+  },
+  {
+   "bytes": 309055,
+   "classes": 190,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/logback-classic-1.5.25.jar",
+   "manifest_version": "1.5.25",
+   "maven": [
+    {
+     "artifact": "logback-classic",
+     "group": "ch.qos.logback",
+     "version": "1.5.25"
+    }
+   ],
+   "sha256": "93163d85a0972e3d4813385af2d037bc94eed0542c4d74abc131830c84af070e"
+  },
+  {
+   "bytes": 2199,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "listenablefuture",
+     "group": "com.google.guava",
+     "version": "9999.0-empty-to-avoid-conflict-with-guava"
+    }
+   ],
+   "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+  },
+  {
+   "bytes": 285978,
+   "classes": 205,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/gson-2.12.0.jar",
+   "manifest_version": "2.12.0",
+   "maven": [
+    {
+     "artifact": "gson",
+     "group": "com.google.code.gson",
+     "version": "2.12.0"
+    }
+   ],
+   "sha256": "4d377f51c84bb5b4e5603bdee5fe7ffc9ab6b7aee4ee0e1f62c6fadd84c5fa05"
+  },
+  {
+   "bytes": 644554,
+   "classes": 254,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.eclipse.persistence.moxy-4.0.2.jar",
+   "manifest_version": "4.0.2",
+   "maven": [
+    {
+     "artifact": "org.eclipse.persistence.moxy",
+     "group": "org.eclipse.persistence",
+     "version": "4.0.2"
+    }
+   ],
+   "sha256": "9479a43f3b4a1e6acd2740dd67f4468fe23ab691f24d557c7a48f96d64b3c14a"
+  },
+  {
+   "bytes": 33871,
+   "classes": 10,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jsonschema-module-jackson-4.38.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "jsonschema-module-jackson",
+     "group": "com.github.victools",
+     "version": "4.38.0"
+    }
+   ],
+   "sha256": "36fbd3f1c27379c3ba8420ac2cb0b42411f7bc3b3df8bdd11d8d7e024a1c28ca"
+  },
+  {
+   "bytes": 7127242,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-validation-resources-dstu3-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-validation-resources-dstu3",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "a1424ac531c75f1e41fd5a3c823b5ebc94ce536945b03fc1e084b0178d48ceed"
+  },
+  {
+   "bytes": 800610,
+   "classes": 544,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/nimbus-jose-jwt-10.0.2.jar",
+   "manifest_version": "10.0.2",
+   "maven": [
+    {
+     "artifact": "nimbus-jose-jwt",
+     "group": "com.nimbusds",
+     "version": "10.0.2"
+    },
+    {
+     "artifact": "jcip-annotations",
+     "group": "com.github.stephenc.jcip",
+     "version": "1.0-1"
+    },
+    {
+     "artifact": "gson",
+     "group": "com.google.code.gson",
+     "version": "2.12.1"
+    }
+   ],
+   "sha256": "960b978a6cd6cbc3319648adc73959789f6742a2bf1e8dd0c843dbc91624218a"
+  },
+  {
+   "bytes": 164973,
+   "classes": 134,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/collection-0.7.jar",
+   "manifest_version": "0.7",
+   "maven": [],
+   "sha256": "e50cbc8379325ee17e8127eed7eb88fb70b94ba16e5e3d97e12401a1fc248fb8"
+  },
+  {
+   "bytes": 1078328,
+   "classes": 572,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commons-compress-1.26.0.jar",
+   "manifest_version": "1.26.0",
+   "maven": [
+    {
+     "artifact": "commons-compress",
+     "group": "org.apache.commons",
+     "version": "1.26.0"
+    }
+   ],
+   "sha256": "051aceb8bbcc62d0f5b2b8ac72c53767f9c59bfbd050151e65bef6f51c8ed9c9"
+  },
+  {
+   "bytes": 45449,
+   "classes": 21,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/micrometer-registry-prometheus-simpleclient-1.16.7.jar",
+   "manifest_version": "1.16.7",
+   "maven": [],
+   "sha256": "c6d2e8a7e13499d1064bdecccd9aa6e4a29e4d3cd46274a0dd62d9d63045cc46"
+  },
+  {
+   "bytes": 51745,
+   "classes": 39,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/micrometer-commons-1.16.7.jar",
+   "manifest_version": "1.16.7",
+   "maven": [],
+   "sha256": "cd1ad64a94650a2ed3988a4ab48c9a7fad40c4986a81e328194dd757b5170273"
+  },
+  {
+   "bytes": 58068,
+   "classes": 29,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/lucene-memory-9.11.1.jar",
+   "manifest_version": "9.11.1 0c087dfdd10e0f6f3f6faecc6af4415e671a9e69- 2024-06-23 12:31:02",
+   "maven": [],
+   "sha256": "3ed0343383ae05a27adba87a841856a7c4ff230ae6d3c388d21e49e03c0524de"
+  },
+  {
+   "bytes": 1904310,
+   "classes": 1136,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-boot-3.5.14.jar",
+   "manifest_version": "3.5.14",
+   "maven": [],
+   "sha256": "3f1d94101be1ad63fbd067432280e3ffd7fc6549cce43d11c87609843d46ed56"
+  },
+  {
+   "bytes": 289629,
+   "classes": 128,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/javaparser-1.0.11.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "javaparser",
+     "group": "com.google.code.javaparser",
+     "version": "1.0.11"
+    }
+   ],
+   "sha256": "d3bfe5fe6fea64af17b919b9f27958f5c32f99125bb808cc82d1055b99597d82"
+  },
+  {
+   "bytes": 63039,
+   "classes": 47,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/retries-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "retries",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "f8a5417a1aa0563724bcbb2128510dbed737ea2c6c516a74807f41ac12c3aaa1"
+  },
+  {
+   "bytes": 240091,
+   "classes": 64,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/bignum-jvm-0.3.10.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "c5c718466ef822290ed6ea2013dee788c468a993fa53f34d0e07acc8d6ef087d"
+  },
+  {
+   "bytes": 508609,
+   "classes": 301,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/mcp-core-0.18.3.jar",
+   "manifest_version": "0.18.3",
+   "maven": [
+    {
+     "artifact": "mcp-core",
+     "group": "io.modelcontextprotocol.sdk",
+     "version": "0.18.3"
+    }
+   ],
+   "sha256": "eef058d9a23cd921be08503f38cbd6997407c313bc68a5f8fc4f6a6001845e27"
+  },
+  {
+   "bytes": 1025409,
+   "classes": 613,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-test-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "f1cb8549021f50630b4152291fdcde56786421b8448a5ab8bef9befe2ac86b37"
+  },
+  {
+   "bytes": 4458,
+   "classes": 3,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/opentelemetry-common-1.62.0.jar",
+   "manifest_version": "1.62.0",
+   "maven": [],
+   "sha256": "d6310bebde67d65c1519696728d8604005315ed08ab14071956fc0826fd71815"
+  },
+  {
+   "bytes": 1157044,
+   "classes": 789,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hibernate-search-backend-elasticsearch-7.2.1.Final.jar",
+   "manifest_version": "7.2.1.Final",
+   "maven": [
+    {
+     "artifact": "hibernate-search-backend-elasticsearch",
+     "group": "org.hibernate.search",
+     "version": "7.2.1.Final"
+    }
+   ],
+   "sha256": "52676d4681983ce55729117fb2a5de7a7b373c6fa46d2b741b271b6eead85c64"
+  },
+  {
+   "bytes": 6676,
+   "classes": 3,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/ucum-5.4.0.jar",
+   "manifest_version": "5.4.0",
+   "maven": [],
+   "sha256": "68bcef7a1d94f580313d8e5156f2266a31f7eaf56df76826fdab496cac846b02"
+  },
+  {
+   "bytes": 3405,
+   "classes": 1,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/simpleclient_tracer_common-0.16.0.jar",
+   "manifest_version": "0.16.0",
+   "maven": [
+    {
+     "artifact": "simpleclient_tracer_common",
+     "group": "io.prometheus",
+     "version": "0.16.0"
+    }
+   ],
+   "sha256": "e84a784ac8e24f182ee62da80b6b5c8140774b75bfa4bf9cc3d3b8390db625f6"
+  },
+  {
+   "bytes": 321254,
+   "classes": 156,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-expression-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "d710a44417d890353895b341a722d7d08199e2b7da52f0a11c0e92571e1d6e19"
+  },
+  {
+   "bytes": 1142967,
+   "classes": 483,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/postgresql-42.7.12.jar",
+   "manifest_version": "42.7.12",
+   "maven": [],
+   "sha256": "31fbf6f06b2217fb51d5100cee51b22625cc81640da0679b47914e54c1e6377c"
+  },
+  {
+   "bytes": 658745,
+   "classes": 497,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/logback-core-1.5.25.jar",
+   "manifest_version": "1.5.25",
+   "maven": [
+    {
+     "artifact": "logback-core",
+     "group": "ch.qos.logback",
+     "version": "1.5.25"
+    }
+   ],
+   "sha256": "aeb86d749936a960a1ec897aa821fe611ab6b105f1170ad334ae5eadc4bd689c"
+  },
+  {
+   "bytes": 30193,
+   "classes": 19,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/eventstream-1.0.1.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "eventstream",
+     "group": "software.amazon.eventstream",
+     "version": "1.0.1"
+    }
+   ],
+   "sha256": "0c37d8e696117f02c302191b8110b0d0eb20fa412fce34c3a269ec73c16ce822"
+  },
+  {
+   "bytes": 9625481,
+   "classes": 2907,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/org.hl7.fhir.dstu3-6.9.12.jar",
+   "manifest_version": "6.9.12",
+   "maven": [
+    {
+     "artifact": "org.hl7.fhir.dstu3",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "6.9.12"
+    }
+   ],
+   "sha256": "1aab5c401741ba3afd7ba1ede508e1b8741455e7131be5768d5d3ca086297246"
+  },
+  {
+   "bytes": 6933,
+   "classes": 4,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/kotlinx-serialization-json-io-jvm-1.9.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "98abb132b03e11b80318d45350ec9ebbb5453d26505e81331bf2eea7143b6fbe"
+  },
+  {
+   "bytes": 6349,
+   "classes": 2,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jul-to-slf4j-2.0.17.jar",
+   "manifest_version": "2.0.17",
+   "maven": [
+    {
+     "artifact": "jul-to-slf4j",
+     "group": "org.slf4j",
+     "version": "2.0.17"
+    }
+   ],
+   "sha256": "a7afcd23b9cfd1475e55c94f943b808c5922035e7e2c2a5c65a487a4106bc538"
+  },
+  {
+   "bytes": 3352,
+   "classes": 1,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/prometheus-metrics-tracer-common-1.4.3.jar",
+   "manifest_version": "1.4.3",
+   "maven": [
+    {
+     "artifact": "prometheus-metrics-tracer-common",
+     "group": "io.prometheus",
+     "version": "1.4.3"
+    }
+   ],
+   "sha256": "b816aaf84e45d591e5f66c5b94c7a789dedf2d705e5bf3eec2ae8730f76c68cd"
+  },
+  {
+   "bytes": 5740097,
+   "classes": 0,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-validation-resources-r4-8.12.0.jar",
+   "manifest_version": "8.12.0",
+   "maven": [
+    {
+     "artifact": "hapi-fhir-validation-resources-r4",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "63650cf1e9e6e6f5fed3720d541778320d3aedea142310c93641830bb5c43d6b"
+  },
+  {
+   "bytes": 13168,
+   "classes": 6,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/endpoints-spi-2.26.4.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "endpoints-spi",
+     "group": "software.amazon.awssdk",
+     "version": "2.26.4"
+    }
+   ],
+   "sha256": "722fc674947d5bcb6e45e364caccab9e684a73564d22c03990d1fa2d77798ffe"
+  },
+  {
+   "bytes": 889211,
+   "classes": 704,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/caffeine-3.1.8.jar",
+   "manifest_version": "3.1.8",
+   "maven": [],
+   "sha256": "7dd15f9df1be238ffaa367ce6f556737a88031de4294dad18eef57c474ddf1d3"
+  },
+  {
+   "bytes": 6241783,
+   "classes": 2719,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/Saxon-HE-13.0.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "258fb4788b8e1bd986f9aed14269669412da88c7bb289b747878d4353f6168aa"
+  },
+  {
+   "bytes": 32799,
+   "classes": 24,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/micrometer-jakarta9-1.15.11.jar",
+   "manifest_version": "1.15.11",
+   "maven": [],
+   "sha256": "434b99b25571123310b5d8badb62bd8109ef5facfd60b2283d3bc715b3fc79a1"
+  },
+  {
+   "bytes": 3064,
+   "classes": 5,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jspecify-1.0.1.jar",
+   "manifest_version": "1.0.1",
+   "maven": [],
+   "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+  },
+  {
+   "bytes": 682642,
+   "classes": 607,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jscience-4.3.1.jar",
+   "manifest_version": null,
+   "maven": [],
+   "sha256": "ce1db69ce5bdb3a529594a604346c483b7c2915dc20afa363b4dd9db8b890f2f"
+  },
+  {
+   "bytes": 6230,
+   "classes": 3,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/hapi-fhir-caching-caffeine-8.12.0.jar",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-caching-caffeine",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "97cdffc0be216907b7d10fe58f090147c0f973629273aaaa7ee14559f7b4dc5d"
+  },
+  {
+   "bytes": 2096068,
+   "classes": 1241,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-web-6.2.19.jar",
+   "manifest_version": "6.2.19",
+   "maven": [],
+   "sha256": "ca88e364ecebee61163e2260e8a20584138eca74e28a050d6a2ef6302bad2f2d"
+  },
+  {
+   "bytes": 48629,
+   "classes": 37,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jakarta.json-api-2.1.3.jar",
+   "manifest_version": "2.1.3",
+   "maven": [
+    {
+     "artifact": "jakarta.json-api",
+     "group": "jakarta.json",
+     "version": "2.1.3"
+    }
+   ],
+   "sha256": "bc934142805ea1d794f1440563965a3861a2a9fb7414ecd3fe44f26500734414"
+  },
+  {
+   "bytes": 4740,
+   "classes": 2,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/failureaccess-1.0.2.jar",
+   "manifest_version": "1.0.2",
+   "maven": [
+    {
+     "artifact": "failureaccess",
+     "group": "com.google.guava",
+     "version": "1.0.2"
+    }
+   ],
+   "sha256": "8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064"
+  },
+  {
+   "bytes": 1707967,
+   "classes": 813,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/jackson-databind-2.21.6.jar",
+   "manifest_version": "2.21.6",
+   "maven": [
+    {
+     "artifact": "jackson-databind",
+     "group": "com.fasterxml.jackson.core",
+     "version": "2.21.6"
+    }
+   ],
+   "sha256": "62134a98de12d0a421cd2f5b9854c8e63f10f524b0341e66cfd31a4326f6a329"
+  },
+  {
+   "bytes": 911102,
+   "classes": 579,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/micrometer-core-1.16.7.jar",
+   "manifest_version": "1.16.7",
+   "maven": [],
+   "sha256": "6a1971bc92310cf8e387118a79d0b9146695d6f8d89d03990e180f9dcb374284"
+  },
+  {
+   "bytes": 751914,
+   "classes": 524,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/commons-collections4-4.4.jar",
+   "manifest_version": "4.4",
+   "maven": [
+    {
+     "artifact": "commons-collections4",
+     "group": "org.apache.commons",
+     "version": "4.4"
+    }
+   ],
+   "sha256": "1df8b9430b5c8ed143d7815e403e33ef5371b2400aadbe9bda0883762e0846d1"
+  },
+  {
+   "bytes": 205256,
+   "classes": 24,
+   "compression": "stored",
+   "jar": "WEB-INF/lib-provided/hapi-fhir-testpage-overlay-8.12.0.war",
+   "manifest_version": null,
+   "maven": [
+    {
+     "artifact": "hapi-fhir-testpage-overlay",
+     "group": "ca.uhn.hapi.fhir",
+     "version": "8.12.0"
+    }
+   ],
+   "sha256": "82f71ea8666c91d19a85610a535bd9b605b8af4fbfec17f4168b9f6c8cd0e4ce"
+  },
+  {
+   "bytes": 347613,
+   "classes": 85,
+   "compression": "stored",
+   "jar": "WEB-INF/lib-provided/jakarta.servlet-api-6.0.0.jar",
+   "manifest_version": "6.0.0",
+   "maven": [
+    {
+     "artifact": "jakarta.servlet-api",
+     "group": "jakarta.servlet",
+     "version": "6.0.0"
+    }
+   ],
+   "sha256": "c034eb1afb158987dbb53a5fea0cadf611c8dae8daadd59c44d9d5ab70129cef"
+  },
+  {
+   "bytes": 73737,
+   "classes": 28,
+   "compression": "stored",
+   "jar": "WEB-INF/lib-provided/commons-logging-1.3.5.jar",
+   "manifest_version": "1.3.5",
+   "maven": [
+    {
+     "artifact": "commons-logging",
+     "group": "commons-logging",
+     "version": "1.3.5"
+    }
+   ],
+   "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
+  },
+  {
+   "bytes": 25287,
+   "classes": 11,
+   "compression": "stored",
+   "jar": "WEB-INF/lib-provided/jakarta.interceptor-api-2.1.0.jar",
+   "manifest_version": "2.1.0",
+   "maven": [
+    {
+     "artifact": "jakarta.interceptor-api",
+     "group": "jakarta.interceptor",
+     "version": "2.1.0"
+    }
+   ],
+   "sha256": "ef787d3f713fc6ff4f02cd4b0dbed08f93d8af3400c90cbb43fb4b5c0583710b"
+  },
+  {
+   "bytes": 53732,
+   "classes": 27,
+   "compression": "stored",
+   "jar": "WEB-INF/lib/spring-boot-jarmode-tools-3.5.14.jar",
+   "manifest_version": "3.5.14",
+   "maven": [],
+   "sha256": "2123780d202f6e340c3407d3f2b67b171f0b0473b0773e10c62325c6bda89597"
+  }
+ ],
+ "rc2_difference": "rc2 replaces the three tomcat-embed 10.1.59 jars with 10.1.63 (doc 33 §6.1); nothing else in the WAR",
+ "sbom_coverage": {
+  "embedded_components_not_in_sbom": [
+   {
+    "artifact": "awesome-bootstrap-checkbox",
+    "group": "org.webjars.bower",
+    "jar": "awesome-bootstrap-checkbox-1.0.2.jar",
+    "version": "1.0.2"
+   },
+   {
+    "artifact": "jquery",
+    "group": "org.webjars.bower",
+    "jar": "jquery-3.5.1.jar",
+    "version": "3.5.1"
+   },
+   {
+    "artifact": "moment",
+    "group": "org.webjars.bower",
+    "jar": "moment-2.29.4.jar",
+    "version": "2.29.4"
+   }
+  ],
+  "matched": 372,
+  "nested_jars": 375,
+  "not_matched": [
+   "awesome-bootstrap-checkbox-1.0.2.jar",
+   "jquery-3.5.1.jar",
+   "moment-2.29.4.jar"
+  ],
+  "sbom_packages": 428
+ },
+ "tool": "tools/images/archive_inventory.py",
+ "war": {
+  "classes": 192,
+  "entries": 665,
+  "maven": [
+   {
+    "artifact": "hapi-fhir-testpage-overlay",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "artifact": "hapi-fhir-jpaserver-starter",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0-2"
+   }
+  ],
+  "nested": 375
+ }
+}

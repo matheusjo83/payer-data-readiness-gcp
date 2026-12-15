@@ -1,0 +1,45 @@
+{
+ "entries": [
+  {
+   "bytes": 126,
+   "path": "SANITIZATION-REPORT.json",
+   "sha256": "f884f024c832251bc5571628a8bd2a2d7292b6d5f4929cc0ebc8199743b462c8"
+  },
+  {
+   "bytes": 103515,
+   "path": "alternatives.json",
+   "sha256": "0d75577e92567d03a28ba0b83de060a83339086254a8fe147c7577da423ca253"
+  },
+  {
+   "bytes": 7312,
+   "path": "historical-criticals.json",
+   "sha256": "428d154fbd821cbb64e161a8c6c78b449584b9da6b0128f10c658284cf205996"
+  },
+  {
+   "bytes": 7468,
+   "path": "local-images.json",
+   "sha256": "2c1bd146a53699d7f698d76b0bd35b43fb528b7d62d280b8a0451b4ae138c007"
+  },
+  {
+   "bytes": 20046,
+   "path": "provenance.json",
+   "sha256": "25c110e4d2eb5eef5bc45f8db58192489435556be822f7073d4e704850bb9a46"
+  },
+  {
+   "bytes": 2769,
+   "path": "runtime-java.json",
+   "sha256": "092104a5d9de4095593cd17620bb24cc2df6f14323fce0bfa8432c5dffba2d89"
+  },
+  {
+   "bytes": 3571,
+   "path": "spring-remaining.json",
+   "sha256": "3648249bb94e672512a8f0ee770b46f0f67433a21c27553296e77abed719b7b2"
+  },
+  {
+   "bytes": 143836,
+   "path": "war-inventory.json",
+   "sha256": "e480ec01e668faa98d6ba061b1cfd50c4dbd1f3cec01d3301216d077699dd99b"
+  }
+ ],
+ "schema": "pdr.a25-hapi-static/1.0"
+}

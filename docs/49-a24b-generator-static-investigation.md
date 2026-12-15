@@ -228,3 +228,36 @@ No new scan is presented. The historical files under `v0.3.0` are unchanged.
 - **[P]** The okhttp-transitive versions (Kotlin 1.6.20, okio 3.0.0).
 - **[D]** GraalVM advisories may live outside the GitHub database.
 - Not verified: whether the 2026-12-11 dataset still exists on disk (not searched).
+
+## 14. Phase 1.1 review (2026-12-15)
+
+- **Merge:** PR #18 was merged at the authorized head `808f26f` as `bca92e1`. Tree equal, history linear.
+  `main` CI run 49671699585 green.
+- **Tests:**
+
+| Run | Collected | Passed | Skipped | Expected failures | Unexpected failures |
+|---|---|---|---|---|---|
+| Local | 1101 | 1092 | 8 | 1 | 0 |
+| PR CI | 1101 | 1090 | 10 | 1 | 0 |
+| `main` CI | 1101 | 1090 | 10 | 1 | 0 |
+
+  The only expected failure is EEF-18.
+- **Hash of the whole jar.** The four identities are:
+  - A, the vendor's asset digest;
+  - B, the Dockerfile pin;
+  - C, the upstream script.
+
+  A, B and C agree. D, a recomputation over the whole jar's bytes, was **not done in phase 1**: the jar was
+  read by HTTP Range only. The only historical support is indirect: the Dockerfile's `sha256sum -c` step in
+  the 2026-12-11 build, inferred from the existence of image `ec612c6d…`, with no log published.
+- **Omitted ranges.** Version ranges were omitted for 50 advisory entries that are **not Critical**. Id, CVE,
+  severity and date were kept, and the 18 Critical entries keep their full ranges.
+  - They do not matter for the Critical gate.
+  - They can be recovered by advisory id.
+  - The 9 raw inputs, whose hashes are in `provenance.json`, are kept outside the repository with matching
+    hashes (9/9).
+- **Proposal (not implemented here).** Republish the A-24b evidence with the structured representation
+  that A-25 introduces in `tools/images/hapi_static_evidence.py` (`structured()`): four-part versions stored
+  as integer parts, coordinates as separate fields. All ranges are then kept and the sanitizer is unchanged.
+  This needs its own authorization.
+- **Effort:** review and merge about 3 min (23:13:42Z to 23:16:34Z), plus the report. `main` CI 1 min 23 s.

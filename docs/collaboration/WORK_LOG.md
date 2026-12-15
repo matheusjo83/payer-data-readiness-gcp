@@ -814,3 +814,33 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   renaming a key and omitting non-Critical four-part ranges; 0 replacements.
 - Not done: no Java, JAR, Gradle/Maven, container, build, pull, scan, dependency or Dockerfile change,
   policy change, `wsl.exe`, cloud call or billing query.
+
+## 2026-12-15 — Claude Code (Opus 5.5), A-24b phase 1.1
+
+- Preflight at 23:13:42Z: everything matched.
+- Review of the scope, identity, Critical counts, inventory, strategy, supply chain, equivalence, evidence and
+  sanitizer, tests and CI. No blocking finding.
+- Merge with `--match-head-commit 808f26f…` at 23:14:30Z, giving `bca92e1`. `main` ci green at 23:15:55Z.
+
+## 2026-12-15 — Claude Code (Opus 5.5), A-25 phase 1
+
+- Preflight at 23:20:53Z: main = origin/main = `bca92e1`, clean tree, 23 branches, ruleset intact, gate and
+  policy 1.2.0, approvals disabled, kit `70718580…`, upstream v3.10.0, 150 files intact.
+- Reused: docs 27, 32 §7, 33 §6; `docs/evidence/v0.4.0/hapi`; the A-10 investigation summary.
+- Public read-only sources:
+  - GitHub (starter releases, tags, commits, POMs, Dockerfiles; HAPI 9.0.0 notes; Temurin releases);
+  - Docker Hub tags;
+  - Maven Central metadata and BOMs;
+  - the GitHub Advisory Database (432 queries);
+  - OpenJDK advisories; Adoptium.
+- Static local reads:
+  - `docker image inspect` of the HAPI images;
+  - one `docker image save` stream of the pinned upstream image, of which only `app/main.war` was copied to
+    a temporary directory and read as ZIP metadata. No container, build, pull, Java or scanner.
+- New tools: `archive_inventory.py` and `hapi_static_evidence.py`, with 14 tests.
+- Sanitizer false positives:
+  - coordinates used as keys looked like e-mail addresses;
+  - four-part versions looked like IP addresses.
+
+  Both are fixed in the builder with structured fields: 0 replacements, nothing omitted.
+- The upstream HAPI configuration was read from the project-cache export of v3.10.0.

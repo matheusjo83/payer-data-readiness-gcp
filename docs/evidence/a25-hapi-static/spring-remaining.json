@@ -1,0 +1,118 @@
+{
+ "advisories": {
+  "GHSA-j9f9-w8pj-32f8": {
+   "cve": "CVE-2026-47890",
+   "cvss": 9.8,
+   "epss": {
+    "percentage": 0.00484,
+    "percentile": 0.43318
+   },
+   "ghsa": "GHSA-j9f9-w8pj-32f8",
+   "published": "2026-08-27T06:31:34Z",
+   "ranges": [
+    {
+     "affected": ">= 6.2.0, <= 6.2.19",
+     "first_patched": null,
+     "package": "org.springframework:spring-webflux"
+    },
+    {
+     "affected": ">= 7.0.0, <= 7.0.8",
+     "first_patched": "7.0.9",
+     "package": "org.springframework:spring-webflux"
+    },
+    {
+     "affected": ">= 6.2.0, <= 6.2.19",
+     "first_patched": null,
+     "package": "org.springframework:spring-webmvc"
+    },
+    {
+     "affected": ">= 7.0.0, <= 7.0.8",
+     "first_patched": "7.0.9",
+     "package": "org.springframework:spring-webmvc"
+    }
+   ],
+   "references": [
+    "https://spring.io/security/cve-2026-47890"
+   ],
+   "severity": "critical",
+   "summary": "Spring Framework Server Sent Event stream corruption while rendering fragments",
+   "updated": "2026-10-07T13:20:36Z",
+   "withdrawn": null
+  },
+  "GHSA-pc63-qcmh-9cmg": {
+   "cve": "CVE-2026-47884",
+   "cvss": 9.8,
+   "epss": {
+    "percentage": 0.00552,
+    "percentile": 0.47556
+   },
+   "ghsa": "GHSA-pc63-qcmh-9cmg",
+   "published": "2026-08-27T06:31:34Z",
+   "ranges": [
+    {
+     "affected": "<= 5.2.25.RELEASE",
+     "first_patched": null,
+     "package": "org.springframework:spring-webmvc"
+    },
+    {
+     "affected": ">= 5.3.0, <= 5.3.49",
+     "first_patched": null,
+     "package": "org.springframework:spring-webmvc"
+    },
+    {
+     "affected": ">= 6.0.0, <= 6.0.30",
+     "first_patched": null,
+     "package": "org.springframework:spring-webmvc"
+    },
+    {
+     "affected": ">= 6.1.0, <= 6.1.28",
+     "first_patched": null,
+     "package": "org.springframework:spring-webmvc"
+    },
+    {
+     "affected": ">= 6.2.0, <= 6.2.19",
+     "first_patched": null,
+     "package": "org.springframework:spring-webmvc"
+    },
+    {
+     "affected": ">= 7.0.0, <= 7.0.8",
+     "first_patched": "7.0.9",
+     "package": "org.springframework:spring-webmvc"
+    }
+   ],
+   "references": [
+    "https://spring.io/security/cve-2026-47884",
+    "https://github.com/spring-projects/spring-framework/commit/692dbc9160de3b5de50ccedeee014716d0cedb7b"
+   ],
+   "severity": "critical",
+   "summary": "Spring Framework Improper Path Limitation in XsltView",
+   "updated": "2026-10-05T23:21:01Z",
+   "withdrawn": null
+  }
+ },
+ "applicability": "historical static and runtime analysis in doc 33 §6.4 and §6.5.1; not an approval",
+ "class": "documentary (GitHub Advisory Database, Maven Central) at the query time; vendor ratings from doc 33 §6.4 (2026-12-12)",
+ "fixed_lines": "7.0.9 and later (Spring Framework 7, Spring Boot 4)",
+ "installed": "org.springframework:spring-webmvc 6.2.19 inside main.war (upstream, rc1, rc2)",
+ "kev": "not listed (Grype flag 2026-12-11; GHSA record has no KEV marker)",
+ "open_source_6_2_fix": "none: 6.2.20 is commercial support only (doc 33 §6.4); Maven Central's last 6.2.x is 6.2.19",
+ "open_source_6_2_latest_on_central": "6.2.19",
+ "spring_boot_managed_versions": {
+  "3.5.14": {
+   "spring-framework.version": "6.2.18",
+   "tomcat.version": "10.1.54"
+  },
+  "3.5.16": {
+   "spring-framework.version": "6.2.19",
+   "tomcat.version": "10.1.55"
+  },
+  "4.0.10": {
+   "spring-framework.version": "7.0.11",
+   "tomcat.version": "11.0.27"
+  }
+ },
+ "vendor_rating": {
+  "CVE-2026-47884": "MEDIUM (spring.io, read 2026-12-12; not re-read: the page returned no content to a static fetch)",
+  "CVE-2026-47890": "LOW (same)"
+ }
+}

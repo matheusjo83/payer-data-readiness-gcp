@@ -1,0 +1,234 @@
+{
+ "class": "static-measured (docker image inspect; nothing run)",
+ "images": [
+  {
+   "arch": "amd64",
+   "created": "2026-10-02T19:32:44.25786675Z",
+   "entrypoint": [
+    "java",
+    "--class-path",
+    "/app/main.war",
+    "-Dloader.path=main.war!/WEB-INF/classes/,main.war!/WEB-INF/,/app/extra-classes",
+    "org.springframework.boot.loader.PropertiesLauncher"
+   ],
+   "env": [
+    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt",
+    "LANG=C.UTF-8",
+    {
+     "text": "JAVA_VERSION=<v0>",
+     "versions": {
+      "<v0>": [
+       21,
+       0,
+       12,
+       1
+      ]
+     }
+    }
+   ],
+   "id": "sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e",
+   "labels": {
+    "org.opencontainers.image.created": "2026-10-02T19:29:46.128Z",
+    "org.opencontainers.image.description": "",
+    "org.opencontainers.image.licenses": "Apache-2.0",
+    "org.opencontainers.image.revision": "377e6eba316920082e6a90551b488e4599a71eb8",
+    "org.opencontainers.image.source": "https://github.com/hapifhir/hapi-fhir-jpaserver-starter",
+    "org.opencontainers.image.title": "hapi-fhir-jpaserver-starter",
+    "org.opencontainers.image.url": "https://github.com/hapifhir/hapi-fhir-jpaserver-starter",
+    "org.opencontainers.image.version": "v8.12.0-2"
+   },
+   "layers": 37,
+   "os": "linux",
+   "repo_digests": [
+    "hapiproject/hapi@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e"
+   ],
+   "tags": [
+    "hapiproject/hapi:v8.12.0-2",
+    "hapiproject/hapi@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e"
+   ],
+   "user": "65532:65532"
+  },
+  {
+   "arch": "amd64",
+   "created": "2026-11-26T20:01:41.236258076Z",
+   "entrypoint": [
+    "java",
+    "--class-path",
+    "/app/main.war",
+    "-Dloader.path=main.war!/WEB-INF/classes/,main.war!/WEB-INF/,/app/extra-classes",
+    "org.springframework.boot.loader.launch.PropertiesLauncher"
+   ],
+   "env": [
+    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt",
+    "LANG=C.UTF-8",
+    {
+     "text": "JAVA_VERSION=<v0>",
+     "versions": {
+      "<v0>": [
+       21,
+       0,
+       13,
+       1
+      ]
+     }
+    }
+   ],
+   "id": "sha256:08afec00897a5813b165ff2e8b03ca075986493518bd7a279b9f7c0b89de152f",
+   "labels": {
+    "org.opencontainers.image.created": "2026-11-26T19:59:40.964Z",
+    "org.opencontainers.image.description": "",
+    "org.opencontainers.image.licenses": "Apache-2.0",
+    "org.opencontainers.image.revision": "f92bae7270959181d4a9cb04b997a9bf7d7d02fc",
+    "org.opencontainers.image.source": "https://github.com/hapifhir/hapi-fhir-jpaserver-starter",
+    "org.opencontainers.image.title": "hapi-fhir-jpaserver-starter",
+    "org.opencontainers.image.url": "https://github.com/hapifhir/hapi-fhir-jpaserver-starter",
+    "org.opencontainers.image.version": "v9.0.0-1"
+   },
+   "layers": 37,
+   "os": "linux",
+   "repo_digests": [
+    "hapiproject/hapi@sha256:08afec00897a5813b165ff2e8b03ca075986493518bd7a279b9f7c0b89de152f"
+   ],
+   "tags": [
+    "hapiproject/hapi@sha256:08afec00897a5813b165ff2e8b03ca075986493518bd7a279b9f7c0b89de152f"
+   ],
+   "user": "65532:65532"
+  },
+  {
+   "arch": "amd64",
+   "created": "2026-12-11T23:09:15.056496401Z",
+   "entrypoint": [
+    "java",
+    "--class-path",
+    "/app/main.war",
+    "-Dloader.path=main.war!/WEB-INF/classes/,main.war!/WEB-INF/,/app/extra-classes",
+    "org.springframework.boot.loader.PropertiesLauncher"
+   ],
+   "env": [
+    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt",
+    "LANG=C.UTF-8",
+    {
+     "text": "JAVA_VERSION=<v0>",
+     "versions": {
+      "<v0>": [
+       21,
+       0,
+       12,
+       1
+      ]
+     }
+    }
+   ],
+   "id": "sha256:092f28be6c510951e6a862fc9ef7b366b3209f684a72d692b86c567a6a615a1f",
+   "labels": {
+    "org.opencontainers.image.created": "2026-10-02T19:29:46.128Z",
+    "org.opencontainers.image.description": "",
+    "org.opencontainers.image.licenses": "Apache-2.0",
+    "org.opencontainers.image.revision": "377e6eba316920082e6a90551b488e4599a71eb8",
+    "org.opencontainers.image.source": "https://github.com/hapifhir/hapi-fhir-jpaserver-starter",
+    "org.opencontainers.image.title": "pdrgcp hapi derived (libbrotli1 security update only)",
+    "org.opencontainers.image.url": "https://github.com/hapifhir/hapi-fhir-jpaserver-starter",
+    "org.opencontainers.image.version": "v8.12.0-2",
+    "pdr.derived-from": "hapiproject/hapi:v8.12.0-2"
+   },
+   "layers": 39,
+   "os": "linux",
+   "repo_digests": [
+    "pdrgcp/hapi-derived@sha256:092f28be6c510951e6a862fc9ef7b366b3209f684a72d692b86c567a6a615a1f"
+   ],
+   "tags": [
+    "pdrgcp/hapi-derived:proto"
+   ],
+   "user": "65532:65532"
+  },
+  {
+   "arch": "amd64",
+   "created": "2026-12-11T23:37:40.065427256Z",
+   "entrypoint": [
+    "java",
+    "--class-path",
+    "/app/main.war",
+    "-Dloader.path=main.war!/WEB-INF/classes/,main.war!/WEB-INF/,/app/extra-classes",
+    "org.springframework.boot.loader.PropertiesLauncher"
+   ],
+   "env": [
+    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt",
+    "LANG=C.UTF-8",
+    {
+     "text": "JAVA_VERSION=<v0>",
+     "versions": {
+      "<v0>": [
+       21,
+       0,
+       12,
+       1
+      ]
+     }
+    }
+   ],
+   "id": "sha256:5060151d631e0ad33058d2aff6537ad91b27d0dcfe3484340bba642944f3e15f",
+   "labels": {
+    "org.opencontainers.image.licenses": "Apache-2.0",
+    "org.opencontainers.image.title": "pdrgcp hapi candidate rc1 (libbrotli1 update, OTel agent removed, Tomcat 10.1.62)",
+    "pdr.derived-from": "hapiproject/hapi:v8.12.0-2@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e",
+    "pdr.status": "candidate, not approved for deployment"
+   },
+   "layers": 2,
+   "os": "linux",
+   "repo_digests": [
+    "pdrgcp/hapi-derived@sha256:5060151d631e0ad33058d2aff6537ad91b27d0dcfe3484340bba642944f3e15f"
+   ],
+   "tags": [
+    "pdrgcp/hapi-derived:rc1"
+   ],
+   "user": "65532:65532"
+  },
+  {
+   "arch": "amd64",
+   "created": "2026-12-11T23:39:50.928303286Z",
+   "entrypoint": [
+    "java",
+    "--class-path",
+    "/app/main.war",
+    "-Dloader.path=main.war!/WEB-INF/classes/,main.war!/WEB-INF/,/app/extra-classes",
+    "org.springframework.boot.loader.PropertiesLauncher"
+   ],
+   "env": [
+    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt",
+    "LANG=C.UTF-8",
+    {
+     "text": "JAVA_VERSION=<v0>",
+     "versions": {
+      "<v0>": [
+       21,
+       0,
+       12,
+       1
+      ]
+     }
+    }
+   ],
+   "id": "sha256:6fc3d846198af0b3540f99962095d991fb5206cd5da67c8e34773fa0cfcbf0bc",
+   "labels": {
+    "org.opencontainers.image.licenses": "Apache-2.0",
+    "org.opencontainers.image.title": "pdrgcp hapi candidate rc2 (libbrotli1 update, OTel agent removed, Tomcat 10.1.63)",
+    "pdr.derived-from": "hapiproject/hapi:v8.12.0-2@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e",
+    "pdr.status": "candidate, not approved for deployment"
+   },
+   "layers": 2,
+   "os": "linux",
+   "repo_digests": [
+    "pdrgcp/hapi-derived@sha256:6fc3d846198af0b3540f99962095d991fb5206cd5da67c8e34773fa0cfcbf0bc"
+   ],
+   "tags": [
+    "pdrgcp/hapi-derived:rc2"
+   ],
+   "user": "65532:65532"
+  }
+ ]
+}

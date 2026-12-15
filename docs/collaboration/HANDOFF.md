@@ -1,6 +1,25 @@
 # Handoff
 
 
+## A-25 phase 1 (2026-12-15): static HAPI FHIR Server investigation (doc 50)
+
+- Branch `hapi-security-static-investigation`, one draft PR; no merge without authorization.
+- Results:
+  - historical Critical per artifact: v8.12.0-2 11 (KEV libbrotli1), v9.0.0-1 19, proto 10, rc1 3, rc2 2;
+  - rc2's two Spring 6.2.19 findings have no open-source fix (last OSS 6.2.x is 6.2.19; fix only in 7.0.9+);
+  - the JRE (Temurin 21.0.12.1 `.deb`) had 0 scanner matches, but OpenJDK advisories put it in range of two
+    issues rated 9.1;
+  - WAR inventory: 375 nested jars, 3 web assets missing from the SBOM, shaded code with unknown versions,
+    native SQLite.
+- Recommendation: an owner decision on the HAPI 9 line (ADR), then D2 (reproducible rebuild of the starter at
+  `f92bae72`, Tomcat ≥ 11.0.25, no OTel agent, fixed JRE). E is the fallback.
+- New static tools: `tools/images/archive_inventory.py`, `tools/images/hapi_static_evidence.py`, with tests.
+- Evidence: `docs/evidence/a25-hapi-static/`.
+
+## A-24b phase 1.1 (2026-12-15): PR #18 merged
+
+- Merged as `bca92e1`; review notes in doc 49 §14.
+
 ## A-24b phase 1 (2026-12-15): static generator investigation (doc 49)
 
 - Branch `generator-security-static-investigation`, one draft PR; no merge without authorization.

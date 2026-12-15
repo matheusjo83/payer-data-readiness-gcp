@@ -1,0 +1,4260 @@
+{
+ "advisory_queries": {
+  "coordinates": 426,
+  "note": "absence of an advisory is not proof of zero findings in a future scan; Syft-inferred group ids can make a coordinate query miss advisories",
+  "queried_at": [
+   "2026-12-15T23:24:27Z/23:24:52Z (maven, rc2 SBOM coordinates and 9 extra lines)",
+   "2026-12-15T23:31Z (corrected identities and web assets)"
+  ],
+  "results": [
+   {
+    "advisories": [],
+    "artifact": "RoaringBitmap",
+    "ecosystem": "maven",
+    "group": "RoaringBitmap",
+    "version": "1.3.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "annotations",
+    "ecosystem": "maven",
+    "group": "annotations",
+    "version": "26.0.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "antlr-kotlin-runtime-jvm",
+    "ecosystem": "maven",
+    "group": "antlr-kotlin-runtime-jvm",
+    "version": "1.0.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "bignum-jvm",
+    "ecosystem": "maven",
+    "group": "bignum-jvm",
+    "version": "0.3.10"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-base",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-base",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "9.0.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-caching-api",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-caching-caffeine",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-client",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-converter",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-jpa-hibernate-services",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-jpa",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-jpaserver-base",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-jpaserver-base",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "9.0.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-jpaserver-hfql",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-jpaserver-ips",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-jpaserver-mdm",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-jpaserver-model",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-jpaserver-searchparam",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-jpaserver-starter",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0-2"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-jpaserver-subscription",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-repositories",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-server-cds-hooks",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-server-mdm",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-server-openapi",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-server",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-sql-migrate",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-storage-batch2-jobs",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-storage-batch2",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-storage-mdm",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-storage",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-structures-dstu2",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-structures-dstu3",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-structures-hl7org-dstu2",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-structures-r4",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-structures-r4b",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-structures-r5",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-testpage-overlay",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-validation-resources-dstu2",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-validation-resources-dstu3",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-validation-resources-r4",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-validation-resources-r4b",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-validation-resources-r5",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hapi-fhir-validation",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "8.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.convertors",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.dstu2016may",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.dstu2",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.dstu3.support",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.dstu3",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.model",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.r4",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.10.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.r4",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.r4b",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.r5",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.support",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.utilities",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.hl7.fhir.validation",
+    "ecosystem": "maven",
+    "group": "ca.uhn.hapi.fhir",
+    "version": "6.9.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "logback-classic",
+    "ecosystem": "maven",
+    "group": "ch.qos.logback",
+    "version": "1.5.25"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-10532",
+      "cvss": null,
+      "ghsa": "GHSA-jhq6-gfmj-v8fx",
+      "published": "2026-06-01T15:30:40Z",
+      "ranges": [
+       {
+        "affected": "< 1.5.34",
+        "first_patched": "1.5.34",
+        "package": "ch.qos.logback:logback-core"
+       }
+      ],
+      "severity": "low",
+      "updated": "2026-07-15T21:52:55Z"
+     },
+     {
+      "cve": "CVE-2026-9828",
+      "cvss": null,
+      "ghsa": "GHSA-p47f-322f-whfh",
+      "published": "2026-05-28T15:39:50Z",
+      "ranges": [
+       {
+        "affected": "<= 1.5.32",
+        "first_patched": "1.5.33",
+        "package": "ch.qos.logback:logback-core"
+       }
+      ],
+      "severity": "low",
+      "updated": "2026-07-02T13:55:31Z"
+     }
+    ],
+    "artifact": "logback-core",
+    "ecosystem": "maven",
+    "group": "ch.qos.logback",
+    "version": "1.5.25"
+   },
+   {
+    "advisories": [],
+    "artifact": "apm-agent-api",
+    "ecosystem": "maven",
+    "group": "co.elastic.apm",
+    "version": "1.52.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jaxb2-basics-runtime",
+    "ecosystem": "maven",
+    "group": "codes.rafael.jaxb2_commons",
+    "version": "3.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jaxb2-basics-tools",
+    "ecosystem": "maven",
+    "group": "codes.rafael.jaxb2_commons",
+    "version": "3.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jaxb2-basics",
+    "ecosystem": "maven",
+    "group": "codes.rafael.jaxb2_commons",
+    "version": "3.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jaxb2-fluent-api",
+    "ecosystem": "maven",
+    "group": "codes.rafael.jaxb2_commons",
+    "version": "3.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "titanium-jcs",
+    "ecosystem": "maven",
+    "group": "com.apicatalog",
+    "version": "1.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "titanium-json-ld",
+    "ecosystem": "maven",
+    "group": "com.apicatalog",
+    "version": "1.6.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "titanium-rdf-api",
+    "ecosystem": "maven",
+    "group": "com.apicatalog",
+    "version": "1.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "titanium-rdf-n-quads",
+    "ecosystem": "maven",
+    "group": "com.apicatalog",
+    "version": "1.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "itu",
+    "ecosystem": "maven",
+    "group": "com.ethlo.time",
+    "version": "1.14.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jackson-annotations",
+    "ecosystem": "maven",
+    "group": "com.fasterxml.jackson.core",
+    "version": "2.21"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-89425",
+      "cvss": 7.5,
+      "ghsa": "GHSA-7hhh-6rmp-j9qf",
+      "published": "2026-10-01T15:20:27Z",
+      "ranges": [
+       {
+        "affected": ">= 2.19.0, <= 2.21.6",
+        "first_patched": "2.21.7",
+        "package": "com.fasterxml.jackson.core:jackson-core"
+       },
+       {
+        "affected": ">= 2.22.0, <= 2.22.2",
+        "first_patched": "2.22.3",
+        "package": "com.fasterxml.jackson.core:jackson-core"
+       },
+       {
+        "affected": ">= 2.8.0, <= 2.18.10",
+        "first_patched": "2.18.11",
+        "package": "com.fasterxml.jackson.core:jackson-core"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-10-01T15:20:28Z"
+     },
+     {
+      "cve": "CVE-2026-89407",
+      "cvss": 7.5,
+      "ghsa": "GHSA-p6pp-m3f8-5c89",
+      "published": "2026-10-01T15:19:21Z",
+      "ranges": [
+       {
+        "affected": ">= 2.17.0, <= 2.18.10",
+        "first_patched": "2.18.11",
+        "package": "com.fasterxml.jackson.core:jackson-core"
+       },
+       {
+        "affected": ">= 2.19.0, <= 2.21.6",
+        "first_patched": "2.21.7",
+        "package": "com.fasterxml.jackson.core:jackson-core"
+       },
+       {
+        "affected": ">= 2.22.0, <= 2.22.2",
+        "first_patched": "2.22.3",
+        "package": "com.fasterxml.jackson.core:jackson-core"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-10-01T15:19:23Z"
+     }
+    ],
+    "artifact": "jackson-core",
+    "ecosystem": "maven",
+    "group": "com.fasterxml.jackson.core",
+    "version": "2.21.6"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-91777",
+      "cvss": 7.5,
+      "ghsa": "GHSA-cxp5-3px4-pw24",
+      "published": "2026-09-30T15:37:24Z",
+      "ranges": [
+       {
+        "affected": ">= 2.19.0, <= 2.21.6",
+        "first_patched": "2.21.7",
+        "package": "com.fasterxml.jackson.core:jackson-databind"
+       },
+       {
+        "affected": ">= 2.5.0, <= 2.18.10",
+        "first_patched": "2.18.11",
+        "package": "com.fasterxml.jackson.core:jackson-databind"
+       },
+       {
+        "affected": ">= 2.22.0, <= 2.22.2",
+        "first_patched": "2.22.3",
+        "package": "com.fasterxml.jackson.core:jackson-databind"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-09-30T15:37:26Z"
+     },
+     {
+      "cve": "CVE-2026-91776",
+      "cvss": 7.5,
+      "ghsa": "GHSA-wv8q-qhhj-9h54",
+      "published": "2026-09-30T15:36:55Z",
+      "ranges": [
+       {
+        "affected": ">= 2.0.0, <= 2.18.10",
+        "first_patched": "2.18.11",
+        "package": "com.fasterxml.jackson.core:jackson-databind"
+       },
+       {
+        "affected": ">= 2.19.0, <= 2.21.6",
+        "first_patched": "2.21.7",
+        "package": "com.fasterxml.jackson.core:jackson-databind"
+       },
+       {
+        "affected": ">= 2.22.0, <= 2.22.2",
+        "first_patched": "2.22.3",
+        "package": "com.fasterxml.jackson.core:jackson-databind"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-09-30T15:36:57Z"
+     }
+    ],
+    "artifact": "jackson-databind",
+    "ecosystem": "maven",
+    "group": "com.fasterxml.jackson.core",
+    "version": "2.21.6"
+   },
+   {
+    "advisories": [],
+    "artifact": "jackson-dataformat-toml",
+    "ecosystem": "maven",
+    "group": "com.fasterxml.jackson.dataformat",
+    "version": "2.15.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "jackson-dataformat-yaml",
+    "ecosystem": "maven",
+    "group": "com.fasterxml.jackson.dataformat",
+    "version": "2.21.6"
+   },
+   {
+    "advisories": [],
+    "artifact": "jackson-datatype-jdk8",
+    "ecosystem": "maven",
+    "group": "com.fasterxml.jackson.datatype",
+    "version": "2.21.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "jackson-datatype-jsr310",
+    "ecosystem": "maven",
+    "group": "com.fasterxml.jackson.datatype",
+    "version": "2.21.6"
+   },
+   {
+    "advisories": [],
+    "artifact": "jackson-module-jsonSchema",
+    "ecosystem": "maven",
+    "group": "com.fasterxml.jackson.module",
+    "version": "2.21.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "jackson-module-parameter-names",
+    "ecosystem": "maven",
+    "group": "com.fasterxml.jackson.module",
+    "version": "2.21.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "woodstox-core",
+    "ecosystem": "maven",
+    "group": "com.fasterxml.woodstox",
+    "version": "6.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "classmate",
+    "ecosystem": "maven",
+    "group": "com.fasterxml",
+    "version": "1.5.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "collection",
+    "ecosystem": "maven",
+    "group": "com.github.andrewoma.dexx.collection",
+    "version": "0.7"
+   },
+   {
+    "advisories": [],
+    "artifact": "caffeine",
+    "ecosystem": "maven",
+    "group": "com.github.ben-manes.caffeine",
+    "version": "3.1.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "xml-patch",
+    "ecosystem": "maven",
+    "group": "com.github.dnault.xmlpatch.CommandLineDriver",
+    "version": "0.3.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "xml-patch",
+    "ecosystem": "maven",
+    "group": "com.github.dnault",
+    "version": "0.3.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "btf",
+    "ecosystem": "maven",
+    "group": "com.github.fge.btf",
+    "version": "1.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "jackson-coreutils",
+    "ecosystem": "maven",
+    "group": "com.github.fge.jackson-coreutils",
+    "version": "1.6"
+   },
+   {
+    "advisories": [],
+    "artifact": "msg-simple",
+    "ecosystem": "maven",
+    "group": "com.github.fge.msg-simple",
+    "version": "1.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "jcip-annotations",
+    "ecosystem": "maven",
+    "group": "com.github.stephenc.jcip",
+    "version": "1.0-1"
+   },
+   {
+    "advisories": [],
+    "artifact": "jsonschema-generator",
+    "ecosystem": "maven",
+    "group": "com.github.victools",
+    "version": "4.38.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jsonschema-module-jackson",
+    "ecosystem": "maven",
+    "group": "com.github.victools",
+    "version": "4.38.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jsonschema-module-swagger-2",
+    "ecosystem": "maven",
+    "group": "com.github.victools",
+    "version": "4.38.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jsr305",
+    "ecosystem": "maven",
+    "group": "com.google.code.findbugs",
+    "version": "3.0.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "gson",
+    "ecosystem": "maven",
+    "group": "com.google.code.gson",
+    "version": "2.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "gson",
+    "ecosystem": "maven",
+    "group": "com.google.code.gson",
+    "version": "2.12.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "javaparser",
+    "ecosystem": "maven",
+    "group": "com.google.code.javaparser",
+    "version": "1.0.11"
+   },
+   {
+    "advisories": [],
+    "artifact": "error_prone_annotations",
+    "ecosystem": "maven",
+    "group": "com.google.errorprone",
+    "version": "2.26.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "failureaccess",
+    "ecosystem": "maven",
+    "group": "com.google.guava",
+    "version": "1.0.2"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-102554",
+      "cvss": 5.9,
+      "ghsa": "GHSA-xxph-c9ww-hj94",
+      "published": "2026-10-27T14:27:53Z",
+      "ranges": [
+       {
+        "affected": ">= 4.0, <= 33.7.1-jre",
+        "first_patched": "33.7.2-android",
+        "package": "com.google.guava:guava"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-12-01T16:18:38Z"
+     }
+    ],
+    "artifact": "guava",
+    "ecosystem": "maven",
+    "group": "com.google.guava",
+    "version": "32.1.2-jre"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-102554",
+      "cvss": 5.9,
+      "ghsa": "GHSA-xxph-c9ww-hj94",
+      "published": "2026-10-27T14:27:53Z",
+      "ranges": [
+       {
+        "affected": ">= 4.0, <= 33.7.1-jre",
+        "first_patched": "33.7.2-android",
+        "package": "com.google.guava:guava"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-12-01T16:18:38Z"
+     }
+    ],
+    "artifact": "guava",
+    "ecosystem": "maven",
+    "group": "com.google.guava",
+    "version": "33.2.1-jre"
+   },
+   {
+    "advisories": [],
+    "artifact": "listenablefuture",
+    "ecosystem": "maven",
+    "group": "com.google.guava",
+    "version": "9999.0-empty-to-avoid-conflict-with-guava"
+   },
+   {
+    "advisories": [],
+    "artifact": "j2objc-annotations",
+    "ecosystem": "maven",
+    "group": "com.google.j2objc",
+    "version": "3.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "protobuf-java",
+    "ecosystem": "maven",
+    "group": "com.google.protobuf",
+    "version": "4.31.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "JavaEWAH",
+    "ecosystem": "maven",
+    "group": "com.googlecode.javaewah",
+    "version": "1.2.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "java10-shim",
+    "ecosystem": "maven",
+    "group": "com.googlecode.owasp-java-html-sanitizer",
+    "version": "20260102.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "java8-shim",
+    "ecosystem": "maven",
+    "group": "com.googlecode.owasp-java-html-sanitizer",
+    "version": "20260102.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "owasp-java-html-sanitizer",
+    "ecosystem": "maven",
+    "group": "com.googlecode.owasp-java-html-sanitizer",
+    "version": "20260102.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "graphql-java",
+    "ecosystem": "maven",
+    "group": "com.graphql-java",
+    "version": "23.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "java-dataloader",
+    "ecosystem": "maven",
+    "group": "com.graphql-java",
+    "version": "4.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "h2",
+    "ecosystem": "maven",
+    "group": "com.h2database",
+    "version": "2.3.232"
+   },
+   {
+    "advisories": [],
+    "artifact": "sqlbuilder",
+    "ecosystem": "maven",
+    "group": "com.healthmarketscience.sqlbuilder",
+    "version": "3.0.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "collate",
+    "ecosystem": "maven",
+    "group": "com.ibm.icu",
+    "version": "78.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "core",
+    "ecosystem": "maven",
+    "group": "com.ibm.icu",
+    "version": "78.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "currdata",
+    "ecosystem": "maven",
+    "group": "com.ibm.icu",
+    "version": "78.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "icu4j",
+    "ecosystem": "maven",
+    "group": "com.ibm.icu",
+    "version": "78.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "langdata",
+    "ecosystem": "maven",
+    "group": "com.ibm.icu",
+    "version": "78.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "regiondata",
+    "ecosystem": "maven",
+    "group": "com.ibm.icu",
+    "version": "78.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "tools_taglets",
+    "ecosystem": "maven",
+    "group": "com.ibm.icu",
+    "version": "78.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "translit",
+    "ecosystem": "maven",
+    "group": "com.ibm.icu",
+    "version": "78.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "greenmail-junit5",
+    "ecosystem": "maven",
+    "group": "com.icegreen",
+    "version": "2.1.0-rc-1"
+   },
+   {
+    "advisories": [],
+    "artifact": "greenmail",
+    "ecosystem": "maven",
+    "group": "com.icegreen",
+    "version": "2.1.0-rc-1"
+   },
+   {
+    "advisories": [],
+    "artifact": "json-path",
+    "ecosystem": "maven",
+    "group": "com.jayway.jsonpath",
+    "version": "2.9.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "mssql-jdbc",
+    "ecosystem": "maven",
+    "group": "com.microsoft.sqlserver",
+    "version": "13.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "json-schema-validator",
+    "ecosystem": "maven",
+    "group": "com.networknt",
+    "version": "2.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "nimbus-jose-jwt",
+    "ecosystem": "maven",
+    "group": "com.nimbusds",
+    "version": "10.0.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "ojdbc11",
+    "ecosystem": "maven",
+    "group": "com.oracle.database.jdbc",
+    "version": "23.6.0.24.10"
+   },
+   {
+    "advisories": [],
+    "artifact": "throwing-function",
+    "ecosystem": "maven",
+    "group": "com.pivovarit",
+    "version": "1.5.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "jmail",
+    "ecosystem": "maven",
+    "group": "com.sanctionco.jmail",
+    "version": "1.6.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "okhttp-jvm",
+    "ecosystem": "maven",
+    "group": "com.squareup.okhttp3",
+    "version": "5.3.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "okio-jvm",
+    "ecosystem": "maven",
+    "group": "com.squareup.okio",
+    "version": "3.16.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "okio",
+    "ecosystem": "maven",
+    "group": "com.squareup.okio",
+    "version": "3.16.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.activation",
+    "ecosystem": "maven",
+    "group": "com.sun.activation",
+    "version": "1.2.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "istack-commons-runtime",
+    "ecosystem": "maven",
+    "group": "com.sun.istack",
+    "version": "3.0.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "isorelax",
+    "ecosystem": "maven",
+    "group": "com.sun.xml.bind.jaxb",
+    "version": "20090621"
+   },
+   {
+    "advisories": [],
+    "artifact": "flexmark-util-ast",
+    "ecosystem": "maven",
+    "group": "com.vladsch.flexmark",
+    "version": "0.64.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "flexmark-util-builder",
+    "ecosystem": "maven",
+    "group": "com.vladsch.flexmark",
+    "version": "0.64.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "flexmark-util-collection",
+    "ecosystem": "maven",
+    "group": "com.vladsch.flexmark",
+    "version": "0.64.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "flexmark-util-data",
+    "ecosystem": "maven",
+    "group": "com.vladsch.flexmark",
+    "version": "0.64.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "flexmark-util-dependency",
+    "ecosystem": "maven",
+    "group": "com.vladsch.flexmark",
+    "version": "0.64.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "flexmark-util-format",
+    "ecosystem": "maven",
+    "group": "com.vladsch.flexmark",
+    "version": "0.64.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "flexmark-util-html",
+    "ecosystem": "maven",
+    "group": "com.vladsch.flexmark",
+    "version": "0.64.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "flexmark-util-misc",
+    "ecosystem": "maven",
+    "group": "com.vladsch.flexmark",
+    "version": "0.64.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "flexmark-util-sequence",
+    "ecosystem": "maven",
+    "group": "com.vladsch.flexmark",
+    "version": "0.64.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "flexmark-util-visitor",
+    "ecosystem": "maven",
+    "group": "com.vladsch.flexmark",
+    "version": "0.64.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "flexmark",
+    "ecosystem": "maven",
+    "group": "com.vladsch.flexmark",
+    "version": "0.64.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "HikariCP",
+    "ecosystem": "maven",
+    "group": "com.zaxxer",
+    "version": "5.1.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "opentelemetry-common",
+    "ecosystem": "maven",
+    "group": "common",
+    "version": "1.62.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-beanutils",
+    "ecosystem": "maven",
+    "group": "commons-beanutils",
+    "version": "1.11.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-codec",
+    "ecosystem": "maven",
+    "group": "commons-codec",
+    "version": "1.15"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-collections",
+    "ecosystem": "maven",
+    "group": "commons-collections",
+    "version": "3.2.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-io",
+    "ecosystem": "maven",
+    "group": "commons-io",
+    "version": "2.17.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-logging",
+    "ecosystem": "maven",
+    "group": "commons-logging",
+    "version": "1.3.5"
+   },
+   {
+    "advisories": [],
+    "artifact": "cqf-fhir-cql",
+    "ecosystem": "maven",
+    "group": "cqf-fhir-cql",
+    "version": "4.13.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "cqf-fhir-cr-hapi",
+    "ecosystem": "maven",
+    "group": "cqf-fhir-cr-hapi",
+    "version": "4.13.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "cqf-fhir-cr",
+    "ecosystem": "maven",
+    "group": "cqf-fhir-cr",
+    "version": "4.13.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "cqf-fhir-npm",
+    "ecosystem": "maven",
+    "group": "cqf-fhir-npm",
+    "version": "5.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "cqf-fhir-utility",
+    "ecosystem": "maven",
+    "group": "cqf-fhir-utility",
+    "version": "4.13.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "cqf-fhir",
+    "ecosystem": "maven",
+    "group": "cqf-fhir",
+    "version": "5.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "cql-jvm",
+    "ecosystem": "maven",
+    "group": "cql-jvm",
+    "version": "5.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "cql-to-elm-jvm",
+    "ecosystem": "maven",
+    "group": "cql-to-elm-jvm",
+    "version": "5.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "elasticsearch-java",
+    "ecosystem": "maven",
+    "group": "elasticsearch-java",
+    "version": "8.19.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "elm-fhir",
+    "ecosystem": "maven",
+    "group": "elm-fhir",
+    "version": "5.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "elm-jvm",
+    "ecosystem": "maven",
+    "group": "elm-jvm",
+    "version": "5.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "engine-fhir-jvm",
+    "ecosystem": "maven",
+    "group": "engine-fhir-jvm",
+    "version": "5.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "engine-jvm",
+    "ecosystem": "maven",
+    "group": "engine-jvm",
+    "version": "5.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "hppc",
+    "ecosystem": "maven",
+    "group": "hppc",
+    "version": "0.10.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "java-string-similarity",
+    "ecosystem": "maven",
+    "group": "info.debatty",
+    "version": "1.2.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "json-patch",
+    "ecosystem": "maven",
+    "group": "io.dogote.json-patch",
+    "version": "1.15"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlin-logging-jvm",
+    "ecosystem": "maven",
+    "group": "io.github.oshai.kotlinlogging",
+    "version": "8.0.01"
+   },
+   {
+    "advisories": [],
+    "artifact": "context-propagation",
+    "ecosystem": "maven",
+    "group": "io.micrometer",
+    "version": "1.1.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "micrometer-commons",
+    "ecosystem": "maven",
+    "group": "io.micrometer",
+    "version": "1.16.7"
+   },
+   {
+    "advisories": [],
+    "artifact": "micrometer-core",
+    "ecosystem": "maven",
+    "group": "io.micrometer",
+    "version": "1.16.7"
+   },
+   {
+    "advisories": [],
+    "artifact": "micrometer-jakarta9",
+    "ecosystem": "maven",
+    "group": "io.micrometer",
+    "version": "1.15.11"
+   },
+   {
+    "advisories": [],
+    "artifact": "micrometer-observation",
+    "ecosystem": "maven",
+    "group": "io.micrometer",
+    "version": "1.15.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "micrometer-registry-prometheus-simpleclient",
+    "ecosystem": "maven",
+    "group": "io.micrometer",
+    "version": "1.16.7"
+   },
+   {
+    "advisories": [],
+    "artifact": "micrometer-registry-prometheus",
+    "ecosystem": "maven",
+    "group": "io.micrometer",
+    "version": "1.16.7"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-35568",
+      "cvss": null,
+      "ghsa": "GHSA-8jxr-pr72-r468",
+      "published": "2026-04-07T20:13:32Z",
+      "ranges": [
+       {
+        "affected": "< 1.0.0",
+        "first_patched": "1.0.0",
+        "package": "io.modelcontextprotocol.sdk:mcp-core"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-04-08T11:57:15Z"
+     }
+    ],
+    "artifact": "mcp-core",
+    "ecosystem": "maven",
+    "group": "io.modelcontextprotocol.sdk",
+    "version": "0.18.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "mcp-json-jackson2",
+    "ecosystem": "maven",
+    "group": "io.modelcontextprotocol.sdk",
+    "version": "0.18.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "mcp",
+    "ecosystem": "maven",
+    "group": "io.modelcontextprotocol.sdk",
+    "version": "0.18.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "opentelemetry-api",
+    "ecosystem": "maven",
+    "group": "io.opentelemetry.api",
+    "version": "1.62.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "opentelemetry-context",
+    "ecosystem": "maven",
+    "group": "io.opentelemetry.context",
+    "version": "1.62.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "opentelemetry-instrumentation-annotations",
+    "ecosystem": "maven",
+    "group": "io.opentelemetry.instrumentation_annotations",
+    "version": "2.28.0"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-54704",
+      "cvss": 6.5,
+      "ghsa": "GHSA-rwqx-fvqh-6wm4",
+      "published": "2026-07-29T17:18:34Z",
+      "ranges": [
+       {
+        "affected": "< 2.28.0-alpha",
+        "first_patched": "2.28.0-alpha",
+        "package": "io.opentelemetry.javaagent:opentelemetry-javaagent"
+       }
+      ],
+      "severity": "medium",
+      "updated": "2026-07-29T17:18:34Z"
+     },
+     {
+      "cve": "CVE-2026-54712",
+      "cvss": 5.3,
+      "ghsa": "GHSA-fq3f-m5qm-99f5",
+      "published": "2026-07-29T17:16:32Z",
+      "ranges": [
+       {
+        "affected": "< 2.27.0",
+        "first_patched": "2.27.0",
+        "package": "io.opentelemetry.javaagent:opentelemetry-javaagent"
+       }
+      ],
+      "severity": "medium",
+      "updated": "2026-07-29T17:16:33Z"
+     },
+     {
+      "cve": "CVE-2026-33701",
+      "cvss": 9.8,
+      "ghsa": "GHSA-xw7x-h9fj-p2c7",
+      "published": "2026-03-25T21:27:43Z",
+      "ranges": [
+       {
+        "affected": "< 2.26.1",
+        "first_patched": "2.26.1",
+        "package": "io.opentelemetry.javaagent:opentelemetry-javaagent"
+       }
+      ],
+      "severity": "critical",
+      "updated": "2026-07-29T15:43:41Z"
+     }
+    ],
+    "artifact": "opentelemetry-javaagent",
+    "ecosystem": "maven",
+    "group": "io.opentelemetry.javaagent",
+    "version": "2.24.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "reactor-core",
+    "ecosystem": "maven",
+    "group": "io.projectreactor.reactor-core",
+    "version": "3.7.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "prometheus-metrics-config",
+    "ecosystem": "maven",
+    "group": "io.prometheus",
+    "version": "1.4.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "prometheus-metrics-core",
+    "ecosystem": "maven",
+    "group": "io.prometheus",
+    "version": "1.4.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "prometheus-metrics-exposition-formats",
+    "ecosystem": "maven",
+    "group": "io.prometheus",
+    "version": "1.4.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "prometheus-metrics-exposition-textformats",
+    "ecosystem": "maven",
+    "group": "io.prometheus",
+    "version": "1.4.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "prometheus-metrics-model",
+    "ecosystem": "maven",
+    "group": "io.prometheus",
+    "version": "1.4.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "prometheus-metrics-tracer-common",
+    "ecosystem": "maven",
+    "group": "io.prometheus",
+    "version": "1.4.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "simpleclient",
+    "ecosystem": "maven",
+    "group": "io.prometheus",
+    "version": "0.16.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "simpleclient_common",
+    "ecosystem": "maven",
+    "group": "io.prometheus",
+    "version": "0.16.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "simpleclient_tracer_common",
+    "ecosystem": "maven",
+    "group": "io.prometheus",
+    "version": "0.16.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "simpleclient_tracer_otel",
+    "ecosystem": "maven",
+    "group": "io.prometheus",
+    "version": "0.16.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "simpleclient_tracer_otel_agent",
+    "ecosystem": "maven",
+    "group": "io.prometheus",
+    "version": "0.16.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jandex",
+    "ecosystem": "maven",
+    "group": "io.smallrye",
+    "version": "3.2.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "swagger-annotations-jakarta",
+    "ecosystem": "maven",
+    "group": "io.swagger.core.v3",
+    "version": "2.2.30"
+   },
+   {
+    "advisories": [],
+    "artifact": "swagger-core-jakarta",
+    "ecosystem": "maven",
+    "group": "io.swagger.core.v3",
+    "version": "2.2.30"
+   },
+   {
+    "advisories": [],
+    "artifact": "swagger-models-jakarta",
+    "ecosystem": "maven",
+    "group": "io.swagger.core.v3",
+    "version": "2.2.30"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta-regexp",
+    "ecosystem": "maven",
+    "group": "jakarta-regexp",
+    "version": "1.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.activation-api",
+    "ecosystem": "maven",
+    "group": "jakarta.activation",
+    "version": "2.1.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.annotation-api",
+    "ecosystem": "maven",
+    "group": "jakarta.annotation",
+    "version": "2.1.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.inject-api",
+    "ecosystem": "maven",
+    "group": "jakarta.inject",
+    "version": "2.0.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.interceptor-api",
+    "ecosystem": "maven",
+    "group": "jakarta.interceptor",
+    "version": "2.1.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.json-api",
+    "ecosystem": "maven",
+    "group": "jakarta.json",
+    "version": "2.1.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.mail-api",
+    "ecosystem": "maven",
+    "group": "jakarta.mail",
+    "version": "2.1.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.persistence-api",
+    "ecosystem": "maven",
+    "group": "jakarta.persistence",
+    "version": "3.1.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.servlet-api",
+    "ecosystem": "maven",
+    "group": "jakarta.servlet",
+    "version": "6.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.transaction-api",
+    "ecosystem": "maven",
+    "group": "jakarta.transaction",
+    "version": "2.0.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.validation-api",
+    "ecosystem": "maven",
+    "group": "jakarta.validation",
+    "version": "3.0.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.xml.bind-api",
+    "ecosystem": "maven",
+    "group": "jakarta.xml.bind",
+    "version": "4.0.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "validation-api",
+    "ecosystem": "maven",
+    "group": "javax.validation",
+    "version": "1.1.0.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "jrt-fs",
+    "ecosystem": "maven",
+    "group": "jrt-fs",
+    "version": {
+     "text": "<v0>",
+     "versions": {
+      "<v0>": [
+       21,
+       0,
+       12,
+       1
+      ]
+     }
+    }
+   },
+   {
+    "advisories": [],
+    "artifact": "jscience",
+    "ecosystem": "maven",
+    "group": "jscience",
+    "version": "4.3.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "json-path",
+    "ecosystem": "maven",
+    "group": "json-path",
+    "version": "2.9.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jtokkit",
+    "ecosystem": "maven",
+    "group": "jtokkit",
+    "version": "1.1.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "junit",
+    "ecosystem": "maven",
+    "group": "junit",
+    "version": "4.13.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlin-stdlib-common",
+    "ecosystem": "maven",
+    "group": "kotlin-stdlib-common",
+    "version": "2.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlin-stdlib-jdk7",
+    "ecosystem": "maven",
+    "group": "kotlin-stdlib-jdk7",
+    "version": "2.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlin-stdlib-jdk8",
+    "ecosystem": "maven",
+    "group": "kotlin-stdlib-jdk8",
+    "version": "2.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlin-stdlib",
+    "ecosystem": "maven",
+    "group": "kotlin-stdlib",
+    "version": "2.3.20"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlinx-datetime-jvm",
+    "ecosystem": "maven",
+    "group": "kotlinx-datetime-jvm",
+    "version": "0.7.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlinx-io-bytestring-jvm",
+    "ecosystem": "maven",
+    "group": "kotlinx-io-bytestring-jvm",
+    "version": "0.8.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlinx-io-core-jvm",
+    "ecosystem": "maven",
+    "group": "kotlinx-io-core-jvm",
+    "version": "0.8.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlinx-serialization-core-jvm",
+    "ecosystem": "maven",
+    "group": "kotlinx-serialization-core-jvm",
+    "version": "1.9.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlinx-serialization-json-io-jvm",
+    "ecosystem": "maven",
+    "group": "kotlinx-serialization-json-io-jvm",
+    "version": "1.9.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlinx-serialization-json-jvm",
+    "ecosystem": "maven",
+    "group": "kotlinx-serialization-json-jvm",
+    "version": "1.9.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "byte-buddy",
+    "ecosystem": "maven",
+    "group": "net.bytebuddy",
+    "version": "1.17.5"
+   },
+   {
+    "advisories": [],
+    "artifact": "xsdlib",
+    "ecosystem": "maven",
+    "group": "net.java.dev.msv",
+    "version": "2013.6.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "accessors-smart",
+    "ecosystem": "maven",
+    "group": "net.minidev",
+    "version": "2.5.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "json-smart",
+    "ecosystem": "maven",
+    "group": "net.minidev",
+    "version": "2.5.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "Saxon-HE",
+    "ecosystem": "maven",
+    "group": "net.sf.saxon.Transform",
+    "version": "13.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "Saxon-HE",
+    "ecosystem": "maven",
+    "group": "net.sf.saxon",
+    "version": "13.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "plantuml-mit",
+    "ecosystem": "maven",
+    "group": "net.sourceforge.plantuml",
+    "version": "1.2026.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "datasource-proxy",
+    "ecosystem": "maven",
+    "group": "net.ttddyy",
+    "version": "1.10"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-113730",
+      "cvss": 5.6,
+      "ghsa": "GHSA-crwc-vw2r-qr6m",
+      "published": "2026-10-21T16:31:04Z",
+      "ranges": [
+       {
+        "affected": "<= 3.4.12",
+        "first_patched": "3.4.13",
+        "package": "ognl:ognl"
+       }
+      ],
+      "severity": "medium",
+      "updated": "2026-11-02T22:03:25Z"
+     }
+    ],
+    "artifact": "ognl",
+    "ecosystem": "maven",
+    "group": "ognl",
+    "version": "3.3.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "ST4",
+    "ecosystem": "maven",
+    "group": "org.antlr",
+    "version": "4.0.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "antlr-runtime",
+    "ecosystem": "maven",
+    "group": "org.antlr",
+    "version": "3.5.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "antlr4-runtime",
+    "ecosystem": "maven",
+    "group": "org.antlr",
+    "version": "4.11.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "antlr4-runtime",
+    "ecosystem": "maven",
+    "group": "org.antlr",
+    "version": "4.13.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-collections4",
+    "ecosystem": "maven",
+    "group": "org.apache.commons",
+    "version": "4.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-compress",
+    "ecosystem": "maven",
+    "group": "org.apache.commons",
+    "version": "1.26.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-csv",
+    "ecosystem": "maven",
+    "group": "org.apache.commons",
+    "version": "1.14.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-dbcp2",
+    "ecosystem": "maven",
+    "group": "org.apache.commons",
+    "version": "2.11.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-lang3",
+    "ecosystem": "maven",
+    "group": "org.apache.commons",
+    "version": "3.18.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-pool2",
+    "ecosystem": "maven",
+    "group": "org.apache.commons",
+    "version": "2.12.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "commons-text",
+    "ecosystem": "maven",
+    "group": "org.apache.commons",
+    "version": "1.10.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "httpasyncclient",
+    "ecosystem": "maven",
+    "group": "org.apache.httpcomponents",
+    "version": "4.1.5"
+   },
+   {
+    "advisories": [],
+    "artifact": "httpclient",
+    "ecosystem": "maven",
+    "group": "org.apache.httpcomponents",
+    "version": "4.5.14"
+   },
+   {
+    "advisories": [],
+    "artifact": "httpcore-nio",
+    "ecosystem": "maven",
+    "group": "org.apache.httpcomponents",
+    "version": "4.4.16"
+   },
+   {
+    "advisories": [],
+    "artifact": "httpcore",
+    "ecosystem": "maven",
+    "group": "org.apache.httpcomponents",
+    "version": "4.4.16"
+   },
+   {
+    "advisories": [],
+    "artifact": "jena-arq",
+    "ecosystem": "maven",
+    "group": "org.apache.jena",
+    "version": "5.5.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jena-base",
+    "ecosystem": "maven",
+    "group": "org.apache.jena",
+    "version": "5.5.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jena-core",
+    "ecosystem": "maven",
+    "group": "org.apache.jena",
+    "version": "5.5.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jena-iri3986",
+    "ecosystem": "maven",
+    "group": "org.apache.jena",
+    "version": "5.5.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jena-iri",
+    "ecosystem": "maven",
+    "group": "org.apache.jena",
+    "version": "5.5.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jena-langtag",
+    "ecosystem": "maven",
+    "group": "org.apache.jena",
+    "version": "5.5.0"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-49844",
+      "cvss": null,
+      "ghsa": "GHSA-qv9r-c865-cp47",
+      "published": "2026-07-11T00:31:48Z",
+      "ranges": [
+       {
+        "affected": ">= 2.13.1, < 2.25.5",
+        "first_patched": "2.25.5",
+        "package": "org.apache.logging.log4j:log4j-api"
+       },
+       {
+        "affected": ">= 2.26.0, < 2.26.1",
+        "first_patched": "2.26.1",
+        "package": "org.apache.logging.log4j:log4j-api"
+       }
+      ],
+      "severity": "medium",
+      "updated": "2026-08-13T18:28:31Z"
+     }
+    ],
+    "artifact": "log4j-api",
+    "ecosystem": "maven",
+    "group": "org.apache.logging.log4j",
+    "version": "2.24.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "log4j-to-slf4j",
+    "ecosystem": "maven",
+    "group": "org.apache.logging.log4j",
+    "version": "2.24.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "lucene-analysis-common",
+    "ecosystem": "maven",
+    "group": "org.apache.lucene",
+    "version": "9.11.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "lucene-analysis-phonetic",
+    "ecosystem": "maven",
+    "group": "org.apache.lucene",
+    "version": "9.11.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "lucene-core",
+    "ecosystem": "maven",
+    "group": "org.apache.lucene",
+    "version": "9.11.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "lucene-facet",
+    "ecosystem": "maven",
+    "group": "org.apache.lucene",
+    "version": "9.11.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "lucene-highlighter",
+    "ecosystem": "maven",
+    "group": "org.apache.lucene",
+    "version": "9.11.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "lucene-join",
+    "ecosystem": "maven",
+    "group": "org.apache.lucene",
+    "version": "9.11.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "lucene-memory",
+    "ecosystem": "maven",
+    "group": "org.apache.lucene",
+    "version": "9.11.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "lucene-queries",
+    "ecosystem": "maven",
+    "group": "org.apache.lucene",
+    "version": "9.11.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "lucene-queryparser",
+    "ecosystem": "maven",
+    "group": "org.apache.lucene",
+    "version": "9.11.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "lucene-sandbox",
+    "ecosystem": "maven",
+    "group": "org.apache.lucene",
+    "version": "9.11.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "xmlsec",
+    "ecosystem": "maven",
+    "group": "org.apache.santuario",
+    "version": "4.0.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "libthrift",
+    "ecosystem": "maven",
+    "group": "org.apache.thrift",
+    "version": "0.24.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "tomcat-embed-core",
+    "ecosystem": "maven",
+    "group": "org.apache.tomcat.embed",
+    "version": "10.1.63"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-65637",
+      "cvss": 9.8,
+      "ghsa": "GHSA-f525-44xv-f2qj",
+      "published": "2026-08-26T00:30:52Z",
+      "ranges": [
+       {
+        "affected": ">= 11.0.20, < 11.0.25",
+        "first_patched": "11.0.25",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 10.1.53, <= 10.1.57",
+        "first_patched": "10.1.59",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 9.0.115, < 9.0.121",
+        "first_patched": "9.0.121",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       }
+      ],
+      "severity": "critical",
+      "updated": "2026-10-27T14:45:12Z"
+     },
+     {
+      "cve": "CVE-2026-65905",
+      "cvss": 9.8,
+      "ghsa": "GHSA-9xv2-5v5q-p794",
+      "published": "2026-08-26T00:30:52Z",
+      "ranges": [
+       {
+        "affected": ">= 11.0.0-M1, < 11.0.25",
+        "first_patched": "11.0.25",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 10.1.0-M1, < 10.1.58",
+        "first_patched": "10.1.58",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 9.0.0.M1, < 9.0.121",
+        "first_patched": "9.0.121",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 8.5.0, <= 8.5.100",
+        "first_patched": null,
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 7.0.30, <= 7.0.109",
+        "first_patched": null,
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       }
+      ],
+      "severity": "critical",
+      "updated": "2026-09-02T22:38:15Z"
+     },
+     {
+      "cve": "CVE-2026-65182",
+      "cvss": 9.1,
+      "ghsa": "GHSA-gcx9-497g-6cp6",
+      "published": "2026-08-26T00:30:52Z",
+      "ranges": [
+       {
+        "affected": ">= 11.0.0-M1, < 11.0.25",
+        "first_patched": "11.0.25",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 10.1.0-M1, < 10.1.58",
+        "first_patched": "10.1.58",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 9.0.0-M1, < 9.0.121",
+        "first_patched": "9.0.121",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 8.5.0, <= 8.5.100",
+        "first_patched": null,
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 7.0.0, <= 7.0.109",
+        "first_patched": null,
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       }
+      ],
+      "severity": "critical",
+      "updated": "2026-09-02T22:37:45Z"
+     },
+     {
+      "cve": "CVE-2026-68525",
+      "cvss": 9.1,
+      "ghsa": "GHSA-h3x4-894j-xpx5",
+      "published": "2026-08-26T00:30:52Z",
+      "ranges": [
+       {
+        "affected": ">= 11.0.0-M1, < 11.0.25",
+        "first_patched": "11.0.25",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 10.1.0-M1, < 10.1.58",
+        "first_patched": "10.1.58",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 9.0.0-M1, < 9.0.121",
+        "first_patched": "9.0.121",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 8.5.0, <= 8.5.100",
+        "first_patched": null,
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 7.0.0, <= 7.0.109",
+        "first_patched": null,
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       }
+      ],
+      "severity": "critical",
+      "updated": "2026-09-02T22:39:16Z"
+     },
+     {
+      "cve": "CVE-2026-55276",
+      "cvss": 9.1,
+      "ghsa": "GHSA-mqg3-r7h5-24x4",
+      "published": "2026-06-29T21:32:15Z",
+      "ranges": [
+       {
+        "affected": ">= 11.0.0-M1, < 11.0.23",
+        "first_patched": "11.0.23",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 10.1.0-M1, < 10.1.56",
+        "first_patched": "10.1.56",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 9.0.0.M1, < 9.0.119",
+        "first_patched": "9.0.119",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 8.5.0, <= 8.5.100",
+        "first_patched": null,
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       }
+      ],
+      "severity": "critical",
+      "updated": "2026-11-04T16:41:45Z"
+     },
+     {
+      "cve": "CVE-2026-55956",
+      "cvss": 6.5,
+      "ghsa": "GHSA-5v3h-fjv2-54fg",
+      "published": "2026-06-29T21:32:15Z",
+      "ranges": [
+       {
+        "affected": ">= 11.0.0-M1, < 11.0.23",
+        "first_patched": "11.0.23",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 10.1.0-M1, < 10.1.56",
+        "first_patched": "10.1.56",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 9.0.0.M1, < 9.0.119",
+        "first_patched": "9.0.119",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 8.5.0, <= 8.5.100",
+        "first_patched": null,
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": "<= 7.0.109",
+        "first_patched": null,
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       }
+      ],
+      "severity": "medium",
+      "updated": "2026-11-04T16:19:56Z"
+     },
+     {
+      "cve": "CVE-2026-53404",
+      "cvss": 7.3,
+      "ghsa": "GHSA-h792-v28v-ppgr",
+      "published": "2026-06-29T21:32:15Z",
+      "ranges": [
+       {
+        "affected": ">= 11.0.0-M1, < 11.0.23",
+        "first_patched": "11.0.23",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 10.1.0-M1, < 10.1.56",
+        "first_patched": "10.1.56",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 9.0.0.M1, < 9.0.119",
+        "first_patched": "9.0.119",
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       },
+       {
+        "affected": ">= 8.5.0, <= 8.5.100",
+        "first_patched": null,
+        "package": "org.apache.tomcat.embed:tomcat-embed-core"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-11-04T16:43:25Z"
+     }
+    ],
+    "artifact": "tomcat-embed-core",
+    "ecosystem": "maven",
+    "group": "org.apache.tomcat.embed",
+    "version": "11.0.22"
+   },
+   {
+    "advisories": [],
+    "artifact": "tomcat-embed-core",
+    "ecosystem": "maven",
+    "group": "org.apache.tomcat.embed",
+    "version": "11.0.30"
+   },
+   {
+    "advisories": [],
+    "artifact": "tomcat-embed-el",
+    "ecosystem": "maven",
+    "group": "org.apache.tomcat.embed",
+    "version": "10.1.63"
+   },
+   {
+    "advisories": [],
+    "artifact": "tomcat-embed-websocket",
+    "ecosystem": "maven",
+    "group": "org.apache.tomcat.embed",
+    "version": "10.1.63"
+   },
+   {
+    "advisories": [],
+    "artifact": "tomcat-embed-websocket",
+    "ecosystem": "maven",
+    "group": "org.apache.tomcat.embed",
+    "version": "11.0.30"
+   },
+   {
+    "advisories": [],
+    "artifact": "attoparser",
+    "ecosystem": "maven",
+    "group": "org.attoparser",
+    "version": "2.0.7.RELEASE"
+   },
+   {
+    "advisories": [],
+    "artifact": "checker-qual",
+    "ecosystem": "maven",
+    "group": "org.checkerframework.checker.qual",
+    "version": "3.42.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "stax2-api",
+    "ecosystem": "maven",
+    "group": "org.codehaus.woodstox",
+    "version": "4.2.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "commonmark-ext-gfm-tables",
+    "ecosystem": "maven",
+    "group": "org.commonmark",
+    "version": "0.21.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "commonmark",
+    "ecosystem": "maven",
+    "group": "org.commonmark",
+    "version": "0.21.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "angus-activation",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "angus-core",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "angus-core",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "angus-mail",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "angus-mail",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "imap",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "imap",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "jakarta.mail",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "logging-mailhandler",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "logging-mailhandler",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "pop3",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "pop3",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.4"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2025-7962",
+      "cvss": 7.5,
+      "ghsa": "GHSA-9342-92gg-6v29",
+      "published": "2025-07-21T18:32:19Z",
+      "ranges": [
+       {
+        "affected": "< 2.0.4",
+        "first_patched": "2.0.4",
+        "package": "org.eclipse.angus:smtp"
+       }
+      ],
+      "severity": "medium",
+      "updated": "2026-04-16T18:47:49Z"
+     }
+    ],
+    "artifact": "smtp",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "smtp",
+    "ecosystem": "maven",
+    "group": "org.eclipse.angus",
+    "version": "2.0.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.eclipse.jgit",
+    "ecosystem": "maven",
+    "group": "org.eclipse.jgit",
+    "version": "7.4.0.202509020913-r"
+   },
+   {
+    "advisories": [],
+    "artifact": "parsson",
+    "ecosystem": "maven",
+    "group": "org.eclipse.parsson",
+    "version": "1.1.9"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.eclipse.persistence.asm",
+    "ecosystem": "maven",
+    "group": "org.eclipse.persistence",
+    "version": "9.5.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.eclipse.persistence.core",
+    "ecosystem": "maven",
+    "group": "org.eclipse.persistence",
+    "version": "4.0.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "org.eclipse.persistence.moxy",
+    "ecosystem": "maven",
+    "group": "org.eclipse.persistence",
+    "version": "4.0.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "elasticsearch-rest-client-sniffer",
+    "ecosystem": "maven",
+    "group": "org.elasticsearch.client",
+    "version": "8.19.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "elasticsearch-rest-client",
+    "ecosystem": "maven",
+    "group": "org.elasticsearch.client",
+    "version": "8.19.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "ucum",
+    "ecosystem": "maven",
+    "group": "org.fhir",
+    "version": "1.0.9"
+   },
+   {
+    "advisories": [],
+    "artifact": "flyway-core",
+    "ecosystem": "maven",
+    "group": "org.flywaydb",
+    "version": "10.20.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "jaxb-runtime",
+    "ecosystem": "maven",
+    "group": "org.glassfish.jaxb",
+    "version": "2.3.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "txw2",
+    "ecosystem": "maven",
+    "group": "org.glassfish.jaxb",
+    "version": "2.3.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "HdrHistogram",
+    "ecosystem": "maven",
+    "group": "org.hdrhistogram",
+    "version": "2.2.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "hibernate-search-backend-elasticsearch-aws",
+    "ecosystem": "maven",
+    "group": "org.hibernate.search",
+    "version": "7.2.1.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "hibernate-search-backend-elasticsearch",
+    "ecosystem": "maven",
+    "group": "org.hibernate.search",
+    "version": "7.2.1.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "hibernate-search-backend-lucene",
+    "ecosystem": "maven",
+    "group": "org.hibernate.search",
+    "version": "7.2.1.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "hibernate-search-engine",
+    "ecosystem": "maven",
+    "group": "org.hibernate.search",
+    "version": "7.2.1.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "hibernate-search-mapper-orm",
+    "ecosystem": "maven",
+    "group": "org.hibernate.search",
+    "version": "7.2.1.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "hibernate-search-mapper-pojo-base",
+    "ecosystem": "maven",
+    "group": "org.hibernate.search",
+    "version": "7.2.1.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "hibernate-search-util-common",
+    "ecosystem": "maven",
+    "group": "org.hibernate.search",
+    "version": "7.2.1.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "hibernate-validator",
+    "ecosystem": "maven",
+    "group": "org.hibernate.validator",
+    "version": "8.0.0.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "hibernate-commons-annotations",
+    "ecosystem": "maven",
+    "group": "org.hibernate",
+    "version": "7.0.3.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "hibernate-core",
+    "ecosystem": "maven",
+    "group": "org.hibernate",
+    "version": "6.6.4.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "hibernate-envers",
+    "ecosystem": "maven",
+    "group": "org.hibernate",
+    "version": "6.6.4.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "javassist",
+    "ecosystem": "maven",
+    "group": "org.javassist",
+    "version": "3.22.0-GA"
+   },
+   {
+    "advisories": [],
+    "artifact": "jboss-logging",
+    "ecosystem": "maven",
+    "group": "org.jboss.logging",
+    "version": "3.6.1.Final"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlin-stdlib-jdk8",
+    "ecosystem": "maven",
+    "group": "org.jetbrains.kotlin",
+    "version": "2.0.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlin-stdlib",
+    "ecosystem": "maven",
+    "group": "org.jetbrains.kotlin",
+    "version": "2.3.20"
+   },
+   {
+    "advisories": [],
+    "artifact": "kotlinx-serialization-json-jvm",
+    "ecosystem": "maven",
+    "group": "org.jetbrains.kotlinx",
+    "version": "1.9.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "jscience",
+    "ecosystem": "maven",
+    "group": "org.jscience",
+    "version": "4.3.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "jspecify",
+    "ecosystem": "maven",
+    "group": "org.jspecify.jspecify",
+    "version": "1.0.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "LatencyUtils",
+    "ecosystem": "maven",
+    "group": "org.latencyutils",
+    "version": "2.0.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "asm",
+    "ecosystem": "maven",
+    "group": "org.objectweb.asm",
+    "version": "9.7.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "xpp3",
+    "ecosystem": "maven",
+    "group": "org.ogce",
+    "version": "1.1.6"
+   },
+   {
+    "advisories": [],
+    "artifact": "postgresql",
+    "ecosystem": "maven",
+    "group": "org.postgresql",
+    "version": "42.7.12"
+   },
+   {
+    "advisories": [],
+    "artifact": "quartz",
+    "ecosystem": "maven",
+    "group": "org.quartz-scheduler",
+    "version": "2.3.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "reactive-streams",
+    "ecosystem": "maven",
+    "group": "org.reactivestreams.reactive-streams",
+    "version": "1.0.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "core-module",
+    "ecosystem": "maven",
+    "group": "org.simplejavamail",
+    "version": "8.12.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "simple-java-mail",
+    "ecosystem": "maven",
+    "group": "org.simplejavamail",
+    "version": "8.12.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "jcl-over-slf4j",
+    "ecosystem": "maven",
+    "group": "org.slf4j",
+    "version": "2.0.16"
+   },
+   {
+    "advisories": [],
+    "artifact": "jul-to-slf4j",
+    "ecosystem": "maven",
+    "group": "org.slf4j",
+    "version": "2.0.17"
+   },
+   {
+    "advisories": [],
+    "artifact": "slf4j-api",
+    "ecosystem": "maven",
+    "group": "org.slf4j",
+    "version": "2.0.16"
+   },
+   {
+    "advisories": [],
+    "artifact": "mcp-annotations",
+    "ecosystem": "maven",
+    "group": "org.springaicommunity",
+    "version": "0.9.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "springdoc-openapi-starter-common",
+    "ecosystem": "maven",
+    "group": "org.springdoc",
+    "version": "2.8.17"
+   },
+   {
+    "advisories": [],
+    "artifact": "springdoc-openapi-starter-webmvc-api",
+    "ecosystem": "maven",
+    "group": "org.springdoc",
+    "version": "2.8.17"
+   },
+   {
+    "advisories": [],
+    "artifact": "springdoc-openapi-starter-webmvc-ui",
+    "ecosystem": "maven",
+    "group": "org.springdoc",
+    "version": "2.8.17"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-ai-autoconfigure-mcp-server-common",
+    "ecosystem": "maven",
+    "group": "org.springframework.ai",
+    "version": "1.1.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-ai-commons",
+    "ecosystem": "maven",
+    "group": "org.springframework.ai",
+    "version": "1.1.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-ai-mcp-annotations",
+    "ecosystem": "maven",
+    "group": "org.springframework.ai",
+    "version": "1.1.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-ai-mcp",
+    "ecosystem": "maven",
+    "group": "org.springframework.ai",
+    "version": "1.1.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-ai-model",
+    "ecosystem": "maven",
+    "group": "org.springframework.ai",
+    "version": "1.1.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-ai-starter-mcp-server",
+    "ecosystem": "maven",
+    "group": "org.springframework.ai",
+    "version": "1.1.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-ai-template-st",
+    "ecosystem": "maven",
+    "group": "org.springframework.ai",
+    "version": "1.1.8"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-boot-actuator-autoconfigure",
+    "ecosystem": "maven",
+    "group": "org.springframework.boot",
+    "version": "3.5.14"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-boot-actuator",
+    "ecosystem": "maven",
+    "group": "org.springframework.boot",
+    "version": "3.5.14"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-41001",
+      "cvss": 5.3,
+      "ghsa": "GHSA-ggg2-9786-hwc8",
+      "published": "2026-06-11T09:31:56Z",
+      "ranges": [
+       {
+        "affected": ">= 4.0.0, <= 4.0.6",
+        "first_patched": "4.0.7",
+        "package": "org.springframework.boot:spring-boot-autoconfigure"
+       },
+       {
+        "affected": ">= 3.5.0, <= 3.5.14",
+        "first_patched": "3.5.15",
+        "package": "org.springframework.boot:spring-boot-autoconfigure"
+       },
+       {
+        "affected": ">= 3.4.0, <= 3.4.16",
+        "first_patched": null,
+        "package": "org.springframework.boot:spring-boot-autoconfigure"
+       },
+       {
+        "affected": ">= 3.3.0, <= 3.3.19",
+        "first_patched": null,
+        "package": "org.springframework.boot:spring-boot-autoconfigure"
+       },
+       {
+        "affected": ">= 2.7.0, <= 2.7.33",
+        "first_patched": null,
+        "package": "org.springframework.boot:spring-boot-autoconfigure"
+       }
+      ],
+      "severity": "medium",
+      "updated": "2026-08-21T19:13:34Z"
+     }
+    ],
+    "artifact": "spring-boot-autoconfigure",
+    "ecosystem": "maven",
+    "group": "org.springframework.boot",
+    "version": "3.5.14"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-boot-jarmode-tools",
+    "ecosystem": "maven",
+    "group": "org.springframework.boot",
+    "version": "3.5.14"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-boot",
+    "ecosystem": "maven",
+    "group": "org.springframework.boot",
+    "version": "3.5.14"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-data-commons",
+    "ecosystem": "maven",
+    "group": "org.springframework.data",
+    "version": "3.5.13"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-data-elasticsearch",
+    "ecosystem": "maven",
+    "group": "org.springframework.data",
+    "version": "5.5.13"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-data-envers",
+    "ecosystem": "maven",
+    "group": "org.springframework.data",
+    "version": "3.5.13"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-data-jpa",
+    "ecosystem": "maven",
+    "group": "org.springframework.data",
+    "version": "3.5.13"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-retry",
+    "ecosystem": "maven",
+    "group": "org.springframework.retry",
+    "version": "2.0.13"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-aop",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-beans",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-context-support",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-context",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-core",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-expression",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-jdbc",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-messaging",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-orm",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-test",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-tx",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-59281",
+      "cvss": 6.1,
+      "ghsa": "GHSA-549f-4rpc-3rw9",
+      "published": "2026-08-27T21:31:39Z",
+      "ranges": [
+       {
+        "affected": ">= 7.0.0-M1, < 7.0.9",
+        "first_patched": "7.0.9",
+        "package": "org.springframework:spring-web"
+       },
+       {
+        "affected": ">= 6.2.0, <= 6.2.19",
+        "first_patched": null,
+        "package": "org.springframework:spring-web"
+       },
+       {
+        "affected": ">= 6.1.0, <= 6.1.21",
+        "first_patched": null,
+        "package": "org.springframework:spring-web"
+       },
+       {
+        "affected": ">= 6.0.0, <= 6.0.23",
+        "first_patched": null,
+        "package": "org.springframework:spring-web"
+       },
+       {
+        "affected": ">= 5.3.0, <= 5.3.39",
+        "first_patched": null,
+        "package": "org.springframework:spring-web"
+       },
+       {
+        "affected": "<= 5.2.25.RELEASE",
+        "first_patched": null,
+        "package": "org.springframework:spring-web"
+       }
+      ],
+      "severity": "medium",
+      "updated": "2026-12-03T21:36:08Z"
+     }
+    ],
+    "artifact": "spring-web",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-47890",
+      "cvss": 9.8,
+      "ghsa": "GHSA-j9f9-w8pj-32f8",
+      "published": "2026-08-27T06:31:34Z",
+      "ranges": [
+       {
+        "affected": ">= 6.2.0, <= 6.2.19",
+        "first_patched": null,
+        "package": "org.springframework:spring-webmvc"
+       },
+       {
+        "affected": ">= 7.0.0, <= 7.0.8",
+        "first_patched": "7.0.9",
+        "package": "org.springframework:spring-webmvc"
+       }
+      ],
+      "severity": "critical",
+      "updated": "2026-10-07T13:20:36Z"
+     },
+     {
+      "cve": "CVE-2026-47884",
+      "cvss": 9.8,
+      "ghsa": "GHSA-pc63-qcmh-9cmg",
+      "published": "2026-08-27T06:31:34Z",
+      "ranges": [
+       {
+        "affected": "<= 5.2.25.RELEASE",
+        "first_patched": null,
+        "package": "org.springframework:spring-webmvc"
+       },
+       {
+        "affected": ">= 5.3.0, <= 5.3.49",
+        "first_patched": null,
+        "package": "org.springframework:spring-webmvc"
+       },
+       {
+        "affected": ">= 6.0.0, <= 6.0.30",
+        "first_patched": null,
+        "package": "org.springframework:spring-webmvc"
+       },
+       {
+        "affected": ">= 6.1.0, <= 6.1.28",
+        "first_patched": null,
+        "package": "org.springframework:spring-webmvc"
+       },
+       {
+        "affected": ">= 6.2.0, <= 6.2.19",
+        "first_patched": null,
+        "package": "org.springframework:spring-webmvc"
+       },
+       {
+        "affected": ">= 7.0.0, <= 7.0.8",
+        "first_patched": "7.0.9",
+        "package": "org.springframework:spring-webmvc"
+       }
+      ],
+      "severity": "critical",
+      "updated": "2026-10-05T23:21:01Z"
+     }
+    ],
+    "artifact": "spring-webmvc",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-webmvc",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "7.0.10"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-webmvc",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "7.0.11"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-websocket",
+    "ecosystem": "maven",
+    "group": "org.springframework",
+    "version": "6.2.19"
+   },
+   {
+    "advisories": [],
+    "artifact": "thymeleaf-spring6",
+    "ecosystem": "maven",
+    "group": "org.thymeleaf",
+    "version": "3.1.5.RELEASE"
+   },
+   {
+    "advisories": [],
+    "artifact": "thymeleaf",
+    "ecosystem": "maven",
+    "group": "org.thymeleaf",
+    "version": "3.1.5.RELEASE"
+   },
+   {
+    "advisories": [],
+    "artifact": "unbescape",
+    "ecosystem": "maven",
+    "group": "org.unbescape",
+    "version": "1.1.6.RELEASE"
+   },
+   {
+    "advisories": [],
+    "artifact": "ace-builds",
+    "ecosystem": "maven",
+    "group": "org.webjars.npm",
+    "version": "1.36.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "Eonasdan-bootstrap-datetimepicker",
+    "ecosystem": "maven",
+    "group": "org.webjars",
+    "version": "4.17.49"
+   },
+   {
+    "advisories": [],
+    "artifact": "bootstrap",
+    "ecosystem": "maven",
+    "group": "org.webjars",
+    "version": "5.3.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "font-awesome",
+    "ecosystem": "maven",
+    "group": "org.webjars",
+    "version": "5.15.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "jstimezonedetect",
+    "ecosystem": "maven",
+    "group": "org.webjars",
+    "version": "1.0.6"
+   },
+   {
+    "advisories": [],
+    "artifact": "popper.js",
+    "ecosystem": "maven",
+    "group": "org.webjars",
+    "version": "2.11.7"
+   },
+   {
+    "advisories": [],
+    "artifact": "select2",
+    "ecosystem": "maven",
+    "group": "org.webjars",
+    "version": "4.0.13"
+   },
+   {
+    "advisories": [],
+    "artifact": "swagger-ui",
+    "ecosystem": "maven",
+    "group": "org.webjars",
+    "version": "5.32.13"
+   },
+   {
+    "advisories": [],
+    "artifact": "webjars-locator-lite",
+    "ecosystem": "maven",
+    "group": "org.webjars",
+    "version": "1.1.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "sqlite-jdbc",
+    "ecosystem": "maven",
+    "group": "org.xerial",
+    "version": {
+     "text": "<v0>",
+     "versions": {
+      "<v0>": [
+       3,
+       53,
+       2,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "advisories": [],
+    "artifact": "xmlresolver",
+    "ecosystem": "maven",
+    "group": "org.xmlresolver.xmlresolver",
+    "version": "6.0.23"
+   },
+   {
+    "advisories": [],
+    "artifact": "xmlresolver",
+    "ecosystem": "maven",
+    "group": "org.xmlresolver.xmlresolver_data",
+    "version": "6.0.23-data"
+   },
+   {
+    "advisories": [],
+    "artifact": "snakeyaml",
+    "ecosystem": "maven",
+    "group": "org.yaml",
+    "version": "2.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "quick",
+    "ecosystem": "maven",
+    "group": "quick",
+    "version": "5.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "shared-jvm",
+    "ecosystem": "maven",
+    "group": "shared-jvm",
+    "version": "5.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "annotations",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "auth",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "checksums-spi",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "checksums",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "endpoints-spi",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "http-auth-aws",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "http-auth-spi",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "http-auth",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "http-client-spi",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "identity-spi",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "json-utils",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "metrics-spi",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "profiles",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "regions",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "retries-spi",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "retries",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "sdk-core",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "third-party-jackson-core",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "utils",
+    "ecosystem": "maven",
+    "group": "software.amazon.awssdk",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "eventstream",
+    "ecosystem": "maven",
+    "group": "software.amazon.eventstream",
+    "version": "1.0.1"
+   },
+   {
+    "advisories": [],
+    "artifact": "spring-boot-jarmode-tools",
+    "ecosystem": "maven",
+    "group": "spring-boot-jarmode-tools",
+    "version": "3.5.14"
+   },
+   {
+    "advisories": [],
+    "artifact": "third-party-jackson-core",
+    "ecosystem": "maven",
+    "group": "third-party-jackson-core",
+    "version": "2.26.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "thymeleaf-spring6",
+    "ecosystem": "maven",
+    "group": "thymeleaf-spring6",
+    "version": "3.1.5.RELEASE"
+   },
+   {
+    "advisories": [],
+    "artifact": "thymeleaf",
+    "ecosystem": "maven",
+    "group": "thymeleaf",
+    "version": "3.1.5.RELEASE"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-89425",
+      "cvss": 7.5,
+      "ghsa": "GHSA-7hhh-6rmp-j9qf",
+      "published": "2026-10-01T15:20:27Z",
+      "ranges": [
+       {
+        "affected": ">= 3.0.0, <= 3.1.6",
+        "first_patched": "3.1.7",
+        "package": "tools.jackson.core:jackson-core"
+       },
+       {
+        "affected": ">= 3.2.0, <= 3.2.2",
+        "first_patched": "3.2.3",
+        "package": "tools.jackson.core:jackson-core"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-10-01T15:20:28Z"
+     },
+     {
+      "cve": "CVE-2026-89407",
+      "cvss": 7.5,
+      "ghsa": "GHSA-p6pp-m3f8-5c89",
+      "published": "2026-10-01T15:19:21Z",
+      "ranges": [
+       {
+        "affected": ">= 3.0.0, <= 3.1.6",
+        "first_patched": "3.1.7",
+        "package": "tools.jackson.core:jackson-core"
+       },
+       {
+        "affected": ">= 3.2.0, <= 3.2.1",
+        "first_patched": "3.2.2",
+        "package": "tools.jackson.core:jackson-core"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-10-01T15:19:23Z"
+     }
+    ],
+    "artifact": "jackson-core",
+    "ecosystem": "maven",
+    "group": "tools.jackson.core",
+    "version": "3.1.6"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-91777",
+      "cvss": 7.5,
+      "ghsa": "GHSA-cxp5-3px4-pw24",
+      "published": "2026-09-30T15:37:24Z",
+      "ranges": [
+       {
+        "affected": ">= 3.0.0, <= 3.1.6",
+        "first_patched": "3.1.7",
+        "package": "tools.jackson.core:jackson-databind"
+       },
+       {
+        "affected": ">= 3.2.0, <= 3.2.2",
+        "first_patched": "3.2.3",
+        "package": "tools.jackson.core:jackson-databind"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-09-30T15:37:26Z"
+     },
+     {
+      "cve": "CVE-2026-91776",
+      "cvss": 7.5,
+      "ghsa": "GHSA-wv8q-qhhj-9h54",
+      "published": "2026-09-30T15:36:55Z",
+      "ranges": [
+       {
+        "affected": ">= 3.0.0, <= 3.1.6",
+        "first_patched": "3.1.7",
+        "package": "tools.jackson.core:jackson-databind"
+       },
+       {
+        "affected": ">= 3.2.0, <= 3.2.2",
+        "first_patched": "3.2.3",
+        "package": "tools.jackson.core:jackson-databind"
+       }
+      ],
+      "severity": "high",
+      "updated": "2026-09-30T15:36:57Z"
+     }
+    ],
+    "artifact": "jackson-databind",
+    "ecosystem": "maven",
+    "group": "tools.jackson.core",
+    "version": "3.1.6"
+   },
+   {
+    "advisories": [],
+    "artifact": "ucum",
+    "ecosystem": "maven",
+    "group": "ucum",
+    "version": "5.4.0"
+   },
+   {
+    "advisories": [],
+    "artifact": "@popperjs/core",
+    "ecosystem": "npm",
+    "group": null,
+    "version": "2.11.7"
+   },
+   {
+    "advisories": [],
+    "artifact": "ace-builds",
+    "ecosystem": "npm",
+    "group": null,
+    "version": "1.36.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "awesome-bootstrap-checkbox",
+    "ecosystem": "npm",
+    "group": null,
+    "version": "1.0.2"
+   },
+   {
+    "advisories": [],
+    "artifact": "bootstrap",
+    "ecosystem": "npm",
+    "group": null,
+    "version": "5.3.3"
+   },
+   {
+    "advisories": [],
+    "artifact": "eonasdan-bootstrap-datetimepicker",
+    "ecosystem": "npm",
+    "group": null,
+    "version": "4.17.49"
+   },
+   {
+    "advisories": [],
+    "artifact": "jquery",
+    "ecosystem": "npm",
+    "group": null,
+    "version": "3.5.1"
+   },
+   {
+    "advisories": [
+     {
+      "cve": "CVE-2026-17495",
+      "cvss": 5.9,
+      "ghsa": "GHSA-4p3w-j4w9-5jqw",
+      "published": "2026-09-29T23:46:02Z",
+      "ranges": [
+       {
+        "affected": ">= 2.29.2, < 2.31.0",
+        "first_patched": "2.31.0",
+        "package": "moment"
+       }
+      ],
+      "severity": "medium",
+      "updated": "2026-09-29T23:46:04Z"
+     }
+    ],
+    "artifact": "moment",
+    "ecosystem": "npm",
+    "group": null,
+    "version": "2.29.4"
+   },
+   {
+    "advisories": [],
+    "artifact": "select2",
+    "ecosystem": "npm",
+    "group": null,
+    "version": "4.0.13"
+   }
+  ],
+  "source": "https://api.github.com/advisories (read-only, ecosystem + affects)"
+ },
+ "class": "documentary at the query time",
+ "critical_advisories_by_coordinate": [
+  {
+   "advisories": [
+    {
+     "cve": "CVE-2026-33701",
+     "cvss": 9.8,
+     "ghsa": "GHSA-xw7x-h9fj-p2c7",
+     "published": "2026-03-25T21:27:43Z",
+     "ranges": [
+      {
+       "affected": "< 2.26.1",
+       "first_patched": "2.26.1",
+       "package": "io.opentelemetry.javaagent:opentelemetry-javaagent"
+      }
+     ],
+     "severity": "critical",
+     "updated": "2026-07-29T15:43:41Z"
+    }
+   ],
+   "artifact": "opentelemetry-javaagent",
+   "ecosystem": "maven",
+   "group": "io.opentelemetry.javaagent",
+   "version": "2.24.0"
+  },
+  {
+   "advisories": [
+    {
+     "cve": "CVE-2026-65637",
+     "cvss": 9.8,
+     "ghsa": "GHSA-f525-44xv-f2qj",
+     "published": "2026-08-26T00:30:52Z",
+     "ranges": [
+      {
+       "affected": ">= 11.0.20, < 11.0.25",
+       "first_patched": "11.0.25",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 10.1.53, <= 10.1.57",
+       "first_patched": "10.1.59",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 9.0.115, < 9.0.121",
+       "first_patched": "9.0.121",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      }
+     ],
+     "severity": "critical",
+     "updated": "2026-10-27T14:45:12Z"
+    },
+    {
+     "cve": "CVE-2026-65905",
+     "cvss": 9.8,
+     "ghsa": "GHSA-9xv2-5v5q-p794",
+     "published": "2026-08-26T00:30:52Z",
+     "ranges": [
+      {
+       "affected": ">= 11.0.0-M1, < 11.0.25",
+       "first_patched": "11.0.25",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 10.1.0-M1, < 10.1.58",
+       "first_patched": "10.1.58",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 9.0.0.M1, < 9.0.121",
+       "first_patched": "9.0.121",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 8.5.0, <= 8.5.100",
+       "first_patched": null,
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 7.0.30, <= 7.0.109",
+       "first_patched": null,
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      }
+     ],
+     "severity": "critical",
+     "updated": "2026-09-02T22:38:15Z"
+    },
+    {
+     "cve": "CVE-2026-65182",
+     "cvss": 9.1,
+     "ghsa": "GHSA-gcx9-497g-6cp6",
+     "published": "2026-08-26T00:30:52Z",
+     "ranges": [
+      {
+       "affected": ">= 11.0.0-M1, < 11.0.25",
+       "first_patched": "11.0.25",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 10.1.0-M1, < 10.1.58",
+       "first_patched": "10.1.58",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 9.0.0-M1, < 9.0.121",
+       "first_patched": "9.0.121",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 8.5.0, <= 8.5.100",
+       "first_patched": null,
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 7.0.0, <= 7.0.109",
+       "first_patched": null,
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      }
+     ],
+     "severity": "critical",
+     "updated": "2026-09-02T22:37:45Z"
+    },
+    {
+     "cve": "CVE-2026-68525",
+     "cvss": 9.1,
+     "ghsa": "GHSA-h3x4-894j-xpx5",
+     "published": "2026-08-26T00:30:52Z",
+     "ranges": [
+      {
+       "affected": ">= 11.0.0-M1, < 11.0.25",
+       "first_patched": "11.0.25",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 10.1.0-M1, < 10.1.58",
+       "first_patched": "10.1.58",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 9.0.0-M1, < 9.0.121",
+       "first_patched": "9.0.121",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 8.5.0, <= 8.5.100",
+       "first_patched": null,
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 7.0.0, <= 7.0.109",
+       "first_patched": null,
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      }
+     ],
+     "severity": "critical",
+     "updated": "2026-09-02T22:39:16Z"
+    },
+    {
+     "cve": "CVE-2026-55276",
+     "cvss": 9.1,
+     "ghsa": "GHSA-mqg3-r7h5-24x4",
+     "published": "2026-06-29T21:32:15Z",
+     "ranges": [
+      {
+       "affected": ">= 11.0.0-M1, < 11.0.23",
+       "first_patched": "11.0.23",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 10.1.0-M1, < 10.1.56",
+       "first_patched": "10.1.56",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 9.0.0.M1, < 9.0.119",
+       "first_patched": "9.0.119",
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      },
+      {
+       "affected": ">= 8.5.0, <= 8.5.100",
+       "first_patched": null,
+       "package": "org.apache.tomcat.embed:tomcat-embed-core"
+      }
+     ],
+     "severity": "critical",
+     "updated": "2026-11-04T16:41:45Z"
+    }
+   ],
+   "artifact": "tomcat-embed-core",
+   "ecosystem": "maven",
+   "group": "org.apache.tomcat.embed",
+   "version": "11.0.22"
+  },
+  {
+   "advisories": [
+    {
+     "cve": "CVE-2026-47890",
+     "cvss": 9.8,
+     "ghsa": "GHSA-j9f9-w8pj-32f8",
+     "published": "2026-08-27T06:31:34Z",
+     "ranges": [
+      {
+       "affected": ">= 6.2.0, <= 6.2.19",
+       "first_patched": null,
+       "package": "org.springframework:spring-webmvc"
+      },
+      {
+       "affected": ">= 7.0.0, <= 7.0.8",
+       "first_patched": "7.0.9",
+       "package": "org.springframework:spring-webmvc"
+      }
+     ],
+     "severity": "critical",
+     "updated": "2026-10-07T13:20:36Z"
+    },
+    {
+     "cve": "CVE-2026-47884",
+     "cvss": 9.8,
+     "ghsa": "GHSA-pc63-qcmh-9cmg",
+     "published": "2026-08-27T06:31:34Z",
+     "ranges": [
+      {
+       "affected": "<= 5.2.25.RELEASE",
+       "first_patched": null,
+       "package": "org.springframework:spring-webmvc"
+      },
+      {
+       "affected": ">= 5.3.0, <= 5.3.49",
+       "first_patched": null,
+       "package": "org.springframework:spring-webmvc"
+      },
+      {
+       "affected": ">= 6.0.0, <= 6.0.30",
+       "first_patched": null,
+       "package": "org.springframework:spring-webmvc"
+      },
+      {
+       "affected": ">= 6.1.0, <= 6.1.28",
+       "first_patched": null,
+       "package": "org.springframework:spring-webmvc"
+      },
+      {
+       "affected": ">= 6.2.0, <= 6.2.19",
+       "first_patched": null,
+       "package": "org.springframework:spring-webmvc"
+      },
+      {
+       "affected": ">= 7.0.0, <= 7.0.8",
+       "first_patched": "7.0.9",
+       "package": "org.springframework:spring-webmvc"
+      }
+     ],
+     "severity": "critical",
+     "updated": "2026-10-05T23:21:01Z"
+    }
+   ],
+   "artifact": "spring-webmvc",
+   "ecosystem": "maven",
+   "group": "org.springframework",
+   "version": "6.2.19"
+  }
+ ],
+ "hapi_9_upgrade_notes": "# Upgrade Notes\n\n## Spring Boot 4 / Spring Framework 7 / Hibernate 7 / Jakarta EE 11\n\nHAPI FHIR now builds on Spring Boot 4.0 and the platform it brings with it. This is a **breaking\nchange**: applications embedding HAPI FHIR must upgrade to these baselines as well, since the two\nlines are not binary-compatible.\n\n| Component | Previous | This release |\n| --------- | -------- | ------------ |\n| Spring Boot | 3.5.x | 4.0.x |\n| Spring Framework | 6.2.x | 7.0.x |\n| Spring Data | 2024.0.x | 2025.1.x |\n| Hibernate ORM | 6.6.x | 7.2.x |\n| Hibernate Search | 7.2.x | 8.2.x |\n| Jakarta Servlet | 6.0 | 6.1 |\n| Jakarta Persistence | 3.1 | 3.2 |\n| Jakarta REST (JAX-RS) | 3.1 | 4.0 |\n| JUnit (tests) | 5.x | 6.x |\n\nNotable points for downstream projects:\n\n- **Jackson 3.** HAPI FHIR uses Jackson 3 (`tools.jackson`), which is also Spring Boot 4's default; see\n  the Jackson 3 section below.\n- **The generated database schema is unchanged.** Hibernate 7 would otherwise alter some column types\n  (Oracle `binary_double`, higher timestamp precision, unbounded CockroachDB strings); HAPI's dialects\n  pin these back to the previous mappings, so **no database migration is required** when upgrading.\n- **Test infrastructure:** if you run HAPI's test utilities, note the move to JUnit 6, and that Spring\n  Framework 7 defaults `@Nested` test classes to a test-method scoped `ExtensionContext`. HAPI sets\n  `spring.test.extension.context.scope=test_class` for its own build to preserve the previous\n  behaviour.\n- **`@MockBean` / `@SpyBean`** (removed in Spring Boot 4) are replaced throughout by Spring's\n  `@MockitoBean` / `@MockitoSpyBean`.\n\n## Jackson 3\n\nHAPI FHIR now depends on Jackson 3 instead of Jackson 2. Jackson packages move from\n`com.fasterxml.jackson` to `tools.jackson`, and several Jackson defaults changed. See the\n[Jackson 3.0 release notes](https://github.com/FasterXML/jackson/wiki/Jackson-Release-3.0).\n\n## MySQL Support Removed\n\nMySQL is no longer a supported database platform, and the MySQL JDBC driver is no longer bundled with the HAPI FHIR CLI. MySQL had been deprecated because of its poor performance with HAPI FHIR. The `migrate-database` command can no longer connect to a MySQL database unless the driver is added to the classpath manually, and MySQL users should migrate to a supported platform such as PostgreSQL before upgrading.\n\n## ValueSets That Use an Unknown CodeSystem\n\nCodes a `ValueSet` lists from an unknown `CodeSystem`, one the server does not have in any version or at the version\nnamed, are no longer taken as valid (#8415). `$expand`, `:in` / `:not-in` searches and pre-expansion of such a `ValueSet`\nnow fail, and authorization rules using it deny access. To keep using it, load the `CodeSystem` or configure a remote\nterminology server that has it. See\n[ValueSets That Use an Unknown CodeSystem](/hapi-fhir/docs/validation/validation_support_modules.html#valuesets-that-use-an-unknown-codesystem).\n\n",
+ "hapi_bom": {
+  "8.12.0": {
+   "fhir_core_version": "6.9.12",
+   "hibernate_version": "6.6.4.Final",
+   "maven.compiler.release": "17",
+   "spring_boot_version": "3.5.15",
+   "spring_version": "6.2.19"
+  },
+  "9.0.1": {
+   "fhir_core_version": "6.10.3",
+   "hibernate_version": "7.2.25.Final",
+   "maven.compiler.release": "17",
+   "spring_boot_version": "4.0.9",
+   "spring_version": "7.0.10"
+  }
+ },
+ "image_tags": [
+  {
+   "digest": "sha256:6299f15c073c3682144fb7cd23b080f957299abe52050b841b34a6e49c4a987d",
+   "tag": "latest-tomcat",
+   "updated": "2026-11-26T20:09:42.036627Z"
+  },
+  {
+   "digest": "sha256:6299f15c073c3682144fb7cd23b080f957299abe52050b841b34a6e49c4a987d",
+   "tag": "v9.0.0-1-tomcat",
+   "updated": "2026-11-26T20:09:40.236652Z"
+  },
+  {
+   "digest": "sha256:08afec00897a5813b165ff2e8b03ca075986493518bd7a279b9f7c0b89de152f",
+   "tag": "latest",
+   "updated": "2026-11-26T20:09:07.25609Z"
+  },
+  {
+   "digest": "sha256:08afec00897a5813b165ff2e8b03ca075986493518bd7a279b9f7c0b89de152f",
+   "tag": "v9.0.0-1",
+   "updated": "2026-11-26T20:09:05.458246Z"
+  },
+  {
+   "digest": "sha256:e34e47fb6bbbb85f98262ad1f8c0d14c8ce26d91fef6fb634a9b5763877ca28e",
+   "tag": "v8.12.0-2-tomcat",
+   "updated": "2026-10-02T19:41:03.699162Z"
+  },
+  {
+   "digest": "sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e",
+   "tag": "v8.12.0-2",
+   "updated": "2026-10-02T19:40:22.9536Z"
+  },
+  {
+   "digest": "sha256:f7b032ba06337e65ec5ebf5135a4195baa8666c6f7a333b676a77c2ecced4c27",
+   "tag": "v8.12.0-1-tomcat",
+   "updated": "2026-09-02T15:12:17.211024Z"
+  },
+  {
+   "digest": "sha256:d7f38d3676900b07e8a7d3500426eaf8d90ea9ced9a6726416f080f68e230fb0",
+   "tag": "v8.12.0-1",
+   "updated": "2026-09-02T15:11:39.787419Z"
+  },
+  {
+   "digest": "sha256:4699f6bc38c08d4726963f7f831ad3c8964486cdb740af6986e6b0a83d4432c4",
+   "tag": "v8.10.0-3-tomcat",
+   "updated": "2026-07-15T18:25:30.522516Z"
+  },
+  {
+   "digest": "sha256:55213612779ab3eeec919226b7bad378f0061ade823393a61d7dd46dd5087a3d",
+   "tag": "v8.10.0-3",
+   "updated": "2026-07-15T18:19:37.606675Z"
+  },
+  {
+   "digest": "sha256:5269d85ce57d00b8d0f2428319f7656a96676efd23590de67e97cfc106fc05c7",
+   "tag": "v8.10.0-2-tomcat",
+   "updated": "2026-06-19T12:58:12.575783Z"
+  },
+  {
+   "digest": "sha256:c5e53fb34bf39958c336837795f504673103f212e179ced14c8f7b96b585a182",
+   "tag": "v8.10.0-2",
+   "updated": "2026-06-19T12:57:27.546258Z"
+  },
+  {
+   "digest": "sha256:66057655bbfabef598c2f9ba0d5095c68fba598d3c29891e2203b5021c679057",
+   "tag": "v8.10.0-1-tomcat",
+   "updated": "2026-05-26T14:43:39.757653Z"
+  },
+  {
+   "digest": "sha256:1be4d7ffe7a35a9fb46151851e5a20b25c5016f16c8ef8b59b0c807ad06a40c1",
+   "tag": "v8.10.0-1",
+   "updated": "2026-05-26T14:42:57.211135Z"
+  },
+  {
+   "digest": "sha256:ae5b560683f6259d1fe081aecd38a0aa70f5e9b128d166d938fd26af959ba890",
+   "tag": "v8.8.0-1-tomcat",
+   "updated": "2026-02-23T15:18:33.064542Z"
+  },
+  {
+   "digest": "sha256:34c86fd5805df77c2b9d9c10538050b16ac3dc244352da0ebe4717f931330775",
+   "tag": "v8.8.0-1",
+   "updated": "2026-02-23T15:17:54.120766Z"
+  },
+  {
+   "digest": "sha256:73260e50c8db10097a7b00327095c6098108ad707e2ce2e95f9c882e17ee33c7",
+   "tag": "v8.6.5-1-tomcat",
+   "updated": "2026-02-18T08:31:23.64341Z"
+  },
+  {
+   "digest": "sha256:d5fae63f8a375eb3a682f7326269d8f316e5dc609f729de3985cde1f82143a60",
+   "tag": "v8.6.5-1",
+   "updated": "2026-02-18T08:30:38.035407Z"
+  },
+  {
+   "digest": "sha256:63e19a29015ee74b7990e08f140319c400ef32e4e6041f509aa510198f558276",
+   "tag": "v8.6.0-1-tomcat",
+   "updated": "2025-11-24T14:47:17.631492Z"
+  },
+  {
+   "digest": "sha256:7611e4d6601f35dd8c223ed2ed47a2807be06976f71b2e5990e6541bbc90c16f",
+   "tag": "v8.6.0-1",
+   "updated": "2025-11-24T14:46:02.860603Z"
+  },
+  {
+   "digest": "sha256:43426b33d059983e96c2b53242c14131ff4034e6c9752b783e3446aa61ac23f5",
+   "tag": "v8.4.0-3-tomcat",
+   "updated": "2025-11-04T14:51:43.725203Z"
+  },
+  {
+   "digest": "sha256:429136d44bb60456f7ca91f906cfcf1a43f3c17ff296edd8e9070af7876b309a",
+   "tag": "v8.4.0-3",
+   "updated": "2025-11-04T14:45:57.047816Z"
+  },
+  {
+   "digest": "sha256:50392e5e4eb6b480e48ce4967ef6610e3806602df81bfccf2da77bc48112296f",
+   "tag": "v8.4.0-2-tomcat",
+   "updated": "2025-08-27T19:26:14.078456Z"
+  },
+  {
+   "digest": "sha256:e60b0a2063db0c8ee65fc34206aed9df232a39d5e29ee37fdd9df74551895cd6",
+   "tag": "v8.4.0-2",
+   "updated": "2025-08-27T19:25:30.114879Z"
+  },
+  {
+   "digest": "sha256:0c3c3bd6634893f2044ad7376864c80d99d56d6b3983f2b3c3e729fbe32900d9",
+   "tag": "v8.4.0-1-tomcat",
+   "updated": "2025-08-25T13:49:43.685487Z"
+  }
+ ],
+ "maven_central_latest": {
+  "hapi-fhir-base 9.0": "9.0.1",
+  "spring-boot 3.5": "3.5.16",
+  "spring-boot 4.0": "4.0.10",
+  "spring-webmvc 6.2": "6.2.19",
+  "spring-webmvc 7.0": "7.0.11",
+  "tomcat-embed-core 10.1": "10.1.63",
+  "tomcat-embed-core 11.0": "11.0.30"
+ },
+ "starter": {
+  "master": "identical pom.xml and Dockerfile to v9.0.0-1 at the query time",
+  "v8.12.0-2": {
+   "clinical-reasoning.version": "4.13.0",
+   "java.version": "17",
+   "micrometer.version": "1.16.7",
+   "postgresql.version": "42.7.12",
+   "revision": "377e6eba316920082e6a90551b488e4599a71eb8",
+   "spring_boot_version": "3.5.14",
+   "tomcat_embed_version": "10.1.59"
+  },
+  "v9.0.0-1": {
+   "clinical-reasoning.version": "4.16.0",
+   "java.version": "17",
+   "micrometer.version": "1.16.8",
+   "revision": "f92bae7270959181d4a9cb04b997a9bf7d7d02fc"
+  }
+ },
+ "starter_releases": [
+  {
+   "assets": [],
+   "published": "2026-11-26T20:12:37Z",
+   "tag": "image/v9.0.0-1"
+  },
+  {
+   "assets": [
+    "hapi-fhir-jpaserver-0.25.0.tgz"
+   ],
+   "published": "2026-10-20T16:03:28Z",
+   "tag": "helm-v0.25.0"
+  },
+  {
+   "assets": [],
+   "published": "2026-10-02T19:44:51Z",
+   "tag": "image/v8.12.0-2"
+  },
+  {
+   "assets": [],
+   "published": "2026-09-02T15:13:58Z",
+   "tag": "image/v8.12.0-1"
+  },
+  {
+   "assets": [
+    "hapi-fhir-jpaserver-0.24.0.tgz"
+   ],
+   "published": "2026-08-04T11:14:22Z",
+   "tag": "helm-v0.24.0"
+  },
+  {
+   "assets": [],
+   "published": "2026-07-15T18:35:40Z",
+   "tag": "image/v8.10.0-3"
+  },
+  {
+   "assets": [],
+   "published": "2026-06-19T12:44:01Z",
+   "tag": "image/v8.10.0-2"
+  },
+  {
+   "assets": [],
+   "published": "2026-05-26T14:47:13Z",
+   "tag": "image/v8.10.0-1"
+  },
+  {
+   "assets": [
+    "hapi-fhir-jpaserver-0.23.0.tgz"
+   ],
+   "published": "2026-05-11T13:07:45Z",
+   "tag": "helm-v0.23.0"
+  },
+  {
+   "assets": [],
+   "published": "2026-02-23T17:09:41Z",
+   "tag": "image/v8.8.0-1"
+  },
+  {
+   "assets": [],
+   "published": "2026-02-18T08:46:21Z",
+   "tag": "image/v8.6.5-1"
+  },
+  {
+   "assets": [
+    "hapi-fhir-jpaserver-0.22.0.tgz"
+   ],
+   "published": "2026-01-20T06:59:26Z",
+   "tag": "helm-v0.22.0"
+  }
+ ]
+}

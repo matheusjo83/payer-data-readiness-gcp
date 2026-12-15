@@ -1,0 +1,505 @@
+{
+ "classes": {
+  "documentary": "official metadata and advisory databases at the query time",
+  "execution": "none: no Java, Maven, container, scanner or HAPI run",
+  "historical-measured": "2026-12-11 Syft/Grype output, committed; not re-run",
+  "new-scan": "none",
+  "static-measured": "ZIP metadata of the pinned upstream image's main.war and image config"
+ },
+ "external_inputs": [
+  {
+   "name": "adoptium-21.0.13.1.json",
+   "sha256": "95471e038b2ebded280794f67b1a96a6033a400eb24562f3cf79e519f5868f44"
+  },
+  {
+   "name": "adoptium-21.json",
+   "sha256": "1a22a2e18e5c9b36031180558adc523b4f3a0a1025317c2443d1995aae9dfd22"
+  },
+  {
+   "name": "dockerhub-hapi-tags.json",
+   "sha256": "5e935c18139cb7e728ef1787ba77c0270f87e70cc5912caf8d5a3820dd1f7429"
+  },
+  {
+   "name": "ghsa-GHSA-j9f9-w8pj-32f8.json",
+   "sha256": "18fa2929249eaeb770ff5bfc33ac3c98bf04246711af3decb6582bceeef49b90"
+  },
+  {
+   "name": "ghsa-GHSA-pc63-qcmh-9cmg.json",
+   "sha256": "eaf92e3b21f35d8dda2e2f8bdb23d6478873e97543cfb77dee25efe12ce05766"
+  },
+  {
+   "name": "ghsa-queries-corrected.json",
+   "sha256": "9a67b376df04f340fa4ae482e5320a684352f1dcc3940344c1251e8ebe112192"
+  },
+  {
+   "name": "ghsa-queries.json",
+   "sha256": "6c7b1fd101ca40b242d7d49b4695b400471a7909dfd45e1501366f3bfa6c7f13"
+  },
+  {
+   "name": "hapi-9.0.0-changes/7731-cross-version-package-resolution.yaml",
+   "sha256": "725aff5d48b16123188ddd1a91e919a0d17f03a77eb807a273a5cfd52226740e"
+  },
+  {
+   "name": "hapi-9.0.0-changes/7881-spring-boot-4.yaml",
+   "sha256": "f0a7b32a91b7043217eec46562cbd51af13dc48923ac6fcaf33f19f53680389b"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8130-upgrade-to-jackson-3.yaml",
+   "sha256": "5fece6953acc0abb95791f71c504dfb8b750c18443c1079d2b7ab289a3e9fe71"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8136-always-mark-initial-cs-as-current.yaml",
+   "sha256": "30477510e184833e8925b779478cadc2064fdc6dd125d255b757d929c58a0c5a"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8217-optimize-cache-aware-searching.yaml",
+   "sha256": "c2fc7b86910d324d647d46e5ad24c968d65db6e372ba989498e34a1325a9f691"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8228-package-loader-rejects-http-redirects.yaml",
+   "sha256": "7d9683c21e50a22d97cbc87d156eab5e738cbff82569dd675bca9a3e79fc8a59"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8228-whitelist-for-packageloader-svc.yaml",
+   "sha256": "5b738f3f997cbc4d6b3d5acec6636120af964571cd7f400553654f82004d2352"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8252-null-pointer-exception-raised-during-searchparameter-evaluation.yaml",
+   "sha256": "ab4851139edf2edbca3158e053cbd27dd3bc79105015638bc0525645e6ebec82"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8253-read-authorize-patch-and-conditional-create-response.yaml",
+   "sha256": "26e3a2919853ad04755d367105242441f90ef5cdf340e2c7f794a3d3a02e3576"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8270-patient-id-partition-conditional-url-placeholder.yaml",
+   "sha256": "6ea5939c206fdb2dcb7eb93fc74548a7240a1631cd468e11b4e37b87ddda706f"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8271-fix-concurrent-modification-exception-in-batch-request.yaml",
+   "sha256": "56095a05141df66a4997a5c7a0c9f37b54cb160b54cdc60019847efadba006d6"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8308-tag-search-filter-on-resolved-tag-id.yaml",
+   "sha256": "3c431b6dabf6b9758b544002f77471d8a192f8206e1cd510c261c5e9dd2c5f34"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8317-mdm-support-multiple-eid-systems-per-resource-type.yaml",
+   "sha256": "7915d1df5108f6aad916c0be02efd3948e99c93b7e3714dde99172a32f708e15"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8318-allow-mdm-ignore-placeholders.yaml",
+   "sha256": "efd0b103e066ec265ca1931c7f46c86aea937ead45dc6ea3ba6c040f03749fa5"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8319-transaction-reentrant-update-version-conflict.yaml",
+   "sha256": "6bcba961553798534ead815a6cca31b622609a0c3065bbdb192f0a579f83f539"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8320-retry-chunk-later-swallowed.yaml",
+   "sha256": "f6158cbf57c077c1750aa53730c73f487c3109832b199bcc8ebb2d4445f4537c"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8321-valueset-pre-expansion-ordering.yaml",
+   "sha256": "21d6be364f47630a844692539482255413f3aa39d4597d4fac56f8b24d5a94ae"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8342-too-many-mdm-candidates.yaml",
+   "sha256": "f31582509dbf0eca5319df240afa2b6febd7337ef70f99b0f905969fe7d3132f"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8343-mdm-eid-without-a-value-matched-everything.yaml",
+   "sha256": "6aad7cd9d1f17aab025812d205aa310db33f6a5bf9c8a5caad218792c6733ae8"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8356-patient-compartment-enforcing-interceptor-mass-ingestion-npe.yaml",
+   "sha256": "c77a391244f5f1f06bab4688d9a797cf76d21b220f380d28437ded06f0e93435"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8366-in-memory-custom-property-filter.yaml",
+   "sha256": "582f54ed5adb7fbcd50509f0c3b8158ddaab07cd715277755c2b38fd07196c5d"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8370-dropped-extension-on-valueless-repeating-primitive.yaml",
+   "sha256": "1c02e57f2586fc47e0be4be7c8c1017c98c5f1f06676802884726113c386072f"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8380-large-id-list-json-bind.yaml",
+   "sha256": "83af3cb7647977cd0db88b00ff10641c1a5a8b4ff1d9a9f788a63ff8136d6cac"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8383-bulk-export-custom-output-formats.yaml",
+   "sha256": "cda2b5b730d00895e50603a56250a218d6ec5ea9fd72dd6046dca3228f52bcdd"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8387-partition-selected-hook-fires-for-system-level-operations.yaml",
+   "sha256": "bdc84ceb3e838d6e9d58e737c1d1047d407c7f549b82d2c3f4ac68a20f73331e"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8389-conditional-update-rest-body-id.yaml",
+   "sha256": "bb1956cc19df2ba971c10dc1b95ef02222ba5d275bccdab2fc739b3dac614622"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8391-conflicting-code-system-version-rejected.yaml",
+   "sha256": "f52fc702b657a858110c646d758a91a2da28c6b00f191e9d35a10ded5fb1e5f6"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8391-validation-ignores-specified-canonical-version.yaml",
+   "sha256": "2856ba51993a2b2d01bcb9358087536acf803294cde75a1bb66e661ee4f4f219"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8391-validation-npe-on-conformance-resource-missing-an-element.yaml",
+   "sha256": "0382da77c723ef0d63cf19d62a7a6a8c3ade1f5b8a7250885c77f99e4b036ee6"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8391-validation-support-code-system-version.yaml",
+   "sha256": "25d29c3007884682e64ff7f932a770f77cda47d70881cc6842f21fea2a32d943"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8402-codesystem-validate-code-codeable-concept.yaml",
+   "sha256": "35af0c24901677e907f63353c6427874f83dce8b5987e56f1655f5957d43d0b7"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8402-remote-terminology-code-system-version-reported-unknown.yaml",
+   "sha256": "681681b8005a6625bc743065a0e01fa37f46768e97d0257fab5f2eb47c2351ac"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8402-remote-terminology-operations-keep-version.yaml",
+   "sha256": "7aedc1de3217af601039bfd5b3a4a30b0cce932f2e8c3975b00aecb7088b7997"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8402-terminology-validation-version-as-a-separate-parameter-api.yaml",
+   "sha256": "f707256c4cff15f7b296742227941c2e00b122b0d6984bf0b5494dd1145be8e2"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8402-terminology-validation-version-as-a-separate-parameter.yaml",
+   "sha256": "895bd62e5dfa356ca56a20ab55ccf400aff531db4060cd73e9907ff09cbbffd4"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8402-validate-code-conflicting-versions-rejected.yaml",
+   "sha256": "5ae9e1f659603a6849a327c2cb52ff6acae79f72e14055705406612fc5490022"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8402-versioned-base-structure-definition-not-found.yaml",
+   "sha256": "c2a29de7c486db1f4643eacb92bc7e91d278caccfc887bf497655504e3f036f1"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8408-fix-period-indexing.yaml",
+   "sha256": "cd947e9ab6a8337d71c19e23a5e4262e43a9c0a5a96705aceb22ddc7000d1801"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8409-remove-mysql-connector.yaml",
+   "sha256": "92925964412afc2d5b585aabc295005ea159e152d34943d073f057c40d0694ef"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8415-authorization-valueset-rules-deny-unknown-codesystem.yaml",
+   "sha256": "c6089d0e2a9d5a5a811282e6ef3f39715cf7218e64b906ace773d3d33fe21ef0"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8415-expansion-reports-success-when-codesystem-unknown.yaml",
+   "sha256": "eee934e60e63172080e48e19e2a1c3e2cdc0f33ddf6a094c3fc6d94a605dfe68"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8415-in-memory-in-not-in-undecided-membership.yaml",
+   "sha256": "f189f0ea4d6b2db033a65396694e17913a17036ee1315ea3f5404c6eeee258b8"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8415-instance-validation-unknown-codesystem-reported-once.yaml",
+   "sha256": "8d34fb3a52e86d50b9685ef9867a513b2447688e9c1458a4aa0b40f91831d33b"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8415-use-current-codesystem-version.yaml",
+   "sha256": "e9ba1e7472a4cd87c0caa3f6023003a1e3812d155f24ed7aee699f68ded93373"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8415-validate-code-names-unknown-codesystem.yaml",
+   "sha256": "156bfc3edc66cbf6bb207276126e9c4abbbf94e22649ee7c82f6f77a6336b858"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8425-mdm-match-only-rules.yaml",
+   "sha256": "3c15eff739b5c07f5986d99870ea721f66932667552a236fb2d25e0ea7187cbc"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8426-reduce-queries-for-consent-svc.yaml",
+   "sha256": "b7f9b07f4e24372f8d85bb80050f9b0873a4dcc53e9bf05ff56106ab365c5b0c"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8428-deprecate-channel-producer-name-suffix.yaml",
+   "sha256": "4a4193a1e1d294bd51b1c19c59faeef11d2930c6c2c92f0662a7cdb010eb091c"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8433-clear-baseurl.yaml",
+   "sha256": "868816d1b00a434b05cdbf51af8bf6effdf1a865051931c2abca3dd5a556f203"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8433-provide-client-requestdetails-to-previousversionreader.yaml",
+   "sha256": "efea4865aae55de0f50aca2d5508409080ef84f5c91ab1e02c65c9a8fb518a57"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8442-duplicate-provider-error-message.yaml",
+   "sha256": "c96e1a24896efec77960a7da612363bc23bf0bbd5238de5be199ab8cec45632c"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8446-has-search-parameter-authorization.yaml",
+   "sha256": "bdab6bb1d6a72056d7045dc17dee328b913493f3457c4aa2dd9d0f6ceb575013"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8465-allow-alternative-fetchers-for-pkgs.yaml",
+   "sha256": "cac7b23f2430716c6a00ee6e30faad536fe383529305899c9d4e3cd2e98a9ab4"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8473-combo-search-parameter-enhancements.yaml",
+   "sha256": "8029ef02df106cedfa3f05413ae76e9019cbead3b8e15fd0309a9b8de0bdf0f9"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8476-allow-nop-for-resources-with-auto-versioned-references.yaml",
+   "sha256": "2af057d76744b6f4f0ee0f0792b190360f52966e0c729e54cabc52a780dbf3f9"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8487-has-chained-reference-with-url-token-system.yaml",
+   "sha256": "2a7fa996f6f7dd2dccf395885722c6cf7b381462745514734b0ca1fb95ba1cc1"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8488-lucene-backward-codecs.yaml",
+   "sha256": "ea59015afec275b8ebdc6d7e93c3c45ce0dd2494a16015a5ca7f2e594af092fa"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8493-lastupdated-redundant-resource-join.yaml",
+   "sha256": "056605eb1b1b8e96497f4f9ff2a25c7d15b4b3c09b0b4f4925c5404567af04a1"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8523-state-code-validation-error-with-extensible-binding.yaml",
+   "sha256": "9edb5e622a15c351bb4d04a795608ef8ea53444be4e07a94af4f397282c953e5"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8529-add-identifier-pre-resolution-interceptor.yaml",
+   "sha256": "4ca754b0629b9def4ef5b07aee9a07d0ea742c12ad4a89cb236d2992c80782fa"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8750-searchurl-cleanup-batch-size-setting.yaml",
+   "sha256": "5f08e698ebbb07e9a61fd78907ed3d9d0db090624ec504209571a95bb9f3cb37"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8751-meta-add-meta-delete-call-restfulserver-interceptors.yaml",
+   "sha256": "23ce662fb5428b423d01e7ae23658ef9d879dac0c060df40857a1eba2fc90a66"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8766-accumulator-exclude-version-parameter.yaml",
+   "sha256": "54057f3494e7c57deec29637815d9928e3962e5a3c8ccb74c7f57de4dc17d22e"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8766-preexpansion-versioned-system.yaml",
+   "sha256": "852fb2549fd45475ec9c4f14c7a835317517ea3ed18a5d77f4a5e0b50c96e93f"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8769-add-request-size-protection.yaml",
+   "sha256": "994d992799d409690e7c4dce5653d0174706b481116f1296f63ede9a4796625e"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8776-unique-index-retry-false-duplicate.yaml",
+   "sha256": "18b9d468cb9a56184c8c1a57b03bfa4c0287f574f5ddff80a43621b5f32319b2"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8778-resource-version-lookup-extension-point.yaml",
+   "sha256": "87f1e54d2a9519b8b74f04a837dc30943e2f9741163548d3dea2f97a45fd86e6"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8779-write-only-patch-returns-success-without-body.yaml",
+   "sha256": "a92721be757a66c2b8fbd1f34d78e8ec662ab587e75703e9d004dd993640f516"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8780-mdm-metrics-partition-scoping.yaml",
+   "sha256": "c146fd7ac781fb7573f6e63edc07faf71d78e6ca0011da007a12dc6009396d4b"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8787-fix-chained-search-value-read-as-reference.yaml",
+   "sha256": "599d7e76c29157d83e8070ae07be2a63189cbe70033227c1d6cf7dfc1bf9f12e"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8795-auto-versioned-reference-by-id-to-placeholder-entry.yaml",
+   "sha256": "ef3a53fa2dffd5d7108054e438a1dff8c5c915d8596e45792c0afe1f526a5f68"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8803-reject-cds-hooks-request-with-mismatched-hook.yaml",
+   "sha256": "b22a1391122a68b5c983143f3b23c59468ac108e62b96cf12e4c3f90e58d7f09"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8806-batch2-redelivery-row-lock.yaml",
+   "sha256": "c71d188a451471599a73ce6a587a5203850050397b7c6aa15cd6979741c85d6e"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8818-invalidate-empty-expansion.yaml",
+   "sha256": "588db751b66a3d4c75b589e7e3b108248d41715b2b8484b15d9fa167b1e86d3f"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8828-validate-code-message-names-valueset-version.yaml",
+   "sha256": "e62b1bb3640ee1deb3625556c61d7a02185d7d3baad7d7879f82982a4f34774f"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8828-validate-code-message-names-version.yaml",
+   "sha256": "62d5e34da01e0939b43176ccf5adbb8c85b58123861914ad84398c269c15a163"
+  },
+  {
+   "name": "hapi-9.0.0-changes/8878-fix-bare-form-ifnoneexist-presearch.yaml",
+   "sha256": "fe2f65e7dc5c81155bcbe6c6b031e7c5693af527f080c9b5b88dfbe835e029e6"
+  },
+  {
+   "name": "hapi-9.0.0-changes/upgrade-spring-framework-7-0-10.yaml",
+   "sha256": "804d493075b51374047a92a38bb23035742a8a387fee187ebe1300d2554fbe44"
+  },
+  {
+   "name": "hapi-9.0.0-changes/version.yaml",
+   "sha256": "59a04344448c93eaa16d1d53ab48445a88a6c3e29862e3c27c174ac6b8fda16c"
+  },
+  {
+   "name": "hapi-9.0.0-upgrade.md",
+   "sha256": "3a74d9aef1a3196f7c6ef9fbf491a68e2d899c28d4ac5286e53f3811dfcff31e"
+  },
+  {
+   "name": "hapi-fhir-8.12.0.pom",
+   "sha256": "1043c907447e704d782a50a5e6f4e776090e92105e8c0ed391dc5b661bc81472"
+  },
+  {
+   "name": "hapi-fhir-9.0.1.pom",
+   "sha256": "105801056ef86c143c3a5fc641836e93eceb97efa707b509f26e035946ee5cad"
+  },
+  {
+   "name": "hapi-fhir-base-metadata.xml",
+   "sha256": "a3ffb36d4e5fee1a191499cca4cc0558f0d5b3b8372be6bab90e7ae514eda8ec"
+  },
+  {
+   "name": "local-images.json",
+   "sha256": "54100107b33c86d4cf53aa48e50935f7b643d24f0879bc847488e958824d01d4"
+  },
+  {
+   "name": "openjdk-advisories.html",
+   "sha256": "42d5f8efc022a486c8436d44c61c86c7213c67503c1f388edbbf0751462bac35"
+  },
+  {
+   "name": "openjdk-advisory-2026-10-20.html",
+   "sha256": "42fc2d0b452c4f881bd97d8658c50723a62f857be0af6a80a2185571752095c8"
+  },
+  {
+   "name": "openjdk-advisory-2026-10-21.html",
+   "sha256": "8b07621f5eae125219c335140a69f791c5a5aee62430979395a4dcbefe0b57f6"
+  },
+  {
+   "name": "openjdk-advisory-2026-10-24.html",
+   "sha256": "6545f87fe9c67cabdc04ba1decb488efb3fb4d5e71cbacf5a0e8fdca492d4ec4"
+  },
+  {
+   "name": "openjdk-advisory-2026-11-17.html",
+   "sha256": "8299171fce9ff2ed6cccaa4c34a0e38214caad94502bfa5bc8bf75362fd7043f"
+  },
+  {
+   "name": "sbd-3.5.14.pom",
+   "sha256": "4dd853337760f9cfb501bdf4ce81d1a50fe40377a3c6544e816ba5be3f5d1c22"
+  },
+  {
+   "name": "sbd-3.5.16.pom",
+   "sha256": "b99b1870802b9a652221c99c491678f37773a8c0ad14e80bd6b275ae9201638a"
+  },
+  {
+   "name": "sbd-4.0.10.pom",
+   "sha256": "0834f6e868547adeb8dee824be52186d37feebc6152cebd84821414cf288075f"
+  },
+  {
+   "name": "spring-boot-metadata.xml",
+   "sha256": "64caa08ef4a4e9bc058e3b345f2662d73504d040b1429c1d50ca0ace23caf97a"
+  },
+  {
+   "name": "spring-webmvc-metadata.xml",
+   "sha256": "7f6195119b7415bcde691b69526793267c2f61da451adbcf7f89ac684c2245e7"
+  },
+  {
+   "name": "starter-Dockerfile.master",
+   "sha256": "28a1b100d0f3e537ee0a79940e7349e9ba48a7b5955e831e36631e360c3ad773"
+  },
+  {
+   "name": "starter-Dockerfile.v8.12.0-2",
+   "sha256": "118f0b9d5a37e88fbe30716b1fa730dca7fda762b11082e1a157f51c2d5a0f99"
+  },
+  {
+   "name": "starter-Dockerfile.v9.0.0-1",
+   "sha256": "28a1b100d0f3e537ee0a79940e7349e9ba48a7b5955e831e36631e360c3ad773"
+  },
+  {
+   "name": "starter-pom.master.xml",
+   "sha256": "13d559a9fdf5043d57b742c5c05afb2128a36d8685ffca04a2ce9c458753ed51"
+  },
+  {
+   "name": "starter-pom.v8.12.0-2.xml",
+   "sha256": "2c84e3c577ee9a7043d6c2722bf3ab447ac38cb07c6da20aaa471b94610ce461"
+  },
+  {
+   "name": "starter-pom.v9.0.0-1.xml",
+   "sha256": "13d559a9fdf5043d57b742c5c05afb2128a36d8685ffca04a2ce9c458753ed51"
+  },
+  {
+   "name": "starter-releases.json",
+   "sha256": "65b7e237eb8305985666b603eddee6e6f3bfc1a59a31356de74fa9ac515929c6"
+  },
+  {
+   "name": "tomcat-embed-core-metadata.xml",
+   "sha256": "b4f7231d0ffe8ff32e1df27523c0ff31d98038e8749e4ea0478d0d7ad13526f6"
+  },
+  {
+   "name": "war-inventory-v8.12.0-2.json",
+   "sha256": "62ce90d189a530fb11f6c0ace5d60d0b74ca3eab610a1972b925d2b79b05887a"
+  }
+ ],
+ "external_origins": [
+  "https://api.github.com/advisories",
+  "https://api.github.com/repos/hapifhir/hapi-fhir-jpaserver-starter (releases, tags, commits, contents)",
+  "https://api.github.com/repos/hapifhir/hapi-fhir (contents at tag v9.0.0)",
+  "https://hub.docker.com/v2/repositories/hapiproject/hapi/tags",
+  "https://repo1.maven.org/maven2/ (metadata and POMs)",
+  "https://openjdk.org/groups/vulnerability/advisories/",
+  "https://api.adoptium.net/v3/",
+  "https://api.github.com/repos/adoptium/temurin21-binaries/releases"
+ ],
+ "generated_at": "2026-12-15T23:30:55+00:00",
+ "local_static_reads": [
+  "docker image save of hapiproject/hapi@sha256:0ff86aac… streamed; only app/main.war copied to a temporary directory and read as ZIP metadata",
+  "docker image inspect of the local HAPI images"
+ ],
+ "schema": "pdr.a25-hapi-static/1.0",
+ "sources": [
+  {
+   "path": "tools/images/hapi_static_evidence.py",
+   "sha256": "7cbe2bb80cef40bdd8a913d1f9a1300af35d7ce48120a6cd42679f1d34341747"
+  },
+  {
+   "path": "tools/images/archive_inventory.py",
+   "sha256": "3f9a7b7d03c3e518b1ccb5183df05e1e9e25a8e9bdc6e306df0757798d645e82"
+  },
+  {
+   "path": "docs/evidence/v0.4.0/hapi/upstream.grype.json.gz",
+   "sha256": "df0e954e2da01cf0d4d9499b0ca3c3972175437c5cb839c0bbd75f065885509a"
+  },
+  {
+   "path": "docs/evidence/v0.4.0/hapi/rc1.grype.json.gz",
+   "sha256": "725b2b98c6a0bcd21f8172bacda9190d53a0ef036bbe94bc255123f84a8b33d9"
+  },
+  {
+   "path": "docs/evidence/v0.4.0/hapi/rc2.grype.json.gz",
+   "sha256": "c575ed3ff853276902c5d6f75bf53c10441113e7894ea40f915e7ffd8b916f7d"
+  },
+  {
+   "path": "docs/evidence/v0.4.0/hapi/rc2.spdx.json.gz",
+   "sha256": "a61b4af1471b1fc474877c1bd3dc2a37dbdd4bf0051a773015e07cbe77ad0fde"
+  },
+  {
+   "path": "docs/evidence/v0.4.0/hapi/upstream.spdx.json.gz",
+   "sha256": "b30b19dfc4bad104a60edaa346d94d3d0a6bdf120565999f5db3efc261271054"
+  },
+  {
+   "path": "docs/evidence/v0.4.0/hapi/scan-diff.json",
+   "sha256": "8f39e87ae5d5f0a822c6af6872bcfe1cedd69367185ba70dd07234c6566c300f"
+  },
+  {
+   "path": "docs/evidence/v0.3.0/images/hapi-investigation.json",
+   "sha256": "1f029650b16b3d0c5e7fc164e87af86f0a3a762bbd75c1b017e069f29bbfa6ce"
+  }
+ ]
+}

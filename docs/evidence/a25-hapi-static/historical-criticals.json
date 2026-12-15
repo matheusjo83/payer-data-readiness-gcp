@@ -1,0 +1,317 @@
+{
+ "artifacts": {
+  "proto (A-10)": {
+   "change": "libbrotli1 1.1.0-2+b7 -> 1.1.0-2+deb13u1 (Debian security), files and dpkg status only; base image is distroless (no shell, no apt), hence a multi-stage copy",
+   "critical": 10,
+   "high": 68,
+   "note": "summary only; its scan file was not committed",
+   "ref": "pdrgcp/hapi-derived:proto",
+   "removed": [
+    "CVE-2026-111497 libbrotli1 (KEV)"
+   ],
+   "role": "historical candidate"
+  },
+  "rc1": {
+   "by_severity": {
+    "Critical": 3,
+    "High": 53,
+    "Low": 17,
+    "Medium": 50,
+    "Negligible": 21,
+    "Unknown": 1
+   },
+   "critical": {
+    "components": [
+     "spring-webmvc@6.2.19",
+     "tomcat-embed-core@10.1.62"
+    ],
+    "cve_component_pairs": 3,
+    "items": [
+     {
+      "component": "spring-webmvc@6.2.19",
+      "fix_state": "not-fixed",
+      "fixed_in": [],
+      "id": "GHSA-j9f9-w8pj-32f8",
+      "related": [
+       "CVE-2026-47890"
+      ],
+      "type": "java-archive"
+     },
+     {
+      "component": "spring-webmvc@6.2.19",
+      "fix_state": "not-fixed",
+      "fixed_in": [],
+      "id": "GHSA-pc63-qcmh-9cmg",
+      "related": [
+       "CVE-2026-47884"
+      ],
+      "type": "java-archive"
+     },
+     {
+      "component": "tomcat-embed-core@10.1.62",
+      "fix_state": "",
+      "fixed_in": [],
+      "id": "CVE-2026-133325",
+      "related": [],
+      "type": "java-archive"
+     }
+    ],
+    "kev": [],
+    "occurrences": 3,
+    "unique_ids": 3
+   },
+   "db_built": "2026-12-11T06:24:32Z",
+   "matchers": {
+    "dpkg-matcher": 118,
+    "java-matcher": 27
+   },
+   "matches": 145,
+   "ref": "pdrgcp/hapi-derived:rc1",
+   "role": "historical candidate (rejected)",
+   "scanner": "grype 0.122.1"
+  },
+  "rc2": {
+   "by_severity": {
+    "Critical": 2,
+    "High": 53,
+    "Low": 17,
+    "Medium": 50,
+    "Negligible": 21,
+    "Unknown": 1
+   },
+   "critical": {
+    "components": [
+     "spring-webmvc@6.2.19"
+    ],
+    "cve_component_pairs": 2,
+    "items": [
+     {
+      "component": "spring-webmvc@6.2.19",
+      "fix_state": "not-fixed",
+      "fixed_in": [],
+      "id": "GHSA-j9f9-w8pj-32f8",
+      "related": [
+       "CVE-2026-47890"
+      ],
+      "type": "java-archive"
+     },
+     {
+      "component": "spring-webmvc@6.2.19",
+      "fix_state": "not-fixed",
+      "fixed_in": [],
+      "id": "GHSA-pc63-qcmh-9cmg",
+      "related": [
+       "CVE-2026-47884"
+      ],
+      "type": "java-archive"
+     }
+    ],
+    "kev": [],
+    "occurrences": 2,
+    "unique_ids": 2
+   },
+   "db_built": "2026-12-11T06:24:32Z",
+   "matchers": {
+    "dpkg-matcher": 118,
+    "java-matcher": 26
+   },
+   "matches": 144,
+   "ref": "pdrgcp/hapi-derived:rc2",
+   "role": "historical candidate (blocked)",
+   "scanner": "grype 0.122.1"
+  },
+  "upstream v8.12.0-2": {
+   "by_severity": {
+    "Critical": 11,
+    "High": 68,
+    "Low": 18,
+    "Medium": 55,
+    "Negligible": 21,
+    "Unknown": 1
+   },
+   "critical": {
+    "components": [
+     "libbrotli1@1.1.0-2+b7",
+     "opentelemetry-javaagent@2.24.0",
+     "spring-webmvc@6.2.19",
+     "tomcat-embed-core@10.1.59",
+     "tomcat-embed-websocket@10.1.59"
+    ],
+    "cve_component_pairs": 11,
+    "items": [
+     {
+      "component": "libbrotli1@1.1.0-2+b7",
+      "fix_state": "fixed",
+      "fixed_in": [
+       "1.1.0-2+deb13u1"
+      ],
+      "id": "CVE-2026-111497",
+      "related": [
+       "CVE-2026-111497"
+      ],
+      "type": "deb"
+     },
+     {
+      "component": "opentelemetry-javaagent@2.24.0",
+      "fix_state": "fixed",
+      "fixed_in": [
+       "2.26.1"
+      ],
+      "id": "GHSA-xw7x-h9fj-p2c7",
+      "related": [
+       "CVE-2026-33701"
+      ],
+      "type": "java-archive"
+     },
+     {
+      "component": "spring-webmvc@6.2.19",
+      "fix_state": "not-fixed",
+      "fixed_in": [],
+      "id": "GHSA-j9f9-w8pj-32f8",
+      "related": [
+       "CVE-2026-47890"
+      ],
+      "type": "java-archive"
+     },
+     {
+      "component": "spring-webmvc@6.2.19",
+      "fix_state": "not-fixed",
+      "fixed_in": [],
+      "id": "GHSA-pc63-qcmh-9cmg",
+      "related": [
+       "CVE-2026-47884"
+      ],
+      "type": "java-archive"
+     },
+     {
+      "component": "tomcat-embed-core@10.1.59",
+      "fix_state": "fixed",
+      "fixed_in": [
+       "9.0.123",
+       "10.1.61",
+       "11.0.27"
+      ],
+      "id": "CVE-2026-101296",
+      "related": [],
+      "type": "java-archive"
+     },
+     {
+      "component": "tomcat-embed-core@10.1.59",
+      "fix_state": "fixed",
+      "fixed_in": [
+       "9.0.123",
+       "10.1.61",
+       "11.0.27"
+      ],
+      "id": "CVE-2026-101356",
+      "related": [],
+      "type": "java-archive"
+     },
+     {
+      "component": "tomcat-embed-core@10.1.59",
+      "fix_state": "fixed",
+      "fixed_in": [
+       "9.0.124",
+       "10.1.62",
+       "11.0.29"
+      ],
+      "id": "CVE-2026-116561",
+      "related": [],
+      "type": "java-archive"
+     },
+     {
+      "component": "tomcat-embed-core@10.1.59",
+      "fix_state": "fixed",
+      "fixed_in": [
+       "9.0.0-M0",
+       "9.0.124",
+       "10.1.62",
+       "11.0.29"
+      ],
+      "id": "CVE-2026-118028",
+      "related": [],
+      "type": "java-archive"
+     },
+     {
+      "component": "tomcat-embed-core@10.1.59",
+      "fix_state": "fixed",
+      "fixed_in": [
+       "9.0.122",
+       "10.1.60",
+       "11.0.26"
+      ],
+      "id": "CVE-2026-86248",
+      "related": [],
+      "type": "java-archive"
+     },
+     {
+      "component": "tomcat-embed-core@10.1.59",
+      "fix_state": "fixed",
+      "fixed_in": [
+       "9.0.122",
+       "10.1.60",
+       "11.0.26"
+      ],
+      "id": "CVE-2026-86350",
+      "related": [],
+      "type": "java-archive"
+     },
+     {
+      "component": "tomcat-embed-websocket@10.1.59",
+      "fix_state": "fixed",
+      "fixed_in": [
+       "9.0.122",
+       "10.1.60",
+       "11.0.26"
+      ],
+      "id": "CVE-2026-76183",
+      "related": [],
+      "type": "java-archive"
+     }
+    ],
+    "kev": [
+     "CVE-2026-111497"
+    ],
+    "occurrences": 11,
+    "unique_ids": 11
+   },
+   "db_built": "2026-12-11T06:24:32Z",
+   "digest": "sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e",
+   "matchers": {
+    "dpkg-matcher": 119,
+    "java-matcher": 55
+   },
+   "matches": 174,
+   "ref": "hapiproject/hapi:v8.12.0-2",
+   "role": "original (upstream pin)",
+   "scanner": "grype 0.122.1"
+  },
+  "v9.0.0-1 (A-10)": {
+   "composition": "18 Critical in tomcat-embed-core/websocket 11.0.22; opentelemetry-javaagent 2.24.0 unchanged",
+   "critical": 19,
+   "digest": "sha256:08afec00897a5813b165ff2e8b03ca075986493518bd7a279b9f7c0b89de152f",
+   "fixed_vs_baseline": [
+    "CVE-2026-111497 libbrotli1 (now 1.1.0-2+deb13u1)",
+    "GHSA-j9f9-w8pj-32f8 spring-webmvc (7.0.10)",
+    "GHSA-pc63-qcmh-9cmg spring-webmvc (7.0.10)"
+   ],
+   "high": 47,
+   "note": "summary only; its SBOM and scan were not committed",
+   "ref": "hapiproject/hapi:v9.0.0-1",
+   "role": "alternative (rejected in A-10)"
+  }
+ },
+ "class": "historical-measured (2026-12-11; not re-run); counts are per artifact and are never summed",
+ "kev": {
+  "component": "libbrotli1 1.1.0-2+b7 (upstream)",
+  "evidence": "scan-diff.json removed_in_rc2 and the rc2 scan (no KEV)",
+  "id": "CVE-2026-111497",
+  "in_removed_in_rc2": true,
+  "removed_in": [
+   "proto",
+   "rc1",
+   "rc2"
+  ]
+ },
+ "new_in_rc2": []
+}

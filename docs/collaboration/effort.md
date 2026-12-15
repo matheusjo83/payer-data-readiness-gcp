@@ -143,3 +143,29 @@ A-24b phase 1 (agent wall-clock [M]):
 - **New components:** `tools/images/generator_static_evidence.py`, doc 49.
 - **Human:** the brief. Not measured.
 - **Cloud cost:** USD 0.00.
+
+A-24b phase 1.1 (agent wall-clock [M]):
+- **Review and merge:** 23:13:42Z to 23:16:34Z, about 3 min.
+- **`main` CI:** 1 min 23 s (23:14:32Z to 23:15:55Z), inside that interval.
+- **Report:** about 4 min.
+- **Human:** not measured.
+
+A-25 phase 1 (agent wall-clock [M]; intervals do not overlap):
+- **Context recovery and preflight:** 23:20:53Z to about 23:22Z.
+- **Investigation of history and SBOM coverage:** about 23:22–23:24Z.
+- **Public research** (Spring, Maven Central, Temurin and OpenJDK, GHSA, starter): about 23:24–23:27Z.
+- **WAR inventory tool and analysis:** about 23:27–23:30Z.
+- **Upstream configuration and HAPI 9 notes:** about 23:30–23:32Z.
+- **Evidence builder, sanitizer rework and tests:** about 23:32–23:37Z.
+  - Of which rework: about 2 min (structured coordinates, a test fixture limit).
+- **Documentation and records:** from about 23:37Z.
+- **Review and CI time:** recorded in the PR.
+- **Reused components:**
+  - `safe_publish` and `EvidenceSanitizer`;
+  - the v0.4.0 HAPI SBOMs, scans and regression evidence;
+  - the A-10 summary;
+  - doc 33's Spring analysis;
+  - the doc 49 builder pattern;
+  - the cached upstream export.
+- **Human:** the brief. Not measured.
+- **Cloud cost:** USD 0.00.
