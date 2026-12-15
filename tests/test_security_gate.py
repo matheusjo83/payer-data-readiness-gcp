@@ -221,6 +221,8 @@ class SG2Build(unittest.TestCase):
         self.assertIn("base_not_pinned", {f["code"] for f in gen["findings"]})
         pipe = sg2_build.analyse((ROOT / "runtime/images/pipeline/Dockerfile").read_text(), p)
         self.assertIn("download", {f["code"] for f in pipe["findings"]})  # pip install without --require-hashes
+        hapi = sg2_build.analyse((ROOT / "runtime/images/hapi-derived/Dockerfile").read_text(), p)
+        self.assertNotIn("gated-execution", {f["code"] for f in hapi["findings"]})
         ref = sg2_build.analyse((ROOT / "tools/equivalence/reference.Dockerfile").read_text(), p)
         self.assertEqual(ref["block"], 0)
         self.assertIn("pip-hashed", {f["code"] for f in ref["findings"]})
@@ -253,9 +255,12 @@ class SG2Build(unittest.TestCase):
             "FROM scratch\nONBUILD RUN x\n": "onbuild",
             "FROM scratch\nENTRYPOINT [\"duckdb\", \"-c\", \"LOAD httpfs;\"]\n": "gated-execution-at-start",
             "FROM scratch\nRUN java -jar /x.jar\n": "indirect",
+            "FROM scratch\nRUN python -c \"import duckdb; duckdb.connect().install_extension('httpfs')\"\n": "gated-execution",
         }
         for text, code in cases.items():
             self.assertIn(code, {f["code"] for f in sg2_build.analyse(text, p)["findings"]}, text)
+        prose = "FROM scratch\nRUN printf 'Status: install ok installed\\n' > /x && echo load balancer\n"
+        self.assertNotIn("gated-execution", {f["code"] for f in sg2_build.analyse(prose, p)["findings"]})
         two = "FROM a@sha256:" + "2" * 64 + " AS s1\nFROM s1\n"
         self.assertEqual(sg2_build.analyse(two, p)["block"], 0)  # a named stage is not an unpinned base
 

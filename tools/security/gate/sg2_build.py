@@ -33,7 +33,10 @@ _DOWNLOAD = re.compile(r"\b(curl|wget|fetch|aria2c)\b|urllib\.request|urlretriev
 _PIP = re.compile(r"\bpip3?\s+install\b|\bpython3?\s+-m\s+pip\s+install\b")
 _NPM = re.compile(r"\b(npm|yarn|pnpm)\s+(install|add|ci)\b")
 _PKG = re.compile(r"\b(apt-get|apt|apk|dnf|yum|microdnf|zypper)\s+(install|download|upgrade|add)\b")
-_DUCKDB = re.compile(r"\b(INSTALL|LOAD)\s+['\"]?[a-z_]+|duckdb_extensions\s+(install|verify)|\.duckdb_extension\b|FORCE\s+INSTALL", re.I)
+# DuckDB statements are upper-case keywords followed by an extension name and a statement end; the
+# Python API (`.install_extension`, `.load_extension`) and extension files are matched too.
+_DUCKDB = re.compile(r"\b(?:FORCE\s+)?(?:INSTALL|LOAD)\s+'?[a-z_]+'?\s*(?:;|\"|'|$)|['\"](?:INSTALL|LOAD) ['\"]\s*\+|"
+                     r"\.(?:install|load)_extension\(|duckdb_extensions\s+(?:install|verify)|\.duckdb_extension\b", re.M)
 _GATED_EXEC = re.compile(r"\bjava\b[^\n]*-jar\b|\b(sh|bash|python3?|node)\s+(-[a-zA-Z]+\s+)*/?[\w./-]+\.(sh|py|js)\b|\./[\w./-]+")
 
 
