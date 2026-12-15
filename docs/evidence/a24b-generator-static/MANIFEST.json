@@ -1,0 +1,30 @@
+{
+ "entries": [
+  {
+   "bytes": 126,
+   "path": "SANITIZATION-REPORT.json",
+   "sha256": "f884f024c832251bc5571628a8bd2a2d7292b6d5f4929cc0ebc8199743b462c8"
+  },
+  {
+   "bytes": 14944,
+   "path": "alternatives.json",
+   "sha256": "9368f209b39e27f4e843c0bed632e3bc276820abb40b4cb19fabb8f6fbf08a66"
+  },
+  {
+   "bytes": 2965,
+   "path": "historical-criticals.json",
+   "sha256": "d98f249e4505c7a50dc913039748dd3675cc4d0aad09a712998d060b3cda40e1"
+  },
+  {
+   "bytes": 9075,
+   "path": "jar-inventory.json",
+   "sha256": "4dfa3170a999a63c5001c24e964a143694ea73fab7837249f3ad68f49fdee9d7"
+  },
+  {
+   "bytes": 2597,
+   "path": "provenance.json",
+   "sha256": "6e766f5109ba7327d681b43aa7088fc1917c81cb47be342f0b2b86595f1bfbef"
+  }
+ ],
+ "schema": "pdr.a24b-generator-static/1.0"
+}

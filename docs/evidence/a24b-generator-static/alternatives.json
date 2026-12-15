@@ -1,0 +1,578 @@
+{
+ "advisory_queries": {
+  "note": "absence of an advisory at the query time is not proof of zero findings in a future scan",
+  "queried_at": "2026-12-15T23:03:23+00:00",
+  "results": {
+   "ca.uhn.hapi.fhir:hapi-fhir-base@6.1.0": [],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.convertors@5.6.36": [
+    {
+     "cve": "CVE-2026-55470",
+     "ghsa": "GHSA-fxj4-p9xp-37v5",
+     "published": "2026-06-17T18:47:23Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-33180",
+     "ghsa": "GHSA-p7m9-v2cm-2h7m",
+     "published": "2026-03-18T20:07:49Z",
+     "ranges": [
+      "< 6.9.0 -> 6.9.0"
+     ],
+     "severity": "critical"
+    },
+    {
+     "cve": "CVE-2024-51132",
+     "ghsa": "GHSA-4cf2-cxp3-rjr7",
+     "published": "2024-11-05T18:32:11Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2023-28465",
+     "ghsa": "GHSA-9654-pr4f-gh6m",
+     "published": "2023-03-10T22:15:55Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2023-24057",
+     "ghsa": "GHSA-jqh6-9574-5x22",
+     "published": "2023-01-23T22:05:28Z",
+     "ranges": [
+      "< 5.6.92 -> 5.6.92"
+     ],
+     "severity": "critical"
+    }
+   ],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.convertors@6.9.12": [],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.dstu2016may@5.6.36": [
+    {
+     "cve": "CVE-2026-49485",
+     "ghsa": "GHSA-7cmj-v6x8-frvv",
+     "published": "2026-07-09T13:43:03Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-45367",
+     "ghsa": "GHSA-3653-68v6-rq57",
+     "published": "2026-05-18T20:23:54Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-33180",
+     "ghsa": "GHSA-p7m9-v2cm-2h7m",
+     "published": "2026-03-18T20:07:49Z",
+     "ranges": [
+      "< 6.9.0 -> 6.9.0"
+     ],
+     "severity": "critical"
+    },
+    {
+     "cve": "CVE-2024-52007",
+     "ghsa": "GHSA-gr3c-q7xf-47vh",
+     "published": "2024-11-08T18:49:15Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-51132",
+     "ghsa": "GHSA-4cf2-cxp3-rjr7",
+     "published": "2024-11-05T18:32:11Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-45294",
+     "ghsa": "GHSA-6cr6-ph3p-f5rf",
+     "published": "2024-09-06T19:45:27Z",
+     "severity": "high"
+    }
+   ],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.dstu2016may@6.9.12": [],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.dstu2@5.6.36": [
+    {
+     "cve": "CVE-2026-49485",
+     "ghsa": "GHSA-7cmj-v6x8-frvv",
+     "published": "2026-07-09T13:43:03Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-55470",
+     "ghsa": "GHSA-fxj4-p9xp-37v5",
+     "published": "2026-06-17T18:47:23Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-45367",
+     "ghsa": "GHSA-3653-68v6-rq57",
+     "published": "2026-05-18T20:23:54Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-33180",
+     "ghsa": "GHSA-p7m9-v2cm-2h7m",
+     "published": "2026-03-18T20:07:49Z",
+     "ranges": [
+      "< 6.9.0 -> 6.9.0"
+     ],
+     "severity": "critical"
+    },
+    {
+     "cve": "CVE-2024-51132",
+     "ghsa": "GHSA-4cf2-cxp3-rjr7",
+     "published": "2024-11-05T18:32:11Z",
+     "severity": "high"
+    }
+   ],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.dstu2@6.9.12": [],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.dstu3@5.6.36": [
+    {
+     "cve": "CVE-2026-49485",
+     "ghsa": "GHSA-7cmj-v6x8-frvv",
+     "published": "2026-07-09T13:43:03Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-45367",
+     "ghsa": "GHSA-3653-68v6-rq57",
+     "published": "2026-05-18T20:23:54Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-33180",
+     "ghsa": "GHSA-p7m9-v2cm-2h7m",
+     "published": "2026-03-18T20:07:49Z",
+     "ranges": [
+      "< 6.9.0 -> 6.9.0"
+     ],
+     "severity": "critical"
+    },
+    {
+     "cve": "CVE-2024-52007",
+     "ghsa": "GHSA-gr3c-q7xf-47vh",
+     "published": "2024-11-08T18:49:15Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-51132",
+     "ghsa": "GHSA-4cf2-cxp3-rjr7",
+     "published": "2024-11-05T18:32:11Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-45294",
+     "ghsa": "GHSA-6cr6-ph3p-f5rf",
+     "published": "2024-09-06T19:45:27Z",
+     "severity": "high"
+    }
+   ],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.dstu3@6.9.12": [],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.r4@5.6.36": [
+    {
+     "cve": "CVE-2026-49485",
+     "ghsa": "GHSA-7cmj-v6x8-frvv",
+     "published": "2026-07-09T13:43:03Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-45367",
+     "ghsa": "GHSA-3653-68v6-rq57",
+     "published": "2026-05-18T20:23:54Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-33180",
+     "ghsa": "GHSA-p7m9-v2cm-2h7m",
+     "published": "2026-03-18T20:07:49Z",
+     "ranges": [
+      "< 6.9.0 -> 6.9.0"
+     ],
+     "severity": "critical"
+    },
+    {
+     "cve": "CVE-2024-52007",
+     "ghsa": "GHSA-gr3c-q7xf-47vh",
+     "published": "2024-11-08T18:49:15Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-51132",
+     "ghsa": "GHSA-4cf2-cxp3-rjr7",
+     "published": "2024-11-05T18:32:11Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-45294",
+     "ghsa": "GHSA-6cr6-ph3p-f5rf",
+     "published": "2024-09-06T19:45:27Z",
+     "severity": "high"
+    }
+   ],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.r4@6.9.12": [],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.r4b@5.6.36": [
+    {
+     "cve": "CVE-2026-49485",
+     "ghsa": "GHSA-7cmj-v6x8-frvv",
+     "published": "2026-07-09T13:43:03Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-45367",
+     "ghsa": "GHSA-3653-68v6-rq57",
+     "published": "2026-05-18T20:23:54Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-33180",
+     "ghsa": "GHSA-p7m9-v2cm-2h7m",
+     "published": "2026-03-18T20:07:49Z",
+     "ranges": [
+      "< 6.9.0 -> 6.9.0"
+     ],
+     "severity": "critical"
+    },
+    {
+     "cve": "CVE-2024-52007",
+     "ghsa": "GHSA-gr3c-q7xf-47vh",
+     "published": "2024-11-08T18:49:15Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-51132",
+     "ghsa": "GHSA-4cf2-cxp3-rjr7",
+     "published": "2024-11-05T18:32:11Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-45294",
+     "ghsa": "GHSA-6cr6-ph3p-f5rf",
+     "published": "2024-09-06T19:45:27Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2023-28465",
+     "ghsa": "GHSA-9654-pr4f-gh6m",
+     "published": "2023-03-10T22:15:55Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2023-24057",
+     "ghsa": "GHSA-jqh6-9574-5x22",
+     "published": "2023-01-23T22:05:28Z",
+     "ranges": [
+      "< 5.6.92 -> 5.6.92"
+     ],
+     "severity": "critical"
+    }
+   ],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.r4b@6.9.12": [],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.r5@5.6.36": [
+    {
+     "cve": "CVE-2026-81876",
+     "ghsa": "GHSA-gq9c-wmrm-5hvr",
+     "published": "2026-09-17T20:32:21Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-81875",
+     "ghsa": "GHSA-3w98-rrpr-fprr",
+     "published": "2026-09-17T20:32:16Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-49485",
+     "ghsa": "GHSA-7cmj-v6x8-frvv",
+     "published": "2026-07-09T13:43:03Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-45367",
+     "ghsa": "GHSA-3653-68v6-rq57",
+     "published": "2026-05-18T20:23:54Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-33180",
+     "ghsa": "GHSA-p7m9-v2cm-2h7m",
+     "published": "2026-03-18T20:07:49Z",
+     "ranges": [
+      "< 6.9.0 -> 6.9.0"
+     ],
+     "severity": "critical"
+    },
+    {
+     "cve": "CVE-2024-52007",
+     "ghsa": "GHSA-gr3c-q7xf-47vh",
+     "published": "2024-11-08T18:49:15Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-51132",
+     "ghsa": "GHSA-4cf2-cxp3-rjr7",
+     "published": "2024-11-05T18:32:11Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-45294",
+     "ghsa": "GHSA-6cr6-ph3p-f5rf",
+     "published": "2024-09-06T19:45:27Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2023-28465",
+     "ghsa": "GHSA-9654-pr4f-gh6m",
+     "published": "2023-03-10T22:15:55Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2023-24057",
+     "ghsa": "GHSA-jqh6-9574-5x22",
+     "published": "2023-01-23T22:05:28Z",
+     "ranges": [
+      "< 5.6.92 -> 5.6.92"
+     ],
+     "severity": "critical"
+    }
+   ],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.r5@6.9.12": [],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.utilities@5.6.36": [
+    {
+     "cve": "CVE-2026-55471",
+     "ghsa": "GHSA-2f55-g35j-5jmf",
+     "published": "2026-06-17T18:47:51Z",
+     "ranges": [
+      "<= 6.9.9 -> 6.9.10"
+     ],
+     "severity": "critical"
+    },
+    {
+     "cve": "CVE-2026-34359",
+     "ghsa": "GHSA-fgv2-4q4g-wc35",
+     "published": "2026-03-30T17:19:21Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-33180",
+     "ghsa": "GHSA-p7m9-v2cm-2h7m",
+     "published": "2026-03-18T20:07:49Z",
+     "ranges": [
+      "< 6.9.0 -> 6.9.0"
+     ],
+     "severity": "critical"
+    },
+    {
+     "cve": "CVE-2024-52007",
+     "ghsa": "GHSA-gr3c-q7xf-47vh",
+     "published": "2024-11-08T18:49:15Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-51132",
+     "ghsa": "GHSA-4cf2-cxp3-rjr7",
+     "published": "2024-11-05T18:32:11Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2024-45294",
+     "ghsa": "GHSA-6cr6-ph3p-f5rf",
+     "published": "2024-09-06T19:45:27Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2023-28465",
+     "ghsa": "GHSA-9654-pr4f-gh6m",
+     "published": "2023-03-10T22:15:55Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2023-24057",
+     "ghsa": "GHSA-jqh6-9574-5x22",
+     "published": "2023-01-23T22:05:28Z",
+     "ranges": [
+      "< 5.6.92 -> 5.6.92"
+     ],
+     "severity": "critical"
+    }
+   ],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.utilities@6.9.12": [],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.validation@5.6.36": [
+    {
+     "cve": "CVE-2026-81876",
+     "ghsa": "GHSA-gq9c-wmrm-5hvr",
+     "published": "2026-09-17T20:32:21Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-81875",
+     "ghsa": "GHSA-3w98-rrpr-fprr",
+     "published": "2026-09-17T20:32:16Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-49485",
+     "ghsa": "GHSA-7cmj-v6x8-frvv",
+     "published": "2026-07-09T13:43:03Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-55470",
+     "ghsa": "GHSA-fxj4-p9xp-37v5",
+     "published": "2026-06-17T18:47:23Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-45367",
+     "ghsa": "GHSA-3653-68v6-rq57",
+     "published": "2026-05-18T20:23:54Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2026-34361",
+     "ghsa": "GHSA-vr79-8m62-wh98",
+     "published": "2026-03-30T17:24:10Z",
+     "ranges": [
+      "< 6.9.4 -> 6.9.4"
+     ],
+     "severity": "critical"
+    },
+    {
+     "cve": "CVE-2026-33180",
+     "ghsa": "GHSA-p7m9-v2cm-2h7m",
+     "published": "2026-03-18T20:07:49Z",
+     "ranges": [
+      "< 6.9.0 -> 6.9.0"
+     ],
+     "severity": "critical"
+    },
+    {
+     "cve": "CVE-2024-51132",
+     "ghsa": "GHSA-4cf2-cxp3-rjr7",
+     "published": "2024-11-05T18:32:11Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2023-28465",
+     "ghsa": "GHSA-9654-pr4f-gh6m",
+     "published": "2023-03-10T22:15:55Z",
+     "severity": "high"
+    },
+    {
+     "cve": "CVE-2023-24057",
+     "ghsa": "GHSA-jqh6-9574-5x22",
+     "published": "2023-01-23T22:05:28Z",
+     "ranges": [
+      "< 5.6.92 -> 5.6.92"
+     ],
+     "severity": "critical"
+    }
+   ],
+   "ca.uhn.hapi.fhir:org.hl7.fhir.validation@6.9.12": [],
+   "com.jayway.jsonpath:json-path@2.7.0": [
+    {
+     "cve": "CVE-2023-51074",
+     "ghsa": "GHSA-pfh2-hfmq-phg5",
+     "published": "2023-12-27T21:31:01Z",
+     "severity": "medium"
+    }
+   ],
+   "com.squareup.okhttp3:okhttp@4.10.0": [],
+   "com.squareup.okio:okio@3.0.0": [
+    {
+     "cve": "CVE-2023-3635",
+     "ghsa": "GHSA-w33c-445m-f8w7",
+     "published": "2023-07-12T21:30:50Z",
+     "severity": "medium"
+    }
+   ],
+   "info.cqframework:cql-to-elm@2.1.0": [],
+   "info.cqframework:cql@2.1.0": [],
+   "org.apache.commons:commons-text@1.10.0": [],
+   "org.apache.commons:commons-text@1.9": [
+    {
+     "cve": "CVE-2022-42889",
+     "ghsa": "GHSA-599f-7c49-w659",
+     "published": "2022-10-13T19:00:17Z",
+     "ranges": [
+      ">= 1.5, < 1.10.0 -> 1.10.0"
+     ],
+     "severity": "critical"
+    }
+   ],
+   "org.freemarker:freemarker@2.3.31": [
+    {
+     "cve": "CVE-2026-84939",
+     "ghsa": "GHSA-27j2-h3m2-8237",
+     "published": "2026-09-10T06:31:45Z",
+     "ranges": [
+      ">= 2.2.0, <= 2.3.34 -> 2.3.35"
+     ],
+     "severity": "critical"
+    }
+   ],
+   "org.freemarker:freemarker@2.3.35": [],
+   "org.graalvm.js:js@25.0.1": [],
+   "org.graalvm.sdk:graal-sdk@25.0.1": [],
+   "org.graalvm.truffle:truffle-api@25.0.1": [],
+   "org.jetbrains.kotlin:kotlin-stdlib@1.6.20": []
+  },
+  "source": "GitHub Advisory Database, REST GET /advisories?ecosystem=maven&affects=<coordinate>"
+ },
+ "build_gradle": {
+  "conclusion": "master declares exactly the same dependencies as v4.0.0 (commons-text 1.9, hapi-fhir 6.1.0, freemarker 2.3.31): no official fixed build exists",
+  "differences": [
+   {
+    "master": "def mavenVersion = '4.0.1-SNAPSHOT'",
+    "v4.0.0": "def mavenVersion = '4.0.0'"
+   }
+  ],
+  "master_sha256": "de5e1c3785b91ca440790e5fac6893fbd7583de012346bd5770f26bc1ef8467c",
+  "v4.0.0_sha256": "72255331788f0674fd5c8195445b212e5cc64d4ae8cb86abaf115747673c318f"
+ },
+ "evidence_class": "documentary (official GitHub releases API, official build.gradle, Maven Central POMs; as of the query time)",
+ "hapi_fhir_lines": {
+  "8.10.3": {
+   "commons_text_version": "1.10.0",
+   "fhir_core_version": "6.9.12"
+  },
+  "8.12.1": {
+   "commons_text_version": "1.10.0",
+   "fhir_core_version": "6.9.12"
+  },
+  "8.8.3": {
+   "commons_text_version": "1.10.0",
+   "fhir_core_version": "6.7.9"
+  },
+  "9.0.1": {
+   "commons_text_version": "1.10.0",
+   "fhir_core_version": "6.10.3"
+  }
+ },
+ "releases": {
+  "master-branch-latest": {
+   "asset_digest": "sha256:1f3db1eba5fc4bb0808e1eab7a863801ddf77887ab71705f142ea9092390c15f",
+   "commit": "0857400eacbbecc5a67c7d05740efa227d22db39",
+   "commits_ahead_of_v4.0.0": 62,
+   "commits_behind": 6,
+   "kind": "rolling build of master, not a versioned release",
+   "mavenVersion": "4.0.1-SNAPSHOT",
+   "published": "2026-11-25T14:39:49Z"
+  },
+  "v3.4.0": {
+   "note": "older; not a remediation candidate",
+   "published": "2025-11-05T16:29:23Z"
+  },
+  "v4.0.0": {
+   "asset_digest": "sha256:ed43c20ad40ba5c3bc724503a5af032715fe3c491620b766148e7c2361e6ecc1",
+   "asset_size": 201164144,
+   "commit": "0185c09ea9d10a822c6f5f3ef9bdcbcbe960c813",
+   "published": "2026-03-05T22:37:08Z"
+  }
+ },
+ "reproducibility_of_official_source": {
+  "dependency_locking": "absent",
+  "gradle_wrapper": "9.2.1, no distributionSha256Sum",
+  "java": "sourceCompatibility 17; release jar built with JDK 17.0.18",
+  "repositories": [
+   "mavenCentral()",
+   "oss.sonatype.org snapshots"
+  ],
+  "shadow_plugin": "com.gradleup.shadow 8.3.9",
+  "verification_metadata": "absent (no gradle/verification-metadata.xml)"
+ }
+}

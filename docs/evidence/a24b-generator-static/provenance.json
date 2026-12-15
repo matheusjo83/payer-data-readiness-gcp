@@ -1,0 +1,73 @@
+{
+ "classes": {
+  "documentary": "official metadata and advisory databases at the query time",
+  "execution": "none: no Java, Gradle, Maven, container or generator run",
+  "historical-measured": "2026-12-11 Syft/Grype output, committed; not re-run",
+  "new-scan": "none",
+  "static-measured": "bytes of the official release asset read by HTTP Range (metadata entries only)"
+ },
+ "external_inputs": [
+  {
+   "name": "build.gradle.master",
+   "sha256": "de5e1c3785b91ca440790e5fac6893fbd7583de012346bd5770f26bc1ef8467c"
+  },
+  {
+   "name": "build.gradle.v4.0.0",
+   "sha256": "72255331788f0674fd5c8195445b212e5cc64d4ae8cb86abaf115747673c318f"
+  },
+  {
+   "name": "ghsa-queries.json",
+   "sha256": "0de94fe0ad0df0ece789c0f2fc9031a193cabddca187004d53a05b94bdface45"
+  },
+  {
+   "name": "hapi-8.10.3.pom",
+   "sha256": "ddf9731aa9051a915b14e635f2cde02b87447a17050d5fee1a1de472e78fb3b7"
+  },
+  {
+   "name": "hapi-8.12.1.pom",
+   "sha256": "6abfd559e609ccb193ce0a17dffcc5e72c611eb92d3375dcefb8bbfc50d6d7a0"
+  },
+  {
+   "name": "hapi-8.8.3.pom",
+   "sha256": "e7ae1304ae2cdd44da05a61900c72052e5ef49b0bd9d91edb55529f8b252230f"
+  },
+  {
+   "name": "hapi-9.0.1.pom",
+   "sha256": "105801056ef86c143c3a5fc641836e93eceb97efa707b509f26e035946ee5cad"
+  },
+  {
+   "name": "jar-v4.0.0-meta.json",
+   "sha256": "be2ff8fc17aed34027854d44cccb06ad32a1a8ae5ca30421d715f27d5dcd0e9a"
+  },
+  {
+   "name": "jar-versions.json",
+   "sha256": "4d4fc6f3e30c9a028cdefd72095fd5c882d139b4636c3187d013c563609e0118"
+  }
+ ],
+ "external_origins": [
+  "https://api.github.com/repos/synthetichealth/synthea (releases, tags, compare, contents)",
+  "https://github.com/synthetichealth/synthea/releases/download/v4.0.0/synthea-with-dependencies.jar (HTTP Range: central directory and small metadata entries only)",
+  "https://api.github.com/advisories",
+  "https://repo1.maven.org/maven2/ca/uhn/hapi/fhir/"
+ ],
+ "generated_at": "2026-12-15T23:05:02+00:00",
+ "schema": "pdr.a24b-generator-static/1.0",
+ "sources": [
+  {
+   "path": "tools/images/generator_static_evidence.py",
+   "sha256": "fdaf4b0d11ef0faa84ea259e42f96606d7a842d887dc79988377939b3499ceec"
+  },
+  {
+   "path": "docs/evidence/v0.3.0/images/sbom/generator.spdx.json.gz",
+   "sha256": "ab4a488191709982739655982a0ee24c7f098743f5033c834ae487183a94e33c"
+  },
+  {
+   "path": "docs/evidence/v0.3.0/images/scan/generator.grype.json.gz",
+   "sha256": "21a472d57ffe0226bede87d6f6d36975bb6810f8149bf7c71d015870aa11e93e"
+  },
+  {
+   "path": "docs/evidence/v0.3.0/images/synthea-equivalence.json",
+   "sha256": "6b6cd7e5be0e9ada99f7f5130abb59c78bd3166870b0599ea34c56847d789bec"
+  }
+ ]
+}

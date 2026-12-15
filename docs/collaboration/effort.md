@@ -123,3 +123,23 @@ A24A-SIGN.2 (agent wall-clock from local timestamps [M] where stated; otherwise 
   `verifier.py`, `verifier_entry.py`, `tests/test_security_gate_sign2.py`, doc 48.
 - **Human intervention:** the brief and one decision (boundary). Owner time not measured.
 - **Cloud cost:** USD 0.00.
+
+A24A-SIGN.2 and SIGN.2.1 (agent wall-clock [M]; intervals not added twice):
+- **SIGN.2:** 22:11:40Z to about 22:47Z, 36 min.
+  - Of which `test_20` rework: about 5 min, including one PR CI cycle (python 53 s, then 59 s).
+- **SIGN.2.1 review and merge:** 22:49:37Z to about 22:57Z, about 7 min.
+  - Of which `main` CI: 1 min 25 s.
+- **Human:** not measured.
+
+A-24b phase 1 (agent wall-clock [M]):
+- **Preflight and context:** 22:57–22:59Z.
+- **Historical reconciliation and research:** about 22:59–23:04Z, covering the SBOM and scan, the GitHub
+  API, the advisory database, Maven Central and the jar metadata by Range.
+- **Evidence:** 23:04–23:05Z.
+- **Documentation and records:** from 23:05Z.
+- **Review and CI time:** recorded in the PR.
+- **Reused components:** `safe_publish`, `EvidenceSanitizer`, the committed v0.3.0 SBOM, scan and
+  equivalence evidence, the project-cache upstream export.
+- **New components:** `tools/images/generator_static_evidence.py`, doc 49.
+- **Human:** the brief. Not measured.
+- **Cloud cost:** USD 0.00.

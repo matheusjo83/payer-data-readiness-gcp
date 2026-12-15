@@ -1,0 +1,114 @@
+{
+ "critical": {
+  "advisories": {
+   "GHSA-2f55-g35j-5jmf": {
+    "components": [
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@5.6.36"
+    ],
+    "cves": [
+     "CVE-2026-55471"
+    ],
+    "epss_max": 0.00376,
+    "fixed_in": [
+     "6.9.10"
+    ],
+    "kev": false
+   },
+   "GHSA-599f-7c49-w659": {
+    "components": [
+     "pkg:maven/org.apache.commons/commons-text@1.9"
+    ],
+    "cves": [
+     "CVE-2022-42889"
+    ],
+    "epss_max": 0.99931,
+    "fixed_in": [
+     "1.10.0"
+    ],
+    "kev": false
+   },
+   "GHSA-jqh6-9574-5x22": {
+    "components": [
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.convertors@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r4b@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r5@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.validation@5.6.36"
+    ],
+    "cves": [
+     "CVE-2023-24057"
+    ],
+    "epss_max": 0.01223,
+    "fixed_in": [
+     "5.6.92"
+    ],
+    "kev": false
+   },
+   "GHSA-p7m9-v2cm-2h7m": {
+    "components": [
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.convertors@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2016may@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu2@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.dstu3@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r4@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r4b@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.r5@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.utilities@5.6.36",
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.validation@5.6.36"
+    ],
+    "cves": [
+     "CVE-2026-33180"
+    ],
+    "epss_max": 0.0031,
+    "fixed_in": [
+     "6.9.0"
+    ],
+    "kev": false
+   },
+   "GHSA-vr79-8m62-wh98": {
+    "components": [
+     "pkg:maven/ca.uhn.hapi.fhir/org.hl7.fhir.validation@5.6.36"
+    ],
+    "cves": [
+     "CVE-2026-34361"
+    ],
+    "epss_max": 0.00343,
+    "fixed_in": [
+     "6.9.4"
+    ],
+    "kev": false
+   }
+  },
+  "components": 10,
+  "cve_component_pairs": 17,
+  "dependency_kind": "all in the Synthea fat jar; commons-text 1.9 is a direct declaration of build.gradle, the nine org.hl7.fhir.* 5.6.36 modules are transitive through hapi-fhir 6.1.0",
+  "kev": 0,
+  "occurrences": 17,
+  "severity_source": "scanner severity (GitHub advisory namespace github:language:java); vendor severity not separately published",
+  "unique_advisories": 5,
+  "unique_cves": 5
+ },
+ "db": {
+  "built": "2026-12-11T06:24:32Z",
+  "schema_version": "v6.1.10"
+ },
+ "evidence_class": "historical-measured (2026-12-11; not re-run; not a current count)",
+ "jar_components_by_severity": {
+  "Critical": 17,
+  "High": 70,
+  "Low": 1,
+  "Medium": 18
+ },
+ "sbom": {
+  "created": "2026-12-11T21:43:03Z",
+  "maven_components_in_jar": 111,
+  "tool": [
+   "Tool: syft-1.57.2"
+  ]
+ },
+ "scanner": {
+  "name": "grype",
+  "scanned_at": "2026-12-11T21:43:06.950979416Z",
+  "version": "0.122.1"
+ }
+}
