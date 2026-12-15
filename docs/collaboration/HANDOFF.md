@@ -1,6 +1,27 @@
 # Handoff
 
 
+## A-24a-R3.1 / A24A-SIGN.1 (2026-12-15): PR #14 merged; signed authorizations (offline)
+
+- R3.1: PR #14 was squash-merged as `f5a6575` at head `eb72347` (tree equal).
+  - Post-merge `ci` green; `images` not run on `main`.
+  - The static review found no improper execution path now. Limits exploitable only after enablement
+    became A24A-SIGN requirements R1–R6.
+- SIGN.1 (doc 46):
+  - The gate is at 1.1.0. Signed contract `pdr.signed-authorization/1.0`, canonical bytes, verification
+    with `ssh-keygen -Y verify` in an isolated environment.
+  - Trust configuration outside the clone (`/etc/pdr-security-gate/trust.json`, root-owned). It is
+    **absent**, so every signed check blocks.
+  - SG5 returns `ApprovedImage` (ID and platform). Callers pass `--platform` and `--pull=never`. SG5
+    blocks without an authorization source and a manifest resolver (SIGN.2).
+  - Tool images need the trusted policy plus a per-action grant (all empty today).
+- **Approvals stay disabled.** No owner key was created or used. Test keys are disposable and deleted.
+- Next, each needing an explicit brief:
+  - SIGN.2 (authorization source and manifest resolver);
+  - SIGN.3 (owner key and root-owned trust configuration, doc 46 §8);
+  - A-24b static phase;
+  - cost reconciliation after 2026-12-15T23:13Z.
+
 ## A-24a-R2.1 / A-24a-R3 (2026-12-14/15): PR #13 merged; preventive security gate (offline)
 
 - R2.1: PR #13 squash-merged as `febfc42` at head `04a460c` (tree equal); post-merge `ci` green; `images`

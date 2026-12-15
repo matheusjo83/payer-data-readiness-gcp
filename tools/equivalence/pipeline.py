@@ -130,10 +130,10 @@ class Campaign:
         legacy, catalog = self.name(side, "legacy"), self.name(side, "catalog")
         self.created["containers"] += [legacy, catalog]
         legacy_id, catalog_id = self.gate(LEGACY_IMAGE, "equivalence-legacy-db"), self.gate(CATALOG_IMAGE, "equivalence-catalog-db")
-        self.docker("run", "--pull=never", "-d", "--name", legacy, "--label", self.label, "--network", net,
+        self.docker("run", "--pull=never", *X.PF(legacy_id), "-d", "--name", legacy, "--label", self.label, "--network", net,
                     "-e", "POSTGRES_DB=payer_legacy", "-e", "POSTGRES_USER=legacy", "-e", "POSTGRES_PASSWORD=legacy",
                     "-v", f"{init_dir}:/docker-entrypoint-initdb.d:ro", legacy_id, *LEGACY_CMD, check=True)
-        self.docker("run", "--pull=never", "-d", "--name", catalog, "--label", self.label, "--network", net,
+        self.docker("run", "--pull=never", *X.PF(catalog_id), "-d", "--name", catalog, "--label", self.label, "--network", net,
                     "-e", "POSTGRES_DB=lakehouse", "-e", "POSTGRES_USER=lakehouse", "-e", "POSTGRES_PASSWORD=lakehouse",
                     catalog_id, check=True)
         for c, user, db in ((legacy, "legacy", "payer_legacy"), (catalog, "lakehouse", "lakehouse")):
@@ -159,7 +159,7 @@ class Campaign:
         env = []
         for k, v in self.env(side).items():
             env += ["-e", f"{k}={v}"]
-        cmd = ["run", "--pull=never", "--rm", "--name", cname, "--label", self.label, "--network", self.name(side), "--cap-drop", "ALL",
+        cmd = ["run", "--pull=never", *X.PF(image_id), "--rm", "--name", cname, "--label", self.label, "--network", self.name(side), "--cap-drop", "ALL",
                "--security-opt", "no-new-privileges", *env, *mounts, "-w", "/opt/upstream", "--entrypoint", argv[0], image_id, *argv[1:]]
         t0 = time.monotonic()
         try:
@@ -183,7 +183,7 @@ class Campaign:
         image_id = self.gate(image, f"equivalence-{side}-release")
         n = self.name(side, "release")
         self.created["containers"].append(n)
-        return self.docker("run", "--pull=never", "--rm", "--name", n, "--label", self.label, "--network", "none", "-v", f"{host_dir}:/d",
+        return self.docker("run", "--pull=never", *X.PF(image_id), "--rm", "--name", n, "--label", self.label, "--network", "none", "-v", f"{host_dir}:/d",
                            "--entrypoint", "chmod", image_id, "-R", "a+rwX", "/d").returncode
 
     def cleanup(self) -> dict:

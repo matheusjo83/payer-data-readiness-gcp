@@ -1,0 +1,69 @@
+{
+ "classes": {
+  "crypto-local": "disposable keys in an isolated temporary directory",
+  "functional": "none: nothing was executed",
+  "real-approvals": "none",
+  "simulated": "synthetic fixtures and mocks",
+  "static": "identities and digests only"
+ },
+ "generated_at": "2026-12-15T01:06:15+00:00",
+ "schema": "pdr.security-gate-evidence/1.0",
+ "sources": [
+  {
+   "path": "tools/security/gate/evidence_sign.py",
+   "sha256": "1a2b70e5a4998e91d22e3e046e732703e9a8af7db7cfe91580916a68871dc61e"
+  },
+  {
+   "path": "tools/security/gate/policy.json",
+   "sha256": "f2bf921eb51e8a7db44cb0f04b28093ce4678a19ffd882511458900e991f8b74"
+  },
+  {
+   "path": "tools/security/gate/__init__.py",
+   "sha256": "8d1b400c0aad77fd75d130878572138c082574c82ce83a4c51785b7e5a477546"
+  },
+  {
+   "path": "tools/security/gate/authorization.py",
+   "sha256": "36beaa033cc7636bfd32988f1dc8dac687de3c73db4809cd045cbd199b06e886"
+  },
+  {
+   "path": "tools/security/gate/clock.py",
+   "sha256": "aa6f615b09817d38b0f66bfc3d0e6d06f480ed92e9c517a7ad9a77fefd0acb47"
+  },
+  {
+   "path": "tools/security/gate/contract.py",
+   "sha256": "be1a835d415fd0e4a9b02e9c6dc561edf5c3e75760e004a36c8a9bf5086956ae"
+  },
+  {
+   "path": "tools/security/gate/guard.py",
+   "sha256": "f17dda17a12adab93f825900c18575830f5cb7a72b828aae2ce12aca638e4208"
+  },
+  {
+   "path": "tools/security/gate/policy.py",
+   "sha256": "0b902e941eac2ea0ed4f9a02435cb527bd8f3dd7b1b57b056b3a3467495f8f5d"
+  },
+  {
+   "path": "tools/security/gate/sg1_inspect.py",
+   "sha256": "ae3007be8705d9e918602a58f50028fb8a68c7d5b675e6a795425f15ec91ce5e"
+  },
+  {
+   "path": "tools/security/gate/sg3_image.py",
+   "sha256": "8676b65c0d2bf4a326260131a2249e4c5c186b6d2fa5b95e5fe1d91b3049c4d8"
+  },
+  {
+   "path": "tools/security/gate/sg4_approval.py",
+   "sha256": "f1520a7ed5912ae812c4630c817183299a996b6af3cb0848305eb521ab4917d8"
+  },
+  {
+   "path": "tools/security/gate/sg5_preexec.py",
+   "sha256": "bb3c696a2809089f395c066c94f3a26668f123e4b75917d0ce51c0fcb4e0b37d"
+  },
+  {
+   "path": "tools/security/gate/trust.py",
+   "sha256": "940ac45c75d35f8fc35ef50fdeb53a1a9c2fdb6a356e66143cb6e5b6f492beba"
+  },
+  {
+   "path": "tools/security/gate/trusted.py",
+   "sha256": "cf8e5ceff7590991f6957ca9194d64dfe03ed51f5c1ff4e8726447d214a7d4b3"
+  }
+ ]
+}

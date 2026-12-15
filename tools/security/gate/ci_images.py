@@ -86,9 +86,9 @@ def trusted_policy(base: str) -> dict:
     commit = r.stdout.decode().strip()
     shown = git("show", f"{commit}:{P.POLICY_PATH}") if r.returncode == 0 else None
     if shown is not None and shown.returncode == 0:
-        p = P.validate(json.loads(shown.stdout))
+        raw = json.loads(shown.stdout)
         from tools.security.gate.contract import digest
-        return {"policy": p, "trusted": True, "ref": base, "commit": commit, "sha256": digest(p)}
+        return {"policy": P.validate(raw), "trusted": True, "ref": base, "commit": commit, "sha256": digest(raw)}
     return P.load_untrusted(REPO / P.POLICY_PATH)
 
 

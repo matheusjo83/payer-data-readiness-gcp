@@ -1,0 +1,25 @@
+{
+ "authorization_contract": "pdr.signed-authorization/1.0",
+ "contract": "pdr.security-gate/1.0",
+ "evidence_class": "static",
+ "implementation": "1.1.0",
+ "namespace": "pdr-security-gate-authorization@v1",
+ "policy": {
+  "approvals_enabled": false,
+  "build_authorizations": 0,
+  "db_max_age_hours": {
+   "at_approval": 24,
+   "at_execution": 24
+  },
+  "pull_authorizations": 0,
+  "schema": "pdr.security-gate-policy/1.0",
+  "sha256": "f973dfde7e741d89404088c3338e663063970786cfe72acaf64712b9e5de4a7b",
+  "tool_actions_granted": 0,
+  "version": "1.1.0"
+ },
+ "production_trust": {
+  "path": "/etc/pdr-security-gate/trust.json",
+  "present": false
+ },
+ "verifier_sha256": "cb0da2532ed824b3c74f3dc2abafaba7813bb806976ba59f7b8e5b9bb053ffec"
+}

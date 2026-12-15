@@ -8,6 +8,11 @@ and adversarial tests are **simulated** (synthetic fixtures and fakes); `referen
 --static` against the local reference image is **static** [M]; no **functional** result is produced
 here.
 
+> **Update (A24A-SIGN.1, doc 46).** Merged as `f5a6575` (gate 1.0.0). SG4 now verifies only
+> **SSH-signed** authorizations (`pdr.signed-authorization/1.0`); the unsigned `pdr.execution-approval/1.0`
+> record of §6 was never issued and is replaced. SG5 binds platform and manifest; tool images need the
+> trusted policy. Gate 1.1.0; approvals still disabled.
+
 ## 1. Architecture
 
 Package `tools/security/gate/` (standard library only, no cloud SDK). Stages are named **SG0–SG5**

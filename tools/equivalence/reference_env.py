@@ -202,10 +202,11 @@ def verify_image(docker="docker") -> dict:
     iid = subprocess.run([docker, "image", "inspect", IMAGE, "--format", "{{.Id}}"], capture_output=True, text=True).stdout.strip()
     if not iid:
         raise EnvError("reference image missing")
+    from tools.security.gate.sg5_preexec import platform_args
     approved = guard.require_image(IMAGE, "reference-functional-verify")  # SG5: approved image ID or GateBlocked
     if approved != iid:
         raise EnvError("reference image changed during the check")
-    r = subprocess.run([docker, "run", "--pull=never", "--rm", "--network", "none", "--entrypoint", "python", approved, "-c",
+    r = subprocess.run([docker, "run", "--pull=never", *platform_args(approved), "--rm", "--network", "none", "--entrypoint", "python", approved, "-c",
                         "import sys,subprocess;print(sys.version.split()[0]);sys.stdout.write(subprocess.run([sys.executable,'-m','pip','freeze',"
                         "'--disable-pip-version-check'],capture_output=True,text=True).stdout)"], capture_output=True, text=True)
     if r.returncode != 0:

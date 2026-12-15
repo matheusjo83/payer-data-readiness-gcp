@@ -1,0 +1,52 @@
+{
+ "cases": {
+  "build_kind_for_execution": {
+   "codes": [
+    "kind_mismatch"
+   ],
+   "status": "block"
+  },
+  "no_trust_root": {
+   "codes": [
+    "trust_root_not_configured"
+   ],
+   "status": "block"
+  },
+  "revoked_signer": {
+   "codes": [
+    "signer_revoked"
+   ],
+   "status": "block"
+  },
+  "tampered_record": {
+   "codes": [
+    "bad_signature",
+    "validity_exceeds_policy"
+   ],
+   "status": "block"
+  },
+  "tampered_sbom": {
+   "codes": [
+    "evidence_mismatch"
+   ],
+   "status": "block"
+  },
+  "valid_signature": {
+   "codes": [],
+   "status": "pass"
+  },
+  "wrong_namespace": {
+   "codes": [
+    "bad_signature"
+   ],
+   "status": "block"
+  }
+ },
+ "evidence_class": "crypto-local",
+ "keys": "disposable Ed25519 in an isolated temporary directory, deleted; not published",
+ "keys_removed": true,
+ "namespace": "pdr-security-gate-authorization@v1",
+ "openssh": "OpenSSH_10.2p1 Ubuntu-2ubuntu3.8",
+ "principal": "owner@pdr-evidence.invalid",
+ "signed_bytes_sha256": "aaea2b5c88f940212708862045264401f6ce9f91f36cf84a8146aded101bcfea"
+}

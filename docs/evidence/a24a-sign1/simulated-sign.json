@@ -1,0 +1,43 @@
+{
+ "evidence_class": "simulated",
+ "note": "mocked docker inspect and resolver; no image",
+ "sg5": {
+  "committed_policy_no_trust_root": {
+   "codes": [
+    "approvals_disabled",
+    "authorization_source_not_configured",
+    "trust_root_not_configured",
+    "untrusted_origin"
+   ],
+   "status": "block"
+  },
+  "enabled_copy_no_trust_root": {
+   "codes": [
+    "trust_root_not_configured"
+   ],
+   "status": "block"
+  },
+  "implicit_tag": {
+   "codes": [
+    "implicit_tag"
+   ],
+   "status": "block"
+  }
+ },
+ "summary_example": [
+  "Signed-bytes SHA-256: b351e5bd551a63d42fd931acccae57baa7e41685e5e80c9818d833d17c6df02d",
+  "Authorization: auth-6ebaed0bece2c02f5ff1317b87434819  kind: EXECUTION  (does not authorize: budget, campaign, cloud, iam)",
+  "Purpose: synthetic evidence authorization",
+  "Entry points: synthetic-entry  reusable: True  max uses: None",
+  "Image ID: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Index: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  Manifest: sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc  Config: sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "Platform: linux/amd64  Components: 0",
+  "SBOM: 77083f7ecd7fe293904f6f0b940cb715839832b8323b122585d4744f1eb74b05",
+  "Scans: conventional feeadf28bf788890e2a7d97dc2ffa90ee1f25e8c2fa72f7c82a6baecfa196921 (grype 0.122.1); compiled feeadf28bf788890e2a7d97dc2ffa90ee1f25e8c2fa72f7c82a6baecfa196921 (grype 0.122.1)",
+  "Vulnerability DB: v6.1.10 built 2026-12-14T10:00:00Z from https://example.invalid/db",
+  "Provenance: 41e866f443411bddef32b13fd99983f56dc0345fbbdef27cf77de222931d9add  SG1 result: c117a5160b6a40dc6de65898f7f5929adcd1e76efc39c61b91d1dc35ae42d264",
+  "Policy: 1.1.0 a9f33ccef8d51441237849d27f224cef31ef2af1d43d1436588d2045bc703276  Verifier: cb0da2532ed824b3c74f3dc2abafaba7813bb806976ba59f7b8e5b9bb053ffec",
+  "Signer: owner@pdr-evidence.invalid  Namespace: pdr-security-gate-authorization@v1",
+  "Valid: 2026-12-14T11:00:00Z .. 2026-12-14T23:00:00Z (UTC; also bounded by DB age, policy pin and signer validity)"
+ ]
+}

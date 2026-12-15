@@ -466,20 +466,23 @@ class Scope(unittest.TestCase):
                                                          "v0.4.0/s02": ["cleanup.log", "gcloud-journal.jsonl"]}.items() for n in ns + ["SANITIZATION.json"]}
         # A-24a-R3 (doc 45 §7): the only other change allowed is the preventive gate before the S-02 catalog container
         # starts (SG5, approved image ID, --pull=never); the exact changed lines are pinned here.
-        changed = set(r.stdout.split()) - eef17
+        # A24A-SIGN.1: the diff is taken against the last commit before the gate (febfc42), so the whole allowed
+        # change stays pinned after A-24a-R3 merged (comparing with origin/main would then see only the delta).
+        changed = (set(r.stdout.split()) - eef17) | {"tools/s02/cases.py"}
         if "tools/s02/cases.py" in changed:
-            d = subprocess.run(["git", "diff", "-U0", "origin/main", "--", "tools/s02/cases.py"], cwd=ROOT, capture_output=True, text=True).stdout
+            d = subprocess.run(["git", "diff", "-U0", PRE_GATE, "--", "tools/s02/cases.py"], cwd=ROOT, capture_output=True, text=True).stdout
             lines = sorted(ln[0] + ln[1:].strip() for ln in d.splitlines() if ln[:1] in "+-" and not ln.startswith(("+++", "---")))
             self.assertEqual(lines, sorted(S02_GATE_DIFF))
             changed.discard("tools/s02/cases.py")
         self.assertEqual(changed, set())
 
 
+PRE_GATE = "febfc425dd4d8aa193bbf7f68cdf822083f34bfd"  # main before A-24a-R3 (PR #14)
 S02_GATE_DIFF = [
     '-subprocess.run(["docker", "run", "-d", "--name", CATALOG_CONTAINER, "--label", "pdr-spike=s02",',
     '+from tools.security.gate import guard as security_gate  # A-24a-R3: SG5 before the container starts',
     '+image_id = security_gate.require_image(CATALOG_IMAGE, "s02-catalog")',
-    '+subprocess.run(["docker", "run", "--pull=never", "-d", "--name", CATALOG_CONTAINER, "--label", "pdr-spike=s02",',
+    '+subprocess.run(["docker", "run", "--pull=never", "--platform", image_id.platform, "-d", "--name", CATALOG_CONTAINER, "--label", "pdr-spike=s02",',
     '-"-e", "POSTGRES_PASSWORD=lakehouse", CATALOG_IMAGE], check=True, capture_output=True)',
     '+"-e", "POSTGRES_PASSWORD=lakehouse", image_id], check=True, capture_output=True)',
 ]

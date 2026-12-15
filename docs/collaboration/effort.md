@@ -64,3 +64,23 @@ A-23 (2026-12-14, agent wall-clock from local timestamps [M]): preflight and bra
 A-24a, A-24a-R1, A-24a-R2 (2026-12-14, agent wall-clock from local timestamps [M]; overlapping intervals are not added): A-24a implementation 21:00:48Z–about 21:35Z (inside it: candidate build 54 s, level A 11 s per run, two campaign rounds 21:19:33–21:26:56Z, Grype database update 65.2 s, SBOM and scan 11.6 s per image, compiled-component scan 1.8 s); rework: two failed development runs of the level A tooling; process deviation: the candidate ran before the gate (doc 43 §3). R1 investigation 23:30:53–23:40:21Z (static inspection, advisories, KEV, DuckDB 2.0.1 artifacts). R2 segregation and documentation from 23:43:16Z (end recorded in the PR); tests about 40 s per offline suite; CI time recorded from the PR checks. Reused: preserved A-24a modules (checkpoint comparator unchanged except docstrings), EEF tooling, the pinned scanners. New in R2: decoupled scan analysis and its tests, docs 43–44. Image sizes [M]: baseline 1 002 000 399 bytes, blocked candidate 1 137 401 404 bytes. Owner time not measured. Cloud cost: USD 0.00.
 
 A-24a-R2.1 and A-24a-R3 (agent wall-clock from local timestamps [M]): R2.1 merge and post-merge validation about 23:45–23:58Z (CI 1 min 4 s, 23:56:41–23:57:45Z). R3 from 2026-12-15T00:03:15Z (preflight) to the PR (end recorded in the PR): implementation of 12 gate modules, wiring of 12 entry points, two test files plus fixtures; offline suite about 36 s per run; static verify about 4.4 s (peak memory about 1.5 GB, reading a 975 MB archive in memory) [M]. Rework: SG3 identity (containerd image store), static package comparison (`pip`), 7 existing tests adapted to the gate (fake gate injected; workflow semantics; pinned S-02 diff). Reused: `scan_compare.py`, the image policy and triage, `safe_publish` conventions, the classifier. New: the gate package, doc 45. Decisions: SG names, approvals disabled, `tools/requirements/` as security tooling (not image content). Human intervention: the brief; one permission-mode refusal (functional verify under a docker shim). Owner time not measured. Cloud cost: USD 0.00.
+
+A-24a-R3.1 and A24A-SIGN.1 (agent wall-clock from local timestamps [M]):
+- **R3.1 review and merge:** about 00:42:30–00:46Z, about 4 min. This is separate from the 10 min of R3
+  rework already recorded. Post-merge CI took 1 min 24 s.
+- **SIGN.1 total:** from 00:48:22Z to the push, which is recorded in the PR.
+  - Implementation: about 00:49–00:58Z.
+  - Tests and adaptation: about 00:58–01:00Z.
+  - Additive-policy rework: about 01:00–01:02Z.
+  - Docs and records: about 01:02–01:09Z.
+  - Local suite: 37 s.
+  - CI time is recorded in the PR.
+- **Decisions in SIGN.1:**
+  - additive policy evolution, because of the base-commit judge;
+  - verifier identity by file hash;
+  - trust configuration at a root-owned path outside the clone;
+  - single-use authorizations blocked.
+- **Reused components:** `contract.py`, `policy.py`, `trusted.py`, SG1 and SG3, `scan_compare`,
+  `safe_publish`, `EvidenceSanitizer`, `exec_paths`.
+- **New components:** `authorization.py`, `trust.py`, `clock.py`, `evidence_sign.py`.
+- **Human intervention:** not measured.
