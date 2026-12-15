@@ -1,0 +1,269 @@
+"""SG3: evaluation of a final image without running it. pdr: security-relevant
+
+Input: an image archive produced by `docker image save` (Docker archive with `manifest.json`, or an OCI
+layout with `index.json` and `blobs/`), read as data. Nothing is extracted to the host filesystem and
+nothing in it is executed. The layers are replayed in memory into a final file view:
+- whiteouts `.wh.<name>` remove the lower entry (and its subtree), `.wh..wh..opq` hides the lower
+  contents of a directory;
+- symlinks and hard links are recorded with their targets and never followed; a hard link must point to
+  an entry already present;
+- names are normalised; absolute paths, `..` components, NUL, empty names, excessive depth or length,
+  device files and archives over the policy limits (members, layers, bytes) are refused;
+- regular files are hashed with SHA-256 when listed in `watch` (or all, up to the size limit).
+
+Identities, kept distinct (doc 45 §4): the **config digest** is the SHA-256 of the image config, which
+lists the uncompressed layer digests (`rootfs.diff_ids`), so it binds the file content; the **manifest
+digest** binds the config and the (possibly compressed) layer blobs; an **image index digest** binds
+the per-platform manifests; a **registry digest** (`RepoDigests`) is a manifest or index digest a
+registry served; **file hashes** bind single files; **platform** (os/architecture/variant) comes from
+the config. The **image ID** Docker reports is the config digest with the classic image store and the
+top (index or manifest) digest with the containerd image store; SG3 verifies the whole chain, every
+blob against its digest, and records which address the ID is. Only the image ID is used for execution
+decisions; the others are recorded.
+"""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import io
+import json
+import posixpath
+import tarfile
+from pathlib import Path
+
+from tools.security.gate.contract import fail_closed, reason, result
+
+WH, OPQ = ".wh.", ".wh..wh..opq"
+
+
+class ArchiveError(ValueError):
+    pass
+
+
+def _norm(name: str, limits: dict) -> str:
+    if not name or "\0" in name:
+        raise ArchiveError("empty or NUL name")
+    n = name.replace("\\", "/")
+    if n.startswith("/"):
+        raise ArchiveError("absolute path")
+    parts = [x for x in n.split("/") if x not in ("", ".")]
+    if any(x == ".." for x in parts):
+        raise ArchiveError("path traversal")
+    if len(parts) > limits["max_path_depth"] or len(n) > limits["max_path_length"]:
+        raise ArchiveError("path too deep or too long")
+    return "/".join(parts)
+
+
+def _open_blob(outer: tarfile.TarFile, name: str, limits: dict) -> bytes:
+    try:
+        m = outer.getmember(name)
+    except KeyError as e:
+        raise ArchiveError("missing blob") from e
+    if not m.isfile() or m.size > limits["max_total_bytes"]:
+        raise ArchiveError("blob is not a regular file or too large")
+    f = outer.extractfile(m)
+    return f.read() if f else b""
+
+
+def _layer_stream(data: bytes) -> io.BytesIO:
+    if data[:2] == b"\x1f\x8b":
+        data = gzip.decompress(data)
+    elif data[:4] == b"\x28\xb5\x2f\xfd":
+        raise ArchiveError("zstd layers not supported")
+    return io.BytesIO(data)
+
+
+def _remove_tree(fs: dict, path: str) -> None:
+    for k in [k for k in fs if k == path or k.startswith(path + "/")]:
+        del fs[k]
+
+
+def apply_layer(fs: dict, layer: bytes, index: int, limits: dict, watch: set | None, counters: dict) -> str:
+    """Replay one uncompressed layer onto `fs`; returns the layer's diff_id (sha256 of the tar bytes)."""
+    diff_id = "sha256:" + hashlib.sha256(layer).hexdigest()
+    with tarfile.open(fileobj=io.BytesIO(layer), mode="r:") as t:
+        members = []
+        for m in t:
+            counters["members"] += 1
+            if counters["members"] > limits["max_archive_members"]:
+                raise ArchiveError("too many archive members")
+            members.append(m)
+        opaque = set()
+        for m in members:
+            path = _norm(m.name, limits)
+            base = posixpath.basename(path)
+            if base == OPQ:
+                opaque.add(posixpath.dirname(path))
+        for d in opaque:  # opaque dir: hide lower content, keep this layer's
+            for k in [k for k in fs if k.startswith((d + "/") if d else "") and k != d and fs[k]["layer"] < index]:
+                del fs[k]
+        for m in members:
+            path = _norm(m.name, limits)
+            base, parent = posixpath.basename(path), posixpath.dirname(path)
+            if base == OPQ:
+                continue
+            if base.startswith(WH):
+                _remove_tree(fs, posixpath.join(parent, base[len(WH):]) if parent else base[len(WH):])
+                continue
+            if m.ischr() or m.isblk() or m.isfifo():
+                raise ArchiveError("device or fifo in layer")
+            entry = {"layer": index, "mode": m.mode, "size": m.size}
+            if m.issym():
+                entry.update(type="symlink", target=m.linkname)
+            elif m.islnk():
+                tgt = _norm(m.linkname, limits)
+                if tgt not in fs:
+                    raise ArchiveError("hard link to an absent entry")
+                entry.update(type="hardlink", target=tgt, sha256=fs[tgt].get("sha256"))
+            elif m.isdir():
+                entry.update(type="dir")
+            elif m.isfile():
+                entry.update(type="file")
+                counters["bytes"] += m.size
+                if counters["bytes"] > limits["max_total_bytes"]:
+                    raise ArchiveError("archive larger than the policy limit")
+                if (watch is None or path in watch) and m.size <= limits["max_file_bytes_hashed"]:
+                    f = t.extractfile(m)
+                    entry["sha256"] = hashlib.sha256(f.read() if f else b"").hexdigest()
+            else:
+                raise ArchiveError("unsupported member type")
+            if path in fs and fs[path].get("type") == "dir" and entry["type"] != "dir":
+                _remove_tree(fs, path)
+            fs[path] = entry
+    return diff_id
+
+
+def _blob(outer: tarfile.TarFile, name: str, limits: dict) -> bytes:
+    """A blob whose name is its digest (`blobs/sha256/<hex>`) must hash to that digest."""
+    data = _open_blob(outer, name, limits)
+    if name.startswith("blobs/sha256/") and hashlib.sha256(data).hexdigest() != name.rsplit("/", 1)[-1]:
+        raise ArchiveError("blob content does not match its digest")
+    return data
+
+
+def _by_digest(digest: str) -> str:
+    algo, _, hexd = str(digest).partition(":")
+    if algo != "sha256" or len(hexd) != 64 or any(c not in "0123456789abcdef" for c in hexd):
+        raise ArchiveError("unsupported or malformed digest")
+    return f"blobs/sha256/{hexd}"
+
+
+_INDEX_TYPES = ("application/vnd.oci.image.index.v1+json", "application/vnd.docker.distribution.manifest.list.v2+json")
+
+
+def _walk_index(outer: tarfile.TarFile, names: set, top: dict, limits: dict, platform: dict | None) -> tuple[dict, list[str]]:
+    """From index.json's single entry to one image manifest; returns (manifest, chain of digests)."""
+    chain, node, depth = [top["digest"]], top, 0
+    while node.get("mediaType") in _INDEX_TYPES:
+        depth += 1
+        if depth > 4:
+            raise ArchiveError("index nesting too deep")
+        idx = json.loads(_blob(outer, _by_digest(node["digest"]), limits))
+        want = platform or {"os": "linux", "architecture": "amd64"}
+        cands = [m for m in idx.get("manifests", []) if _by_digest(m["digest"]) in names
+                 and all((m.get("platform") or {}).get(k) == v for k, v in want.items())]
+        if len(cands) != 1:
+            raise ArchiveError("index does not resolve to exactly one local manifest for the platform")
+        node = cands[0]
+        chain.append(node["digest"])
+    return json.loads(_blob(outer, _by_digest(node["digest"]), limits)), chain
+
+
+def read_image(archive: Path, limits: dict, watch: set | None = None, platform: dict | None = None) -> dict:
+    """Identity chain: index.json entry -> (image index ->) manifest -> config -> layers, every blob checked
+    against its digest. `identities` lists each content address; Docker reports as image ID the top digest
+    with the containerd image store, the config digest with the classic store; both bind the layers."""
+    with tarfile.open(archive, mode="r:") as outer:
+        names = set(outer.getnames())
+        for n in names:
+            _norm(n, limits)
+        identities: dict = {}
+        if "index.json" in names:
+            idx = json.loads(_open_blob(outer, "index.json", limits))
+            if len(idx.get("manifests", [])) != 1:
+                raise ArchiveError("archive must contain exactly one image")
+            man, chain = _walk_index(outer, names, idx["manifests"][0], limits, platform)
+            identities.update(top=chain[0], manifest=chain[-1], chain=chain)
+            cfg_name = _by_digest(man["config"]["digest"])
+            layers = [_by_digest(x["digest"]) for x in man["layers"]]
+            if "manifest.json" in names:
+                legacy = json.loads(_open_blob(outer, "manifest.json", limits))
+                if len(legacy) != 1 or legacy[0]["Config"] != cfg_name or legacy[0]["Layers"] != layers:
+                    raise ArchiveError("manifest.json and index.json disagree")
+        elif "manifest.json" in names:
+            man = json.loads(_open_blob(outer, "manifest.json", limits))
+            if not isinstance(man, list) or len(man) != 1:
+                raise ArchiveError("archive must contain exactly one image")
+            cfg_name, layers = man[0]["Config"], man[0]["Layers"]
+        else:
+            raise ArchiveError("not an image archive")
+        if len(layers) > limits["max_layers"]:
+            raise ArchiveError("too many layers")
+        cfg_bytes = _blob(outer, cfg_name, limits)
+        cfg = json.loads(cfg_bytes)
+        identities["config"] = "sha256:" + hashlib.sha256(cfg_bytes).hexdigest()
+        fs: dict = {}
+        counters = {"members": 0, "bytes": 0}
+        diff_ids = [apply_layer(fs, _layer_stream(_blob(outer, ln, limits)).getvalue(), i, limits, watch, counters)
+                    for i, ln in enumerate(layers)]
+    expected = (cfg.get("rootfs") or {}).get("diff_ids") or []
+    return {"image_id": identities["config"], "identities": identities, "manifest_digest": identities.get("manifest"),
+            "platform": {k: cfg.get(k) for k in ("os", "architecture", "variant") if cfg.get(k)},
+            "diff_ids": diff_ids, "diff_ids_match_config": diff_ids == expected, "files": fs,
+            "user": (cfg.get("config") or {}).get("User"), "layers": len(layers)}
+
+
+def identity_kind(img: dict, image_id: str) -> str | None:
+    """Which verified content address equals the ID Docker reports (None: no match)."""
+    ids = img["identities"]
+    if image_id == ids.get("config"):
+        return "config digest (classic image store)"
+    if image_id == ids.get("top"):
+        return "index or manifest digest (containerd image store)"
+    return None
+
+
+@fail_closed("SG3")
+def check(subject: str, *, archive: Path, pol: dict, expected_image_id: str, expected_binaries: dict,
+          registry_digests: list[str] | None = None, platform: dict | None = None) -> dict:
+    """`expected_binaries`: {path in image: sha256} from SG0 locks (gated binaries embedded)."""
+    p = pol["policy"]
+    try:
+        img = read_image(Path(archive), p["limits"], watch=set(expected_binaries) or None, platform=platform)
+    except (ArchiveError, tarfile.TarError, OSError, ValueError, KeyError) as e:
+        return result("SG3", subject, reasons=[reason("archive_invalid", str(e))], policy=p)
+    rs = []
+    kind = identity_kind(img, expected_image_id)
+    if kind is None:
+        rs.append(reason("identity_mismatch", "no verified content address of the archive equals the evaluated image ID"))
+    if not img["diff_ids_match_config"]:
+        rs.append(reason("layers_mismatch", "layer digests differ from the config rootfs"))
+    if any(b["id"] in (img["identities"].get("config"), img["identities"].get("top")) for b in p["blocked_images"]):
+        rs.append(reason("blocked_image"))
+    if platform and any(img["platform"].get(k) != v for k, v in platform.items()):
+        rs.append(reason("platform_mismatch"))
+    if img["user"] in (None, "", "0", "root"):
+        rs.append(reason("runs_as_root"))
+    blocked = {b["sha256"] for b in p["blocked_artifacts"]}
+    found = {}
+    for path, want in expected_binaries.items():
+        e = img["files"].get(_norm(path, p["limits"]))
+        got = e.get("sha256") if e else None
+        found[path] = got
+        if e is None:
+            rs.append(reason("binary_missing", path))
+        elif e.get("type") not in ("file", "hardlink"):
+            rs.append(reason("binary_not_regular", path))
+        elif got != want:
+            rs.append(reason("binary_mismatch", path))
+    for path, e in img["files"].items():
+        if e.get("sha256") in blocked:
+            rs.append(reason("blocked_artifact_in_image", path))
+    ev = {"identity": {"image_id": expected_image_id, "id_kind": kind, "config_digest": img["identities"]["config"],
+                       "manifest_digest": img["manifest_digest"], "chain": img["identities"].get("chain", []),
+                       "registry_digests": registry_digests or [], "used_for_decisions": "image_id"},
+          "platform": img["platform"], "layers": img["layers"], "user": img["user"], "binaries": found,
+          "files_indexed": len(img["files"])}
+    return result("SG3", subject, reasons=rs, evidence=ev, policy=p,
+                  limits=["files outside `watch` are listed, not hashed; content not executed"])

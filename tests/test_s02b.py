@@ -464,7 +464,25 @@ class Scope(unittest.TestCase):
         # tests/test_eef17_sanitization.py proves that only identifiers changed. Nothing else may change.
         eef17 = {f"docs/evidence/{d}/{n}" for d, ns in {"v0.3.0/g08": ["cleanup.log", "gcloud-journal.jsonl", "iam-snapshot.json"],
                                                          "v0.4.0/s02": ["cleanup.log", "gcloud-journal.jsonl"]}.items() for n in ns + ["SANITIZATION.json"]}
-        self.assertEqual(set(r.stdout.split()) - eef17, set())
+        # A-24a-R3 (doc 45 §7): the only other change allowed is the preventive gate before the S-02 catalog container
+        # starts (SG5, approved image ID, --pull=never); the exact changed lines are pinned here.
+        changed = set(r.stdout.split()) - eef17
+        if "tools/s02/cases.py" in changed:
+            d = subprocess.run(["git", "diff", "-U0", "origin/main", "--", "tools/s02/cases.py"], cwd=ROOT, capture_output=True, text=True).stdout
+            lines = sorted(ln[0] + ln[1:].strip() for ln in d.splitlines() if ln[:1] in "+-" and not ln.startswith(("+++", "---")))
+            self.assertEqual(lines, sorted(S02_GATE_DIFF))
+            changed.discard("tools/s02/cases.py")
+        self.assertEqual(changed, set())
+
+
+S02_GATE_DIFF = [
+    '-subprocess.run(["docker", "run", "-d", "--name", CATALOG_CONTAINER, "--label", "pdr-spike=s02",',
+    '+from tools.security.gate import guard as security_gate  # A-24a-R3: SG5 before the container starts',
+    '+image_id = security_gate.require_image(CATALOG_IMAGE, "s02-catalog")',
+    '+subprocess.run(["docker", "run", "--pull=never", "-d", "--name", CATALOG_CONTAINER, "--label", "pdr-spike=s02",',
+    '-"-e", "POSTGRES_PASSWORD=lakehouse", CATALOG_IMAGE], check=True, capture_output=True)',
+    '+"-e", "POSTGRES_PASSWORD=lakehouse", image_id], check=True, capture_output=True)',
+]
 
 
 if __name__ == "__main__":

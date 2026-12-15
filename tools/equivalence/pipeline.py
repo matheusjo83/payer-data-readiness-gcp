@@ -89,13 +89,16 @@ def _now() -> str:
 
 
 class Campaign:
-    def __init__(self, run_id: str, work: Path, root: Path, cli=subprocess.run):
+    def __init__(self, run_id: str, work: Path, root: Path, cli=subprocess.run, gate=None):
         if not X.NAME.match(run_id):
             raise X.Refused("run id must be a plain lower-case name")
         self.run_id, self.work, self.root, self.cli = run_id, work, root, cli
         self.label = f"pdr.equivalence.run={run_id}"
         self.created = {"containers": [], "networks": []}
         self.steps: list[dict] = []
+        # Preventive security gate (A-24a-R3; doc 45): every container start goes through SG5 and runs the
+        # approved image ID with --pull=never. `gate` is injectable for tests only; there is no switch.
+        self.gate = gate or X.default_gate
 
     def name(self, *parts: str) -> str:
         n = "-".join(["pdrm", self.run_id, *parts])
@@ -126,12 +129,13 @@ class Campaign:
         self.created["networks"].append(net)
         legacy, catalog = self.name(side, "legacy"), self.name(side, "catalog")
         self.created["containers"] += [legacy, catalog]
-        self.docker("run", "-d", "--name", legacy, "--label", self.label, "--network", net,
+        legacy_id, catalog_id = self.gate(LEGACY_IMAGE, "equivalence-legacy-db"), self.gate(CATALOG_IMAGE, "equivalence-catalog-db")
+        self.docker("run", "--pull=never", "-d", "--name", legacy, "--label", self.label, "--network", net,
                     "-e", "POSTGRES_DB=payer_legacy", "-e", "POSTGRES_USER=legacy", "-e", "POSTGRES_PASSWORD=legacy",
-                    "-v", f"{init_dir}:/docker-entrypoint-initdb.d:ro", LEGACY_IMAGE, *LEGACY_CMD, check=True)
-        self.docker("run", "-d", "--name", catalog, "--label", self.label, "--network", net,
+                    "-v", f"{init_dir}:/docker-entrypoint-initdb.d:ro", legacy_id, *LEGACY_CMD, check=True)
+        self.docker("run", "--pull=never", "-d", "--name", catalog, "--label", self.label, "--network", net,
                     "-e", "POSTGRES_DB=lakehouse", "-e", "POSTGRES_USER=lakehouse", "-e", "POSTGRES_PASSWORD=lakehouse",
-                    CATALOG_IMAGE, check=True)
+                    catalog_id, check=True)
         for c, user, db in ((legacy, "legacy", "payer_legacy"), (catalog, "lakehouse", "lakehouse")):
             for _ in range(120):
                 if self.docker("exec", c, "pg_isready", "-h", "127.0.0.1", "-U", user, "-d", db).returncode == 0:
@@ -149,13 +153,14 @@ class Campaign:
     def step(self, side: str, image: str, mounts: list[str], name: str, argv: list[str], logs: Path, timeout=1800) -> dict:
         if any(b in image for b in X.BLOCKED_IMAGES):
             raise X.Refused(f"image {image!r} is blocked")
+        image_id = self.gate(image, f"equivalence-{side}-{name}")
         cname = self.name(side, name.replace("_", "-"))
         self.created["containers"].append(cname)
         env = []
         for k, v in self.env(side).items():
             env += ["-e", f"{k}={v}"]
-        cmd = ["run", "--rm", "--name", cname, "--label", self.label, "--network", self.name(side), "--cap-drop", "ALL",
-               "--security-opt", "no-new-privileges", *env, *mounts, "-w", "/opt/upstream", "--entrypoint", argv[0], image, *argv[1:]]
+        cmd = ["run", "--pull=never", "--rm", "--name", cname, "--label", self.label, "--network", self.name(side), "--cap-drop", "ALL",
+               "--security-opt", "no-new-privileges", *env, *mounts, "-w", "/opt/upstream", "--entrypoint", argv[0], image_id, *argv[1:]]
         t0 = time.monotonic()
         try:
             r = self.docker(*cmd, timeout=timeout)
@@ -175,10 +180,11 @@ class Campaign:
         """Files written by the image's non-root user: make them removable by the owner of the work directory."""
         if any(b in image for b in X.BLOCKED_IMAGES):
             raise X.Refused(f"image {image!r} is blocked")
+        image_id = self.gate(image, f"equivalence-{side}-release")
         n = self.name(side, "release")
         self.created["containers"].append(n)
-        return self.docker("run", "--rm", "--name", n, "--label", self.label, "--network", "none", "-v", f"{host_dir}:/d",
-                           "--entrypoint", "chmod", image, "-R", "a+rwX", "/d").returncode
+        return self.docker("run", "--pull=never", "--rm", "--name", n, "--label", self.label, "--network", "none", "-v", f"{host_dir}:/d",
+                           "--entrypoint", "chmod", image_id, "-R", "a+rwX", "/d").returncode
 
     def cleanup(self) -> dict:
         """Only this run's resources: by label, then by the names it created."""

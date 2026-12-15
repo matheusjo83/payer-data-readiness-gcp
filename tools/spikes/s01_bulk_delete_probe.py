@@ -20,6 +20,7 @@ import sys
 import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 TOKEN = "synthetic-probe-token-0000000000"  # not a real credential
@@ -132,7 +133,17 @@ print(json.dumps(r))
 """
 
 
+def _security_gate():
+    """Preventive security gate (A-24a-R3; doc 45); imported lazily with the repository root on the path."""
+    import importlib
+    root = str(Path(__file__).resolve().parents[2])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    return importlib.import_module("tools.security.gate.guard")
+
+
 def main(argv=None) -> int:
+    _security_gate().refuse("spike-s01-bulk-delete-probe", "host DuckDB LOAD of v1.5.6 extensions blocked")  # A-24a-R3 preventive gate (doc 45)
     ap = argparse.ArgumentParser()
     ap.add_argument("--json")
     a = ap.parse_args(argv)

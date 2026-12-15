@@ -36,6 +36,10 @@ jobs:
           python tools/iam/check_policy.py
           python tools/checks/check_terraform.py
           python tools/checks/check_workflows.py
+      - name: Preventive security gate (policy, execution-path inventory; offline, no container, no build)
+        run: |
+          python -c "from tools.security.gate import policy as P; p = P.load_untrusted(P.POLICY_PATH); print('policy', p['policy']['version'], p['sha256'])"
+          python tools/security/gate/exec_paths.py
       - name: EEF conformance, field dictionary, transfer kit and evidence scan (offline)
         run: |
           python eef/conformance/run.py eef/fixtures/synthetic/valid docs/evidence/eef/retro

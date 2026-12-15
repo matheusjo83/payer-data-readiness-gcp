@@ -2,6 +2,15 @@
 
     python3 tools/equivalence/reference_env.py all [--root DIR]
     python3 tools/equivalence/reference_env.py verify [--root DIR] [--json out.json]
+    python3 tools/equivalence/reference_env.py verify --static [--image-archive saved.tar] [--root DIR] [--json out.json]
+
+Preventive security gate (A-24a-R3; doc 45): every step that would start a container, build an
+image or install DuckDB extensions goes through tools/security/gate/guard.py first and is blocked
+while no verified approval exists. `verify --static` runs no container, no build, no pip inside an
+image, no INSTALL or LOAD and no download: it reads git objects, file digests, `docker image inspect`
+metadata and, with `--image-archive` (a `docker image save` output), the image's files as data. It
+reports `static` (passed / incomplete / failed) separately from `functional` (not executed /
+blocked); it never replaces the functional check, which stays behind the gate.
 
 Idempotent: each step verifies what exists and only builds what is missing; a mismatch is an
 error (nothing is rebuilt over a wrong artifact). No cloud credentials, no personal paths: the
@@ -45,6 +54,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.equivalence import provenance as P  # noqa: E402
+from tools.security.gate import guard  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 LOCK = HERE / "reference-requirements.lock"
@@ -174,6 +184,7 @@ def step_image(root: Path, docker="docker") -> dict:
     copy = root / f"upstream-{pin['version']}"
     have = subprocess.run([docker, "image", "inspect", IMAGE, "--format", "{{.Id}}"], capture_output=True, text=True)
     if have.returncode != 0:
+        guard.require_build(IMAGE, DOCKERFILE.read_text())  # SG2: blocks unless the trusted policy authorizes this build
         ctx = Path(tempfile.mkdtemp(prefix=".ctx-", dir=root))
         try:
             shutil.copyfile(LOCK, ctx / "reference-requirements.lock")
@@ -191,7 +202,10 @@ def verify_image(docker="docker") -> dict:
     iid = subprocess.run([docker, "image", "inspect", IMAGE, "--format", "{{.Id}}"], capture_output=True, text=True).stdout.strip()
     if not iid:
         raise EnvError("reference image missing")
-    r = subprocess.run([docker, "run", "--rm", "--network", "none", "--entrypoint", "python", IMAGE, "-c",
+    approved = guard.require_image(IMAGE, "reference-functional-verify")  # SG5: approved image ID or GateBlocked
+    if approved != iid:
+        raise EnvError("reference image changed during the check")
+    r = subprocess.run([docker, "run", "--pull=never", "--rm", "--network", "none", "--entrypoint", "python", approved, "-c",
                         "import sys,subprocess;print(sys.version.split()[0]);sys.stdout.write(subprocess.run([sys.executable,'-m','pip','freeze',"
                         "'--disable-pip-version-check'],capture_output=True,text=True).stdout)"], capture_output=True, text=True)
     if r.returncode != 0:
@@ -215,16 +229,112 @@ def verify_extensions(root: Path) -> dict:
 def step_extensions(root: Path, docker="docker") -> dict:
     ext = root / "duckdb-extensions"
     if not (ext / DUCKDB_VERSION / "linux_amd64").is_dir():
+        guard.refuse("reference-env-extensions-install", "DuckDB INSTALL inside the reference image is blocked (A-24a-R3)")
         ext.mkdir(parents=True, exist_ok=True)
         os.chmod(ext, 0o777)  # written by the image's non-root user
         code = ("import duckdb;c=duckdb.connect();c.execute(\"SET extension_directory='/ext'\")\n"
                 "for e in ('ducklake','postgres'): c.execute('INSTALL '+e)")
-        r = subprocess.run([docker, "run", "--rm", "--label", "pdr.equivalence.run=extfetch", "-v", f"{ext}:/ext",
+        r = subprocess.run([docker, "run", "--pull=never", "--rm", "--label", "pdr.equivalence.run=extfetch", "-v", f"{ext}:/ext",
                             "--entrypoint", "python", IMAGE, "-c", code], capture_output=True, text=True)
         if r.returncode != 0:
             raise EnvError("extension install failed: " + r.stderr.strip()[-200:])
         os.chmod(ext, 0o755)
     return verify_extensions(root)
+
+
+SITE = "usr/local/lib/python3.12/site-packages/"
+FREEZE_EXCLUDES = {"pip", "setuptools", "wheel", "distribute"}
+
+
+def _archive_packages(archive: Path) -> dict[str, str]:
+    """Installed distributions read from `*.dist-info` names in a saved image (data only, nothing extracted)."""
+    from tools.security.gate import policy as GP
+    from tools.security.gate import sg3_image
+    img = sg3_image.read_image(archive, GP.load_untrusted(ROOT / GP.POLICY_PATH)["policy"]["limits"], watch=set())
+    out = {}
+    for path, e in img["files"].items():
+        if e.get("type") == "dir" and path.startswith(SITE) and path.endswith(".dist-info") and path.count("/") == SITE.count("/"):
+            name, _, ver = path[len(SITE):-len(".dist-info")].rpartition("-")
+            norm = re.sub(r"[-_.]+", "-", name).lower()
+            if norm not in FREEZE_EXCLUDES:  # `pip freeze` (the functional check) omits these too
+                out[norm] = ver
+    return {"identities": img["identities"], "packages": out, "img": img}
+
+
+def sg3_image_identity(img: dict, iid: str) -> str | None:
+    from tools.security.gate import sg3_image
+    return sg3_image.identity_kind(img, iid)
+
+
+def verify_static(root: Path, docker="docker", archive: Path | None = None) -> dict:
+    """Static verification only (see the module docstring). Never raises for a missing piece: each part
+    reports passed / incomplete / failed, and the functional verification is reported as not executed."""
+    parts: dict = {}
+
+    def part(name, fn):
+        try:
+            parts[name] = {"status": "passed", **fn()}
+        except EnvError as e:
+            parts[name] = {"status": "failed", "error": str(e)}
+        except (OSError, ValueError, KeyError) as e:
+            parts[name] = {"status": "incomplete", "error": type(e).__name__}
+    pin = P.pinned()
+    part("upstream", lambda: verify_upstream(root / f"upstream-{pin['version']}"))
+
+    def suite():
+        d = root / f"sof-suite-{SUITE_COMMIT[:8]}"
+        if not d.is_dir():
+            raise OSError("absent")
+        got = P.tree_digest(d)
+        if got != SUITE_TREE:
+            raise EnvError("suite digest differs")
+        return {"commit": SUITE_COMMIT, **got}
+    part("suite", suite)
+
+    def image():
+        r = subprocess.run([docker, "image", "inspect", IMAGE, "--format",
+                            "{{.Id}}|{{index .Config.Labels \"pdr.upstream.commit\"}}|{{.Os}}/{{.Architecture}}|{{.Config.User}}|{{json .Config.Env}}"],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            raise OSError("image absent")
+        iid, label, plat, user, env = r.stdout.strip().split("|", 4)
+        pyver = next((e.split("=", 1)[1] for e in json.loads(env) if e.startswith("PYTHON_VERSION=")), None)
+        errs = [m for c, m in ((label != pin["commit"], "upstream label differs"), (pyver != PYTHON_PATCH, "Python version differs"),
+                               (plat != "linux/amd64", "platform differs"), (user in ("", "0", "root"), "runs as root")) if c]
+        out = {"image_id": iid, "python_declared": pyver, "platform": plat, "packages": "not verified (needs --image-archive)"}
+        if archive:
+            got = _archive_packages(archive)
+            if sg3_image_identity(got["img"], iid) is None:
+                errs.append("archive is not the inspected image")
+            elif got["packages"] != lock_packages():
+                errs.append("installed distributions differ from reference-requirements.lock")
+            else:
+                out["packages"] = f"{len(got['packages'])} equal to the lock (dist-info names in the saved image)"
+                out["id_kind"] = sg3_image_identity(got["img"], iid)
+                out["identity_chain"] = got["identities"].get("chain", [])
+        if errs:
+            raise EnvError("; ".join(errs))
+        if not archive:
+            raise ValueError("packages not verified")
+        return out
+    part("image", image)
+    if parts["image"]["status"] == "incomplete" and parts["image"].get("error") == "ValueError":
+        parts["image"]["error"] = "packages not verified statically: pass --image-archive"
+
+    def extensions():
+        res = verify_extensions(root)
+        from tools.security.gate import policy as GP
+        p = GP.load_for_enforcement()["policy"]
+        res["blocked_by_policy"] = sorted(n for n, h in EXTENSIONS.items() if GP.blocked_artifact(p, h))
+        return res
+    part("extensions", extensions)
+    states = {v["status"] for v in parts.values()}
+    static = "failed" if "failed" in states else ("incomplete" if "incomplete" in states else "passed")
+    blocked = bool(parts.get("extensions", {}).get("blocked_by_policy"))
+    return {"mode": "static", "static": static, "parts": parts,
+            "functional": "blocked" if blocked else "not executed",
+            "functional_note": "the functional check (container start, pip freeze) is not replaced by this; it runs only behind the security gate",
+            "evidence_class": "static"}
 
 
 def step_venv(root: Path, python: str) -> dict:
@@ -250,7 +360,11 @@ def main(argv=None) -> int:
     ap.add_argument("--root", type=Path, default=None)
     ap.add_argument("--python", default=None, help="for venv: a local Python 3.12.x interpreter")
     ap.add_argument("--json", type=Path, default=None)
+    ap.add_argument("--static", action="store_true", help="verify: static checks only (no container, build, pip, INSTALL, LOAD, download)")
+    ap.add_argument("--image-archive", type=Path, default=None, help="verify --static: `docker image save` output of the reference image")
     a = ap.parse_args(argv)
+    if (a.static or a.image_archive) and a.cmd != "verify":
+        ap.error("--static and --image-archive apply to verify only")
     root = (a.root or default_root()).resolve()
     out: dict = {"root_kind": "--root" if a.root else ("PDR_EQ_ROOT" if os.environ.get("PDR_EQ_ROOT") else "XDG cache")}
     try:
@@ -266,7 +380,9 @@ def main(argv=None) -> int:
             if not a.python:
                 raise EnvError("venv needs --python")
             out["venv"] = step_venv(root, a.python)
-        if a.cmd == "verify":
+        if a.cmd == "verify" and a.static:
+            out.update(verify_static(root, archive=a.image_archive))
+        elif a.cmd == "verify":
             pin = P.pinned()
             out["upstream"] = verify_upstream(root / f"upstream-{pin['version']}")
             got = P.tree_digest(root / f"sof-suite-{SUITE_COMMIT[:8]}")
@@ -278,10 +394,15 @@ def main(argv=None) -> int:
     except EnvError as e:
         print(json.dumps({"error": str(e)}))
         return 1
+    except guard.GateBlocked as e:
+        print(json.dumps({"blocked": str(e), "functional": "blocked"}))
+        return 3
     text = json.dumps(out, indent=1, sort_keys=True)
     if a.json:
         a.json.write_text(text + "\n")
     print(text)
+    if a.cmd == "verify" and a.static:
+        return {"passed": 0, "incomplete": 4}.get(out["static"], 1)
     return 0
 
 

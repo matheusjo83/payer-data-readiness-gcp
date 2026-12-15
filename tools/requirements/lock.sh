@@ -3,6 +3,9 @@
 # universal markers (CI uses 3.13, developers may use newer), then audit them with pip-audit.
 # Network: PyPI (packages, hashes) and the PyPI vulnerability database. No credentials.
 set -euo pipefail
+# Preventive security gate (A-24a-R3; doc 45): this path starts containers outside the SG5 check and
+# is blocked until it is wired to an approved image ID. Runs before anything else.
+( cd "$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)" && python3 -m tools.security.gate.guard refuse requirements-lock ) || exit 3
 cd "$(dirname "${BASH_SOURCE[0]}")"
 docker run --rm -v "$PWD":/w -w /w python:3.13-slim sh -c '
   pip install -q --disable-pip-version-check uv==0.9.5 pip-audit==2.10.0 >/dev/null

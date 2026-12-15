@@ -27,6 +27,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # -I drops the script directory
 from tools.security.credential_guard import CredentialExposure, Guard  # noqa: E402
 
+from tools.security.gate import guard as security_gate  # noqa: E402  A-24a-R3 preventive gate (doc 45)
+# Host DuckDB: the extensions this program LOADs are hashed first; blocked or unapproved -> GateBlocked
+# before duckdb is even imported (A-24a-R3 section 11; no host load is approved today).
+security_gate.require_host_load(security_gate.duckdb_extension_files(["httpfs", "ducklake"]))
+
 import duckdb  # noqa: E402
 
 
