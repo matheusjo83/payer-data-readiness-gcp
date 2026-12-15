@@ -453,29 +453,29 @@ class Scope(unittest.TestCase):
             for bad in ("remove-iam-policy-binding", "add-iam-policy-binding", "services enable", "instances delete", "gcloud\"", "'gcloud'"):
                 self.assertNotIn(bad, src, f.name)
 
-    def test_s02_original_tooling_and_evidence_unchanged(self):
-        import subprocess
-        r = subprocess.run(["git", "diff", "--name-only", "origin/main", "--", "tools/s02", "docs/evidence/v0.4.0", "docs/evidence/v0.3.0",
-                            "eef/core", "eef/contracts", "eef/templates", "eef/conformance", "dist/eef"],
-                           cwd=ROOT, capture_output=True, text=True)
-        if r.returncode != 0:
-            self.skipTest("git origin/main not available")
-        # A-19 (EEF-17, option A) redacts five preserved files and adds one record per directory;
-        # tests/test_eef17_sanitization.py proves that only identifiers changed. Nothing else may change.
-        eef17 = {f"docs/evidence/{d}/{n}" for d, ns in {"v0.3.0/g08": ["cleanup.log", "gcloud-journal.jsonl", "iam-snapshot.json"],
-                                                         "v0.4.0/s02": ["cleanup.log", "gcloud-journal.jsonl"]}.items() for n in ns + ["SANITIZATION.json"]}
-        # A-24a-R3 (doc 45 §7): the only other change allowed is the preventive gate before the S-02 catalog container
-        # starts (SG5, approved image ID, --pull=never); the exact changed lines are pinned here.
-        # A24A-SIGN.1: the diff is taken against the last commit before the gate (febfc42), so the whole allowed
-        # change stays pinned after A-24a-R3 merged (comparing with origin/main would then see only the delta).
-        changed = (set(r.stdout.split()) - eef17) | {"tools/s02/cases.py"}
-        if "tools/s02/cases.py" in changed:
-            d = subprocess.run(["git", "diff", "-U0", PRE_GATE, "--", "tools/s02/cases.py"], cwd=ROOT, capture_output=True, text=True).stdout
-            lines = sorted(ln[0] + ln[1:].strip() for ln in d.splitlines() if ln[:1] in "+-" and not ln.startswith(("+++", "---")))
-            self.assertEqual(lines, sorted(S02_GATE_DIFF))
-            changed.discard("tools/s02/cases.py")
-        self.assertEqual(changed, set())
+    def test_s02_protected_set_matches_manifest(self):
+        # A24A-SIGN.1.2 (B5): mandatory content check, no git history needed (runs in full in CI's shallow
+        # checkout). The manifest pins the sha256 of every tracked file under tools/s02, the v0.3.0/v0.4.0
+        # evidence and the EEF kit parts; its origin is recorded in doc 46 §11. Never a skip.
+        from tools.checks import protected_set as PS
+        self.assertEqual(PS.verify(ROOT), [])
 
+    def test_s02_gate_diff_against_pre_gate_history(self):
+        # Complementary check, distinct from the one above: needs the pre-gate commit (febfc42) in history.
+        # A-19 (EEF-17, option A) redacted five preserved files before febfc42 (tests/test_eef17_sanitization.py);
+        # A-24a-R3 (doc 45 §7) is the only change allowed since: the preventive gate before the S-02 catalog
+        # container starts (SG5, approved image ID, --pull=never); the exact changed lines are pinned here.
+        # A24A-SIGN.1: the base is pinned to febfc42 so the whole allowed change stays pinned after R3 merged.
+        import hashlib
+        from tools.checks import protected_set as PS
+        result = PS.pre_gate_diff(ROOT, PRE_GATE, "tools/s02/cases.py", S02_GATE_DIFF)
+        if result == PS.NOT_APPLICABLE:
+            self.skipTest("complementary history check not applicable: febfc42 absent (shallow checkout); "
+                          "the mandatory content check test_s02_protected_set_matches_manifest still runs")
+        self.assertEqual(result, [])
+        # The authorized content of cases.py (pre-gate + pinned diff) is the one the manifest pins.
+        pinned = PS.parse_manifest((ROOT / PS.MANIFEST).read_bytes())["tools/s02/cases.py"]
+        self.assertEqual(hashlib.sha256((ROOT / "tools/s02/cases.py").read_bytes()).hexdigest(), pinned)
 
 PRE_GATE = "febfc425dd4d8aa193bbf7f68cdf822083f34bfd"  # main before A-24a-R3 (PR #14)
 S02_GATE_DIFF = [
