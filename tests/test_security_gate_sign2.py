@@ -425,14 +425,14 @@ class ProtectedVerifier(Base):
         self.assertEqual(out["reasons"], ["trust_root_not_configured"])  # isolation passed; no trust root
         self.assertEqual(out["verifier_sha256"], V.bundle_sha256(root))
         evil = self.tmp()
-        (evil / "base64.py").write_text(
-            "import importlib.util, os, sysconfig\n"
-            "_s = importlib.util.spec_from_file_location('base64', os.path.join(sysconfig.get_paths()['stdlib'], 'base64.py'))\n"
-            "_m = importlib.util.module_from_spec(_s); _s.loader.exec_module(_m)\n"
-            "globals().update({k: getattr(_m, k) for k in dir(_m) if not k.startswith('__')})\n")
-        rc, out = self.run_entry(root, flags=(), env={"LANG": "C", "PYTHONPATH": str(evil)}, cwd=str(evil))
-        self.assertIn("interpreter_not_isolated", out["reasons"])
-        self.assertIn("foreign_module", out["reasons"])
+        # `site` imports sitecustomize from sys.path whenever the interpreter is not run with -S: a shadowing
+        # module that loads deterministically, whatever the host's startup imports are
+        (evil / "sitecustomize.py").write_text("MARK = 'agent-planted'\n")
+        rc, out = self.run_entry(root, flags=(), env={"LANG": "C", "PYTHONPATH": str(evil)})
+        self.assertTrue({"interpreter_not_isolated", "foreign_path", "foreign_module"} <= set(out["reasons"]), out)
+        self.assertEqual(out["status"], "block")
+        # a planted stdlib name in PYTHONPATH and in the working directory: ignored only under -I -S -E
+        (evil / "json.py").write_text("raise SystemExit('planted json imported')\n")
         rc, out = self.run_entry(root, env={"LANG": "C", "PYTHONPATH": str(evil), "PYTHONHOME": str(evil)}, cwd=str(evil))
         self.assertEqual(out["reasons"], ["trust_root_not_configured"])  # -I -S -E: PYTHONPATH, PYTHONHOME and cwd ignored
 
