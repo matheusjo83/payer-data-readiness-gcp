@@ -1,49 +1,200 @@
 {
  "schema": "pdr.security-gate-policy/1.0",
- "version": "1.0.0",
- "about": "Preventive security gate policy (A-24a-R3; doc 45). Trusted only as read from the protected branch (origin/main locally, the pull request base in CI); a pull request cannot change the policy that judges it. Thresholds preserved from tools/images/policy.json (block Critical, no exception) and tools/images/triage.json (every new High evaluated). Changing this file never makes an artifact pass by itself: approvals are disabled.",
- "severity": {"block": ["Critical"], "image_policy": "tools/images/policy.json", "exceptions_allowed": false},
+ "version": "1.1.0",
+ "about": "Preventive security gate policy (A-24a-R3, A24A-SIGN.1; docs 45 and 46). Trusted only as read from the protected branch (origin/main locally, the pull request base in CI); a pull request cannot change the policy that judges it. Thresholds preserved from tools/images/policy.json (block Critical, no exception) and tools/images/triage.json (every new High evaluated). Changing this file never makes an artifact pass by itself: approvals are disabled. Signed authorizations are verified only against a trust configuration outside the clone (doc 46); none is configured.",
+ "severity": {
+  "block": [
+   "Critical"
+  ],
+  "image_policy": "tools/images/policy.json",
+  "exceptions_allowed": false
+ },
  "kev": "block",
- "high": {"new_high_requires_triage": true, "triage": "tools/images/triage.json"},
+ "high": {
+  "new_high_requires_triage": true,
+  "triage": "tools/images/triage.json"
+ },
  "unidentified_relevant_component": "block",
- "required_scans": ["conventional", "compiled"],
- "vulnerability_db": {"max_age_hours_at_approval": 24, "require_valid": true, "require_identity": ["schemaVersion", "built", "from"]},
+ "required_scans": [
+  "conventional",
+  "compiled"
+ ],
+ "vulnerability_db": {
+  "max_age_hours_at_approval": 24,
+  "require_valid": true,
+  "require_identity": [
+   "schemaVersion",
+   "built",
+   "from"
+  ],
+  "max_age_hours_at_execution": 24
+ },
  "approval": {
   "enabled": false,
-  "disabled_reason": "authenticity of an approval record cannot be demonstrated without an additional mechanism (signature or a reviewer distinct from the producer); real execution authorization stays blocked (A-24a-R3 section 9); only the verification infrastructure exists",
+  "disabled_reason": "signed authorizations are verifiable (A24A-SIGN.1, doc 46) but no trust root is configured and the owner has not enabled approvals; real authorization stays blocked",
+  "contract": "pdr.signed-authorization/1.0",
+  "signature": "ssh-sshsig",
+  "namespace": "pdr-security-gate-authorization@v1",
   "validity_hours": 24,
-  "records_dir": "security/approvals",
+  "kinds": [
+   "build",
+   "execution",
+   "test",
+   "publication"
+  ],
+  "single_use": "unsupported",
   "trusted_ref_local": "refs/remotes/origin/main",
   "owner_decision_required": true
  },
- "authenticity_levels": ["unverified", "pinned_in_trusted_lock", "signature_verified"],
+ "authenticity_levels": [
+  "unverified",
+  "pinned_in_trusted_lock",
+  "signature_verified"
+ ],
  "artifact_types": {
-  "duckdb-extension": {"origins": ["https://extensions.duckdb.org/"], "min_authenticity": "pinned_in_trusted_lock", "signature": "verified by DuckDB at LOAD only (execution); not verifiable before execution", "relevant": true},
-  "jar": {"origins": ["https://github.com/synthetichealth/synthea/releases/download/", "https://repo1.maven.org/maven2/"], "min_authenticity": "pinned_in_trusted_lock", "signature": "optional PGP not verified by this gate", "relevant": true},
-  "war": {"origins": ["https://repo1.maven.org/maven2/"], "min_authenticity": "pinned_in_trusted_lock", "signature": "optional PGP not verified by this gate", "relevant": true},
-  "wheel": {"origins": ["https://files.pythonhosted.org/", "https://github.com/dbt-labs/dbt/releases/download/"], "min_authenticity": "pinned_in_trusted_lock", "signature": "none", "relevant": true},
-  "native-library": {"origins": [], "min_authenticity": "signature_verified", "signature": "required", "relevant": true}
+  "duckdb-extension": {
+   "origins": [
+    "https://extensions.duckdb.org/"
+   ],
+   "min_authenticity": "pinned_in_trusted_lock",
+   "signature": "verified by DuckDB at LOAD only (execution); not verifiable before execution",
+   "relevant": true
+  },
+  "jar": {
+   "origins": [
+    "https://github.com/synthetichealth/synthea/releases/download/",
+    "https://repo1.maven.org/maven2/"
+   ],
+   "min_authenticity": "pinned_in_trusted_lock",
+   "signature": "optional PGP not verified by this gate",
+   "relevant": true
+  },
+  "war": {
+   "origins": [
+    "https://repo1.maven.org/maven2/"
+   ],
+   "min_authenticity": "pinned_in_trusted_lock",
+   "signature": "optional PGP not verified by this gate",
+   "relevant": true
+  },
+  "wheel": {
+   "origins": [
+    "https://files.pythonhosted.org/",
+    "https://github.com/dbt-labs/dbt/releases/download/"
+   ],
+   "min_authenticity": "pinned_in_trusted_lock",
+   "signature": "none",
+   "relevant": true
+  },
+  "native-library": {
+   "origins": [],
+   "min_authenticity": "signature_verified",
+   "signature": "required",
+   "relevant": true
+  }
  },
  "blocked_artifacts": [
-  {"sha256": "ea906a0ffba2dabe96935e8ca19b5214b50640490a27db9139e86c5d369edb64", "name": "ducklake v1.5.6 linux_amd64", "reason": "A-24a: zero-Critical gate failed (doc 43)"},
-  {"sha256": "6706047a549bbb4b73afe6c81c87df2f6daf863545bf38b8af2fc2d60e501fc3", "name": "postgres_scanner v1.5.6 linux_amd64", "reason": "A-24a: compiled OpenSSL 3.6.0 Critical (doc 43)"},
-  {"sha256": "ff36e7d2561e21b958c243c6bd5f6a10cfc055a98ea76c0280b94728b57588e2", "name": "httpfs v1.5.6 linux_amd64", "reason": "A-24a: compiled OpenSSL 3.6.0 and curl 8.17.0 Critical (doc 43)"},
-  {"sha256": "38da09c6a8949ff41fdd711d677d5d877f24d93fca5d33e15590f046a86d1214", "name": "ducklake v1.5.6 linux_amd64 (gz)", "reason": "A-24a"},
-  {"sha256": "f3720b2c67f770b1060f39d01c7b0127ef9135bc045e7f1dbb82de472664e544", "name": "postgres_scanner v1.5.6 linux_amd64 (gz)", "reason": "A-24a"},
-  {"sha256": "19e6906934a845487c96f9c94beee250c71e32bb9be260eb27ad96939a1df5f0", "name": "httpfs v1.5.6 linux_amd64 (gz)", "reason": "A-24a"},
-  {"sha256": "7a406c72e7783a1b862f7536b5553df978453bd5e2215274e0044ffcc2ca988d", "name": "ducklake v2.0.1 linux_amd64", "reason": "A-24a-R1: DuckDB 2.0.1 still 11 Critical; not authorized"},
-  {"sha256": "b66f800b84197768a9cc4d65c293d824c94f37f04b3d640c970d2e79aad8f7b0", "name": "httpfs v2.0.1 linux_amd64", "reason": "A-24a-R1"},
-  {"sha256": "fc02378900c0a1bafcc6c4d4cf4ab59f0b7dcbe4c87022792dc8cde97a5256bf", "name": "postgres_scanner v2.0.1 linux_amd64", "reason": "A-24a-R1"}
+  {
+   "sha256": "ea906a0ffba2dabe96935e8ca19b5214b50640490a27db9139e86c5d369edb64",
+   "name": "ducklake v1.5.6 linux_amd64",
+   "reason": "A-24a: zero-Critical gate failed (doc 43)"
+  },
+  {
+   "sha256": "6706047a549bbb4b73afe6c81c87df2f6daf863545bf38b8af2fc2d60e501fc3",
+   "name": "postgres_scanner v1.5.6 linux_amd64",
+   "reason": "A-24a: compiled OpenSSL 3.6.0 Critical (doc 43)"
+  },
+  {
+   "sha256": "ff36e7d2561e21b958c243c6bd5f6a10cfc055a98ea76c0280b94728b57588e2",
+   "name": "httpfs v1.5.6 linux_amd64",
+   "reason": "A-24a: compiled OpenSSL 3.6.0 and curl 8.17.0 Critical (doc 43)"
+  },
+  {
+   "sha256": "38da09c6a8949ff41fdd711d677d5d877f24d93fca5d33e15590f046a86d1214",
+   "name": "ducklake v1.5.6 linux_amd64 (gz)",
+   "reason": "A-24a"
+  },
+  {
+   "sha256": "f3720b2c67f770b1060f39d01c7b0127ef9135bc045e7f1dbb82de472664e544",
+   "name": "postgres_scanner v1.5.6 linux_amd64 (gz)",
+   "reason": "A-24a"
+  },
+  {
+   "sha256": "19e6906934a845487c96f9c94beee250c71e32bb9be260eb27ad96939a1df5f0",
+   "name": "httpfs v1.5.6 linux_amd64 (gz)",
+   "reason": "A-24a"
+  },
+  {
+   "sha256": "7a406c72e7783a1b862f7536b5553df978453bd5e2215274e0044ffcc2ca988d",
+   "name": "ducklake v2.0.1 linux_amd64",
+   "reason": "A-24a-R1: DuckDB 2.0.1 still 11 Critical; not authorized"
+  },
+  {
+   "sha256": "b66f800b84197768a9cc4d65c293d824c94f37f04b3d640c970d2e79aad8f7b0",
+   "name": "httpfs v2.0.1 linux_amd64",
+   "reason": "A-24a-R1"
+  },
+  {
+   "sha256": "fc02378900c0a1bafcc6c4d4cf4ab59f0b7dcbe4c87022792dc8cde97a5256bf",
+   "name": "postgres_scanner v2.0.1 linux_amd64",
+   "reason": "A-24a-R1"
+  }
  ],
  "blocked_images": [
-  {"id": "sha256:8845eb1c888ac779bf031fb80cb6e6d62b3adaa2e16e0f80e452b810c13a0578", "name": "pdrgcp/pipeline:a24a-candidate", "reason": "A-24a candidate: zero-Critical gate failed"}
+  {
+   "id": "sha256:8845eb1c888ac779bf031fb80cb6e6d62b3adaa2e16e0f80e452b810c13a0578",
+   "name": "pdrgcp/pipeline:a24a-candidate",
+   "reason": "A-24a candidate: zero-Critical gate failed"
+  }
  ],
- "blocked_image_names": ["generator", "hapi-derived", "hapiproject/hapi", "a24a-candidate"],
+ "blocked_image_names": [
+  "generator",
+  "hapi-derived",
+  "hapiproject/hapi",
+  "a24a-candidate"
+ ],
  "tool_images": [
   "anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a",
   "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c"
  ],
+ "tool_authorizations": [
+  {
+   "reference": "anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a",
+   "name": "anchore/syft",
+   "role": "sbom",
+   "platform": "linux/amd64",
+   "actions": [],
+   "runs_analyzed_artifact": false
+  },
+  {
+   "reference": "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c",
+   "name": "anchore/grype",
+   "role": "vulnerability-scan",
+   "platform": "linux/amd64",
+   "actions": [],
+   "runs_analyzed_artifact": false
+  }
+ ],
  "build_authorizations": [],
  "host_load_approved": [],
- "limits": {"max_archive_members": 500000, "max_layers": 128, "max_file_bytes_hashed": 268435456, "max_total_bytes": 17179869184, "max_path_depth": 64, "max_path_length": 4096}
+ "limits": {
+  "max_archive_members": 500000,
+  "max_layers": 128,
+  "max_file_bytes_hashed": 268435456,
+  "max_total_bytes": 17179869184,
+  "max_path_depth": 64,
+  "max_path_length": 4096
+ },
+ "revocations": {
+  "authorizations": [],
+  "images": []
+ },
+ "pull_authorizations": [],
+ "tool_actions": {
+  "static-inspection": "no container, no network: never needs a tool authorization",
+  "pull": "download of the pinned tool image (network)",
+  "tool-execution": "the tool image runs in a container without network",
+  "db-update": "the scanner image runs in a container with network to refresh its database",
+  "artifact-execution": "never a tool action: needs a signed execution authorization (SG4/SG5)"
+ }
 }

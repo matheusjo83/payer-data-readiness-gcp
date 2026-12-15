@@ -144,7 +144,7 @@ def sbom(ref: str, name: str, work: Path, out: Path) -> Path:
     tar = work / f"{name}.tar"
     sh(["docker", "save", "-o", str(tar), ref])
     try:
-        guard.require_tool_image(SYFT)
+        guard.require_tool_image(SYFT, "tool-execution")
         sh(["docker", "run", "--pull=never", "--rm", "--tmpfs", "/tmp:rw,mode=1777", "--network", "none", "-v", f"{work}:/in:ro", "-v", f"{out}:/out",
             "--user", f"{_uid()}", "-e", "SYFT_CHECK_FOR_APP_UPDATE=false", SYFT,
             f"docker-archive:/in/{tar.name}", "-o", f"spdx-json=/out/{name}.spdx.json", "-q"])
@@ -154,7 +154,7 @@ def sbom(ref: str, name: str, work: Path, out: Path) -> Path:
 
 
 def scan(sbom_file: Path, name: str, db: Path) -> dict:
-    guard.require_tool_image(GRYPE)
+    guard.require_tool_image(GRYPE, "tool-execution")
     r = subprocess.run(["docker", "run", "--pull=never", "--rm", "--tmpfs", "/tmp:rw,mode=1777", "--network", "none", "-v", f"{sbom_file.parent}:/in:ro",
                         "-v", f"{db}:/db", "--user", _uid(), "-e", "GRYPE_DB_CACHE_DIR=/db", "-e", "GRYPE_DB_AUTO_UPDATE=false",
                         "-e", "GRYPE_CHECK_FOR_APP_UPDATE=false", GRYPE, f"sbom:/in/{sbom_file.name}", "-o", "json", "-q"],
@@ -222,12 +222,13 @@ def main(argv=None) -> int:
             sh(["docker", "buildx", "build", "--load", "--label", LABEL, "--label",
                 f"org.opencontainers.image.revision={sha}", "--tag", s["ref"], *s["build"]])
         elif "build" not in s:
-            pull(s["ref"])
+            pull(guard.require_pull(s["ref"]))  # analyzed image: pull is not execution; trusted policy only
     for tool in (SYFT, GRYPE):
-        pull(guard.require_tool_image(tool))
+        pull(guard.require_tool_image(tool, "pull"))
     verify(specs, sha)
     db = work / "grype-db"
     db.mkdir(exist_ok=True)
+    guard.require_tool_image(GRYPE, "db-update")  # networked tool run: its own action
     sh(["docker", "run", "--pull=never", "--rm", "--tmpfs", "/tmp:rw,mode=1777", "-v", f"{db}:/db", "--user", _uid(), "-e", "GRYPE_DB_CACHE_DIR=/db",
         "-e", "GRYPE_CHECK_FOR_APP_UPDATE=false", GRYPE, "db", "update"])
     raw = out / "sbom"

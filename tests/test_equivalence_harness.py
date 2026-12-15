@@ -316,11 +316,13 @@ class FakeCli:
         return subprocess.CompletedProcess(cmd, 0, "sha256:x", "")
 
 
-APPROVED = "sha256:" + "0" * 64
+from tools.security.gate.sg5_preexec import ApprovedImage  # noqa: E402
+
+APPROVED = ApprovedImage("sha256:" + "0" * 64, "linux/amd64", "sha256:" + "1" * 64, "auth-" + "0" * 32)
 
 
 def fake_gate(image, purpose):
-    """Test double for the SG5 gate (A-24a-R3): returns an approved ID; the real gate blocks today."""
+    """Test double for the SG5 gate (A-24a-R3, A24A-SIGN.1): returns an approved ID and platform; the real gate blocks today."""
     return APPROVED
 
 
@@ -337,6 +339,7 @@ class Isolation(unittest.TestCase):
         self.assertIn("--rm", cmd)
         self.assertIn("--pull=never", cmd)  # A-24a-R3: the approved ID, never a pull or a tag
         self.assertIn(APPROVED, cmd)
+        self.assertEqual(cmd[cmd.index("--platform"):cmd.index("--platform") + 2], ["--platform", "linux/amd64"])  # R2
         self.assertNotIn("pdrgcp/pipeline:0.3.0-local", cmd)
         env = [cmd[i + 1] for i, x in enumerate(cmd) if x == "-e"]
         self.assertEqual(env, ["PYTHONHASHSEED=0"])

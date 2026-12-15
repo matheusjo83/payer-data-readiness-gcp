@@ -1,18 +1,21 @@
-"""SG5: check immediately before execution (fail closed). pdr: security-relevant
+"""SG5: check immediately before execution (fail closed; A24A-SIGN.1 R1-R2). pdr: security-relevant
 
 `check(reference)` resolves a **local** image reference to its image ID with `docker image inspect`
-(never a pull), then requires: the reference is explicit (no implicit `latest`), the image is not
-blocked, the trusted policy and a verified SG4 approval exist for exactly that ID, and a second
-inspection right before returning still gives the same ID. It returns the approved image ID; the caller
-must start exactly that ID (`run_argv` adds `--pull=never`), never the tag, so a tag moved or an image
-replaced after the check cannot be executed under the approval (image IDs are content addresses).
+(never a pull), then requires: an explicit reference (no implicit `latest`), an image neither blocked nor
+revoked, a configured authorization source, a verified **signed execution authorization** for exactly
+that ID (SG4: signature, signer, scope, evidence, policy, verifier, time), and a manifest resolver that
+confirms the daemon holds the authorized manifest and config for the authorized platform. A second
+inspection right before returning must give the same ID.
 
-Races: between the check and `docker run` the tag may move (irrelevant: the run uses the ID), the image
-may be removed (the run fails with `--pull=never`; there is no fallback to another image or tag), or the
-daemon may be replaced by the host owner (out of scope). Any exception becomes a block.
+It returns an `ApprovedImage`: the image ID plus the authorized platform, manifest and authorization.
+Callers must run exactly that ID with `--platform <authorized>` and `--pull=never` (`run_argv`,
+`platform_args`): the daemon may not select another platform of a multi-platform index, and no tag is
+resolved later. When the manifest the daemon would run cannot be confirmed (no resolver: today), the
+execution is blocked (`manifest_unverifiable`).
 
-Not covered: the host owner can always run `docker run <anything>` by hand; this gate controls the
-project's entry points only (doc 45 §8).
+Races: a tag moved after the check is irrelevant (the run uses the ID); an image replaced under the same
+tag has another ID and no authorization; an image removed makes `--pull=never` fail, with no fallback.
+Not covered: the host owner can run any `docker` command by hand; the daemon itself is trusted.
 """
 
 from __future__ import annotations
@@ -21,11 +24,30 @@ import re
 import subprocess
 from typing import Callable
 
+from tools.security.gate import clock as C
 from tools.security.gate import policy as P
 from tools.security.gate import sg4_approval
 from tools.security.gate.contract import fail_closed, reason, result
 
 _ID = re.compile(r"^sha256:[0-9a-f]{64}$")
+
+
+class ApprovedImage(str):
+    """An image ID returned by SG5, carrying the authorized platform and manifest."""
+
+    def __new__(cls, image_id: str, platform: str, manifest_digest: str, authorization_id: str):
+        if not _ID.match(image_id) or not platform:
+            raise ValueError("approved image needs an image ID and a platform")
+        obj = super().__new__(cls, image_id)
+        obj.platform, obj.manifest_digest, obj.authorization_id = platform, manifest_digest, authorization_id
+        return obj
+
+
+def platform_args(image) -> list[str]:
+    """`--platform` for an approved image; anything else is refused (no daemon-selected platform)."""
+    if not isinstance(image, ApprovedImage):
+        raise ValueError("only an ApprovedImage returned by SG5 can be executed")
+    return ["--platform", image.platform]
 
 
 def docker_inspect_id(ref: str, runner=subprocess.run) -> str | None:
@@ -44,9 +66,16 @@ def explicit(ref: str) -> bool:
     return ":" in last and not ref.endswith(":latest")
 
 
+def platform_str(p: dict) -> str:
+    return "/".join(x for x in (p["os"], p["architecture"], p.get("variant")) if x)
+
+
 @fail_closed("SG5")
 def check(subject: str, *, reference: str, pol: dict, inspect: Callable[[str], str | None] = docker_inspect_id,
-          verify: Callable[..., dict] = sg4_approval.verify, now=None) -> dict:
+          source: Callable[[str], tuple | None] | None = None, resolver: Callable[[str, str], dict | None] | None = None,
+          trust_cfg: dict | None = None, clock=None, runner=None, verifier_root=None) -> dict:
+    """`source(image_id)` -> (record bytes, signature bytes, evidence dict) or None; `resolver(image_id,
+    platform)` -> {"manifest_digest", "config_digest"} of what the daemon would run, or None."""
     p = pol["policy"]
     if not explicit(reference):
         return result("SG5", subject, reasons=[reason("implicit_tag", "a bare name resolves to :latest; refused")], policy=p)
@@ -57,24 +86,55 @@ def check(subject: str, *, reference: str, pol: dict, inspect: Callable[[str], s
         return result("SG5", subject, reasons=[reason("image_absent", "not present locally; no pull, no fallback")], policy=p)
     if _ID.match(reference) and first != reference:
         return result("SG5", subject, reasons=[reason("identity_mismatch")], policy=p)
-    if P.blocked_image(p, first):
+    if P.blocked_image(p, first) or first in set(p.get("revocations", {}).get("images", [])):
         return result("SG5", subject, reasons=[reason("blocked_image")], policy=p)
-    v = verify(subject, image_id=first, pol=pol, now=now) if now else verify(subject, image_id=first, pol=pol)
-    rs = list(v.get("reasons", [])) if v.get("status") != "pass" else []
-    if v.get("status") != "pass" and not rs:
+    rs: list[dict] = []
+    if source is None:
+        rs.append(reason("authorization_source_not_configured"))
+    bundle = source(first) if source else None
+    rec, sig, ev = bundle if bundle else (None, None, None)
+    v = sg4_approval.verify(subject, kind="execution", entry_point=subject, record=rec, signature=sig, evidence=ev, pol=pol,
+                            trust_cfg=trust_cfg, clock=clock, runner=runner, verifier_root=verifier_root)
+    rs += v.get("reasons", []) if v.get("status") != "pass" else []
+    if v.get("status") != "pass" and not v.get("reasons"):
         rs.append(reason("approval_invalid"))
+    out_ev: dict = {"image_id": first}
+    if v.get("status") == "pass":
+        art = v["evidence"]["artifact"]
+        plat = platform_str(art["platform"])
+        if art["image_id"] != first:
+            rs.append(reason("approval_for_other_image"))
+        if resolver is None:
+            rs.append(reason("manifest_unverifiable", "no resolver confirms the manifest the daemon would run"))
+        else:
+            got = resolver(first, plat)
+            if not got:
+                rs.append(reason("manifest_absent", f"no local manifest for {plat}"))
+            else:
+                if got.get("manifest_digest") != art["manifest_digest"]:
+                    rs.append(reason("manifest_mismatch"))
+                if got.get("config_digest") != art["config_digest"]:
+                    rs.append(reason("config_mismatch"))
+                if got.get("platform", plat) != plat:
+                    rs.append(reason("platform_mismatch"))
+        out_ev.update(platform=plat, manifest_digest=art["manifest_digest"], authorization_id=v["evidence"]["authorization_id"],
+                      effective_until=v["evidence"]["effective_until"])
     second = inspect(first)
     if second != first:
         rs.append(reason("artifact_changed_or_removed", "image ID changed or vanished during the check"))
-    return result("SG5", subject, reasons=rs, policy=p, evidence={"image_id": first, "approval": v.get("evidence", {})},
-                  limits=["the caller must run exactly evidence.image_id with --pull=never; manual docker commands are out of scope"])
+    return result("SG5", subject, reasons=rs, policy=p, evidence=out_ev,
+                  limits=["the caller must run exactly the returned ID with --platform and --pull=never; manual docker commands are out of scope"])
 
 
-def run_argv(image_id: str, argv_before_image: list[str], argv_after_image: list[str]) -> list[str]:
-    """`docker run` argv bound to the approved ID. Refuses anything but an image ID."""
-    if not _ID.match(image_id):
-        raise ValueError("an image ID is required")
+def approved(res: dict) -> ApprovedImage:
+    e = res["evidence"]
+    return ApprovedImage(e["image_id"], e["platform"], e["manifest_digest"], e["authorization_id"])
+
+
+def run_argv(image: ApprovedImage, argv_before_image: list[str], argv_after_image: list[str]) -> list[str]:
+    """`docker run` argv bound to the approved ID and platform; refuses anything but an ApprovedImage."""
+    plat = platform_args(image)
     if argv_before_image[:2] != ["docker", "run"]:
         raise ValueError("docker run expected")
-    head = [a for a in argv_before_image if not a.startswith("--pull")]
-    return [*head[:2], "--pull=never", *head[2:], image_id, *argv_after_image]
+    head = [a for a in argv_before_image if not a.startswith("--pull") and not a.startswith("--platform")]
+    return [*head[:2], "--pull=never", *plat, *head[2:], str(image), *argv_after_image]

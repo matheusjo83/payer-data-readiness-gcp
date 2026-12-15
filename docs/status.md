@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-15 (A-24a-R3.1, A24A-SIGN.1).** PR #14 squash-merged as `f5a6575` (Security Gate 1.0.0).
+Signed-authorization infrastructure implemented offline (doc 46, gate 1.1.0): SSH signature verification,
+trust configuration outside the clone (none configured), R1 DB age at execution, R2 platform and
+manifest binding, R3 tool images only from the trusted policy, R4 evidence binding, R5 time source, R6
+revocation. Approvals remain **disabled**; every gated execution path is still blocked. No cloud call or
+cost. G-14 not authorized.
+
 **Update 2026-12-15 (A-24a-R2.1, A-24a-R3).** PR #13 squash-merged as `febfc42`. Preventive security gate
 implemented offline (doc 45): stages SG0–SG5, versioned contract and policy (zero Critical, no exception,
 KEV, unknown components block, both scans, DB at most 24 h old at approval), execution-path inventory

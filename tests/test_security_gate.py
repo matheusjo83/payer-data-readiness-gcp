@@ -16,9 +16,11 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import gate_fixtures as F  # noqa: E402
+import sign_fixtures as S  # noqa: E402
 from tools.security.gate import CONTRACT, IMPLEMENTATION_VERSION  # noqa: E402
 from tools.security.gate import ci_images, contract, guard, metrics, sg0_acquire, sg2_build, sg3_image, sg4_approval, sg5_preexec  # noqa: E402
 from tools.security.gate import policy as P  # noqa: E402
+from tools.security.gate import clock as C  # noqa: E402
 from tools.security.gate.contract import GateBlocked, digest  # noqa: E402
 
 ID_A = "sha256:" + "a" * 64
@@ -29,8 +31,8 @@ def codes(res):
     return {r["code"] for r in res["reasons"]}
 
 
-def passing_verify(subject, *, image_id, pol, now=None):
-    return contract.result("SG4", subject, reasons=[], evidence={"image_id": image_id})
+def passing_source(image_id):
+    return None  # no signed authorization: SG5 must block (approval_absent / trust root)
 
 
 class Inspect:
@@ -52,7 +54,9 @@ class ContractAndPolicy(unittest.TestCase):
         self.assertTrue(IMPLEMENTATION_VERSION)
         self.assertEqual(pol["policy"]["schema"], P.SCHEMA)
         self.assertTrue(pol["policy"]["version"])
-        self.assertEqual(sg4_approval.SCHEMA, "pdr.execution-approval/1.0")
+        from tools.security.gate import authorization as A
+        self.assertEqual(A.CONTRACT, "pdr.signed-authorization/1.0")
+        self.assertEqual(IMPLEMENTATION_VERSION, "1.1.0")
 
     def test_result_shape_and_fail_closed(self):
         @contract.fail_closed("SGX")
@@ -332,55 +336,49 @@ class SG3Image(unittest.TestCase):
 
 # ------------------------------------------------------------------------------------------------
 class SG4Approval(unittest.TestCase):
-    """The verifier with an **injected** trust root (a temporary git repository); in the real policy
-    approvals are disabled, so the real repository never verifies one."""
+    """The signed-authorization verifier (A24A-SIGN.1) with disposable test keys and a **test** trust
+    configuration; in the committed policy approvals are disabled and no trust root exists."""
 
     def setUp(self):
-        self.d = tempfile.TemporaryDirectory()
-        self.repo = Path(self.d.name)
-        self.stages = {k: contract.result(k, "img", reasons=[]) for k in ("SG0", "SG1", "SG2", "SG3")}
+        self.keys = S.Keys()
+        self.addCleanup(self.keys.cleanup)
+        self.keys.make("owner")
 
-    def tearDown(self):
-        self.d.cleanup()
-
-    def make(self, *, record_for=ID_A, image_id=ID_A, approved=F.NOW - dt.timedelta(hours=1), db_built=None, enabled=True,
-             decision="A-TEST-1", in_trusted=True, mutate=None):
-        pol_doc = copy.deepcopy(F.policy()["policy"])
-        pol_doc["approval"]["enabled"] = enabled
-        pol = {"policy": pol_doc, "trusted": True, "sha256": digest(pol_doc)}
-        db = {"db": {"built": F.iso(db_built or approved - dt.timedelta(hours=2)), "schemaVersion": "v6", "from": "x"}}
-        rec = sg4_approval.produce(image_id=record_for, pol=pol, stages=self.stages, scans={"compiled": db, "conventional": db},
-                                   owner_decision=decision, approved_at=F.iso(approved), sbom_sha256="e" * 64)
+    def make(self, *, image_id=ID_A, issued=F.NOW - dt.timedelta(hours=1), db_built=None, enabled=True, mutate=None):
+        pol = S.enabled_policy()
+        if not enabled:
+            pol["policy"]["approval"]["enabled"] = False
+            pol["sha256"] = digest(pol["policy"])
+        db = {"status": dict(F.DB["status"], built=C.fmt_utc(db_built or issued - dt.timedelta(hours=2)))}
+        ev = S.evidence(pol, conventional=F.scan(db=db), compiled=F.scan(db=db))
+        rec = S.record(pol, ev, issued=issued, art=S.artifact(image_id=image_id))
         if mutate:
-            mutate(rec)
-        files = {P.POLICY_PATH: json.dumps(pol_doc), sg4_approval.APPROVALS_DOC: "| ID | x |\n| A-TEST-1 | approved |\n"}
-        if in_trusted:
-            files[sg4_approval.record_path(pol_doc, image_id)] = json.dumps(rec)
-        F.trusted_repo(self.repo, files)
-        if not in_trusted:  # the record exists only in the working tree (as a pull request would add it)
-            f = self.repo / sg4_approval.record_path(pol_doc, image_id)
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(json.dumps(rec))
-        return P.load_trusted("HEAD", self.repo)
+            r = json.loads(rec)
+            mutate(r)
+            rec = json.dumps(r).encode()
+        return {"pol": pol, "ev": ev, "rec": rec, "sig": self.keys.sign("owner", S.record(pol, ev, issued=issued, art=S.artifact(image_id=image_id)) if mutate else rec),
+                "cfg": S.trust_cfg(self.keys, pol)}
 
-    def verify(self, pol, image_id=ID_A, stages="default", now=F.NOW):
-        return sg4_approval.verify("img", image_id=image_id, pol=pol, stages=self.stages if stages == "default" else stages, repo=self.repo, now=now)
+    def verify(self, m, now=F.NOW, **kw):
+        a = dict(record=m["rec"], signature=m["sig"], evidence=m["ev"], pol=m["pol"], trust_cfg=m["cfg"])
+        a.update(kw)
+        return sg4_approval.verify("img", kind="execution", entry_point="t", clock=C.FixedClock(now), **a)
 
-    def test_valid_record_from_trusted_commit_passes(self):
+    def sg5(self, m, inspect, ref="synthetic/app:1"):
+        return sg5_preexec.check("t", reference=ref, pol=m["pol"], inspect=inspect, source=lambda i: (m["rec"], m["sig"], m["ev"]),
+                                 resolver=lambda i, p: {"manifest_digest": S.MANIFEST, "config_digest": S.CONFIG}, trust_cfg=m["cfg"],
+                                 clock=C.FixedClock(F.NOW))
+
+    def test_valid_signed_record_passes(self):
         r = self.verify(self.make())
         self.assertEqual(r["status"], "pass", r["reasons"])
-        self.assertIn("authenticity of the producer not proven", r["limits"][0])
+        self.assertIn("single-use not supported", r["limits"][0])
 
     def test_disabled_in_policy_blocks(self):
         self.assertEqual(codes(self.verify(self.make(enabled=False))), {"approvals_disabled"})
 
-    def test_expired_and_unknown_decision(self):
-        self.assertIn("approval_expired_or_future", codes(self.verify(self.make(), now=F.NOW + dt.timedelta(days=2))))
-        self.assertIn("owner_decision_not_found", codes(self.verify(self.make(decision="A-NOPE"))))
-
-    def test_stage_record_mismatch(self):
-        other = dict(self.stages, SG3=contract.result("SG3", "img", reasons=[], evidence={"x": 1}))
-        self.assertIn("stage_record_mismatch", codes(self.verify(self.make(), stages=other)))
+    def test_expired(self):
+        self.assertIn("expired", codes(self.verify(self.make(), now=F.NOW + dt.timedelta(days=2))))
 
 
 # ------------------------------------------------------------------------------------------------
@@ -394,23 +392,23 @@ class Adversarial(unittest.TestCase):
     def tearDown(self):
         self.d.cleanup()
 
-    def sg5(self, ref, inspect, verify=passing_verify, pol=None):
-        return sg5_preexec.check("t", reference=ref, pol=pol or F.policy(), inspect=inspect, verify=verify)
+    def sg5(self, ref, inspect, pol=None):
+        return sg5_preexec.check("t", reference=ref, pol=pol or F.policy(), inspect=inspect)
 
     def approval_env(self):
-        t = SG4Approval("test_valid_record_from_trusted_commit_passes")
+        t = SG4Approval("test_valid_signed_record_passes")
         t.setUp()
-        self.addCleanup(t.tearDown)
+        self.addCleanup(t.doCleanups)
         return t
 
     def test_01_image_replaced_after_approval(self):
         # the tag now resolves to another image: the approval (for ID_A) does not cover ID_B
         t = self.approval_env()
-        trusted_pol = t.make(image_id=ID_A)
-        r = self.sg5("synthetic/app:1", Inspect(ID_B), verify=lambda s, image_id, pol, now=None: t.verify(trusted_pol, image_id=image_id))
-        self.assertIn("approval_absent", codes(r))
+        m = t.make(image_id=S.ID)
+        self.assertEqual(t.sg5(m, Inspect(S.ID))["status"], "pass")
+        self.assertIn("approval_for_other_image", codes(t.sg5(m, Inspect(ID_B))))
         # replaced between the two inspections of the same check
-        self.assertIn("artifact_changed_or_removed", codes(self.sg5("synthetic/app:1", Inspect(ID_A, ID_B))))
+        self.assertIn("artifact_changed_or_removed", codes(t.sg5(m, Inspect(S.ID, ID_B))))
 
     def test_02_identity_mismatch(self):
         self.assertIn("identity_mismatch", codes(self.sg5(ID_A, Inspect(ID_B))))
@@ -464,9 +462,8 @@ class Adversarial(unittest.TestCase):
         r, _ = F.run_sg1(conventional=F.scan(db=invalid))
         self.assertIn("db_invalid", codes(r))
         t = self.approval_env()
-        approved = F.NOW - dt.timedelta(hours=1)
-        pol = t.make(approved=approved, db_built=approved - dt.timedelta(hours=25))
-        self.assertIn("db_outdated", codes(t.verify(pol)))
+        issued = F.NOW - dt.timedelta(hours=1)
+        self.assertIn("db_outdated_at_issuance", codes(t.verify(t.make(issued=issued, db_built=issued - dt.timedelta(hours=25)))))
 
     def test_07_unknown_component(self):
         r, _ = F.run_sg1(inv=F.inventory(F.art("ext", ("libsynth", "1.0", True), ("libunknown", None, False))))
@@ -476,13 +473,15 @@ class Adversarial(unittest.TestCase):
 
     def test_08_approval_for_another_image(self):
         t = self.approval_env()
-        pol = t.make(record_for=ID_B, image_id=ID_A)  # record stored under ID_A's path but bound to ID_B
-        self.assertIn("approval_for_other_image", codes(t.verify(pol, image_id=ID_A)))
+        m = t.make(image_id=ID_B)  # a valid signed authorization, but for ID_B
+        self.assertIn("approval_for_other_image", codes(t.sg5(m, Inspect(ID_A))))
 
     def test_09_tampered_record(self):
         t = self.approval_env()
-        pol = t.make(mutate=lambda rec: rec.update(expires_at=F.iso(F.NOW + dt.timedelta(days=365))))
-        self.assertIn("approval_tampered", codes(t.verify(pol)))
+        m = t.make(mutate=lambda rec: rec.update(expires_at=C.fmt_utc(F.NOW + dt.timedelta(days=365))))
+        self.assertIn("record_malformed", codes(t.verify(m)))  # not canonical any more
+        m["rec"] = S.A.canonical(json.loads(m["rec"]))
+        self.assertIn("bad_signature", codes(t.verify(m)))
 
     def test_10_premature_execution_during_build(self):
         df = "FROM scratch\nRUN python -c \"import duckdb; duckdb.connect().execute('INSTALL httpfs; LOAD httpfs;')\"\n"
@@ -567,31 +566,37 @@ class Adversarial(unittest.TestCase):
         self.assertIn("changed_here", rec["policy"])
 
     def test_14_approval_produced_by_the_pr(self):
-        t = self.approval_env()
-        pol = t.make(in_trusted=False)  # record only in the working tree, like a pull request adding it
-        self.assertIn("approval_absent", codes(t.verify(pol)))
+        # a record and signature in the working tree are not an authorization source; nothing in the
+        # repository is a trust root (doc 46 §6): the default guard finds no trust configuration
+        with self.assertRaises(GateBlocked) as cm:
+            guard.require_image("synthetic/app:1", "t", pol=S.enabled_policy(), inspect=Inspect(ID_A))
+        self.assertTrue({"trust_root_not_configured", "authorization_source_not_configured"} <= codes(cm.exception.result))
 
     def test_15_untrusted_approval_origin(self):
-        r = sg4_approval.verify("x", image_id=ID_A, pol=F.policy(trusted=False))
-        self.assertEqual(codes(r), {"untrusted_origin"})
+        r = sg4_approval.verify("x", kind="execution", entry_point="x", record=None, signature=None, evidence=None,
+                                pol=F.policy(trusted=False), trust_cfg={"signers": []}, clock=C.FixedClock(F.NOW))
+        self.assertIn("untrusted_origin", codes(r))
         with self.assertRaises(GateBlocked):
             guard.require_image("synthetic/app:1", "t", pol=F.policy(trusted=False), inspect=Inspect(ID_A))
 
     def test_16_internal_verifier_failure(self):
         def broken(*a, **k):
             raise RuntimeError("verifier crashed")
-        self.assertIn("internal_error", codes(self.sg5("synthetic/app:1", Inspect(ID_A), verify=broken)))
-        r = sg4_approval.verify("x", image_id=ID_A, pol=dict(F.policy(), commit="1" * 40, policy=dict(F.policy()["policy"], approval={"enabled": True})))
-        self.assertEqual(r["status"], "block")
+        self.assertIn("internal_error", codes(self.sg5("synthetic/app:1", broken)))
+        t = self.approval_env()
+        self.assertEqual(codes(t.verify(t.make(), runner=broken)), {"internal_error"})
         with self.assertRaises(GateBlocked):
-            guard.require_image("synthetic/app:1", "t", pol=F.policy(), inspect=Inspect(ID_A), verify=broken)
+            guard.require_image("synthetic/app:1", "t", pol=F.policy(), inspect=Inspect(ID_A), source=broken)
 
     def test_17_artifact_removed_between_check_and_execution(self):
         self.assertIn("artifact_changed_or_removed", codes(self.sg5("synthetic/app:1", Inspect(ID_A, None))))
-        argv = sg5_preexec.run_argv(ID_A, ["docker", "run", "--pull=always", "--rm"], ["true"])
-        self.assertEqual(argv[:3], ["docker", "run", "--pull=never"])
+        img = sg5_preexec.ApprovedImage(ID_A, "linux/amd64", S.MANIFEST, "auth-" + "0" * 32)
+        argv = sg5_preexec.run_argv(img, ["docker", "run", "--pull=always", "--rm"], ["true"])
+        self.assertEqual(argv[:5], ["docker", "run", "--pull=never", "--platform", "linux/amd64"])
         self.assertNotIn("--pull=always", argv)
         self.assertEqual(argv[-2:], [ID_A, "true"])
+        with self.assertRaises(ValueError):
+            sg5_preexec.run_argv(ID_A, ["docker", "run"], [])  # a bare ID carries no authorized platform
         with self.assertRaises(ValueError):
             sg5_preexec.run_argv("synthetic/app:1", ["docker", "run"], [])
 

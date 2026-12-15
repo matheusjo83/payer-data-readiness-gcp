@@ -27,10 +27,12 @@ import tempfile
 import time
 from pathlib import Path
 
+from tools.security.gate.sg5_preexec import platform_args as PF  # R2: the approved platform, never the daemon's choice
+
 BLOCKED_IMAGES = ("generator", "hapi-derived", "hapiproject/hapi")
 
 
-def default_gate(image: str, purpose: str) -> str:
+def default_gate(image: str, purpose: str):
     """Preventive security gate SG5 (A-24a-R3; doc 45): returns the approved image ID or raises."""
     from tools.security.gate import guard
     return guard.require_image(image, purpose)
@@ -92,7 +94,7 @@ class Docker:
             raise Refused(f"image {image!r} is blocked (HAPI/generator gates); not executed")
         image = self.gate(image, f"equivalence-{case}")
         name = self.name(case)
-        cmd = ["docker", "run", "--pull=never", "--rm", "--name", name, "--label", self.label, "--network", "none",
+        cmd = ["docker", "run", "--pull=never", *PF(image), "--rm", "--name", name, "--label", self.label, "--network", "none",
                "--security-opt", "no-new-privileges", "--cap-drop", "ALL", "-e", "PYTHONHASHSEED=0",
                "-v", f"{data_dir}:{workdir}" if mount_root else f"{data_dir}:{workdir}/data", "-w", workdir,
                "--entrypoint", "python", image, *argv]
@@ -115,7 +117,7 @@ class Docker:
         image = self.gate(image, f"equivalence-{case}")
         name = self.name(case)
         self.started.append(name)
-        r = self.cli(["docker", "run", "--pull=never", "--rm", "--name", name, "--label", self.label, "--network", "none",
+        r = self.cli(["docker", "run", "--pull=never", *PF(image), "--rm", "--name", name, "--label", self.label, "--network", "none",
                       "--entrypoint", "python", image, "-c", code, *args], capture_output=True, text=True, timeout=timeout_s)
         return {"exit": r.returncode, "stdout": r.stdout, "stderr": r.stderr}
 
@@ -127,7 +129,7 @@ class Docker:
         image = self.gate(image, f"equivalence-{case}-release")
         name = self.name(case)
         self.started.append(name)
-        r = self.cli(["docker", "run", "--pull=never", "--rm", "--name", name, "--label", self.label, "--network", "none", "-v", f"{host_dir}:/d",
+        r = self.cli(["docker", "run", "--pull=never", *PF(image), "--rm", "--name", name, "--label", self.label, "--network", "none", "-v", f"{host_dir}:/d",
                       "--entrypoint", "chmod", image, "-R", "-f", "a+rwX", "/d"], capture_output=True, text=True, timeout=timeout_s)
         return r.returncode
 

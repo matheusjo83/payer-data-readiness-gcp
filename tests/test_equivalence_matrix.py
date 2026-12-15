@@ -34,6 +34,12 @@ FIELDS = ["id", "component", "functionality", "dimension", "baseline", "candidat
           "candidate_artifact", "comparator", "criterion", "state", "evidence", "provenance", "limitation", "dependency", "unblock_gate"]
 
 
+
+def FAKE_GATE(image, purpose):
+    """Test double for SG5 (A-24a-R3, A24A-SIGN.1): an approved ID with its platform; the real gate blocks today."""
+    from tools.security.gate.sg5_preexec import ApprovedImage
+    return ApprovedImage("sha256:" + "0" * 64, "linux/amd64", "sha256:" + "1" * 64, "auth-" + "0" * 32)
+
 class FakeCli:
     """Records docker calls; answers listing commands from a fixed world."""
 
@@ -197,12 +203,12 @@ class Campaign(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(X.Refused):
                 PL.Campaign("Bad Id!", Path(d), Path(d), cli=FakeCli())
-            c = PL.Campaign("eqt1", Path(d), Path(d), cli=FakeCli(), gate=lambda i, p: "sha256:" + "0" * 64)
+            c = PL.Campaign("eqt1", Path(d), Path(d), cli=FakeCli(), gate=FAKE_GATE)
             self.assertEqual(c.name("reference", "legacy"), "pdrm-eqt1-reference-legacy")
 
     def test_blocked_images_are_refused(self):
         with tempfile.TemporaryDirectory() as d:
-            c = PL.Campaign("eqt1", Path(d), Path(d), cli=FakeCli(), gate=lambda i, p: "sha256:" + "0" * 64)
+            c = PL.Campaign("eqt1", Path(d), Path(d), cli=FakeCli(), gate=FAKE_GATE)
             for img in ("pdrgcp/generator:0.3.0-local", "hapiproject/hapi:v8.12.0-2", "pdrgcp/hapi-derived:rc2"):
                 with self.assertRaises(X.Refused):
                     c.step("candidate", img, [], "seed", ["python", "x"], Path(d))
@@ -212,7 +218,7 @@ class Campaign(unittest.TestCase):
     def test_step_isolation_flags_and_no_secret_in_log_tail(self):
         with tempfile.TemporaryDirectory() as d:
             cli = FakeCli()
-            c = PL.Campaign("eqt1", Path(d), Path(d), cli=cli, gate=lambda i, p: "sha256:" + "0" * 64)
+            c = PL.Campaign("eqt1", Path(d), Path(d), cli=cli, gate=FAKE_GATE)
             rec = c.step("candidate", PL.CANDIDATE_IMAGE, ["-v", "/a:/b"], "seed", ["python", "x.py"], Path(d))
             argv = cli.calls[-1]
             for flag in ("--rm", "--cap-drop", "ALL", "no-new-privileges", "pdr.equivalence.run=eqt1", "pdrm-eqt1-candidate"):
@@ -228,7 +234,7 @@ class Campaign(unittest.TestCase):
             lab = "pdr.equivalence.run=eqt1"
             cli = FakeCli(containers=[("pdrm-eqt1-reference-legacy", lab), ("other-project-db", "x=y"), ("pdrm-eqt2-x", "pdr.equivalence.run=eqt2")],
                           networks=[("pdrm-eqt1-reference", lab), ("bridge", ""), ("pdrm-eqt2", "pdr.equivalence.run=eqt2")])
-            c = PL.Campaign("eqt1", Path(d), Path(d), cli=cli, gate=lambda i, p: "sha256:" + "0" * 64)
+            c = PL.Campaign("eqt1", Path(d), Path(d), cli=cli, gate=FAKE_GATE)
             res = c.cleanup()
             self.assertEqual(res["removed"]["containers"], ["pdrm-eqt1-reference-legacy"])
             self.assertEqual(res["removed"]["networks"], ["pdrm-eqt1-reference"])
@@ -239,7 +245,7 @@ class Campaign(unittest.TestCase):
     def test_networks_are_internal(self):
         with tempfile.TemporaryDirectory() as d:
             cli = FakeCli(fail={"exec"})
-            c = PL.Campaign("eqt1", Path(d), Path(d), cli=cli, gate=lambda i, p: "sha256:" + "0" * 64)
+            c = PL.Campaign("eqt1", Path(d), Path(d), cli=cli, gate=FAKE_GATE)
             with mock.patch.object(PL.time, "sleep", lambda s: None), self.assertRaises(RuntimeError):
                 c.start_side("reference", Path(d))  # pg_isready never answers: the side fails, cleanup still finds its resources
             create = [a for a in cli.calls if a[1:3] == ["network", "create"]][0]
@@ -247,7 +253,7 @@ class Campaign(unittest.TestCase):
             self.assertEqual(c.cleanup()["left"], {"containers": [], "networks": []})
 
     def test_harness_release_refuses_blocked_images(self):
-        docker = X.Docker("eqt1", cli=FakeCli(), gate=lambda i, p: "sha256:" + "0" * 64)
+        docker = X.Docker("eqt1", cli=FakeCli(), gate=FAKE_GATE)
         with self.assertRaises(X.Refused):
             docker.release("pdrgcp/generator:x", "rel", Path("/tmp"))
 

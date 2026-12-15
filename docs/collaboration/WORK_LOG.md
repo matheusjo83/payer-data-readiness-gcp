@@ -669,3 +669,41 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   same branch (head `c76935a` invalidated): §13 explicit `scan_rejected` state (scanner failure vs. policy
   rejection); §16 gate evidence published through `safe_publish` (`docs/evidence/a24a-r3/`, classes
   static/simulated, no functional record).
+
+## 2026-12-15 — Claude Code (Opus 5.5), A-24a-R3.1 and A24A-SIGN.1
+
+**R3.1 (00:42:30–00:46Z)**
+- Static preflight; delta review `c76935a..eb72347`, limited to `scan_rejected`, `safe_publish` evidence,
+  docs and records; `eef/` and `dist/` untouched. Evidence manifest, hashes and provenance checked.
+- Static review of trust root, OCI identity, temporal validity, execution paths and the 7 adapted tests.
+  No improper execution path now.
+- `gh pr merge 14 --squash --match-head-commit eb72347…` → `f5a6575` (00:43:25Z). Tree equal, history
+  linear, post-merge `ci` green (00:43:31–00:44:55Z), `images` not run (no push trigger, not dispatched).
+- A24A-SIGN and A-24b proposals written outside the repository.
+
+**A24A-SIGN.1 (from 00:48:22Z)**
+- Preflight:
+  - main = origin/main = `f5a6575`; 0 open PRs; clean tree; 1 worktree; 19 branches.
+  - Ruleset active with bypass 0; 4 required checks.
+  - Gate 1.0.0, kit `70718580…`, adapter 1.0.1, v0.4.0 Latest, upstream `659ffa0`.
+  - Images inspected statically only.
+  - Branch `security-gate-signing-offline` created.
+- R6 recovered from the proposal text; no new decision needed.
+- Implemented:
+  - `authorization.py` (signed contract, canonical bytes, summary), `trust.py` (trust configuration,
+    `ssh-keygen -Y verify`), `clock.py`;
+  - SG4 rewritten for signed authorizations;
+  - SG5 bound to platform and manifest (`ApprovedImage`);
+  - guard: tools and pulls only from the trusted policy;
+  - policy 1.1.0 (additive);
+  - `--platform` in the callers;
+  - evidence `docs/evidence/a24a-sign1/`; doc 46.
+- **Rework:**
+  - A first policy schema bump to 1.1 would have failed the `images` check: the CI judge is the base
+    commit's 1.0.0 validator. Replaced by additive optional fields, checked with the base validator.
+  - All-revoked signers also reported `expired`: removed.
+  - The S-02 pinned diff compared with `origin/main` (which now holds R3): base pinned to `febfc42`.
+- Tests: 1044 (+37), 8 skips, EEF-18 expected failure; `docker events` during the suite: 0.
+- Disposable Ed25519 keys only in isolated temporary directories (no `~/.ssh`, no agent), removed.
+- No owner key, no secret, no id-token, nothing installed in `/etc`, no cloud call, billing query, tag,
+  release or image publication.
