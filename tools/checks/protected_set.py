@@ -9,7 +9,7 @@ Two distinct checks:
   exact changed lines of the one authorized change are compared with the pinned list. Without that
   commit it reports ``not_applicable``; the mandatory check is not affected.
 
-Limits (doc 46 §11): the manifest is not an independent signature. A pull request can change the
+Limits (doc 47 §5): the manifest is not an independent signature. A pull request can change the
 manifest and the protected files together; such a change needs explicit review. Untracked and
 ignored files are outside the check (it covers what git would commit and what CI checks out).
 """

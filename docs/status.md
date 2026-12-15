@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-15 (A24A-SIGN.1.1, A24A-SIGN.1.2).** PR #15 squash-merged as `00a0fde` (gate 1.1.0). Post-merge
+`ci` `python` failed: the S-02 integrity test needed `febfc42`, absent from CI's shallow checkout. Fix on
+`ci-s02-integrity-offline` (doc 47): a mandatory content check of the 150 S-02 protected files against a
+committed SHA-256 manifest, with no git history needed, and the `S02_GATE_DIFF` history check kept as a
+complementary check where `febfc42` exists. B5 is implemented on the branch; B1–B4 are pending in
+SIGN.2. 1066 tests. Approvals remain **disabled**. No cloud call or cost. G-14 not authorized.
+
 **Update 2026-12-15 (A-24a-R3.1, A24A-SIGN.1).** PR #14 squash-merged as `f5a6575` (Security Gate 1.0.0).
 Signed-authorization infrastructure implemented offline (doc 46, gate 1.1.0): SSH signature verification,
 trust configuration outside the clone (none configured), R1 DB age at execution, R2 platform and

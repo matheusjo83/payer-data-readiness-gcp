@@ -456,7 +456,7 @@ class Scope(unittest.TestCase):
     def test_s02_protected_set_matches_manifest(self):
         # A24A-SIGN.1.2 (B5): mandatory content check, no git history needed (runs in full in CI's shallow
         # checkout). The manifest pins the sha256 of every tracked file under tools/s02, the v0.3.0/v0.4.0
-        # evidence and the EEF kit parts; its origin is recorded in doc 46 §11. Never a skip.
+        # evidence and the EEF kit parts; its origin is recorded in doc 47 §3. Never a skip.
         from tools.checks import protected_set as PS
         self.assertEqual(PS.verify(ROOT), [])
 
@@ -476,6 +476,7 @@ class Scope(unittest.TestCase):
         # The authorized content of cases.py (pre-gate + pinned diff) is the one the manifest pins.
         pinned = PS.parse_manifest((ROOT / PS.MANIFEST).read_bytes())["tools/s02/cases.py"]
         self.assertEqual(hashlib.sha256((ROOT / "tools/s02/cases.py").read_bytes()).hexdigest(), pinned)
+
 
 PRE_GATE = "febfc425dd4d8aa193bbf7f68cdf822083f34bfd"  # main before A-24a-R3 (PR #14)
 S02_GATE_DIFF = [
