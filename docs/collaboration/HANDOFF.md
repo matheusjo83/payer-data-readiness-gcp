@@ -1,6 +1,27 @@
 # Handoff
 
 
+## A24A-SIGN.1.1 / A24A-SIGN.1.2 (2026-12-15): PR #15 merged; S-02 integrity fix (offline)
+
+- SIGN.1.1: PR #15 was squash-merged as `00a0fde` at head `1869647` (tree equal, history linear).
+  - Post-merge `ci`: `terraform` and `checkov` green; `python` **red**.
+  - The failing test was `test_s02b` S-02 integrity: its diff base `febfc42` is absent from CI's shallow
+    checkout.
+  - Mandatory blockers B1–B5 are carried to SIGN.2 (backlog A24A-SIGN.2). This includes the regression R4
+    on the SG0/SG2/SG3 binding.
+  - The 132 historical findings are pending classification (A24A-HIST).
+- SIGN.1.2 (doc 47), branch `ci-s02-integrity-offline`:
+  - `tools/checks/protected_set.py` and the manifest `tests/fixtures/s02_protected.sha256` (150 files,
+    hashes traced to the kit tag, EEF-17 records and `S02_GATE_DIFF`).
+  - The mandatory content check runs without history.
+  - The complementary history check is not applicable without `febfc42`.
+  - 21 adversarial tests.
+  - Reproduced in shallow and full temporary clones.
+- **Not done:** B1–B4, SIGN.2, SIGN.3, A-24b. Approvals stay disabled.
+- **A manifest change needs explicit review:** a PR can change it together with the files (doc 47 §5).
+- Next: owner review and an explicit merge authorization. After the merge, check that `ci` on `main` is
+  green, which closes B5. Then the cost reconciliation, possible after 2026-12-15T23:13Z.
+
 ## A-24a-R3.1 / A24A-SIGN.1 (2026-12-15): PR #14 merged; signed authorizations (offline)
 
 - R3.1: PR #14 was squash-merged as `f5a6575` at head `eb72347` (tree equal).

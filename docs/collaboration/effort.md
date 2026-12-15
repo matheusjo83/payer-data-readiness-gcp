@@ -84,3 +84,22 @@ A-24a-R3.1 and A24A-SIGN.1 (agent wall-clock from local timestamps [M]):
   `safe_publish`, `EvidenceSanitizer`, `exec_paths`.
 - **New components:** `authorization.py`, `trust.py`, `clock.py`, `evidence_sign.py`.
 - **Human intervention:** not measured.
+
+A24A-SIGN.1.1 and A24A-SIGN.1.2 (agent wall-clock from local timestamps [M]; intervals not added twice):
+- **SIGN.1 (recorded for completeness):** 00:48–01:21Z, 33 min.
+- **SIGN.1.1 review and merge:** 01:29:54–01:37Z, about 7 min. Post-merge CI took 1 min 8 s.
+- **SIGN.1.2** (doc 47 §9):
+  - Prototype: about 21:48–21:50Z, before the brief.
+  - Preflight: 21:52–21:53Z.
+  - Origin of the hashes: 21:53–21:55Z.
+  - Implementation: 21:55–21:58Z, with tests running in parallel at 21:56–21:58Z.
+  - Rework: about 1 min.
+  - Reproduction and images judge: 21:58–22:00Z.
+  - Records: from 22:00Z.
+  - Review and CI time are recorded in the PR.
+  - Local suite: 37 s; each clone suite 36–38 s.
+- **Reused components:** the S-02 pinned diff (`S02_GATE_DIFF`), `KIT-MANIFEST.json`, the EEF-17
+  `SANITIZATION.json` records.
+- **New components:** `tools/checks/protected_set.py`, the manifest, the adversarial tests.
+- **Human intervention:** the brief. Owner time not measured.
+- **Cloud cost:** USD 0.00.

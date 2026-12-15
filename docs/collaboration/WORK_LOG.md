@@ -707,3 +707,48 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - Disposable Ed25519 keys only in isolated temporary directories (no `~/.ssh`, no agent), removed.
 - No owner key, no secret, no id-token, nothing installed in `/etc`, no cloud call, billing query, tag,
   release or image publication.
+
+## 2026-12-15 — Claude Code (Opus 5.5), A24A-SIGN.1.1 records and A24A-SIGN.1.2
+
+**SIGN.1.1 (01:29:54–01:37Z)**
+- Review and conditional squash merge of PR #15 at head `1869647` → `00a0fde` (01:34:11Z).
+- Tree equal and history linear.
+- Post-merge `ci` (1 min 8 s): `python` failed, `terraform` and `checkov` green.
+- The python failure is the `test_s02b` S-02 integrity test (1044 collected, 1 failure, 9 skips, EEF-18
+  expected failure).
+- SIGN.2 proposal (B1–B5, R4 regression) and critical-path plan written outside the repository.
+- The 132 historical findings were reviewed as identical to `main`; classification pending.
+
+**SIGN.1.2 (session from about 21:48Z; brief preflight 21:52:17Z)**
+- Preflight:
+  - main = origin/main = `00a0fde`; 0 open PRs; clean tree; 1 worktree; 20 branches; images preserved.
+  - Gate 1.1.0 with `approval.enabled: false`.
+  - Kit `70718580…`, adapter 1.0.1, v0.4.0 Latest.
+  - CI state as above.
+- Branch `ci-s02-integrity-offline`.
+- Origin of the hashes (read-only git plumbing, script outside the repository): all 150 files traced to the
+  kit tag `eef-kit-v1.0.0`, `KIT-MANIFEST.json`, `SHA256SUMS`, the EEF-17 `SANITIZATION.json` records and
+  `S02_GATE_DIFF`; 0 problems.
+- Implemented:
+  - `tools/checks/protected_set.py` (mandatory `verify`, complementary `pre_gate_diff`);
+  - `tests/fixtures/s02_protected.sha256`;
+  - `tests/test_s02b.py` split into two distinct checks;
+  - `tests/test_s02_protected_set.py` (21 tests, 14 scenarios plus variants);
+  - doc 47.
+- Rework: the static write check matched `os.open`. The manifest moved from `tests/data/`, which git
+  ignores, to `tests/fixtures/`.
+- Reproduction in temporary clones:
+  - A: shallow `00a0fde` fails as in CI (1044/1/9);
+  - B: shallow branch passes (1066, 10 skips, `febfc42` absent);
+  - C: full clone passes with both checks;
+  - D: tampered shallow copy fails.
+- Checks, all passing:
+  - `check_repo`, provenance, IAM, Terraform, workflows;
+  - the `exec_paths` tripwire and policy load;
+  - EEF conformance, dictionary, kit `--check` and scan (0 findings);
+  - the cost estimate.
+- Images judge (base copy, simulated merge commit): `static_evaluation_completed`, build=false.
+- Not done:
+  - no sudo, `/etc`, container, build, pull, INSTALL/LOAD, opt-in, functional verify or key;
+  - no change to protected files, `eef/`, `dist/`, workflows or ruleset;
+  - no cloud call, billing query, tag or release.
