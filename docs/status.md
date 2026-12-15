@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-15 (A-24a-R2.1, A-24a-R3).** PR #13 squash-merged as `febfc42`. Preventive security gate
+implemented offline (doc 45): stages SG0–SG5, versioned contract and policy (zero Critical, no exception,
+KEV, unknown components block, both scans, DB at most 24 h old at approval), execution-path inventory
+with a CI tripwire, `reference_env.py verify --static`, explicit `images` states. Approvals are
+**disabled** (authenticity not shown): every gated execution path is blocked. No cloud call or cost.
+G-14 not authorized.
+
 **Update 2026-12-14 (A-24a, A-24a-R1, A-24a-R2).** DuckDB extension packaging (A-24a) is **blocked by
 the zero-Critical gate** (compiled OpenSSL 3.6.0 / curl 8.17.0: 18 Critical, 61 High; no exception). The
 candidate ran before the gate was concluded (process deviation, diagnostic results only; doc 43 §3).

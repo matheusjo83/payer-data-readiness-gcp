@@ -642,3 +642,26 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   preservation branch, selective integration branch, CI review (no image input changed; opt-ins off),
   docs 43 and 44, offline tests only.
 - No cloud call, billing query, tag, release, image publication or change to other repositories.
+
+## 2026-12-14/15 — Claude Code (Opus 5.5), A-24a-R2.1 and A-24a-R3
+
+- R2.1 (23:45–23:58Z): static preflight; reviews; `gh pr merge 13 --squash --match-head-commit 04a460c…`
+  → `febfc42` (23:56:38Z); post-merge `ci` run green (python, checkov, terraform); `images` not run on
+  `main` (no push trigger; a manual dispatch would have built every image). R3 proposal written outside
+  the repository.
+- R3 from 2026-12-15T00:03:15Z: static preflight (main = origin/main = `febfc42`; ruleset active, bypass 0,
+  4 checks; kit, adapter and upstream unchanged; preserved branches intact); branch
+  `preventive-security-gate-offline` from `febfc42`.
+- Implemented `tools/security/gate/` (SG0–SG5, contract, policy, metrics, exec-path inventory, CI states),
+  guard wiring in the execution entry points, `reference_env.py verify --static`, classifier by content,
+  `images.yml` states, `ci.yml` gate step; doc 45.
+- Rework: SG3 first assumed the classic image ID (config digest); the real archive showed the containerd
+  image store (ID = index digest): SG3 now verifies the full digest chain. Static verify first compared
+  `pip` (present in the image, omitted by `pip freeze`): aligned with the functional check.
+- `verify --static` on the local reference image (00:2x Z): static passed, functional blocked; `docker
+  events` during the run: none; earlier, `docker image save` (one `image save` event). The functional
+  `verify` was not executed (an attempt to demonstrate its block under a refusing docker shim was
+  declined by the permission mode; the block is shown by unit tests).
+- Tests: offline suite with every opt-in unset (counts in the PR); no container, build, INSTALL, LOAD or
+  download by any test.
+- No cloud call, billing query, tag, release, image publication or change to other repositories.
