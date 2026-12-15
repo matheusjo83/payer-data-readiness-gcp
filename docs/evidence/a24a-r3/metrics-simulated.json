@@ -1,0 +1,48 @@
+{
+ "evidence_class": "simulated",
+ "metrics": {
+  "applicability_unknown": 18,
+  "component_cve_pairs": {
+   "by_severity": {
+    "Critical": 18,
+    "High": 0
+   },
+   "total": 18
+  },
+  "components": {
+   "identified": 3,
+   "inventoried": 3,
+   "relevant": 3,
+   "unidentified": 0
+  },
+  "kev": [],
+  "new": 0,
+  "occurrences_per_artifact": {
+   "by_artifact": {
+    "ext-http": 18,
+    "ext-pg": 5
+   },
+   "by_severity": {
+    "Critical": 23,
+    "High": 0
+   },
+   "total": 23
+  },
+  "removed": 0,
+  "scanner_coverage": {
+   "identified_relevant_submitted": 3,
+   "note": "coverage of what was submitted to the scanner; not proof of absence of other components",
+   "ratio": 1.0,
+   "relevant": 3
+  },
+  "severity_by_source": {},
+  "unique_cves": {
+   "by_severity": {
+    "Critical": 18,
+    "High": 0
+   },
+   "total": 18
+  }
+ },
+ "note": "synthetic identifiers; the A-24a shape (18 unique, 18 pairs, 23 occurrences)"
+}

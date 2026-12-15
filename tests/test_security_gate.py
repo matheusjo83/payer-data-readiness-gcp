@@ -768,9 +768,12 @@ class CiStates(unittest.TestCase):
         (d / "scan" / "x.grype.json.gz").write_bytes(b"x")
         (d / "sbom" / "x.gz").write_bytes(b"x")
         self.assertEqual(ci_images.after_scan(d)["state"], "artifact_not_approved")
+        (d / "images-summary.json").write_text(json.dumps({"images": [{"name": "x", "sbom": "sbom/x.gz", "scan": {"by_severity": {"Critical": 1}}}]}))
+        self.assertEqual(ci_images.after_scan(d)["state"], "scan_rejected")
 
     def test_every_state_has_a_conclusion_and_no_block_is_green(self):
-        for s in ("build_not_authorized", "build_blocked", "scan_incomplete", "scan_failed", "artifact_not_approved", "static_evaluation_failed"):
+        for s in ("build_not_authorized", "build_blocked", "scan_incomplete", "scan_failed", "scan_rejected", "artifact_not_approved",
+                  "static_evaluation_failed"):
             self.assertEqual(ci_images.CONCLUSION[s], "failure", s)
 
 

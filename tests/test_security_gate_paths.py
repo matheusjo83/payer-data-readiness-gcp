@@ -88,6 +88,38 @@ class ClassifierContent(unittest.TestCase):
             self.assertIn(image_inputs.MARKER, f.read_text(), f.name)
 
 
+class EvidencePublication(unittest.TestCase):
+    """A-24a-R3 §16: gate evidence goes through safe_publish, with classes kept apart."""
+
+    def test_publish_to_a_temporary_destination(self):
+        import tempfile
+        from tools.security.gate import evidence
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "pub"
+            res = evidence.publish(out, staging_root=Path(d))
+            names = sorted(p.name for p in out.iterdir())
+            self.assertIn("MANIFEST.json", names)
+            self.assertNotIn("reference-static-verify.json", names)  # static verify only when given
+            self.assertEqual(res["files"], len(names))
+            for n in names:
+                if n not in ("MANIFEST.json", "SANITIZATION-REPORT.json", "provenance.json"):
+                    self.assertIn(json.loads((out / n).read_text())["evidence_class"], ("simulated", "static"), n)
+            prov = json.loads((out / "provenance.json").read_text())
+            self.assertIn("nothing was executed", prov["classes"]["functional"])
+
+    def test_committed_evidence_matches_its_manifest(self):
+        import hashlib
+        d = ROOT / "docs/evidence/a24a-r3"
+        man = json.loads((d / "MANIFEST.json").read_text())
+        listed = {e["path"]: e for e in man["entries"]}
+        self.assertEqual(set(listed), {p.name for p in d.iterdir()} - {"MANIFEST.json"})
+        for n, e in listed.items():
+            data = (d / n).read_bytes()
+            self.assertEqual((e["bytes"], e["sha256"]), (len(data), hashlib.sha256(data).hexdigest()), n)
+        sv = json.loads((d / "reference-static-verify.json").read_text())
+        self.assertEqual((sv["static"], sv["functional"], sv["evidence_class"]), ("passed", "blocked", "static"))
+
+
 class CiWorkflow(unittest.TestCase):
     def test_python_job_runs_the_gate_checks(self):
         text = (ROOT / ".github/workflows/ci.yml").read_text()

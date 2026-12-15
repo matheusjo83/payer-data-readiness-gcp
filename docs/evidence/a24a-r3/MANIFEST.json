@@ -1,0 +1,40 @@
+{
+ "entries": [
+  {
+   "bytes": 126,
+   "path": "SANITIZATION-REPORT.json",
+   "sha256": "f884f024c832251bc5571628a8bd2a2d7292b6d5f4929cc0ebc8199743b462c8"
+  },
+  {
+   "bytes": 489,
+   "path": "ci-states.json",
+   "sha256": "8ec1f0cd7efe281270c0afb0e5dd39746441a3571066b73418e6435d82484015"
+  },
+  {
+   "bytes": 488,
+   "path": "gate-identity.json",
+   "sha256": "be94a1bba52dbd042d89c7d1cc0e39a5cf534120d58484050925b98e0414432b"
+  },
+  {
+   "bytes": 928,
+   "path": "metrics-simulated.json",
+   "sha256": "d3fa1009252529b5ae3acb706b238c2a60e111808e2a14c133d0f541fd97a70b"
+  },
+  {
+   "bytes": 893,
+   "path": "provenance.json",
+   "sha256": "f3e70af9dfcfda7e023b28f74d56c1d888efc4733f4b421a226d303927746124"
+  },
+  {
+   "bytes": 1567,
+   "path": "reference-static-verify.json",
+   "sha256": "39d0e2777a981a0fc3ef1d37d0601be5884bcef253e3cda22f1d8666542a98c0"
+  },
+  {
+   "bytes": 2682,
+   "path": "simulated-stages.json",
+   "sha256": "f3e8291b642fa431d55acde2597e56f42a68d63169e78654a6d4161845d5f562"
+  }
+ ],
+ "schema": "pdr.security-gate-evidence/1.0"
+}

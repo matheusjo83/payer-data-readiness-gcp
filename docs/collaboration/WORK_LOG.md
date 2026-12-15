@@ -665,3 +665,7 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - Tests: offline suite with every opt-in unset (counts in the PR); no container, build, INSTALL, LOAD or
   download by any test.
 - No cloud call, billing query, tag, release, image publication or change to other repositories.
+- Brief re-sent by the owner after PR #14 (head `c76935a`): conformance re-check found two gaps, closed on the
+  same branch (head `c76935a` invalidated): §13 explicit `scan_rejected` state (scanner failure vs. policy
+  rejection); §16 gate evidence published through `safe_publish` (`docs/evidence/a24a-r3/`, classes
+  static/simulated, no functional record).

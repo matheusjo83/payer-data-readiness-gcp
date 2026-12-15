@@ -14,8 +14,9 @@ States (the check's colour follows `conclusion`; a green check is never an image
 | build_blocked                  | failure    | authorized, but SG2 found a blocking construct                            |
 | build_authorized               | (pending)  | the build steps may run; the final state comes from `after-scan`          |
 | scan_incomplete                | failure    | an image has no scan or no SBOM                                           |
-| scan_failed                    | failure    | a scan result cannot be read or the summary is missing                    |
-| artifact_not_approved          | failure    | scans complete, findings or no verified SG4 approval                      |
+| scan_failed                    | failure    | scanner failure: a scan result cannot be read or the summary is missing   |
+| scan_rejected                  | failure    | scans complete and readable, the policy rejects them (Critical or KEV)    |
+| artifact_not_approved          | failure    | scans complete, no rejecting finding, but no verified SG4 approval        |
 | artifact_approved              | success    | SG1 passed and a verified SG4 approval exists for the built image ID      |
 
 Trust: the policy comes from the pull request **base** commit (HEAD^1); when the base does not carry the
@@ -45,7 +46,7 @@ from tools.workflows import image_inputs as CLS  # noqa: E402
 
 CONCLUSION = {"not_applicable": "success", "static_evaluation_completed": "success", "static_evaluation_failed": "failure",
               "build_not_authorized": "failure", "build_blocked": "failure", "build_authorized": "pending",
-              "scan_incomplete": "failure", "scan_failed": "failure", "artifact_not_approved": "failure", "artifact_approved": "success"}
+              "scan_incomplete": "failure", "scan_failed": "failure", "scan_rejected": "failure", "artifact_not_approved": "failure", "artifact_approved": "success"}
 DOCKERFILES = ("runtime/images/api/Dockerfile", "runtime/images/generator/Dockerfile", "runtime/images/hapi-derived/Dockerfile",
                "runtime/images/pipeline/Dockerfile", "tools/equivalence/reference.Dockerfile")
 RANK = {"other": 0, "security": 1, "image_content": 2}
@@ -163,7 +164,10 @@ def after_scan(evidence: Path) -> dict:
     if not doc.get("images") or missing:
         return {**rec, "state": "scan_incomplete", "reason": f"missing scan or SBOM: {missing or 'no image'}"}
     crit = {i["name"]: i["scan"]["by_severity"].get("Critical", 0) for i in doc["images"]}
-    rec["critical"] = crit
+    kev = {i["name"]: len(i["scan"].get("kev") or []) for i in doc["images"]}
+    rec["critical"], rec["kev"] = crit, kev
+    if any(crit.values()) or any(kev.values()):
+        return {**rec, "state": "scan_rejected", "reason": "the conventional scan reports Critical or KEV findings (zero-Critical gate, no exception)"}
     return {**rec, "state": "artifact_not_approved",
             "reason": "scans present; the compiled-component scan, SG1 and a verified SG4 approval are required and approvals are disabled"}
 

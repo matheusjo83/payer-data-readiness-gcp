@@ -5,7 +5,7 @@
 # (the pull request base commit; tools/security/gate/policy.json `build_authorizations`, empty today).
 # States (tools/security/gate/ci_images.py): not_applicable, static_evaluation_completed,
 # static_evaluation_failed, build_not_authorized, build_blocked, build_authorized (then scan_incomplete,
-# scan_failed, artifact_not_approved or artifact_approved). The step summary states what was actually
+# scan_failed, scan_rejected, artifact_not_approved or artifact_approved). The step summary states what was actually
 # evaluated. A green images check is never an image approval; a security block is never green.
 #
 # Judge: the decision code is taken from the base commit (git archive HEAD^1) when it carries the gate,

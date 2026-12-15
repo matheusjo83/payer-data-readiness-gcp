@@ -1,0 +1,28 @@
+{
+ "classes": {
+  "functional": "none: nothing was executed",
+  "simulated": "synthetic fixtures and fakes",
+  "static": "metadata, digests and file lists only"
+ },
+ "generated_at": "2026-12-15T00:37:27+00:00",
+ "not_promoted": "A-24a diagnostic results stay diagnostic (doc 43 §3)",
+ "schema": "pdr.security-gate-evidence/1.0",
+ "sources": [
+  {
+   "path": "tools/security/gate/evidence.py",
+   "sha256": "f736d11aa46a8af57811e831e234019a7a4f76a4f6c3edcb7a0a7ce0dccf01e4"
+  },
+  {
+   "path": "tools/security/gate/policy.json",
+   "sha256": "a03cab2b4a21d5f99a4b378da8a69e911975c7c5ef53ce635fc494a156c26387"
+  },
+  {
+   "path": "tools/security/gate/exec_paths.json",
+   "sha256": "eb023c98ef7a50ef58d693e7effe16b4288b7e3bd0fa4f4f44720cd7b4483988"
+  },
+  {
+   "path": "tools/security/gate/ci_images.py",
+   "sha256": "d8ed9a7d151788ee14140da4ccd6267d21a9ffb8643bfca271273547a12605c8"
+  }
+ ]
+}

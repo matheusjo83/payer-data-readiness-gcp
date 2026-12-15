@@ -185,7 +185,7 @@ two paths, so moving a security file anywhere still classifies (test 19).
 | `static_evaluation_failed` | failure | no |
 | `build_not_authorized` | failure | no (also: manual run, no merge commit, git error, internal error) |
 | `build_blocked` | failure | no |
-| `build_authorized` → `scan_incomplete` / `scan_failed` / `artifact_not_approved` / `artifact_approved` | per state | yes, only here |
+| `build_authorized` → `scan_incomplete` / `scan_failed` (scanner failure) / `scan_rejected` (Critical or KEV) / `artifact_not_approved` / `artifact_approved` | per state | yes, only here |
 
 A green `images` check is never an image approval; `artifact_approved` additionally needs SG1 and a
 verified SG4, impossible while approvals are disabled. The four required checks (python, terraform,
@@ -200,6 +200,14 @@ Python 3.12.16, linux/amd64, user 10001, id_kind containerd index; extensions: d
 record), functional **blocked** (the two extensions are blocked artifacts); `docker events` during the
 run: none (the archive was produced before by `docker image save`, the only event). The functional
 command is unchanged behind SG5 and was not executed.
+
+## 9a. EEF-compatible evidence
+
+`tools/security/gate/evidence.py` publishes `docs/evidence/a24a-r3/` through `tools/security/safe_publish.py`
+(EvidenceSanitizer, kit scan, MANIFEST.json with bytes and SHA-256, provenance with source digests):
+`gate-identity.json` and `reference-static-verify.json` are **static**; `simulated-stages.json`,
+`metrics-simulated.json` (18/18/23) and `ci-states.json` are **simulated**; there is no **functional**
+record. The `pdr.cec/1.0` contract and the kit are unchanged; A-24a diagnostic results are not promoted.
 
 ## 10. Blocks preserved and paths still not covered
 
