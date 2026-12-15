@@ -752,3 +752,38 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   - no sudo, `/etc`, container, build, pull, INSTALL/LOAD, opt-in, functional verify or key;
   - no change to protected files, `eef/`, `dist/`, workflows or ruleset;
   - no cloud call, billing query, tag or release.
+
+## 2026-12-15 — Claude Code (Opus 5.5), A24A-SIGN.1.3
+
+- Preflight at 22:06:31Z: main = origin/main = `00a0fde`. PR #16 was open, ready, CLEAN and MERGEABLE,
+  with 0 threads and auto-merge off. Ruleset `protect-main` active, bypass 0, four checks green at the head.
+  Gate 1.1.0, approvals disabled, no trust root, kit `70718580…`, adapter 1.0.1, v0.4.0 Latest.
+- Origin of the 150 files recomputed (read-only): equal to the manifest, 0 problems. The SIGN.1.2 chat
+  report said "140" identical to the kit tag; the correct count is 142.
+- Full diff review of PR #16: 11 files, no protected, workflow or gate path. Every error case fails
+  closed and no failure becomes a skip or a pass. Nothing regenerates the manifest.
+- Workflow triggers checked statically: `ci` runs on push; `images` has no push trigger.
+- Merge: `gh pr merge 16 --squash --match-head-commit 30a4bc3a068eb075752a190cb6688a9666e40582`, giving
+  `36905c1` (22:07:12Z). Tree equal, history linear.
+- Post-merge `ci` run #65 green (22:07:2x–22:08:3x). Run #63 (`00a0fde`) is the original failure and stays
+  red in history.
+- SIGN.2 scope consolidated outside the repository (no implementation).
+- No billing query, cloud call, container, build or workflow dispatch.
+
+## 2026-12-15 — Claude Code (Opus 5.5), A24A-SIGN.2
+
+- Preflight at 22:11:40Z: main = origin/main = `36905c1`, clean tree, 0 PRs, ruleset active (bypass 0, four
+  checks), `/etc/pdr-security-gate` absent, upstream v3.10.0 at `659ffa0`, kit `70718580…`, v0.4.0 Latest.
+- Static, read-only host inspection: agent uid in `docker`, `sudo`, `adm`; rootful Docker 29.8.0 (API 1.56,
+  containerd image store); OpenSSH 10.2p1; Python 3.14.4. Engine API `GET /images/{id}/json?manifests=1` read
+  on existing local images (no pull, no run); the CLI cannot show manifests.
+- Architectural stop: the root-equivalent agent makes the protected verifier insufficient on its own. Owner
+  chose "neutral now, decide later" (doc 48 §2.4).
+- Implementation (doc 48 §1): `strictjson`, `protected_file`, `rollback`, `oci_identity`, `source`,
+  `verifier`, `verifier_entry` (new); `authorization`, `trust`, `policy`, `sg3_image`, `sg4_approval`,
+  `sg5_preexec`, `guard`, `evidence_sign` (changed); `policy.json` 1.2.0; `exec_paths.json` (one test file).
+- Tests: SIGN.1 and R3 suites moved to the new API with their intent kept; 35 new adversarial tests.
+- Evidence `docs/evidence/a24a-sign2/` (6 files, 0 sanitizer replacements).
+- Not done: no sudo, install, `/etc`, `/usr/local`, key, container, build, pull, scan, extension, campaign,
+  functional verify, workflow or ruleset change, protected-file change, tag, release, cloud call or billing
+  query.

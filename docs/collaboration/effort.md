@@ -103,3 +103,23 @@ A24A-SIGN.1.1 and A24A-SIGN.1.2 (agent wall-clock from local timestamps [M]; int
 - **New components:** `tools/checks/protected_set.py`, the manifest, the adversarial tests.
 - **Human intervention:** the brief. Owner time not measured.
 - **Cloud cost:** USD 0.00.
+
+A24A-SIGN.1.3 (agent wall-clock [M]): 22:06:31Z to about 22:10Z, about 4 min. This covers the preflight,
+the provenance recomputation, the diff review, the merge and the follow-up; the main CI took about 1 min
+10 s of it. SIGN.2 scope consolidation: inside the same interval. Cloud cost: USD 0.00.
+
+A24A-SIGN.2 (agent wall-clock from local timestamps [M] where stated; otherwise [E]):
+- **Preflight and static host inspection:** from 22:11:40Z [M].
+- **Design and the owner's boundary decision:** one stop with three alternatives; owner time not measured.
+- **Implementation:** new modules and integration (doc 48 §1) [E: most of the interval].
+- **Tests:** SIGN.1 and R3 suites adapted, 35 new; local full suite about 39 s [M].
+- **Rework:** fixture and API adaptation of 49 existing tests after the contract change [M: counted in the run].
+- **Evidence and records:** regeneration through `safe_publish` and doc 48.
+- **Review and CI time:** recorded in the PR.
+- **Reused components:** `contract.py`, `clock.py`, `trusted.py`, `scan_compare`, `safe_publish`,
+  `EvidenceSanitizer`, `exec_paths`, `authorization.candidate/summary`, `run_argv`, the SIGN.1 fixtures and
+  adversarial tests.
+- **New components:** `strictjson.py`, `protected_file.py`, `rollback.py`, `oci_identity.py`, `source.py`,
+  `verifier.py`, `verifier_entry.py`, `tests/test_security_gate_sign2.py`, doc 48.
+- **Human intervention:** the brief and one decision (boundary). Owner time not measured.
+- **Cloud cost:** USD 0.00.

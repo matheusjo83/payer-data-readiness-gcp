@@ -1,0 +1,84 @@
+{
+ "cases": {
+  "build_kind_for_execution": {
+   "codes": [
+    "kind_mismatch"
+   ],
+   "status": "block"
+  },
+  "no_trust_root": {
+   "codes": [
+    "trust_root_not_configured"
+   ],
+   "status": "block"
+  },
+  "old_configuration_restored": {
+   "codes": [
+    "trust_rollback"
+   ],
+   "status": "block"
+  },
+  "rollback_state_absent": {
+   "codes": [
+    "trust_state_absent"
+   ],
+   "status": "block"
+  },
+  "rotated_key_old_signature": {
+   "codes": [
+    "bad_signature"
+   ],
+   "status": "block"
+  },
+  "ssh_keygen_pin_divergent": {
+   "codes": [
+    "executable_divergent"
+   ],
+   "status": "block"
+  },
+  "stage_failed_but_signed": {
+   "codes": [
+    "stage_not_passed"
+   ],
+   "status": "block"
+  },
+  "stage_record_missing": {
+   "codes": [
+    "stage_record_mismatch"
+   ],
+   "status": "block"
+  },
+  "tampered_record": {
+   "codes": [
+    "bad_signature",
+    "validity_exceeds_policy"
+   ],
+   "status": "block"
+  },
+  "tampered_sbom": {
+   "codes": [
+    "evidence_mismatch"
+   ],
+   "status": "block"
+  },
+  "valid_signature_and_stage_records": {
+   "codes": [],
+   "status": "pass"
+  },
+  "wrong_namespace": {
+   "codes": [
+    "bad_signature"
+   ],
+   "status": "block"
+  }
+ },
+ "evidence_class": "crypto-local",
+ "keys": "disposable Ed25519 in an isolated temporary directory, deleted; not published",
+ "keys_removed": true,
+ "namespace": "pdr-security-gate-authorization@v1",
+ "openssh": "OpenSSH_10.2p1 Ubuntu-2ubuntu3.8",
+ "principal": "owner@pdr-evidence.invalid",
+ "signed_bytes_sha256": "4f57590cf98f6a7fcc684b6a350ba5a0b3906cafcd7be66f1fba5551022e72d1",
+ "ssh_keygen": "system file pinned by SHA-256, run from its checked descriptor (/proc/self/fd), PATH=/nonexistent",
+ "verifier_work_files_left": []
+}

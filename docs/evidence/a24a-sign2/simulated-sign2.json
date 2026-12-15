@@ -1,0 +1,99 @@
+{
+ "evidence_class": "simulated",
+ "guard_production": {
+  "require_image_committed_policy": {
+   "codes": [
+    "trust_root_not_configured"
+   ],
+   "status": "block"
+  },
+  "require_image_implicit_tag": {
+   "codes": [
+    "implicit_tag"
+   ],
+   "status": "block"
+  },
+  "require_tool_image_no_grant": {
+   "codes": [
+    "policy_not_trusted",
+    "tool_action_not_authorized",
+    "trust_root_not_configured"
+   ],
+   "status": "block"
+  }
+ },
+ "note": "synthetic Engine API documents, mocks and a temporary verifier copy; no docker, no image",
+ "oci_identity": {
+  "api_unsupported": {
+   "codes": [
+    "manifest_unverifiable"
+   ],
+   "status": "block"
+  },
+  "classic_store_without_repo_digest": {
+   "codes": [
+    "manifest_unverifiable"
+   ],
+   "status": "block"
+  },
+  "containerd_index_match": {
+   "status": "pass",
+   "store": "containerd"
+  },
+  "layers_divergent": {
+   "codes": [
+    "layers_mismatch"
+   ],
+   "status": "block"
+  },
+  "manifest_divergent": {
+   "codes": [
+    "manifest_mismatch"
+   ],
+   "status": "block"
+  },
+  "platform_absent": {
+   "codes": [
+    "manifest_absent"
+   ],
+   "status": "block"
+  }
+ },
+ "summary_example": [
+  "Signed-bytes SHA-256: f1f9cd86d700f796a612b621c474c051f976f76a628ba62a1d368ea164d03fa0",
+  "Authorization: auth-85a6fc5d36b92a56f7a48e5cb86079c0  kind: EXECUTION  (does not authorize: budget, campaign, cloud, iam)",
+  "Purpose: synthetic evidence authorization",
+  "Entry points: synthetic-entry  reusable: True  max uses: None",
+  "Image ID: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Index: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  Manifest: sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc  Config: sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "Platform: linux/amd64  Components: 0",
+  "SBOM: 77083f7ecd7fe293904f6f0b940cb715839832b8323b122585d4744f1eb74b05",
+  "Scans: conventional feeadf28bf788890e2a7d97dc2ffa90ee1f25e8c2fa72f7c82a6baecfa196921 (grype 0.122.1); compiled feeadf28bf788890e2a7d97dc2ffa90ee1f25e8c2fa72f7c82a6baecfa196921 (grype 0.122.1)",
+  "Vulnerability DB: v6.1.10 built 2026-12-14T10:00:00Z from https://example.invalid/db",
+  "Provenance: 41e866f443411bddef32b13fd99983f56dc0345fbbdef27cf77de222931d9add",
+  "Stage records: SG0 not_applicable (no_gated_components); SG1 pass 5817b0fc8167; SG2 pass 3e206ca09023; SG3 pass e12fd3917de2",
+  "Policy: 1.2.0 93ef6c7ff950a401a44300e1edf462a4b5200735778088ccbb4c97db4b7af5c2  Verifier: 67eb58004debfd2ef5e46af1de5a0309081efc6c7265ec3b1168a7a68c0de9a4",
+  "Signer: owner@pdr-evidence.invalid  Namespace: pdr-security-gate-authorization@v1",
+  "Valid: 2026-12-14T11:00:00Z .. 2026-12-14T23:00:00Z (UTC; also bounded by DB age, policy pin and signer validity)",
+  "Limits: one kind, the entry points above, this exact image ID, manifest and platform; reusable only inside the window; never cloud, budget, IAM or campaign; never a tool or another image; void if revoked"
+ ],
+ "verifier_entry_from_temporary_copy": {
+  "isolated": {
+   "codes": [
+    "trust_root_not_configured"
+   ],
+   "exit": 3,
+   "status": "block"
+  },
+  "not_isolated": {
+   "codes": [
+    "foreign_module",
+    "foreign_path",
+    "interpreter_not_isolated",
+    "trust_root_not_configured"
+   ],
+   "exit": 3,
+   "status": "block"
+  }
+ }
+}

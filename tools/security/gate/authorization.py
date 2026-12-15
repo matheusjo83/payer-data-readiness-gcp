@@ -1,9 +1,12 @@
-"""Signed authorization contract `pdr.signed-authorization/1.0` (A24A-SIGN.1; doc 46 §4). pdr: security-relevant
+"""Signed authorization contract `pdr.signed-authorization/1.1` (A24A-SIGN.1, A24A-SIGN.2; docs 46 and 48). pdr: security-relevant
 
 One record authorizes **one kind** of action (`build`, `execution`, `test` or `publication`) on **one
 exact artifact** (image ID, OCI index, manifest, config, platform, component hashes), bound to the
-evidence of the decision (SBOM, both scans, provenance, SG1 result, scanner versions, DB identity), the
-policy and the trusted verifier, for a bounded time and a declared set of entry points. A build
+evidence of the decision (SBOM, both scans, provenance, scanner versions, DB identity), to the **exact
+result records of the stages SG0-SG3** (`evidence.stages`, B1: each stage either `pass` with the SHA-256 of
+its result records, or `not_applicable` with a justification code that the verifier re-derives from the
+trusted policy and the record, never from the producer's word), the policy and the trusted verifier, for a
+bounded time and a declared set of entry points. Version 1.0 (SIGN.1) bound only SG1 and is refused. A build
 authorization never authorizes execution; an execution authorization never authorizes publication; no
 security authorization replaces a cloud, budget, IAM or campaign authorization (`does_not_authorize`).
 
@@ -25,7 +28,11 @@ import secrets
 
 from tools.security.gate.clock import fmt_utc, parse_utc
 
-CONTRACT = "pdr.signed-authorization/1.0"
+CONTRACT = "pdr.signed-authorization/1.1"
+OLD_CONTRACTS = ("pdr.signed-authorization/1.0",)
+MAX_RECORD = 65536
+STAGES = ("SG0", "SG1", "SG2", "SG3")
+MAX_STAGE_RESULTS = 64
 NAMESPACE = "pdr-security-gate-authorization@v1"
 KINDS = ("build", "execution", "test", "publication")
 NOT_AUTHORIZED = ["budget", "campaign", "cloud", "iam"]
@@ -36,6 +43,7 @@ _PRINCIPAL = re.compile(r"^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9.-]{1,128}$")
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$")
 _PATH = re.compile(r"^[A-Za-z0-9_.][A-Za-z0-9_./+-]{0,299}$")
 _TEXT = re.compile(r"^[ -~]{1,200}$")
+_CODE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 
 
 class AuthorizationError(ValueError):
@@ -65,7 +73,7 @@ def canonical(obj) -> bytes:
 
 def parse(data: bytes) -> dict:
     """Strict parse; the bytes must be exactly the canonical form of the parsed value."""
-    if not isinstance(data, (bytes, bytearray)) or len(data) > 65536:
+    if not isinstance(data, (bytes, bytearray)) or len(data) > MAX_RECORD:
         raise AuthorizationError("record must be bytes of at most 64 KiB")
     try:
         text = bytes(data).decode("ascii")
@@ -93,6 +101,8 @@ def _match(rx, v, where):
 def validate(r: dict) -> None:
     _keys(r, {"contract", "id", "kind", "purpose", "scope", "artifact", "evidence", "policy", "verifier", "signer", "issued_at",
               "expires_at", "namespace", "does_not_authorize"}, "record")
+    if r["contract"] in OLD_CONTRACTS:
+        raise AuthorizationError("contract 1.0 does not bind the SG0-SG3 records; not accepted")
     if r["contract"] != CONTRACT or r["namespace"] != NAMESPACE:
         raise AuthorizationError("contract or namespace")
     _match(_ID, r["id"], "id")
@@ -128,9 +138,9 @@ def validate(r: dict) -> None:
         _match(_PATH, p, "artifact.components key")
         _match(_HEX, h, "artifact.components value")
     ev = r["evidence"]
-    _keys(ev, {"sbom_sha256", "conventional_scan_sha256", "compiled_scan_sha256", "provenance_sha256", "sg1_result_sha256", "scanners", "db"},
+    _keys(ev, {"sbom_sha256", "conventional_scan_sha256", "compiled_scan_sha256", "provenance_sha256", "scanners", "db", "stages"},
           "evidence")
-    for k in ("sbom_sha256", "conventional_scan_sha256", "compiled_scan_sha256", "provenance_sha256", "sg1_result_sha256"):
+    for k in ("sbom_sha256", "conventional_scan_sha256", "compiled_scan_sha256", "provenance_sha256"):
         _match(_HEX, ev[k], f"evidence.{k}")
     _keys(ev["scanners"], {"conventional", "compiled"}, "evidence.scanners")
     for k, v in ev["scanners"].items():
@@ -141,6 +151,20 @@ def validate(r: dict) -> None:
     _match(_NAME, ev["db"]["schema_version"], "db.schema_version")
     _match(_TEXT, ev["db"]["source"], "db.source")
     parse_utc(ev["db"]["built"])
+    _keys(ev["stages"], set(STAGES), "evidence.stages")
+    for st, e in ev["stages"].items():
+        if not isinstance(e, dict) or e.get("status") not in ("pass", "not_applicable"):
+            raise AuthorizationError(f"evidence.stages.{st}: status pass or not_applicable")
+        if e["status"] == "pass":
+            _keys(e, {"status", "results_sha256"}, f"evidence.stages.{st}")
+            rs = e["results_sha256"]
+            if not isinstance(rs, list) or not 1 <= len(rs) <= MAX_STAGE_RESULTS or rs != sorted(set(rs)):
+                raise AuthorizationError(f"evidence.stages.{st}.results_sha256: 1..{MAX_STAGE_RESULTS} sorted unique hashes")
+            for h in rs:
+                _match(_HEX, h, f"evidence.stages.{st}.results_sha256[]")
+        else:
+            _keys(e, {"status", "justification"}, f"evidence.stages.{st}")
+            _match(_CODE, e["justification"], f"evidence.stages.{st}.justification")
     _keys(r["policy"], {"version", "sha256"}, "policy")
     _match(_NAME, r["policy"]["version"], "policy.version")
     _match(_HEX, r["policy"]["sha256"], "policy.sha256")
@@ -170,6 +194,8 @@ def summary(data: bytes) -> str:
     """Human-readable summary derived from the exact bytes to be signed (never from another source)."""
     r = parse(data)
     a, ev, p = r["artifact"], r["evidence"], r["artifact"]["platform"]
+    stages = "; ".join(f"{k} {v['status']}" + (f" {','.join(x[:12] for x in v['results_sha256'])}" if v["status"] == "pass"
+                                                 else f" ({v['justification']})") for k, v in sorted(ev["stages"].items()))
     plat = "/".join(x for x in (p["os"], p["architecture"], p["variant"]) if x)
     lines = [
         f"Signed-bytes SHA-256: {hashlib.sha256(data).hexdigest()}",
@@ -183,9 +209,33 @@ def summary(data: bytes) -> str:
         f"Scans: conventional {ev['conventional_scan_sha256']} ({ev['scanners']['conventional']['name']} {ev['scanners']['conventional']['version']}); "
         f"compiled {ev['compiled_scan_sha256']} ({ev['scanners']['compiled']['name']} {ev['scanners']['compiled']['version']})",
         f"Vulnerability DB: {ev['db']['schema_version']} built {ev['db']['built']} from {ev['db']['source']}",
-        f"Provenance: {ev['provenance_sha256']}  SG1 result: {ev['sg1_result_sha256']}",
+        f"Provenance: {ev['provenance_sha256']}",
+        f"Stage records: {stages}",
         f"Policy: {r['policy']['version']} {r['policy']['sha256']}  Verifier: {r['verifier']['sha256']}",
         f"Signer: {r['signer']['principal']}  Namespace: {r['namespace']}",
         f"Valid: {r['issued_at']} .. {r['expires_at']} (UTC; also bounded by DB age, policy pin and signer validity)",
+        "Limits: one kind, the entry points above, this exact image ID, manifest and platform; reusable only inside the window; "
+        "never cloud, budget, IAM or campaign; never a tool or another image; void if revoked",
     ]
     return "\n".join(lines) + "\n"
+
+
+def main(argv=None) -> int:
+    """`python3 -m tools.security.gate.authorization summary <record.json>`: the human summary of exact bytes."""
+    import sys
+    a = list(sys.argv[1:] if argv is None else argv)
+    if len(a) != 2 or a[0] != "summary":
+        print("usage: authorization summary <record.json>", file=sys.stderr)
+        return 2
+    with open(a[1], "rb") as f:
+        data = f.read(MAX_RECORD + 1)
+    try:
+        sys.stdout.write(summary(data))
+    except AuthorizationError as e:
+        print(f"refused: {e}", file=sys.stderr)
+        return 3
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

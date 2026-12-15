@@ -55,8 +55,8 @@ class ContractAndPolicy(unittest.TestCase):
         self.assertEqual(pol["policy"]["schema"], P.SCHEMA)
         self.assertTrue(pol["policy"]["version"])
         from tools.security.gate import authorization as A
-        self.assertEqual(A.CONTRACT, "pdr.signed-authorization/1.0")
-        self.assertEqual(IMPLEMENTATION_VERSION, "1.1.0")
+        self.assertEqual(A.CONTRACT, "pdr.signed-authorization/1.1")
+        self.assertEqual(IMPLEMENTATION_VERSION, "1.2.0")
 
     def test_result_shape_and_fail_closed(self):
         @contract.fail_closed("SGX")
@@ -350,23 +350,25 @@ class SG4Approval(unittest.TestCase):
             pol["policy"]["approval"]["enabled"] = False
             pol["sha256"] = digest(pol["policy"])
         db = {"status": dict(F.DB["status"], built=C.fmt_utc(db_built or issued - dt.timedelta(hours=2)))}
-        ev = S.evidence(pol, conventional=F.scan(db=db), compiled=F.scan(db=db))
-        rec = S.record(pol, ev, issued=issued, art=S.artifact(image_id=image_id))
+        art = S.artifact(image_id=image_id)
+        ev = S.evidence(pol, conventional=F.scan(db=db), compiled=F.scan(db=db), art=art)
+        rec = S.record(pol, ev, issued=issued, art=art)
         if mutate:
             r = json.loads(rec)
             mutate(r)
             rec = json.dumps(r).encode()
-        return {"pol": pol, "ev": ev, "rec": rec, "sig": self.keys.sign("owner", S.record(pol, ev, issued=issued, art=S.artifact(image_id=image_id)) if mutate else rec),
+        return {"pol": pol, "ev": ev, "rec": rec, "sig": self.keys.sign("owner", S.record(pol, ev, issued=issued, art=art) if mutate else rec),
                 "cfg": S.trust_cfg(self.keys, pol)}
 
     def verify(self, m, now=F.NOW, **kw):
-        a = dict(record=m["rec"], signature=m["sig"], evidence=m["ev"], pol=m["pol"], trust_cfg=m["cfg"])
+        a = dict(record=m["rec"], signature=m["sig"], evidence=m["ev"], pol=m["pol"], trust=m["cfg"])
         a.update(kw)
         return sg4_approval.verify("img", kind="execution", entry_point="t", clock=C.FixedClock(now), **a)
 
     def sg5(self, m, inspect, ref="synthetic/app:1"):
         return sg5_preexec.check("t", reference=ref, pol=m["pol"], inspect=inspect, source=lambda i: (m["rec"], m["sig"], m["ev"]),
-                                 resolver=lambda i, p: {"manifest_digest": S.MANIFEST, "config_digest": S.CONFIG}, trust_cfg=m["cfg"],
+                                 resolver=lambda i, a, layers: {"manifest_digest": S.MANIFEST, "platform": sg5_preexec.platform_str(a["platform"])},
+                                 trust=m["cfg"],
                                  clock=C.FixedClock(F.NOW))
 
     def test_valid_signed_record_passes(self):
@@ -569,15 +571,21 @@ class Adversarial(unittest.TestCase):
         # a record and signature in the working tree are not an authorization source; nothing in the
         # repository is a trust root (doc 46 §6): the default guard finds no trust configuration
         with self.assertRaises(GateBlocked) as cm:
-            guard.require_image("synthetic/app:1", "t", pol=S.enabled_policy(), inspect=Inspect(ID_A))
-        self.assertTrue({"trust_root_not_configured", "authorization_source_not_configured"} <= codes(cm.exception.result))
+            guard.require_image("synthetic/app:1", "t", pol=S.enabled_policy())
+        self.assertEqual(codes(cm.exception.result), {"trust_root_not_configured"})
+        # the in-process decision (what the protected verifier runs) has no source either
+        r = sg5_preexec.check("t", reference="synthetic/app:1", pol=S.enabled_policy(), inspect=Inspect(ID_A), trust=None)
+        self.assertTrue({"trust_root_not_configured", "authorization_source_not_configured"} <= codes(r))
 
     def test_15_untrusted_approval_origin(self):
         r = sg4_approval.verify("x", kind="execution", entry_point="x", record=None, signature=None, evidence=None,
-                                pol=F.policy(trusted=False), trust_cfg={"signers": []}, clock=C.FixedClock(F.NOW))
+                                pol=F.policy(trusted=False), trust=None, clock=C.FixedClock(F.NOW))
         self.assertIn("untrusted_origin", codes(r))
+        r = sg4_approval.verify("x", kind="execution", entry_point="x", record=None, signature=None, evidence=None,
+                                pol=F.policy(), trust={"signers": []}, clock=C.FixedClock(F.NOW))
+        self.assertIn("trust_not_loaded", codes(r))  # a dict is never a trust root: only a loader-built Trust
         with self.assertRaises(GateBlocked):
-            guard.require_image("synthetic/app:1", "t", pol=F.policy(trusted=False), inspect=Inspect(ID_A))
+            guard.require_image("synthetic/app:1", "t", pol=F.policy(trusted=False))
 
     def test_16_internal_verifier_failure(self):
         def broken(*a, **k):
@@ -585,8 +593,9 @@ class Adversarial(unittest.TestCase):
         self.assertIn("internal_error", codes(self.sg5("synthetic/app:1", broken)))
         t = self.approval_env()
         self.assertEqual(codes(t.verify(t.make(), runner=broken)), {"internal_error"})
-        with self.assertRaises(GateBlocked):
-            guard.require_image("synthetic/app:1", "t", pol=F.policy(), inspect=Inspect(ID_A), source=broken)
+        with self.assertRaises(GateBlocked) as cm:  # a verifier that crashes is a block, never a pass
+            guard.require_image("synthetic/app:1", "t", pol=F.policy(), trust_loader=lambda: t.make()["cfg"], invoke=broken)
+        self.assertEqual(cm.exception.result["status"], "block")
 
     def test_17_artifact_removed_between_check_and_execution(self):
         self.assertIn("artifact_changed_or_removed", codes(self.sg5("synthetic/app:1", Inspect(ID_A, None))))

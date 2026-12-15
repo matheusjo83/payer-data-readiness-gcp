@@ -1,28 +1,28 @@
-"""SG4: verification of a **signed** authorization (A24A-SIGN.1; doc 46). pdr: security-relevant
+"""SG4: verification of a **signed** authorization (A24A-SIGN.1, A24A-SIGN.2; docs 46 and 48). pdr: security-relevant
 
-Inputs: the record bytes (`pdr.signed-authorization/1.0`, canonical), its SSHSIG signature, the evidence
-files of the decision, the trusted policy, the trust configuration (outside the clone; `trust.py`) and a
-clock (`clock.py`). The verifier never signs and never trusts the record for time, signer keys, policy
-pins or its own identity.
+Inputs: the record bytes (`pdr.signed-authorization/1.1`, canonical), its SSHSIG signature, the evidence files of
+the decision (SBOM, both scans, provenance, and the result records of SG0-SG3), the policy, a `trust.Trust`
+(configuration accepted together with its rollback state; `trust.py`, `rollback.py`) and a clock. The verifier
+never signs and never trusts the record for time, signer keys, policy pins, stage outcomes or its own identity.
 
 Checks, all fail closed (every reason is reported):
-- trust root configured and enabled; policy from the trusted commit; approvals enabled in the policy;
-- strict canonical record; requested kind equal to the record kind (`build` never authorizes
-  `execution`, `execution` never `publication`; `cloud`, `budget`, `iam`, `campaign` are never
-  authorizable); entry point inside the record's scope; single-use records refused (no trusted
-  use-counter state exists: R6/§13);
-- signer known, not revoked, inside its validity window; SSHSIG valid for the project namespace at the
-  gate's time against the trust configuration's signers only;
-- authorization ID not revoked (trust configuration or policy `revocations`), image not revoked;
-- policy hash = record = a pinned, still valid policy hash; verifier hash (computed from the running
-  verifier files) = record = a pinned verifier hash;
-- evidence: every file present and equal to its signed hash (SBOM, both scans, provenance, SG1 result);
-  scanner names/versions and DB identity equal to the record; the scans re-evaluated against the policy
-  (Critical, KEV): a valid signature never overrides the policy; the SG1 result is `pass` under the same
-  policy;
-- time (R1, R5): issuance not in the future, DB built before issuance and at most the approval window
-  old then; now before the **earliest** of: expiry, DB built + execution window, policy pin validity,
-  signer validity; clock read twice, no backwards step or jump.
+- trust loaded through a loader (rollback checked); policy trusted **and** equal to the single policy pin of the
+  trust configuration (a policy merged on origin/main is not enough); approvals enabled in that policy;
+- strict canonical record; kind and entry point; single-use refused (no trusted counter);
+- signer known, key not revoked, inside its validity window; SSHSIG valid (pinned ssh-keygen, `trust.py`);
+- authorization, image and signer-key revocations from the trust configuration and the policy;
+- verifier identity (bundle hash of the running code) = record = the single verifier pin;
+- evidence files equal to their signed hashes; scans re-evaluated (Critical, KEV): a signature never overrides
+  the policy;
+- **stages (B1)**: for each of SG0-SG3 the record says `pass` with result hashes, or `not_applicable` with a
+  justification. `pass`: the supplied records must be exactly those hashes (`stage_record_mismatch` on a missing,
+  extra, replaced or altered record), each must be that stage, `pass` with no reason (`stage_not_passed`), under
+  this policy (`stage_policy_mismatch`) and about this artifact (`stage_subject_mismatch`: SG3 identity, manifest,
+  config and platform; SG0 coverage of every gated component). `not_applicable`: the code must be allowed for the
+  kind by the trusted policy (`stage_requirements`) **and** re-derived true by the verifier from the record and
+  the trusted policy (`stage_justification_invalid`); a policy without `stage_requirements` blocks;
+- time (R1, R5): issuance not in the future, DB age at issuance and execution, expiry, pin and signer windows;
+  clock read twice.
 """
 
 from __future__ import annotations
@@ -34,15 +34,97 @@ import json
 from tools.security import scan_compare as SC
 from tools.security.gate import authorization as A
 from tools.security.gate import clock as C
+from tools.security.gate import strictjson as SJ
 from tools.security.gate import trust as T
 from tools.security.gate.contract import fail_closed, reason, result
 
 EVIDENCE = {"sbom": "sbom_sha256", "conventional_scan": "conventional_scan_sha256", "compiled_scan": "compiled_scan_sha256",
-            "provenance": "provenance_sha256", "sg1_result": "sg1_result_sha256"}
+            "provenance": "provenance_sha256"}
+MAX_EVIDENCE = 16 << 20
 
 
 def _h(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
+
+
+def verifier_identity(root=None) -> str:
+    from tools.security.gate import verifier as V
+    return V.bundle_sha256(root)
+
+
+def _condition(code: str, r: dict, p: dict) -> bool:
+    """Re-derive a `not_applicable` justification from the record and the trusted policy only."""
+    a = r["artifact"]
+    if code == "no_gated_components":
+        return a["components"] == {}
+    if code == "prebuilt_image_pinned_in_policy":
+        pinned = {x["digest"] for x in p.get("prebuilt_images", [])}
+        return bool({a["manifest_digest"], a["index_digest"]} & pinned)
+    if code == "build_precedes_image":
+        return r["kind"] == "build"
+    return False
+
+
+def _stage_subject(stage: str, res: dict, r: dict) -> list[str]:
+    a, ev = r["artifact"], res.get("evidence") or {}
+    if stage == "SG3":
+        ident = ev.get("identity") or {}
+        plat = ev.get("platform") or {}
+        want_plat = {k: v for k, v in a["platform"].items() if v}
+        if (ident.get("image_id"), ident.get("manifest_digest"), ident.get("config_digest")) != (a["image_id"], a["manifest_digest"], a["config_digest"]):
+            return ["identity"]
+        if {k: v for k, v in plat.items() if v} != want_plat:
+            return ["platform"]
+    if stage == "SG0":
+        return [] if ev.get("sha256") in set(a["components"].values()) else ["component"]
+    return []
+
+
+def stages(r: dict, supplied: dict | None, pol: dict) -> list[dict]:
+    """B1: the exact stage records of the decision (see module docstring)."""
+    p = pol["policy"]
+    req = p.get("stage_requirements")
+    if not req:
+        return [reason("stage_requirements_absent", "the trusted policy does not define stage requirements")]
+    rs: list[dict] = []
+    supplied = supplied or {}
+    if not isinstance(supplied, dict) or not set(supplied) <= set(A.STAGES):
+        return [reason("stage_record_mismatch", "unexpected stage keys")]
+    covered: set = set()
+    for st in A.STAGES:
+        want = r["evidence"]["stages"][st]
+        got = supplied.get(st) or []
+        if want["status"] == "not_applicable":
+            if got:
+                rs.append(reason("stage_record_mismatch", f"{st}: records supplied for a stage declared not applicable"))
+            code = want["justification"]
+            if code not in req[r["kind"]][st] or not _condition(code, r, p):
+                rs.append(reason("stage_justification_invalid", f"{st}: {code}"))
+            continue
+        if not isinstance(got, list) or len(got) > A.MAX_STAGE_RESULTS or sorted(_h(b) for b in got) != want["results_sha256"]:
+            rs.append(reason("stage_record_mismatch", f"{st}: records missing, extra, replaced or altered"))
+            continue
+        for b in got:
+            try:
+                res = SJ.loads(b, max_bytes=MAX_EVIDENCE)
+            except SJ.StrictJSONError:
+                rs.append(reason("stage_record_mismatch", f"{st}: not a stage result"))
+                continue
+            if not isinstance(res, dict) or res.get("stage") != st:
+                rs.append(reason("stage_record_mismatch", f"{st}: record of another stage"))
+                continue
+            if res.get("status") != "pass" or res.get("reasons"):
+                rs.append(reason("stage_not_passed", st))
+            if (res.get("policy") or {}).get("sha256") != pol["sha256"]:
+                rs.append(reason("stage_policy_mismatch", st))
+            bad = _stage_subject(st, res, r)
+            if bad:
+                rs.append(reason("stage_subject_mismatch", f"{st}: {bad[0]}"))
+            if st == "SG0":
+                covered.add((res.get("evidence") or {}).get("sha256"))
+    if r["evidence"]["stages"]["SG0"]["status"] == "pass" and set(r["artifact"]["components"].values()) - covered:
+        rs.append(reason("stage_coverage_incomplete", "SG0: a gated component has no acquisition record"))
+    return rs
 
 
 def _evidence(r: dict, evidence: dict, pol: dict) -> list[dict]:
@@ -70,26 +152,23 @@ def _evidence(r: dict, evidence: dict, pol: dict) -> list[dict]:
         fs = SC.findings(scan, {}).values()
         if any(f["severity"] in p["severity"]["block"] for f in fs) or (p["kev"] == "block" and any(f["kev"] for f in fs)):
             rs.append(reason("policy_violation", f"{kind}: Critical or KEV; a signature never overrides the policy"))
-    sg1 = json.loads(evidence["sg1_result"])
-    if sg1.get("stage") != "SG1" or sg1.get("status") != "pass" or sg1.get("reasons"):
-        rs.append(reason("sg1_not_passed"))
-    elif (sg1.get("policy") or {}).get("sha256") != pol["sha256"]:
-        rs.append(reason("sg1_policy_mismatch"))
     return rs
 
 
 @fail_closed("SG4")
 def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, signature: bytes | None, evidence: dict | None,
-           pol: dict, trust_cfg: dict | None, clock=None, runner=None, verifier_root=None) -> dict:
+           pol: dict, trust: T.Trust | None, clock=None, runner=None, verifier_root=None) -> dict:
     clock = clock or C.SystemClock()
     now = C.read(clock)
     rs: list[dict] = []
     if kind not in A.KINDS:
         return result("SG4", subject, reasons=[reason("kind_not_authorizable", f"{kind}: security authorizations never cover it")])
-    if not trust_cfg:
+    if trust is None:
         rs.append(reason("trust_root_not_configured"))
-    if not pol.get("trusted") or not pol.get("commit"):
-        rs.append(reason("untrusted_origin", "policy not read from the trusted commit"))
+    elif not isinstance(trust, T.Trust) or not trust.rollback_checked:
+        rs.append(reason("trust_not_loaded", "only a configuration accepted with its rollback state is used"))
+    if not pol.get("trusted") or not (pol.get("commit") or pol.get("pinned")):
+        rs.append(reason("untrusted_origin", "policy neither from the trusted commit nor pinned"))
     p = pol["policy"]
     if not p["approval"].get("enabled"):
         rs.append(reason("approvals_disabled"))
@@ -101,6 +180,7 @@ def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, s
         r = A.parse(record)
     except A.AuthorizationError as e:
         return result("SG4", subject, reasons=[reason("record_malformed", str(e))], policy=p)
+    cfg = trust.cfg
     if r["kind"] != kind:
         rs.append(reason("kind_mismatch", f"record {r['kind']}, requested {kind}"))
     if entry_point not in r["scope"]["entry_points"]:
@@ -108,32 +188,36 @@ def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, s
     if not r["scope"]["reusable"] or r["scope"]["max_uses"] is not None:
         rs.append(reason("single_use_unsupported", "no trusted use-counter state; single-use authorizations stay blocked"))
     principal = r["signer"]["principal"]
-    signers = [s for s in trust_cfg["signers"] if s["principal"] == principal]
+    signers = [s for s in cfg["signers"] if s["principal"] == principal]
+    live = [s for s in signers if s["public_key"] not in cfg["revoked"]["signer_keys"]]
     if not signers:
         rs.append(reason("unknown_signer"))
-    elif all(s["revoked"] for s in signers):
+    elif not live:
         rs.append(reason("signer_revoked"))
     else:
-        if not any(C.parse_utc(s["valid_after"]) <= now < C.parse_utc(s["valid_before"]) for s in signers if not s["revoked"]):
+        if not any(C.parse_utc(s["valid_after"]) <= now < C.parse_utc(s["valid_before"]) for s in live):
             rs.append(reason("signer_not_valid_now"))
-        if not T.verify_signature(record, signature, principal=principal, cfg=trust_cfg, namespace=A.NAMESPACE, at=C.fmt_utc(now),
-                                  **({"runner": runner} if runner else {})):
-            rs.append(reason("bad_signature"))
-    revoked = set(trust_cfg["revoked_authorizations"]) | set(p.get("revocations", {}).get("authorizations", []))
+        try:
+            if not T.verify_signature(record, signature, principal=principal, trust=trust, namespace=A.NAMESPACE, at=C.fmt_utc(now),
+                                      **({"runner": runner} if runner else {})):
+                rs.append(reason("bad_signature"))
+        except T.TrustError as e:  # pinned ssh-keygen absent, unprotected or divergent; bad work root
+            rs.append(reason(e.code, str(e)))
+    revoked = set(cfg["revoked"]["authorizations"]) | set(p.get("revocations", {}).get("authorizations", []))
     if r["id"] in revoked:
         rs.append(reason("authorization_revoked"))
-    if r["artifact"]["image_id"] in set(p.get("revocations", {}).get("images", [])):
+    if r["artifact"]["image_id"] in set(p.get("revocations", {}).get("images", [])) | set(cfg["revoked"]["images"]):
         rs.append(reason("image_revoked"))
-    pins = [x for x in trust_cfg["policy_pins"] if x["sha256"] == pol["sha256"]]
+    pin = cfg["policy_pin"]
     if r["policy"]["sha256"] != pol["sha256"] or r["policy"]["version"] != p["version"]:
         rs.append(reason("policy_mismatch"))
-    if not pins:
-        rs.append(reason("policy_not_pinned"))
-    vsha = T.verifier_sha256(verifier_root)
-    if r["verifier"]["sha256"] != vsha or vsha not in {x["sha256"] for x in trust_cfg["verifier_pins"]}:
+    if pin["sha256"] != pol["sha256"]:
+        rs.append(reason("policy_not_pinned", "superseded" if pol["sha256"] in cfg["superseded_policies"] else ""))
+    vsha = verifier_identity(verifier_root)
+    if r["verifier"]["sha256"] != vsha or vsha != cfg["verifier_pin"]["sha256"]:
         rs.append(reason("verifier_divergent"))
     rs += _evidence(r, evidence or {}, pol)
-    # time (R1, R5)
+    rs += stages(r, (evidence or {}).get("stages"), pol)
     issued, expires, built = C.parse_utc(r["issued_at"]), C.parse_utc(r["expires_at"]), C.parse_utc(r["evidence"]["db"]["built"])
     win_issue = dt.timedelta(hours=p["vulnerability_db"]["max_age_hours_at_approval"])
     win_exec = dt.timedelta(hours=p["vulnerability_db"].get("max_age_hours_at_execution", 24))
@@ -145,11 +229,8 @@ def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, s
         rs.append(reason("db_outdated_at_issuance"))
     if expires - issued > dt.timedelta(hours=p["approval"]["validity_hours"]):
         rs.append(reason("validity_exceeds_policy"))
-    bounds = {"authorization": expires, "db": built + win_exec}
-    if pins:
-        bounds["policy_pin"] = min(C.parse_utc(x["valid_until"]) for x in pins)
-    live = [s for s in signers if not s["revoked"]]
-    if live:  # no live signer is already a block (unknown_signer / signer_revoked)
+    bounds = {"authorization": expires, "db": built + win_exec, "policy_pin": C.parse_utc(pin["valid_until"])}
+    if live:
         bounds["signer"] = max(C.parse_utc(s["valid_before"]) for s in live)
     limit_name, limit = min(bounds.items(), key=lambda kv: kv[1])
     later = C.read(clock)
@@ -159,5 +240,7 @@ def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, s
         rs.append(reason("expired", f"bound: {limit_name}"))
     return result("SG4", subject, reasons=rs, policy=p,
                   evidence={"authorization_id": r["id"], "kind": r["kind"], "artifact": r["artifact"], "signer": principal,
-                            "effective_until": C.fmt_utc(limit), "effective_bound": limit_name, "verifier_sha256": vsha},
-                  limits=["host clock and trust configuration are trusted (doc 46 §2); single-use not supported"])
+                            "stages": {k: v["status"] for k, v in r["evidence"]["stages"].items()},
+                            "effective_until": C.fmt_utc(limit), "effective_bound": limit_name, "verifier_sha256": vsha,
+                            "trust": {"identity": cfg["identity"], "sequence": cfg["sequence"], "sha256": trust.sha256}},
+                  limits=["host clock, daemon and the root-owned trust chain are trusted (doc 48 §2); single-use not supported"])

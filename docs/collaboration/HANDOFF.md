@@ -1,6 +1,31 @@
 # Handoff
 
 
+## A24A-SIGN.2 (2026-12-15): operational trust of the Security Gate, offline (doc 48)
+
+- Branch `security-gate-operational-trust-offline`, one draft PR; no merge without authorization.
+- Implemented offline and tested with fixtures: B1 (stage records), A (authorization source), C (protected
+  verifier package, not installed), B4 (OCI identity via the Engine API), D/B2 (protected strict trust 1.1),
+  E/B3 (rollback state), F (pinned ssh-keygen), G (tool grants), H (summary CLI), SG5 integration.
+- Owner decision: operational boundary **deferred** ("neutral now, decide later"). The agent is
+  root-equivalent (docker, sudo), so root ownership alone protects nothing; alternatives in doc 48 §2.4 are a
+  mandatory precondition of SIGN.3.
+- Not done: installation, trust file, state, keys, enabling approvals, any container or cloud call.
+- `docs/evidence/a24a-sign2/` published through `safe_publish`; `a24a-sign1/` unchanged.
+- Next (each needs a brief): boundary decision; SIGN.3; A24A-HIST; A-24b.
+
+## A24A-SIGN.1.3 (2026-12-15): PR #16 merged; B5 closed
+
+- PR #16 was squash-merged as `36905c1` at head `30a4bc3a068eb075752a190cb6688a9666e40582`.
+  - The tree is equal to the head and the history is linear.
+  - Post-merge `ci` is green. The python job reports 1066 collected, 1055 passed, 10 skipped and 1 expected
+    failure (EEF-18). The mandatory 150-file content check ran in the shallow checkout.
+  - `images` was not run on `main`: it has no push trigger.
+- **B5 is closed.** B1–B4 are open and go to SIGN.2.
+- The origin of the protected set was reconciled: 142 files identical to the `eef-kit-v1.0.0` tag, 7 from
+  EEF-17 and 1 (`cases.py`) = 150 files, 7 698 771 bytes.
+- SIGN.2 minimum scope consolidated (outside the repository). SIGN.2 offline is now authorized.
+
 ## A24A-SIGN.1.1 / A24A-SIGN.1.2 (2026-12-15): PR #15 merged; S-02 integrity fix (offline)
 
 - SIGN.1.1: PR #15 was squash-merged as `00a0fde` at head `1869647` (tree equal, history linear).
