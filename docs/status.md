@@ -1,5 +1,17 @@
 # Project status
 
+**Update 2026-12-16 (A1 transition: shared automation identity).**
+- **Agent identity on GitHub:** the agent now acts as a dedicated machine account, shared by the AWS
+  and GCP implementations (doc 54 §4).
+- **Enforced by GitHub (negative tests passed):**
+  - merges require an approval from someone other than the last pusher;
+  - the agent cannot change workflow files;
+  - gated environments need the owner's approval.
+- **Open items:**
+  - The PR #24 approvals have an indeterminate origin.
+  - D3 and D4 are pending; D5 is residual, not accepted.
+- **No local isolation is claimed.** No candidate artifact has run; no cloud call or cost.
+
 **Update 2026-12-16 (A24A-HIST integrated; boundary direction).**
 - **A24A-HIST:** PR #22 merged as `3f9611c` (`main` CI green).
   - The 132 findings are the classified historical baseline, without automatic exceptions.
