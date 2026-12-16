@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-16 (A24A-SIGN.3-GH B2, offline).** Instead of a hardware key, the owner approves a candidate run
+in a GitHub environment with a comment naming the exact image, run and attempt; the second job rebuilds the
+image and refuses unless it is identical. Proposed in ADR 0019; not installed or enabled; nothing ran; no cost.
+
 **Update 2026-12-16 (candidate workflow installed).** The candidate workflow is on `main`, but nothing can
 run: there is no trust anchor or candidate pipeline, and approvals are disabled. No candidate was built or
 run; no cost.

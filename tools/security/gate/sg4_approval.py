@@ -37,6 +37,7 @@ import json
 
 from tools.security import scan_compare as SC
 from tools.security.gate import authorization as A
+from tools.security.gate import env_approval as EA
 from tools.security.gate import run_binding as RB
 from tools.security.gate import clock as C
 from tools.security.gate import strictjson as SJ
@@ -225,10 +226,15 @@ def _evidence(r: dict, evidence: dict, pol: dict) -> list[dict]:
 
 @fail_closed("SG4")
 def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, signature: bytes | None, evidence: dict | None,
-           pol: dict, trust: T.Trust | None, clock=None, runner=None, verifier_root=None, run: dict | None = None) -> dict:
+           pol: dict, trust: T.Trust | None, clock=None, runner=None, verifier_root=None, run: dict | None = None,
+           approval: dict | None = None) -> dict:
     """`run` (SIGN.3-GH, doc 56): {"envelope": bytes, "context": dict, "nonce": str}. When given, the signature must be
     over the run envelope (namespace `run_binding.RUN_NAMESPACE`), which must bind this exact record to this run;
-    a signature over the record alone is then refused. Without it, the record signature (SIGN.1/2) is verified."""
+    a signature over the record alone is then refused. Without it, the record signature (SIGN.1/2) is verified.
+
+    `approval` (B2, ADR 0019): {"approvals": list, "context": dict} for a trust of modality `github-environment`:
+    no signature; the run's environment approval must bind this record's image, run and attempt
+    (`env_approval.check`). Each modality accepts only its own evidence: no fallback between them."""
     clock = clock or C.SystemClock()
     now = C.read(clock)
     rs: list[dict] = []
@@ -245,7 +251,12 @@ def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, s
         rs.append(reason("approvals_disabled"))
     if rs:
         return result("SG4", subject, reasons=rs, policy=p)
-    if record is None or signature is None:
+    env_mode = getattr(trust, "modality", "sshsig") == "github-environment"
+    if env_mode and (signature is not None or run is not None or approval is None):
+        return result("SG4", subject, reasons=[reason("modality_mismatch", "github-environment: environment approval only")], policy=p)
+    if not env_mode and approval is not None:
+        return result("SG4", subject, reasons=[reason("modality_mismatch", "sshsig: signature only")], policy=p)
+    if record is None or (signature is None and not env_mode):
         return result("SG4", subject, reasons=[reason("approval_absent")], policy=p)
     try:
         r = A.parse(record)
@@ -261,7 +272,19 @@ def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, s
     principal = r["signer"]["principal"]
     signers = [s for s in cfg["signers"] if s["principal"] == principal]
     live = [s for s in signers if s["public_key"] not in cfg["revoked"]["signer_keys"]]
-    if not signers:
+    if env_mode:
+        try:
+            RB.validate_context(approval.get("context") or {})
+        except RB.BindingError as e:
+            rs.append(reason(e.code, str(e)))
+        else:
+            if principal != EA.PRINCIPAL:
+                rs.append(reason("unknown_signer", "github-environment records name the environment principal"))
+            for code, detail in EA.check(approval.get("approvals"), image_id=r["artifact"]["image_id"],
+                                         context=approval["context"], approvers=list(trust.approvers),
+                                         environment=trust.environment):
+                rs.append(reason(code, detail))
+    elif not signers:
         rs.append(reason("unknown_signer"))
     elif not live:
         rs.append(reason("signer_revoked"))

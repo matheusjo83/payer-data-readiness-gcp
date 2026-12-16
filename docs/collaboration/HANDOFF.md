@@ -1,5 +1,15 @@
 # Handoff
 
+## A24A-SIGN.3-GH B2 (2026-12-16): environment approval bound to the image, offline
+
+- PR #32 merged as `9cf52d6`; `main` CI green.
+- Gate 1.6.0: anchor schema 1.1 with one modality; `env_approval.py`; driver `build`/`run`; template
+  `candidate-v2.yml` (inactive); rules C1-C9; `tests/test_security_gate_b2.py`. ADR 0019 proposed.
+- Pending owner decisions: accept ADR 0019 and the limited D5 acceptance; create `gcp-candidate-build`; commit the
+  anchor; install v2; enable approvals; authorize a first run. Open [H]: token access to the approvals endpoint,
+  re-run behaviour, real build reproducibility (R0).
+- Next: R0 (generic SG0-SG3 build pipeline), separate PR.
+
 ## A24A-SIGN.3-GH activation (2026-12-16): workflow installed, nothing enabled
 
 - **PR #30:** merged as `dc210ce`. The owner approved gate 1.5.0 and the UP/UV check, with its PIN
