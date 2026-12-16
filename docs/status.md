@@ -1,5 +1,16 @@
 # Project status
 
+**Update 2026-12-16 (A-25 phase 1.1, A-26 phase 1).** PR #19 merged as `80ab9f4`, with `main` ci green. The
+HAPI 9 line is recorded as a remediation candidate only (ADR 0016). A-26 phase 1 (doc 51, branch
+`duckdb-security-static-investigation`) is a static investigation of the DuckDB extensions:
+- no official signed build, release or nightly, carries OpenSSL ≥ 3.6.4 or curl ≥ 8.23.0;
+- libpq is PostgreSQL 18 (measured; the minor version only inferred), and CRoaring is compiled into ducklake;
+- DuckDB 1.5.6 trusts only its own keys, so self-built extensions would need `allow_unsigned_extensions`.
+
+The recommendation is to rebuild DuckDB 1.5.6 with the pinned extensions compiled in and fixed dependencies.
+It is blocked until SIGN.3 and an owner decision. `archive_inventory.py` now fails closed on duplicate or
+ambiguous entries. Nothing was run. No cloud call or cost.
+
 **Update 2026-12-15 (A-24b phase 1.1, A-25 phase 1).** PR #18 merged as `bca92e1`, with `main` ci green.
 A-25 phase 1 (doc 50, branch `hapi-security-static-investigation`) is a static investigation of the HAPI
 FHIR Server:

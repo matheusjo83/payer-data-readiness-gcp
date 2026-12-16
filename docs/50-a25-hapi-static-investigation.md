@@ -401,3 +401,35 @@ Earlier evidence is unchanged.
 - **[P]** The relocated and unknown components (§4.3) may carry advisories.
 - **Cross-reference, not investigated.** The generator image's Java (openjdk-21 21.0.13.1, a Debian package)
   belongs to A-24b. Whether the October and November advisories cover it is open.
+
+## 16. Addendum: A-25 phase 1.1 review and corrections (recorded in A-26 phase 1)
+
+The evidence in `docs/evidence/a25-hapi-static/` is **not** republished. These notes correct or complete the
+text above.
+
+- **Merge:** PR #19 was authorized at head `d41df4a2c199b92bf4e0e798d133a412f9b773f0` and merged as
+  `80ab9f4317f363ecf5429d060d06902ac53ec6c1` (tree equal to the head, linear history). The post-merge `main`
+  CI run 49676581649 was green.
+- **Tests:**
+  - local run: 1115 collected, 1106 passed, 8 skipped, 1 expected failure;
+  - CI: 1115 collected, 1104 passed, 10 skipped, 1 expected failure.
+- **Correction (§4.3):** of the 48 guessed SBOM group ids, 11 were re-queried with another group, so **37
+  were not re-queried**. The A-25 report said 31.
+- **Correction (§14):** the 432 advisory queries cover **426 unique coordinates**. 6 corrected queries
+  repeated a coordinate already queried.
+- **Raw inputs:** the 110 raw input files are preserved outside the repository and match the provenance
+  (110/110).
+- **JRE:** any candidate JRE needs evidence that the OpenJDK patches are incorporated in the exact build. A
+  version number is not enough. The generator JRE (openjdk-21 21.0.13.1) is still to be assessed, in the
+  Synthea compatibility study.
+- **OpenTelemetry:** before the agent is removed or updated, its role in metrics, logs and traces must be
+  established. The impact on EEF and on AWS/GCP/Azure comparability must be assessed, and an update to a
+  fixed agent weighed against removal (ADR 0016).
+- **Representation:** structured versions and coordinates (`structured()`, `coord()`) are the standard for
+  evidence. A-26 reuses them.
+- **`check_repo`:** test strings that look like e-mail addresses are built from parts. The check itself is
+  unchanged.
+- **`archive_inventory.py`:** duplicate entry names were not handled explicitly (`getinfo` returns the last
+  one). A-26 phase 1 added a fail-closed identity check (doc 51 §2). The provenance hash of this evidence
+  is superseded by `docs/evidence/a26-duckdb-static/superseded-sources.json`.
+- **ADR:** the HAPI 9 line is recorded as a remediation candidate only, in ADR 0016.

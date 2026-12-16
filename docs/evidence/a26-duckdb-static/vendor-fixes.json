@@ -1,0 +1,301 @@
+{
+ "class": "documentary at the query time (vendor advisory sources); not a scan, not a VEX",
+ "croaring": {
+  "issues_mentioning_security": 27,
+  "note": "GitHub's global advisory API keyword parameter did not filter (unrelated results); it is not used",
+  "nvd_keyword_search": {
+   "CRoaring": {
+    "cves": [],
+    "total": 0
+   },
+   "roaring bitmap": {
+    "cves": [],
+    "total": 0
+   }
+  },
+  "queried_at": "2026-12-15T23:57:54Z",
+  "releases": [
+   {
+    "published": "2026-12-05T16:47:30Z",
+    "tag": "v5.6.1"
+   },
+   {
+    "published": "2026-12-03T02:24:34Z",
+    "tag": "v5.6.0"
+   },
+   {
+    "published": "2026-11-04T18:07:45Z",
+    "tag": "v5.5.5"
+   },
+   {
+    "published": "2026-11-04T13:39:19Z",
+    "tag": "v5.5.4"
+   },
+   {
+    "published": "2026-11-04T04:19:11Z",
+    "tag": "v5.5.3"
+   },
+   {
+    "published": "2026-11-04T03:28:33Z",
+    "tag": "v5.5.2"
+   }
+  ],
+  "repository_security_advisories": 0,
+  "sources": [
+   "https://api.github.com/repos/RoaringBitmap/CRoaring/security-advisories",
+   "https://api.github.com/repos/RoaringBitmap/CRoaring/releases",
+   "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=<term>"
+  ]
+ },
+ "curl": {
+  "affecting": {
+   "8.17.0": {
+    "advisories": 76,
+    "by_vendor_severity": {
+     "High": 1,
+     "Low": 56,
+     "Medium": 19
+    }
+   },
+   "8.21.0": {
+    "advisories": 50,
+    "by_vendor_severity": {
+     "High": 1,
+     "Low": 44,
+     "Medium": 5
+    }
+   },
+   "8.23.0": {
+    "advisories": 19,
+    "by_vendor_severity": {
+     "Low": 14,
+     "Medium": 5
+    }
+   },
+   "8.24.0": {
+    "advisories": 0,
+    "by_vendor_severity": {}
+   }
+  },
+  "entries": 258,
+  "latest": "8.24.0 (2026-12-09)",
+  "source": "https://curl.se/docs/vuln.json",
+  "unchanged_since_r1": "same 258 entry ids as the A-24a-R1 copy"
+ },
+ "kev": {
+  "catalog": "CISA KEV 2026.12.15",
+  "hits_among_vendor_ids": []
+ },
+ "minimum_versions_without_known_vendor_advisories": {
+  "croaring": "no advisory known at any version",
+  "curl": "8.24.0",
+  "libpq": "18.7",
+  "openssl_3_6": "3.6.5",
+  "zlib": "1.3.2 (no advisory against 1.3.1 is in the A-24a-R1 Critical/High set; 1 Medium matched 1.3.1)"
+ },
+ "openssl": {
+  "advisories_parsed": 230,
+  "affecting": {
+   "3.6.0": {
+    "advisories": 61,
+    "by_vendor_severity": {
+     "High": 3,
+     "Low": 48,
+     "Moderate": 10
+    }
+   },
+   "3.6.3": {
+    "advisories": 24,
+    "by_vendor_severity": {
+     "High": 1,
+     "Low": 20,
+     "Moderate": 3
+    }
+   },
+   "3.6.4": {
+    "advisories": 13,
+    "by_vendor_severity": {
+     "High": 1,
+     "Low": 12
+    }
+   },
+   "3.6.5": {
+    "advisories": 0,
+    "by_vendor_severity": {}
+   }
+  },
+  "latest_3_6": "3.6.5 (2026-09-29)",
+  "source": "https://openssl-library.org/news/vulnerabilities/"
+ },
+ "postgresql_libpq": {
+  "affecting": {
+   "18.3": {
+    "advisories_all_components": 91,
+    "client_advisories": [
+     {
+      "cvss": 8.8,
+      "fixed": "18.7, 17.12, 16.16, 15.20",
+      "id": "CVE-2026-116330",
+      "summary": "PostgreSQL pg_dump tar restore.sql fails to block psql command injection"
+     },
+     {
+      "cvss": 8.0,
+      "fixed": "18.7, 17.12",
+      "id": "CVE-2026-116325",
+      "summary": "PostgreSQL reindexdb index name quoting allows SQL injection"
+     },
+     {
+      "cvss": 8.8,
+      "fixed": "18.7",
+      "id": "CVE-2026-116318",
+      "summary": "PostgreSQL pg_dump not-null constraint name allows SQL injection"
+     },
+     {
+      "cvss": 8.8,
+      "fixed": "18.7, 17.12, 16.16, 15.20",
+      "id": "CVE-2026-116314",
+      "summary": "PostgreSQL pg_restore executes arbitrary code due to missing non-plain archive validation"
+     },
+     {
+      "cvss": 7.2,
+      "fixed": "18.7",
+      "id": "CVE-2026-116313",
+      "summary": "PostgreSQL \"vacuumdb --missing-stats-only\" lets a database owner execute code as the vacuumdb user"
+     },
+     {
+      "cvss": 8.8,
+      "fixed": "18.6, 17.11, 16.15, 15.19",
+      "id": "CVE-2026-19385",
+      "summary": "PostgreSQL pg_dump heap buffer overflow executes arbitrary code"
+     },
+     {
+      "cvss": 8.8,
+      "fixed": "18.6, 17.11, 16.15, 15.19",
+      "id": "CVE-2026-18408",
+      "summary": "PostgreSQL psql \\unrestrict lets superuser of pg_dump origin server execute arbitrary code in psql client"
+     },
+     {
+      "cvss": 3.8,
+      "fixed": "18.6, 17.11, 16.15, 15.19",
+      "id": "CVE-2026-16241",
+      "summary": "PostgreSQL ECPG integer underflow can crash the client"
+     },
+     {
+      "cvss": 3.7,
+      "fixed": "18.7, 17.12, 16.16, 15.20",
+      "id": "CVE-2026-16240",
+      "summary": "PostgreSQL pg_basebackup can use backup manifest content as a format string"
+     },
+     {
+      "cvss": 8.8,
+      "fixed": "18.4, 17.10, 16.14, 15.18",
+      "id": "CVE-2026-6477",
+      "summary": "PostgreSQL libpq lo_* functions let server superuser overwrite client stack memory"
+     },
+     {
+      "cvss": 7.2,
+      "fixed": "18.4, 17.10",
+      "id": "CVE-2026-6476",
+      "summary": "PostgreSQL pg_createsubscriber allows SQL injection via subscription name"
+     },
+     {
+      "cvss": 8.8,
+      "fixed": "18.4, 17.10, 16.14, 15.18",
+      "id": "CVE-2026-6475",
+      "summary": "PostgreSQL pg_basebackup and pg_rewind can overwrite unrelated files of origin superuser choice"
+     },
+     {
+      "cvss": 8.1,
+      "fixed": "18.6, 17.11, 16.15, 15.19",
+      "id": "CVE-2026-6464",
+      "summary": "PostgreSQL psql COPY FROM STDIN early failure processes data lines as psql commands"
+     }
+    ],
+    "client_component": 13,
+    "client_max_cvss": 8.8
+   },
+   "18.4": {
+    "advisories_all_components": 80,
+    "client_advisories": [
+     {
+      "cvss": 8.8,
+      "fixed": "18.7, 17.12, 16.16, 15.20",
+      "id": "CVE-2026-116330",
+      "summary": "PostgreSQL pg_dump tar restore.sql fails to block psql command injection"
+     },
+     {
+      "cvss": 8.0,
+      "fixed": "18.7, 17.12",
+      "id": "CVE-2026-116325",
+      "summary": "PostgreSQL reindexdb index name quoting allows SQL injection"
+     },
+     {
+      "cvss": 8.8,
+      "fixed": "18.7",
+      "id": "CVE-2026-116318",
+      "summary": "PostgreSQL pg_dump not-null constraint name allows SQL injection"
+     },
+     {
+      "cvss": 8.8,
+      "fixed": "18.7, 17.12, 16.16, 15.20",
+      "id": "CVE-2026-116314",
+      "summary": "PostgreSQL pg_restore executes arbitrary code due to missing non-plain archive validation"
+     },
+     {
+      "cvss": 7.2,
+      "fixed": "18.7",
+      "id": "CVE-2026-116313",
+      "summary": "PostgreSQL \"vacuumdb --missing-stats-only\" lets a database owner execute code as the vacuumdb user"
+     },
+     {
+      "cvss": 8.8,
+      "fixed": "18.6, 17.11, 16.15, 15.19",
+      "id": "CVE-2026-19385",
+      "summary": "PostgreSQL pg_dump heap buffer overflow executes arbitrary code"
+     },
+     {
+      "cvss": 8.8,
+      "fixed": "18.6, 17.11, 16.15, 15.19",
+      "id": "CVE-2026-18408",
+      "summary": "PostgreSQL psql \\unrestrict lets superuser of pg_dump origin server execute arbitrary code in psql client"
+     },
+     {
+      "cvss": 3.8,
+      "fixed": "18.6, 17.11, 16.15, 15.19",
+      "id": "CVE-2026-16241",
+      "summary": "PostgreSQL ECPG integer underflow can crash the client"
+     },
+     {
+      "cvss": 3.7,
+      "fixed": "18.7, 17.12, 16.16, 15.20",
+      "id": "CVE-2026-16240",
+      "summary": "PostgreSQL pg_basebackup can use backup manifest content as a format string"
+     },
+     {
+      "cvss": 8.1,
+      "fixed": "18.6, 17.11, 16.15, 15.19",
+      "id": "CVE-2026-6464",
+      "summary": "PostgreSQL psql COPY FROM STDIN early failure processes data lines as psql commands"
+     }
+    ],
+    "client_component": 10,
+    "client_max_cvss": 8.8
+   },
+   "18.7": {
+    "advisories_all_components": 0,
+    "client_advisories": [],
+    "client_component": 0,
+    "client_max_cvss": null
+   }
+  },
+  "latest_18": "18.7",
+  "note": "the vendor 'client' component covers libpq and client programs; core server and contrib issues do not run inside a libpq client, which postgres_scanner is [H]",
+  "source": "https://www.postgresql.org/support/security/"
+ },
+ "scanner_minimums_for_the_historical_critical": {
+  "curl": "8.23.0",
+  "note": "from Grype fix versions of the A-24a-R1 Critical; a scanner with a newer database may require more",
+  "openssl": "3.6.4"
+ },
+ "unit": "vendor advisory affecting the version (vendor severity, not scanner severity)"
+}

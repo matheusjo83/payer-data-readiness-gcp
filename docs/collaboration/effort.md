@@ -169,3 +169,25 @@ A-25 phase 1 (agent wall-clock [M]; intervals do not overlap):
   - the cached upstream export.
 - **Human:** the brief. Not measured.
 - **Cloud cost:** USD 0.00.
+
+A-25 phase 1.1 (agent wall-clock [M]):
+- **Review and merge, `main` CI included:** about 3 min (merge at 23:43:41Z).
+- **Proposals (ADR draft, DuckDB brief) and report:** about 4 min.
+- **Human:** not measured.
+
+A-26 phase 1 (agent wall-clock [M]; intervals do not overlap):
+- **Preflight:** 23:48:44Z to about 23:49Z.
+- **Public research and static reads:** about 23:49–23:58Z. This covers the releases, pins, vcpkg
+  baselines, overlay ports, host metadata, vendor advisories, signing code and the duckdb-python build.
+- **`archive_inventory` hardening and tests:** about 23:58Z to 00:00Z (2026-12-16).
+- **Evidence builder, tests, sanitizer rework and publication:** about 00:00–00:02Z.
+  - Of which rework: under 1 min (two sanitizer false positives, the staging directory).
+- **ADR 0016, doc 51 and records:** from about 00:02Z.
+- **Review and CI time:** recorded in the PR.
+- **Reused components:**
+  - `safe_publish`, `EvidenceSanitizer` and `structured()`;
+  - the A-24a-R1 scanner output and statuses;
+  - the A-23 matrix and S-01 results;
+  - the A-25 builder pattern.
+- **Human:** the brief. Not measured.
+- **Cloud cost:** USD 0.00.

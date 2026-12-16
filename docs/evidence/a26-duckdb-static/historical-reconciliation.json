@@ -1,0 +1,616 @@
+{
+ "class": "historical-measured (A-24a-R1 scanner output, not re-run) joined with documentary vendor data at the query time",
+ "kev_catalog": {
+  "released": "2026-12-15T17:48:53.3599Z",
+  "version": "2026.12.15"
+ },
+ "other_units_not_summed": {
+  "doc_43_high_61": "curl 31 + OpenSSL 30: the High of httpfs's identified components; the 64 postgresql CPE High (libpq, unidentified by version in the binary) are reported separately",
+  "per_artifact_occurrences_scan_compare_1_5_6": {
+   "ducklake": {
+    "critical": 0,
+    "high": 0
+   },
+   "httpfs": {
+    "critical": 18,
+    "high": 61
+   },
+   "postgres_scanner": {
+    "critical": 5,
+    "high": 30
+   },
+   "unit": "finding occurrence per extension binary (doc 43 §5); OpenSSL occurrences are counted once per binary that links it"
+  },
+  "pipeline_images": {
+   "baseline_and_candidate": {
+    "critical": 0,
+    "high": 89
+   },
+   "note": "package catalogers do not see compiled components; image counts and extension counts are different units",
+   "unit": "package catalog matches per image (doc 43 §5)"
+  },
+  "without_httpfs": {
+   "1.5.6": {
+    "components": [
+     "openssl 3.6.0 (postgres_scanner)"
+    ],
+    "critical": 5
+   },
+   "2.0.1": {
+    "components": [
+     "openssl 3.6.3 (postgres_scanner)"
+    ],
+    "critical": 2
+   },
+   "unit": "vulnerability x component match, httpfs removed (doc 43 §4.4)"
+  }
+ },
+ "results": [
+  {
+   "artifact": "DuckDB 1.5.6 extensions (httpfs, postgres_scanner, ducklake)",
+   "by_component_and_severity": {
+    "curl 8.17.0": {
+     "Critical": 13,
+     "High": 31,
+     "Low": 1,
+     "Medium": 15
+    },
+    "openssl 3.6.0": {
+     "Critical": 5,
+     "High": 30,
+     "Low": 6,
+     "Medium": 20
+    },
+    "postgresql 18.3": {
+     "High": 64,
+     "Low": 5,
+     "Medium": 23
+    },
+    "zlib 1.3.1": {
+     "Medium": 1
+    }
+   },
+   "critical": [
+    {
+     "component": "curl",
+     "id": "CVE-2026-10536",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (code absent)",
+     "scanner_fix_versions": [
+      "8.21.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.1",
+     "vendor_severity": "Low",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-11564",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "applicability unknown",
+     "scanner_fix_versions": [
+      "8.21.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.1",
+     "vendor_severity": "Low",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-11856",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "8.21.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.1",
+     "vendor_severity": "Medium",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-18924",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (code absent)",
+     "scanner_fix_versions": [
+      "8.14.2",
+      "8.16.1",
+      "8.20.1",
+      "8.22.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.1",
+     "vendor_severity": "Low",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-19931",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (code absent)",
+     "scanner_fix_versions": [
+      "8.14.2",
+      "8.16.1",
+      "8.20.1",
+      "8.22.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.1",
+     "vendor_severity": "Medium",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-86414",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "8.14.3",
+      "8.16.2",
+      "8.20.2",
+      "8.23.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.2",
+     "vendor_severity": "Low",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-87866",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (code absent)",
+     "scanner_fix_versions": [
+      "8.14.3",
+      "8.16.2",
+      "8.20.2",
+      "8.23.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.2",
+     "vendor_severity": "Low",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-8924",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "8.21.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.1",
+     "vendor_severity": "Low",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-8925",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (code absent)",
+     "scanner_fix_versions": [
+      "8.21.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.1",
+     "vendor_severity": "Medium",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-8926",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "8.21.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.1",
+     "vendor_severity": "Low",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-8927",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "8.21.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.1",
+     "vendor_severity": "Medium",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-9079",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "8.21.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.1",
+     "vendor_severity": "Medium",
+     "version": "8.17.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-92388",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "8.14.3",
+      "8.16.2",
+      "8.20.2",
+      "8.23.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.20.2",
+     "vendor_severity": "Low",
+     "version": "8.17.0"
+    },
+    {
+     "component": "openssl",
+     "id": "CVE-2025-15467",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "3.0.19",
+      "3.3.6",
+      "3.4.4",
+      "3.5.5",
+      "3.6.1"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "OpenSSL",
+     "vendor_first_fix_after_version": "3.6.1",
+     "vendor_severity": "High",
+     "version": "3.6.0"
+    },
+    {
+     "component": "openssl",
+     "id": "CVE-2026-31789",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (platform)",
+     "scanner_fix_versions": [
+      "3.0.20",
+      "3.3.7",
+      "3.4.5",
+      "3.5.6",
+      "3.6.2"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "OpenSSL",
+     "vendor_first_fix_after_version": "3.6.2",
+     "vendor_severity": "Low",
+     "version": "3.6.0"
+    },
+    {
+     "component": "openssl",
+     "id": "CVE-2026-34182",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (code absent)",
+     "scanner_fix_versions": [
+      "3.0.21",
+      "3.4.6",
+      "3.5.7",
+      "3.6.3",
+      "4.0.1"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "OpenSSL",
+     "vendor_first_fix_after_version": "3.6.3",
+     "vendor_severity": "Moderate",
+     "version": "3.6.0"
+    },
+    {
+     "component": "openssl",
+     "id": "CVE-2026-63073",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (code absent)",
+     "scanner_fix_versions": [
+      "3.4.7",
+      "3.5.8",
+      "3.6.4",
+      "4.0.2"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "OpenSSL",
+     "vendor_first_fix_after_version": "3.6.4",
+     "vendor_severity": "Low",
+     "version": "3.6.0"
+    },
+    {
+     "component": "openssl",
+     "id": "CVE-2026-75803",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "3.0.22",
+      "3.4.7",
+      "3.5.8",
+      "3.6.4",
+      "4.0.2"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "OpenSSL",
+     "vendor_first_fix_after_version": "3.6.4",
+     "vendor_severity": "Low",
+     "version": "3.6.0"
+    }
+   ],
+   "critical_total": 18,
+   "kev_any_severity": [],
+   "matches": 214,
+   "postgresql_cpe_high_by_vendor_component": {
+    "client": 11,
+    "contrib": 6,
+    "core": 47
+   },
+   "unit": "vulnerability x component match (one per CVE id and component)"
+  },
+  {
+   "artifact": "DuckDB 2.0.1 extensions (httpfs, postgres_scanner, ducklake)",
+   "by_component_and_severity": {
+    "curl 8.21.0": {
+     "Critical": 9,
+     "High": 23
+    },
+    "openssl 3.6.3": {
+     "Critical": 2,
+     "High": 12,
+     "Low": 4,
+     "Medium": 6
+    },
+    "postgresql 18.4": {
+     "High": 56,
+     "Low": 5,
+     "Medium": 20
+    },
+    "zlib 1.3.2": {
+     "High": 1
+    }
+   },
+   "critical": [
+    {
+     "component": "curl",
+     "id": "CVE-2026-18924",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (code absent)",
+     "scanner_fix_versions": [
+      "8.14.2",
+      "8.16.1",
+      "8.20.1",
+      "8.22.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.22.0",
+     "vendor_severity": "Low",
+     "version": "8.21.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-19931",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (code absent)",
+     "scanner_fix_versions": [
+      "8.14.2",
+      "8.16.1",
+      "8.20.1",
+      "8.22.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.22.0",
+     "vendor_severity": "Medium",
+     "version": "8.21.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-86411",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "not assessed (not among the 18 of 1.5.6)",
+     "scanner_fix_versions": [
+      "8.22.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.22.0",
+     "vendor_severity": "Low",
+     "version": "8.21.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-86413",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "not assessed (not among the 18 of 1.5.6)",
+     "scanner_fix_versions": [
+      "8.23.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.23.0",
+     "vendor_severity": "Low",
+     "version": "8.21.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-86414",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "8.14.3",
+      "8.16.2",
+      "8.20.2",
+      "8.23.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.23.0",
+     "vendor_severity": "Low",
+     "version": "8.21.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-87861",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "not assessed (not among the 18 of 1.5.6)",
+     "scanner_fix_versions": [
+      "8.23.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.23.0",
+     "vendor_severity": "Low",
+     "version": "8.21.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-87866",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (code absent)",
+     "scanner_fix_versions": [
+      "8.14.3",
+      "8.16.2",
+      "8.20.2",
+      "8.23.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.23.0",
+     "vendor_severity": "Low",
+     "version": "8.21.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-92388",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "8.14.3",
+      "8.16.2",
+      "8.20.2",
+      "8.23.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.23.0",
+     "vendor_severity": "Low",
+     "version": "8.21.0"
+    },
+    {
+     "component": "curl",
+     "id": "CVE-2026-94265",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "not assessed (not among the 18 of 1.5.6)",
+     "scanner_fix_versions": [
+      "8.23.0"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "curl",
+     "vendor_first_fix_after_version": "8.23.0",
+     "vendor_severity": "Low",
+     "version": "8.21.0"
+    },
+    {
+     "component": "openssl",
+     "id": "CVE-2026-63073",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "N/A-DEMONSTRATED (code absent)",
+     "scanner_fix_versions": [
+      "3.4.7",
+      "3.5.8",
+      "3.6.4",
+      "4.0.2"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "OpenSSL",
+     "vendor_first_fix_after_version": "3.6.4",
+     "vendor_severity": "Low",
+     "version": "3.6.3"
+    },
+    {
+     "component": "openssl",
+     "id": "CVE-2026-75803",
+     "kev": false,
+     "match_type": "CPE (compiled component)",
+     "r1_status": "CONFIRMED",
+     "scanner_fix_versions": [
+      "3.0.22",
+      "3.4.7",
+      "3.5.8",
+      "3.6.4",
+      "4.0.2"
+     ],
+     "scanner_severity": "Critical",
+     "vendor": "OpenSSL",
+     "vendor_first_fix_after_version": "3.6.4",
+     "vendor_severity": "Low",
+     "version": "3.6.3"
+    }
+   ],
+   "critical_total": 11,
+   "kev_any_severity": [],
+   "matches": 138,
+   "postgresql_cpe_high_by_vendor_component": {
+    "client": 8,
+    "contrib": 5,
+    "core": 43
+   },
+   "unit": "vulnerability x component match (one per CVE id and component)"
+  }
+ ],
+ "scanner": {
+  "database": "v6.1.10, built 2026-12-14",
+  "method": "CycloneDX SBOM of compiled components; CPE match",
+  "tool": "Grype v0.122.1 (digest-pinned)"
+ }
+}

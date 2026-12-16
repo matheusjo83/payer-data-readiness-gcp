@@ -20,6 +20,17 @@ Limits (refuse rather than truncate silently):
 - nesting depth: MAX_DEPTH (deeper archives are listed, not opened);
 - small text entries: MAX_SMALL_BYTES;
 - total bytes read: MAX_TOTAL_BYTES.
+
+Entry identity (A-26 phase 1; fail closed, checked before any content is read):
+- a name that occurs more than once in an archive (the ZIP central directory allows it; Python's
+  `getinfo` would silently return the last one) refuses the whole inventory, whether or not the
+  duplicates' recorded CRC and size agree;
+- two different raw names that resolve to the same path (backslashes, `.` or empty segments, a
+  leading `/`, Unicode NFC/NFD forms) are ambiguous and refuse the inventory;
+- names with `..` segments, NUL bytes or a drive prefix have no safe identity and refuse it;
+- names that differ only by case are recorded (`case_only_collisions`), not refused: inside an
+  archive they remain distinct, case-sensitive entries.
+The check applies to the outer archive and to every nested archive that is opened.
 """
 from __future__ import annotations
 
@@ -30,6 +41,7 @@ import io
 import json
 import re
 import sys
+import unicodedata
 import zipfile
 from pathlib import PurePosixPath
 
@@ -52,6 +64,56 @@ MANIFEST_KEYS = ("Implementation-Title", "Implementation-Version", "Implementati
 
 class LimitError(Exception):
     pass
+
+
+class IdentityError(Exception):
+    """An entry's identity cannot be established; the inventory is refused, never guessed."""
+
+
+def _resolved(name: str) -> str | None:
+    """Path a name resolves to, or None when it has no safe identity."""
+    if "\x00" in name or re.match(r"^[A-Za-z]:", name):
+        return None
+    parts = unicodedata.normalize("NFC", name.replace("\\", "/")).split("/")
+    if ".." in parts:
+        return None
+    is_dir = name.endswith(("/", "\\"))
+    kept = [x for x in parts if x not in ("", ".")]
+    return "/".join(kept) + ("/" if is_dir and kept else "")
+
+
+def check_identity(infos: list[zipfile.ZipInfo], path: str) -> dict:
+    """Refuse duplicate, ambiguous or unsafe entry names; report case-only collisions.
+
+    Uses central-directory metadata only (names, CRC, sizes); reads no entry content.
+    """
+    by_raw: dict[str, list[zipfile.ZipInfo]] = {}
+    for i in infos:
+        by_raw.setdefault(i.filename, []).append(i)
+    dups = {n: v for n, v in by_raw.items() if len(v) > 1}
+    if dups:
+        detail = []
+        for n, v in sorted(dups.items())[:10]:
+            same = len({(i.CRC, i.file_size) for i in v}) == 1
+            detail.append(f"{n!r} x{len(v)} ({'same' if same else 'divergent'} recorded crc/size)")
+        raise IdentityError(f"{path}: {len(dups)} duplicate entry name(s): " + "; ".join(detail))
+    unsafe = sorted(n for n in by_raw if _resolved(n) is None)
+    if unsafe:
+        raise IdentityError(f"{path}: {len(unsafe)} entry name(s) without a safe identity: "
+                            + "; ".join(repr(n) for n in unsafe[:10]))
+    by_res: dict[str, list[str]] = {}
+    for n in by_raw:
+        by_res.setdefault(_resolved(n), []).append(n)
+    amb = {k: v for k, v in by_res.items() if len(v) > 1}
+    if amb:
+        raise IdentityError(f"{path}: {len(amb)} ambiguous path(s): " + "; ".join(
+            f"{k!r} <- {sorted(v)!r}" for k, v in sorted(amb.items())[:10]))
+    by_case: dict[str, list[str]] = {}
+    for k in by_res:
+        by_case.setdefault(k.casefold(), []).append(k)
+    case = sorted(sorted(v) for v in by_case.values() if len(v) > 1)
+    return {"entries_checked": len(infos), "case_only_collisions": case[:50],
+            "case_only_collisions_total": len(case)}
 
 
 class Budget:
@@ -114,6 +176,7 @@ def describe(zf: zipfile.ZipFile, budget: Budget, depth: int, path: str) -> dict
     infos = zf.infolist()
     if len(infos) > MAX_ENTRIES:
         raise LimitError(f"{path}: {len(infos)} entries > {MAX_ENTRIES}")
+    identity = check_identity(infos, path)
     names = [i.filename for i in infos]
     poms, versions, natives, nested_names = [], [], [], []
     manifest = {}
@@ -154,6 +217,7 @@ def describe(zf: zipfile.ZipFile, budget: Budget, depth: int, path: str) -> dict
         "relocated_packages": relocated[:50],
         "relocated_packages_total": len(relocated),
         "depth": depth,
+        "identity": identity,
     }
 
 
@@ -164,8 +228,10 @@ def inventory(archive: str, budget: Budget | None = None) -> dict:
         nested = []
         if len(top["nested_archives"]) > MAX_NESTED:
             raise LimitError(f"{len(top['nested_archives'])} nested archives > {MAX_NESTED}")
+        # names are unique after check_identity, so this map cannot hide a duplicate
+        infos = {i.filename: i for i in outer.infolist()}
         for name in top["nested_archives"]:
-            info = outer.getinfo(name)
+            info = infos[name]
             rec = {"path": name, "size": info.file_size,
                    "compression": "stored" if info.compress_type == zipfile.ZIP_STORED else "deflated"}
             if info.file_size > MAX_NESTED_BYTES:
@@ -178,6 +244,8 @@ def inventory(archive: str, budget: Budget | None = None) -> dict:
             try:
                 with zipfile.ZipFile(io.BytesIO(data)) as inner:
                     d = describe(inner, budget, 1, name)
+            except IdentityError as e:
+                raise IdentityError(f"nested archive {name!r}: {e}") from None
             except zipfile.BadZipFile:
                 rec["skipped"] = "not a zip"
                 nested.append(rec)

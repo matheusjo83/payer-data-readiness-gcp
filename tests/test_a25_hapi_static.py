@@ -155,8 +155,18 @@ class EvidenceRepresentation(unittest.TestCase):
         self.assertEqual(h["rc2"]["critical"]["components"], ["spring-webmvc@6.2.19"])
         self.assertEqual(h["v9.0.0-1 (A-10)"]["critical"], 19)
         prov = json.loads((d / "provenance.json").read_text())
+        # A later step may change a source after this evidence was published (A-26 hardened
+        # archive_inventory.py). The A-25 evidence is not republished; the change is accepted only
+        # if a later evidence package declares it with exactly the recorded and current hashes.
+        sup_file = HE.ROOT / "docs/evidence/a26-duckdb-static/superseded-sources.json"
+        superseded = {}
+        if sup_file.exists():
+            for r in json.loads(sup_file.read_text())["sources"]:
+                superseded[(r["path"], r["recorded_sha256"])] = r["current_sha256"]
         for s in prov["sources"]:
-            self.assertEqual(hashlib.sha256((HE.ROOT / s["path"]).read_bytes()).hexdigest(), s["sha256"], s["path"])
+            cur = hashlib.sha256((HE.ROOT / s["path"]).read_bytes()).hexdigest()
+            if cur != s["sha256"]:
+                self.assertEqual(superseded.get((s["path"], s["sha256"])), cur, s["path"])
         self.assertEqual(prov["classes"]["new-scan"], "none")
 
 

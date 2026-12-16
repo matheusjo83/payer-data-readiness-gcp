@@ -844,3 +844,28 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 
   Both are fixed in the builder with structured fields: 0 replacements, nothing omitted.
 - The upstream HAPI configuration was read from the project-cache export of v3.10.0.
+
+## 2026-12-15/16 — Claude Code (Opus 5.5), A-25 phase 1.1 and A-26 phase 1
+
+- **A-25 phase 1.1:** review of PR #19; merge with `--match-head-commit d41df4a…` at 23:43:41Z, giving
+  `80ab9f4`. `main` ci green. ADR draft and DuckDB brief proposal written outside the repository.
+- **A-26 preflight** at 23:48:44Z:
+  - main = origin/main = `80ab9f4`, CI success, clean tree, 1 worktree, 24 branches, 0 PRs, 4 images;
+  - ruleset intact; gate and policy 1.2.0, approvals disabled, trust directories absent;
+  - kit `70718580…`, adapter 1.0.1, v0.4.0 Latest, upstream v3.10.0, 150 files intact.
+- **Reused:** doc 43 (A-24a-R1) and its preserved scanner output, doc 42 (A-23 matrix), doc 28 (S-01),
+  ADR 0004, the A-25 builder pattern.
+- **Public read-only sources:**
+  - GitHub: duckdb, duckdb-python, the three extension repositories, extension-ci-tools, vcpkg, CRoaring;
+  - extension host HEAD requests;
+  - the OpenSSL, curl and PostgreSQL advisory pages;
+  - NVD and CISA KEV.
+
+  Two nightly gzip streams were read as strings in memory and then deleted.
+- **Static local reads** of the cached 1.5.6 `postgres_scanner` and `ducklake`: footer, `readelf -d`/`-Ws`,
+  strings. Nothing was loaded or executed.
+- **Sanitizer false positives:**
+  - a key named `credentials` (renamed `credential_handling`);
+  - libpq's OAUTHBEARER help text, now kept by marker name.
+
+  0 replacements, nothing material omitted, sanitizer unchanged.

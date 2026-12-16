@@ -1,0 +1,68 @@
+{
+ "allow_unsigned_extensions": {
+  "1.5.6": true,
+  "2.0.1": true
+ },
+ "class": "documentary (DuckDB source at the release tags) and static-measured (footers of local files)",
+ "compiled_in_public_keys": {
+  "1.5.6": {
+   "community": 19,
+   "core": 20
+  },
+  "2.0.1": {
+   "community": 19,
+   "core": 20
+  }
+ },
+ "footer_format": "last 512 bytes: 8 fields of 32 bytes read in reverse order (magic '4', platform, DuckDB or C API version, extension version, ABI type) and a 256-byte RSA signature over a SHA-256 of the file segments",
+ "local_footers": {
+  "ducklake": {
+   "footer": {
+    "abi": "CPP",
+    "duckdb_version": "v1.5.6",
+    "extension_version": "ac7595b0",
+    "magic": "4",
+    "platform": "linux_amd64"
+   },
+   "signature_bytes_nonzero": 253
+  },
+  "postgres_scanner": {
+   "footer": {
+    "abi": "CPP",
+    "duckdb_version": "v1.5.6",
+    "extension_version": "318dabb",
+    "magic": "4",
+    "platform": "linux_amd64"
+   },
+   "signature_bytes_nonzero": 255
+  }
+ },
+ "not_done": [
+  "allow_unsigned_extensions not enabled or proposed as automatic",
+  "no key created",
+  "no INSTALL or LOAD",
+  "no runtime configuration changed"
+ ],
+ "python_package_build_1_5_6": {
+  "build_extensions": "core_functions;json;parquet;icu",
+  "note": "extensions compiled into the package are not loaded from files, so the load-time signature check does not apply to them [D]",
+  "repository": "duckdb/duckdb-python v1.5.6 (802a345b), submodule external/duckdb at 069cc9f9"
+ },
+ "signature_verification": "pending [P]: presence of a non-zero signature is not verification; verifying needs the compiled-in keys and DuckDB's segment hashing, outside this static step",
+ "trust_notions_distinguished": {
+  "Security Gate authorization": "SG0-SG5 decision over a hash-identified artifact; says nothing about who built the file and is not checked by DuckDB at LOAD",
+  "hash integrity": "a SHA-256 recorded and compared; proves the bytes did not change since recording, not their origin or safety",
+  "official DuckDB signature": "RSA signature by DuckDB's core key; checked by DuckDB at LOAD; proves DuckDB built and published the file",
+  "self-signed artifact": "a signature by a key we would hold; on 1.5.6 no mechanism trusts it; on 2.0.1 only via a user-provided repository and an explicit FROM; creating such a key is a separate human decision"
+ },
+ "user_provided_repository_keys": {
+  "1.5.6": false,
+  "2.0.1": true,
+  "2.0.1_rules": [
+   "a repository may declare RSA-2048 public keys; they are trusted only for extensions loaded explicitly FROM that repository",
+   "a bare LOAD and autoloading trust only the compiled-in core (and, if allowed, community) keys",
+   "allow_extension_repositories: hosts | allowed | hosts_only | forbidden; 'forbidden' distrusts user repositories entirely",
+   "the repository metadata must be fetched over https with verification; a setting that disables verification is refused"
+  ]
+ }
+}
