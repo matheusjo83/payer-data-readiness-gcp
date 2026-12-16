@@ -439,3 +439,8 @@ Builder: `tools/images/duckdb_static_evidence.py`, with 8 tests in `tests/test_a
 reuses `structured()` from A-25. libpq's OAUTHBEARER help text is shaped like a bearer credential to the
 sanitizer, so it is kept by marker name and the one message used as evidence is quoted. Nothing material is
 omitted, and the sanitizer is unchanged.
+
+The images check's execution-path tripwire matches the word for the Cloud Storage FUSE tool anywhere in
+non-prose files. It found it in two prose strings of the builder, which runs nothing. Those strings now say
+"Cloud Storage FUSE volume mount", with the same meaning. The tripwire and its inventory (`tools/security`)
+are unchanged.

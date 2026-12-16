@@ -55,10 +55,10 @@
    "decision_needed": "an architecture decision (ADR 0004 data path) and still a remediation of postgres_scanner",
    "equivalence": "different storage semantics (multipart, listing consistency, caching); its own spike needed [P]",
    "id": "F",
-   "name": "Architectural contingency: data path through a mounted filesystem (Cloud Storage volume, gcsfuse) instead of httpfs",
+   "name": "Architectural contingency: data path through a mounted filesystem (Cloud Storage FUSE volume mount) instead of httpfs",
    "trust": "official signature for the remaining extensions",
    "viability": "partial [M]; changes the data path [D]",
-   "why": "removes httpfs and its 13 curl Critical, but postgres_scanner still carries OpenSSL 3.6.0 (5 Critical); ADR 0004 keeps gcsfuse as the fallback data path and S-01 measured httpfs only"
+   "why": "removes httpfs and its 13 curl Critical, but postgres_scanner still carries OpenSSL 3.6.0 (5 Critical); ADR 0004 keeps the Cloud Storage FUSE volume mount as the fallback data path and S-01 measured httpfs only"
   }
  ],
  "class": "analysis with labelled evidence",

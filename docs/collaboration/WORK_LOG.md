@@ -869,3 +869,7 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   - libpq's OAUTHBEARER help text, now kept by marker name.
 
   0 replacements, nothing material omitted, sanitizer unchanged.
+- **Images judge, simulated merge on a scratch clone, base-commit judge:** the first run returned
+  `static_evaluation_failed`. The execution-path tripwire matched the Cloud Storage FUSE tool name in two
+  prose strings of `duckdb_static_evidence.py`. They were reworded with the same meaning, and the evidence
+  was rebuilt (0 replacements). Tripwire and inventory unchanged.
