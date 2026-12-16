@@ -959,3 +959,28 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - The owner identifier was checked from a private list outside the repository: 0 matches.
 - Evidence `docs/evidence/a24a-hist` (6 files, 0 replacements, scans clean), doc 53 and 12 tests.
 - No scanner, sanitizer or Kit change. No history rewrite. No cloud call or billing query.
+
+## 2026-12-16 — Claude Code (Opus 5.5), A24A-HIST merge, boundary reassessment, records PR
+
+**A24A-HIST merge**
+- Squash merge at `72f529d` as `3f9611c` (01:32:04Z). Tree equal; history linear.
+- `main` CI run 49693588618 green.
+
+**Boundary reassessment**
+- v1 recommended a local VM. The owner rejected new local infrastructure.
+- v2 recommends GitHub-hosted runners and was approved conceptually. Both drafts are outside the
+  repository.
+- Measured:
+  - the agent uses the owner's gh OAuth token (scopes `repo`, `workflow`);
+  - required approving reviews 0;
+  - 0 environments.
+
+**Records PR (from 01:42:29Z)**
+- Preflight: `main` = `origin/main` = `3f9611c`; clean tree.
+- Branch `records-hist-boundary`.
+- Changes:
+  - doc 53 §2 correction and §8 decisions;
+  - doc 54;
+  - rows in doc 05 and the release plan.
+- GitHub documentation was read for plan features and costs; this was a read-only query.
+- No change to tokens, ruleset, environments, workflows, host or gate.

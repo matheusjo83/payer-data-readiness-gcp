@@ -1,6 +1,6 @@
 # 53. A24A-HIST: classification of the historical EEF-scan findings (offline)
 
-Status: done offline, awaiting owner review. Evidence: `docs/evidence/a24a-hist/` (builder
+Status: merged (PR #22, `3f9611c`); owner decisions in §8. Evidence: `docs/evidence/a24a-hist/` (builder
 `tools/evidence/hist_findings.py`, tests `tests/test_a24a_hist.py`). Nothing was rewritten, suppressed
 or allow-listed. The scanner, its patterns, the sanitizer and the EEF Kit are unchanged. No cloud.
 
@@ -27,11 +27,24 @@ recorded only the count (doc 05 row A24A-SIGN.1.1, release plan, HANDOFF, WORK_L
 - No record of a count of 131 was found in the repository, the local run caches or the session logs.
 - The reproduction gives 132 at both commits, with the same hash. The set is kept as it is; no count was
   adjusted.
-- **Hypothesis [H], unconfirmed:** 131 is the count without the single finding in the v0.1.0 price
-  snapshot (H001 below; `a486f98`, older than every image evidence). The other 131 findings sit in v0.3.0
-  and v0.4.0 evidence.
-- **Owner action:** point to the source of 131 if it exists; otherwise this row stays a documented
-  divergence with no impact on the set.
+- **Hypothesis [H], refuted 2026-12-16:** 131 was thought to be the count without the single finding of
+  the v0.1.0 price snapshot (H001). That finding is an ipv4 one; see the correction below.
+- **Correction (owner, 2026-12-16).** 131 was not a scan run. It is the sum of the category counts reported
+  earlier: 14 + 14 + 44 + 11 + 26 + 22.
+
+  | Category | Reported earlier | Measured |
+  |---|---|---|
+  | secret assignment | 14 | 14 |
+  | e-mail (plain 6, url-encoded 8) | 14 | 14 |
+  | archive and gzip metadata (28 + 16) | 44 | 44 |
+  | 12-digit number | 11 | 11 |
+  | **resource uuid** | **26** | **27** |
+  | ipv4 | 22 | 22 |
+  | Total | 131 | 132 |
+
+  The whole divergence is one resource-uuid finding (27 measured against 26 reported). The 132
+  reproduced findings are the reference. The historical divergence stays documented here and is not
+  rewritten.
 
 ## 3. Historical findings versus the current tree
 
@@ -91,13 +104,13 @@ then, are now classified.
 | Re-review cost on every full scan | Record this set (hash `73a7656d…`) as the classified historical baseline, so that a future full scan reports only differences from it; keep it outside the scanner, as a reviewed record, not an allow-list | owner decision |
 | Archive and gzip metadata in future evidence | New evidence already goes through `safe_publish`, whose outputs scan clean. Keep it the only path for evidence that contains archives | none (already in force) |
 | Scanner precision (versions read as IPv4, CPE read as a password, timeout read as a project number) | Report to the EEF backlog as precision observations for the provider-neutral core; do not change patterns here | EEF owner decision |
-| 131 divergence | Owner to point to the source; otherwise closed as documented | owner |
+| 131 divergence | Closed: an earlier category sum, one resource uuid short (§2) | — |
 
 ## 6. Acceptance
 
 | Criterion | Result |
 |---|---|
-| All findings counted or divergences justified | 132/132 classified; the 131 divergence is documented (§2) with no source found |
+| All findings counted or divergences justified | 132/132 classified; the 131 divergence is explained (§2): one resource-uuid finding missing from an earlier category sum |
 | Classifications backed by evidence | every value explained by a named rule; 0 unexplained values |
 | No generic sanitization exception | none created; sanitizer, scanner and Kit unchanged; this evidence scans clean with 0 replacements |
 | Protected files and EEF Kit | 150 intact; Kit `70718580…` |
@@ -111,3 +124,17 @@ then, are now classified.
   personal datum exists outside the scanner's kinds.
 - Effort: about 20 min of agent wall-clock [M] (01:08Z to about 01:28Z), inside the 20–30 min estimate.
   Human effort not measured. Cloud cost USD 0.00.
+
+## 8. Owner decisions (2026-12-16, after the merge)
+
+- **Baseline:** the 132 findings (set SHA-256 `73a7656d…`) are approved as the classified historical
+  baseline. No automatic exception, allow-list or suppression follows from it. A future full scan is
+  compared against it by review.
+- **Scanner precision:** the notes of §5 go to the EEF backlog (release plan EEF-PREC), with no
+  implementation.
+- **Reference:** the 132 reproduced findings are the reference; the 131 divergence stays documented
+  (§2).
+- **Scope of the classification:**
+  - It does not invalidate earlier incidents (doc 31) or their records.
+  - It does not authorize disclosing any private identifier. The classes describe the published
+    values only.
