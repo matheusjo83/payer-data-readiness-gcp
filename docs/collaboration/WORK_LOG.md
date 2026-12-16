@@ -984,3 +984,43 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   - rows in doc 05 and the release plan.
 - GitHub documentation was read for plan features and costs; this was a read-only query.
 - No change to tokens, ruleset, environments, workflows, host or gate.
+
+## 2026-12-16 — Claude Code (Opus 5.5), D1–D4, A1 transition (T1–T8), records PR
+
+**Session:** 20:22Z to about 21:50Z. The agent worked about 22 min [M] before the records PR; the rest
+of the time it waited on the owner.
+
+**Work**
+- **D1–D4:** read-only check of the official GitHub documentation; the brief H1–H5 was updated outside
+  the repository.
+- **Conflict found:** the gh login and the git credential helper are global for the Linux user and
+  shared with the AWS checkout and other repositories. The owner suspended H1–H5 and chose A1 from three
+  alternatives.
+- **A1 transition:** the owner performed T1, T2, T5, T6 and T7. The agent verified each step read-only:
+  - T3: permissions;
+  - T4: window conditions;
+  - T5: identity and credential mechanisms;
+  - T6: environments;
+  - T7: ruleset diff against a local export.
+- **Negative tests on GCP only:**
+  - PR #24 (empty commit): N2 self-approval refused; N4 workflow push rejected.
+  - N3 was suspended on PR #24 because of two approvals of indeterminate origin.
+  - PR #25 (README comment): N3 refused by `gh` and REST (HTTP 405).
+  - Both PRs were closed unmerged, branches deleted; `main` unchanged at `2981a8e`.
+- **The AWS session** was paused from T4 to the end of T8, then resumed by the owner's decision.
+
+**Files changed:** doc 54 §4 and §3 status; rows in doc 05, the release plan and doc 17; HANDOFF;
+status; effort.
+
+**Commands:** `gh api` reads (permissions, environments, rulesets, reviews, timeline), `gh pr`,
+`git push` of the test and records branches only.
+
+**Tests:** `python3 -m unittest discover -s tests`, `check_repo.py`, `check_provenance.py` (results in
+the PR).
+
+**Decisions:** A1; no admin bypass; `aws-campaign-run` keeps no reviewer; PR #24 origin indeterminate.
+
+**Risks and blockers:** D5, D3, D4; the machine-account token in plain text on the shared host.
+
+**Next:** SIGN.R with its own brief.
+

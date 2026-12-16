@@ -1,5 +1,31 @@
 # Handoff
 
+## A1 transition (2026-12-16): shared automation identity, records PR
+
+- **Identity:** the agent acts on GitHub as the machine account `payer-readiness-bot` (classic token
+  `repo`, `read:org`, `gist`; no `workflow`).
+  - It is a write collaborator on the AWS and GCP repositories only.
+  - The owner's gh credential is no longer in WSL.
+  - Details are in doc 54 §4.
+- **Enforced on GitHub (verified by negative tests):**
+  - `protect-main` needs 1 approval from someone other than the last pusher;
+  - workflow files cannot be pushed by the agent;
+  - `gcp-candidate`, `aws-campaign` and `aws-publish` need the owner's approval, with prevent self-review on.
+- **Working rules from now on:**
+  - The owner merges in the browser.
+  - The agent prepares workflow patches as text and the owner applies them.
+  - Runs that need approval are dispatched by the machine account.
+- **Open items:**
+  - The PR #24 approvals have an indeterminate origin (doc 54 §4.5).
+  - D3 and D4 are pending; D5 is a residual risk, not accepted.
+  - The machine-account token is stored in plain text on the shared host.
+- **Resumption sequence:**
+  1. SIGN.R.
+  2. SIGN.3-GH: a gated `candidate.yml` on hosted runners, adapted from the AWS templates.
+  3. Remediation with equivalence: Synthea B, then HAPI 9 and DuckDB D.
+  - Each step needs its own brief.
+  - Independent gates, unchanged: G-14, S-02B, cost reconciliation.
+
 ## Boundary step 1 (2026-12-16): records PR
 
 - **A24A-HIST:** merged as `3f9611c`.

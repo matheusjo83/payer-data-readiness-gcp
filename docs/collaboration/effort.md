@@ -265,3 +265,21 @@ A24A-HIST merge, boundary reassessment and records PR (agent wall-clock [M]):
 - **GCP-specific engineering:** none.
 - **Human:** not measured.
 - **Cloud cost:** USD 0.00.
+
+D1–D4 and A1 transition T1–T8 (2026-12-16, agent wall-clock [M] from the session transcript; owner
+action time not measured):
+- **D1–D4:** about 3.5 min.
+- **H3 conflict and identity alternatives:** about 1.5 min.
+- **A1 roadmap:** about 1.5 min.
+- **T3–T8 read-only verifications:** about 8 min.
+- **Negative tests N2–N4:** about 6 min, including the CI wait.
+- **PR #24 divergence investigation:** about 1 min.
+- **N3 retry:** about 1 min.
+- **Total before the records PR:** about 22 min.
+- **Correction:** earlier per-step figures given in chat (for example 8 min for D1–D4) were higher than
+  this transcript-based measurement. This record replaces them.
+- **Owner:** elapsed time between messages during T1–T7 was about 30 min. That is elapsed time, not
+  measured effort.
+- **GCP-specific engineering:** none.
+- **Cloud cost:** USD 0.00. The CI runs used standard hosted runners in a public repository.
+
