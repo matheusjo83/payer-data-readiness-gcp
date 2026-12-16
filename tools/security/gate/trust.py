@@ -40,6 +40,7 @@ from pathlib import Path, PurePosixPath
 
 from tools.security.gate import authorization as A
 from tools.security.gate import protected_file as PF
+from tools.security.gate import sk_flags as SK
 from tools.security.gate import strictjson as SJ
 from tools.security.gate.clock import parse_utc
 
@@ -78,7 +79,7 @@ class Trust:
     rollback_checked: bool
     exec_owner_uid: int = 0     # owner of the pinned executables' directory chain (root in production)
     exec_anchor: str = "/"
-    presence_check: object = None  # runner mode: callable(signature) -> bool attesting FIDO touch and PIN; None refuses
+    presence_check: object = None  # runner mode: test stand-in for sk_flags.attest; None uses sk_flags.attest
 
     def __getitem__(self, k):
         return self.cfg[k]
@@ -290,12 +291,15 @@ def verify_signature(data: bytes, signature: bytes, *, principal: str, trust: Tr
     """SSHSIG verification against the trust configuration's signers only, at time `at` (UTC)."""
     if not isinstance(trust, Trust):
         raise TrustError("a loaded Trust is required", "trust_root_not_configured")
-    if trust.mode == "runner" and not callable(trust.presence_check):
-        # SIGN.3-GH fix (doc 56 §5): no released ssh-keygen enforces FIDO user presence or verification for
-        # `-Y verify` (allowed_signers `touch-required`/`verify-required` exist only in OpenSSH master, after
-        # 10.6p2; 10.2 rejects them as unknown). Without an attestation check, a runner signature is refused.
-        raise TrustError("FIDO user presence and verification cannot be verified by the pinned ssh-keygen",
-                         "user_presence_unverifiable")
+    # Runner mode (doc 56 §5, option B): no released ssh-keygen enforces FIDO user presence or verification for
+    # `-Y verify`, so after a good signature the flags are read by `sk_flags` from **these exact bytes** (`sig`),
+    # which ssh-keygen verified with the flags inside the signed data. UP and UV are both required.
+    check = trust.presence_check if trust.presence_check is not None else SK.attest
+    if trust.mode == "runner" and not callable(check):
+        raise TrustError("no FIDO presence check", "user_presence_unverifiable")
+    if not isinstance(signature, (bytes, bytearray)):
+        return False
+    signature = bytes(signature)
     if not signature.startswith(b"-----BEGIN SSH SIGNATURE-----") or len(signature) > MAX_SIG or len(data) > A.MAX_RECORD:
         return False
     if not os.path.isdir("/proc/self/fd"):
@@ -313,7 +317,8 @@ def verify_signature(data: bytes, signature: bytes, *, principal: str, trust: Tr
                     f"-Overify-time={_ssh_time(at)}"], input=data, capture_output=True, env=env, timeout=SSH_TIMEOUT,
                    pass_fds=(exe,), cwd=d)
         good = r.returncode == 0 and (r.stdout or b"").startswith(b"Good ")
-        if good and trust.mode == "runner" and trust.presence_check(signature) is not True:
+        keys = [s["public_key"] for s in trust["signers"] if s["public_key"] not in trust["revoked"]["signer_keys"]]
+        if good and trust.mode == "runner" and check(signature, namespace=namespace, public_keys=keys) is not True:
             raise TrustError("signature does not attest FIDO user presence and verification", "user_presence_not_attested")
         return good
     finally:
