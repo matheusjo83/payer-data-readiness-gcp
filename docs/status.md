@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-16 (candidate workflow installed).** The candidate workflow is on `main`, but nothing can
+run: there is no trust anchor or candidate pipeline, and approvals are disabled. No candidate was built or
+run; no cost.
+
 **Update 2026-12-16 (A24A-SIGN.3-GH option B).** Runner signatures now require the security key's presence
 and user-verification flags. Those flags are covered by the signature and read without new cryptography
 (doc 56 §5). Nothing is enabled, installed or run; no cost.

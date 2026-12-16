@@ -318,3 +318,11 @@ A24A-SIGN.3-GH option B (2026-12-16; agent wall-clock [M], from 23:02Z):
 - **Integration check, specification reading and vector proof (feasibility):** about 3 min.
 - **Implementation, tests, mutation check and records:** about 10 min until the PR.
 - **Cloud cost:** USD 0.00.
+
+SIGN.3-GH activation (2026-12-16; agent wall-clock [M]):
+- **PR #30 validation and PowerShell commands:** about 2 min.
+- **PR #31 read-only validation:** about 3 min.
+- **Bot review:** about 1 min.
+- **PR #31 merge validation, records and remediation sequencing proposal:** about 8 min.
+- **Owner:** installation through the web interface; elapsed time not measured.
+- **Cloud cost:** USD 0.00.

@@ -262,6 +262,23 @@ someone other than the last pusher. Proposed sequence:
    - It comes only after D6, with no change to the approvals.
 4. **Enabling approvals in the policy** is a separate owner decision, outside this brief.
 
+### 7.1 Activation record (2026-12-16)
+
+- **Steps 1 and 2 are done.**
+  - Template PR #28.
+  - Activation PR #31: opened by the owner in the web interface, one file, byte-identical to the template
+    (SHA-256 `ab66d8f1…`, blob `2fc27283…`), C8 green.
+  - The bot approved it under a one-off owner authorization, as a mechanical identity check and not an
+    independent human review.
+  - The owner merged it as `147015e`.
+- **The workflow `candidate` is active.** It is listed by the Actions API with state `active`, and no run
+  has been triggered.
+- **Limitation.** The agent's account can dispatch it. A dispatched run waits for the owner's environment
+  approval. If approved, it fails closed at `prepare` with `trust_root_not_configured`, because there is no
+  anchor. Even with an anchor, `PIPELINES` is empty and the policy keeps approvals disabled.
+- **Rule for the agent.** It does not dispatch without an authorization naming the run.
+- **Not yet done:** step 3 (anchor; waits for D6) and step 4 (enabling approvals).
+
 ## 8. Rollback (revised)
 
 Removing environment reviewers is **not** a security mechanism and is not part of the rollback. In order:
