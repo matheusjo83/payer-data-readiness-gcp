@@ -424,12 +424,13 @@ text above.
   Synthea compatibility study.
 - **OpenTelemetry:** before the agent is removed or updated, its role in metrics, logs and traces must be
   established. The impact on EEF and on AWS/GCP/Azure comparability must be assessed, and an update to a
-  fixed agent weighed against removal (ADR 0016).
+  fixed agent weighed against removal (ADR 0017).
 - **Representation:** structured versions and coordinates (`structured()`, `coord()`) are the standard for
   evidence. A-26 reuses them.
 - **`check_repo`:** test strings that look like e-mail addresses are built from parts. The check itself is
   unchanged.
 - **`archive_inventory.py`:** duplicate entry names were not handled explicitly (`getinfo` returns the last
   one). A-26 phase 1 added a fail-closed identity check (doc 51 §2). The provenance hash of this evidence
-  is superseded by `docs/evidence/a26-duckdb-static/superseded-sources.json`.
-- **ADR:** the HAPI 9 line is recorded as a remediation candidate only, in ADR 0016.
+  is declared, change by change, in the cumulative registry `docs/evidence/source-transitions.json`
+  (A-26 phase 1.2; doc 51 §2.3).
+- **ADR:** the HAPI 9 line is recorded as a remediation candidate only, in ADR 0017.

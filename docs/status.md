@@ -1,7 +1,14 @@
 # Project status
 
+**Update 2026-12-16 (A-26 phase 1.1 and 1.2).** The PR #20 merge was interrupted: ADR number 0016 was already
+cited on `main` for the preserved A-24a proposal, so the HAPI 9 ADR is now 0017. Alternative D is approved
+only as the main DuckDB remediation candidate. In the same PR, `archive_inventory` gained a completeness
+indicator (`complete`, `incomplete` or `rejected`, with reasons) and a strict mode. Its tool changes are
+declared in a hand-written, cumulative registry (`docs/evidence/source-transitions.json`). The merge
+awaits a new authorization. Nothing was run. No cloud call or cost.
+
 **Update 2026-12-16 (A-25 phase 1.1, A-26 phase 1).** PR #19 merged as `80ab9f4`, with `main` ci green. The
-HAPI 9 line is recorded as a remediation candidate only (ADR 0016). A-26 phase 1 (doc 51, branch
+HAPI 9 line is recorded as a remediation candidate only (ADR 0017). A-26 phase 1 (doc 51, branch
 `duckdb-security-static-investigation`) is a static investigation of the DuckDB extensions:
 - no official signed build, release or nightly, carries OpenSSL ≥ 3.6.4 or curl ≥ 8.23.0;
 - libpq is PostgreSQL 18 (measured; the minor version only inferred), and CRoaring is compiled into ducklake;

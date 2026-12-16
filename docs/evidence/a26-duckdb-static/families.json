@@ -43,11 +43,11 @@
   },
   {
    "contingency": "doc 50",
-   "doc": "50, ADR 0016",
+   "doc": "50, ADR 0017",
    "family": "HAPI FHIR Server",
    "historical_critical": "upstream v8.12.0-2: 11 (KEV libbrotli1); rc2: 2 (spring-webmvc 6.2.19)",
    "kev": "libbrotli1 (v8.12.0-2 base image)",
-   "recommendation": "HAPI 9 line as candidate (ADR 0016), then D2: rebuild of starter f92bae72 with Tomcat >= 11.0.25, no OTel agent, fixed JRE"
+   "recommendation": "HAPI 9 line as candidate (ADR 0017), then D2: rebuild of starter f92bae72 with Tomcat >= 11.0.25, no OTel agent, fixed JRE"
   }
  ],
  "units": "each family keeps its own unit; counts are never summed across families"

@@ -23,7 +23,7 @@
   {
    "bytes": 2033,
    "path": "families.json",
-   "sha256": "442df39a4e6345bfbade89cb189b4358635eb31c43535224ed1941a31d53d077"
+   "sha256": "64c8c003f233c771c3402fe7318e8b9642bfaeec88f51888ffc6b2434f97895a"
   },
   {
    "bytes": 15425,
@@ -36,19 +36,14 @@
    "sha256": "6c942259c65bb5ac8025ae3db64c0ec907539c4bda94c4c5558157b7f00c2248"
   },
   {
-   "bytes": 9083,
+   "bytes": 9437,
    "path": "provenance.json",
-   "sha256": "5601a74a45a6987d94cee130cc8c8b492c66dc1b2c6245b71ba8de7b60509f06"
+   "sha256": "0a83cd0b1f6d2d586099a1aaa25dd24d1140db403a235465df33fa7f7e405372"
   },
   {
    "bytes": 2933,
    "path": "signing-trust.json",
    "sha256": "23c573adfadde7a7e651b2356ba247aa804f35c1c17d093b29e9a9f05744d00a"
-  },
-  {
-   "bytes": 623,
-   "path": "superseded-sources.json",
-   "sha256": "390d72d04e83d44137cf7811654f48a2dc7683527b36fb2f3c3823d01712c4a5"
   },
   {
    "bytes": 8404,

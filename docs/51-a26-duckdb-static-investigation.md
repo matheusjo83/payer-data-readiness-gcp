@@ -37,11 +37,11 @@ Labels: [M] measured, [H-M] hypothesis supported by measurement, [D] documentary
   - the JRE needs evidence that the patches are incorporated in the exact build (a version number is not
     enough);
   - the generator JRE (openjdk-21 21.0.13.1) is still to be assessed, in the Synthea compatibility study;
-  - the OpenTelemetry requirements of ADR 0016;
+  - the OpenTelemetry requirements of ADR 0017;
   - the structured representation (`structured()`, `coord()`) is the standard for evidence. This step
     reuses it.
   - the `check_repo` test strings are built from parts.
-- **ADR 0016** (HAPI 9 line as remediation candidate) is formalized from the A-25.1 draft. It records the
+- **ADR 0017** (HAPI 9 line as remediation candidate) is formalized from the A-25.1 draft. It records the
   candidate selection only.
 
 ## 2. `archive_inventory.py` hardening (fail closed on entry identity)
@@ -61,19 +61,68 @@ read**. It works from central-directory names, CRC values and sizes only.
 | duplicate inside a nested jar | refused; the message names the nested archive |
 | distinct raw names resolving to one path (`//`, `./`, leading `/`, `\`, Unicode NFC/NFD) | refused (ambiguous) |
 | `..` segments, NUL, drive prefix | refused (no safe identity) |
-| names differing only by case | recorded (`case_only_collisions`), not refused: a case-sensitive archive keeps them distinct |
-| nested archive that opens but whose entries are inconsistent (local header name differs from the central directory, bad CRC) | refused (`inconsistent entry`); a nested file that is not a ZIP at all stays recorded as skipped |
-| valid archive | inventory as before, plus an `identity` block |
+| names differing only by case | recorded (`case_only_collisions`); a component-relevant collision (nested archive, Maven or version metadata, manifest, native library) makes the inventory **incomplete**; `--strict` refuses any (phase 1.2) |
+| nested archive that opens but whose entries are inconsistent (local header name differs from the central directory, bad CRC **in an entry that is read**) | refused (`inconsistent entry`) |
+| nested file named as an archive that is not a ZIP at all | recorded as skipped, inventory **incomplete**; `--strict` refuses (phase 1.2) |
+| valid archive | inventory as before, plus `identity` and `completeness` blocks |
+
+### 2.1 Completeness indicator and strict mode (A-26 phase 1.2)
+
+The phase 1.1 review found that case collisions and skipped nested archives were visible only in the
+per-archive `identity` block or a `skipped` field, with no overall signal. Every result now carries
+`completeness`:
+
+| Status | Meaning |
+|---|---|
+| `complete` | nothing in the declared scope was skipped, and every component found has an identity |
+| `incomplete` | structured `reasons` (code, archive, detail) and `reason_counts` |
+| `rejected` | identity cannot be established: an exception; the CLI prints `{"completeness": "rejected", …}` to stderr, writes no output and exits with code 2 |
+
+Reason codes:
+- structural: `case_only_collision` (component-relevant names only), `nested_not_a_zip`,
+  `nested_over_size_limit`, `nested_archive_not_opened` (archives nested below the one level this tool opens,
+  previously listed without any signal), `metadata_over_size_limit` (previously ignored silently);
+- identity: `component_identity_unknown` (no pom.properties, manifest version or file-name version),
+  `native_library_identity_unknown`, `relocated_packages_identity_unknown`.
+
+An unidentified component stays listed as present with unknown identity; it is never dropped. `classify()`
+gains `case_only_collisions` and `skipped_nested`, and the CLI summary prints the collisions, the skipped
+archives and the completeness status with its reason counts.
+
+`--strict` (`inventory(..., strict=True)`), meant for a future security approval, never returns `complete`
+with a gap. It refuses every structural gap, including any case-only collision, and leaves identity gaps as
+`incomplete`.
+
+Case sensitivity: entries in a ZIP or JAR are case-sensitive, and the JVM reads them that way from the
+archive. Extracted to a case-insensitive file system (the default on Windows and macOS, or an exploded WAR),
+one entry silently replaces the other. Class files that differ only by case can be legitimate (obfuscated
+code), so the default mode records them without calling the inventory incomplete. Strict mode refuses
+them.
+
+**Contract change:** additive fields (`completeness`, `identity.case_only_collisions_component_relevant*`,
+`metadata_over_size_limit`, `nested_archives_not_opened` at depth 1, two `classify()` keys). The CLI now
+returns 2 on rejection instead of raising. The only consumer, `hapi_static_evidence.py`, reads the
+historical A-25 inventory JSON, which is unchanged.
+
+### 2.2 CRC coverage (corrected wording)
+
+Python checks the CRC of every entry the tool actually reads: each nested archive and the small metadata
+entries. Class files, native libraries and every other entry are never read, so **their CRC is not
+checked**. A corrupted class file inside a nested jar is therefore not detected; test c11 documents this
+limit. Three things stay distinct:
+- the static component inventory, which is what this tool does;
+- the structural validation of names and of the entries that are read;
+- the integrity verification of the whole artifact, which is its SHA-256, recorded per nested archive and
+  for the outer artifact by the gate (SG0, SG3). The tool does not do this.
+
+Full reading of every class file is not implemented.
 
 What did not change:
 - the limits, which test 9 asserts;
-- the outputs, apart from the added `identity` block;
 - no extraction to disk, no execution, no external dependency;
 - the sanitizer.
 
-On a refusal the CLI writes no output.
-
-Tests: `tests/test_a26_archive_identity.py`, with 13 tests (and 7 subtests) on synthetic fixtures. They cover:
+Tests: `tests/test_a26_archive_identity.py`, with 24 tests (and 7 subtests) on synthetic fixtures; 11 were added in phase 1.2. They cover:
 - identical duplicates;
 - divergent duplicates;
 - a duplicate refused before any budget is used;
@@ -81,14 +130,52 @@ Tests: `tests/test_a26_archive_identity.py`, with 13 tests (and 7 subtests) on s
 - five ambiguous-path cases, plus an inner one;
 - unsafe names;
 - an inner local-header mismatch, and an inner file that is not a ZIP;
-- case collisions;
-- the CLI;
+- case collisions (`a-1.jar`/`A-1.jar`, inside a nested jar, plain class files) and their propagation to
+  `classify()`, the CLI summary and strict rejection;
+- an invalid nested archive; data files not treated as archives;
+- an oversized nested archive; a jar without identity; an archive nested below the opened level;
+- a complete archive in both modes;
+- a bad CRC in an entry that is read (refused) and in a class file (the documented limit);
+- the CLI exit code and its rejected output;
 - the limits.
 
-The A-25 evidence is not republished. Its provenance records the old hash of the tool, so
-`docs/evidence/a26-duckdb-static/superseded-sources.json` declares the change with the recorded hash
-(`3f9a7b7d…`), the current hash and the reason. The A-25 consistency test accepts a changed source only when
-such a record matches exactly.
+### 2.3 Provenance of the changed tool (cumulative registry, A-26 phase 1.2)
+
+The A-25 evidence is not republished. Its provenance records the version of the tool that produced it
+(`3f9a7b7d…`).
+
+The phase 1 PR declared the change in `superseded-sources.json`, which the builder wrote with the
+*current* hash, so the builder could authorize its own change. That file is removed. It is replaced by a
+hand-written, append-only registry, `docs/evidence/source-transitions.json`, checked by
+`tools/checks/source_transitions.py`:
+
+| # | From | To | Authorized by | Change |
+|---|---|---|---|---|
+| origin | — | `3f9a7b7d…` | recorded in `docs/evidence/a25-hapi-static/provenance.json` | version that produced the A-25 WAR inventory |
+| 1 | `3f9a7b7d…` | `1ff75523…` | A-26 phase 1 §4 | duplicate, ambiguous and unsafe names (commit `6a3af88`) |
+| 2 | `1ff75523…` | `aadf798b…` | A-26 phase 1 §4, preventive review | inconsistent nested entries (commit `fcbb8dd`) |
+| 3 | `aadf798b…` | `65e16f31…` | A-26 phase 1.2 §4–§7 | completeness, strict mode, CRC wording |
+
+The checker validates:
+- the origin against the historical evidence;
+- contiguous sequence numbers;
+- continuity (`from` equals the previous `to`);
+- no repeated hash;
+- a human authorization (empty values and "auto", "builder" or "generated" are refused) and a unique reason
+  per transition;
+- a digest chain (`prev`), so an edited earlier transition breaks it;
+- the current file hash equal to the last `to`.
+
+The builder only hashes the registry as a provenance source. It never writes it and never imports the
+checker; a test asserts this. The A-25 consistency test accepts a changed source only through
+`source_transitions.accepted()`.
+
+**Limit:** the registry and its checker are versioned in the same repository. An agent able to change both
+together, and to recompute the chain, is not stopped by this alone. Diff review, the protected set and the
+signing controls remain necessary.
+
+The A-26 investigation itself did not use `archive_inventory` (its inputs are DuckDB binaries and public
+metadata). The changed tool affects only future inventories.
 
 ## 3. Historical inventory (unit per row; nothing summed)
 
@@ -370,7 +457,7 @@ re-evaluate it, together with the pin deviation and the major-version equivalenc
 |---|---|---|---|---|
 | DuckDB extensions | 18 matches (1.5.6), 11 (2.0.1) | none | D (rebuild 1.5.6 with extensions compiled in) | 43, 51 |
 | Synthea generator | 17 matches = 5 advisories / 10 components; FreeMarker Critical found statically | none | C (rebuild of the tag with fixed lines) | 49 |
-| HAPI FHIR Server | v8.12.0-2: 11; rc2: 2 | libbrotli1 (v8.12.0-2 base) | HAPI 9 candidate (ADR 0016), then D2 | 50 |
+| HAPI FHIR Server | v8.12.0-2: 11; rc2: 2 | libbrotli1 (v8.12.0-2 base) | HAPI 9 candidate (ADR 0017), then D2 | 50 |
 
 **Common needs:**
 - an inventory of compiled-in or shaded components beyond the SBOM;
@@ -421,7 +508,8 @@ open since 2026-12-15T23:13Z; billing was not queried in this step.
 
 ## 22. Evidence
 
-Directory `docs/evidence/a26-duckdb-static/`, 12 files, published through `safe_publish`. The sanitizer made
+Directory `docs/evidence/a26-duckdb-static/`, 11 files (12 before phase 1.2, which removed
+`superseded-sources.json`), published through `safe_publish`. The sanitizer made
 0 replacements.
 
 | File | Contents |
@@ -434,8 +522,11 @@ Directory `docs/evidence/a26-duckdb-static/`, 12 files, published through `safe_
 | `alternatives.json` | A–F and the decision matrix |
 | `compatibility.json` | functional rows and storage/network |
 | `families.json` | three-family consolidation |
-| `superseded-sources.json` | the `archive_inventory.py` change against the A-25 provenance |
-| `provenance.json`, `MANIFEST.json`, `SANITIZATION-REPORT.json` | sources, 52 external inputs, 2 historical inputs, hashes |
+| `provenance.json`, `MANIFEST.json`, `SANITIZATION-REPORT.json` | sources (including the transitions registry), 52 external inputs, 2 historical inputs, hashes, tool-version note |
+
+The phase 1.2 rebuild changed only `families.json` (ADR 0016 → 0017), `provenance.json` (`generated_at`,
+the tool and builder hashes, the registry source, the tool-version note) and `MANIFEST.json`. No result
+changed.
 
 Builder: `tools/images/duckdb_static_evidence.py`, with 8 tests in `tests/test_a26_duckdb_static.py`. It
 reuses `structured()` from A-25. libpq's OAUTHBEARER help text is shaped like a bearer credential to the
@@ -446,3 +537,27 @@ The images check's execution-path tripwire matches the word for the Cloud Storag
 non-prose files. It found it in two prose strings of the builder, which runs nothing. Those strings now say
 "Cloud Storage FUSE volume mount", with the same meaning. The tripwire and its inventory (`tools/security`)
 are unchanged.
+
+## 23. Phase 1.1 review and phase 1.2 corrections (2026-12-16)
+
+- **Phase 1.1:** the owner authorized a merge at `fcbb8dd` and approved D as the main candidate only (C
+  contingency after a separate trust decision; B monitored; no build, scan, execution, baseline change or
+  deployment). The review **interrupted the merge**: `main` already cites "ADR 0016" (doc 43, release plan
+  row A24A-EXT) for the preserved, unintegrated A-24a proposal "DuckDB extensions packaged in the pipeline
+  image", on `a24a-full-preserved` and `runtime-supply-chain-offline`. PR #20 used the same number for
+  HAPI 9.
+- **Phase 1.1 also found** that case collisions and skipped nested archives had no overall signal, that the
+  CRC wording was broader than the behaviour, and that the builder could declare its own tool change.
+- **Phase 1.2 (owner decision, option 1):**
+  - the HAPI 9 ADR is renumbered **0017**, with its decision text unchanged;
+  - 0016 stays reserved for the A-24a proposal, and the README of the ADRs records the reservation;
+  - the legitimate references in doc 43 and the release plan are unchanged;
+  - §2.1–§2.3 describe the corrections; the preserved branches are untouched.
+- **SG sequence in the local D ADR proposal:** reconciled with gate 1.2.0. Build authorization is SG2 (the
+  draft had it in SG1); static inspection before the build is SG1; the final image is evaluated as data in
+  SG3, the signed authorization is SG4 and the pre-execution check is SG5. The candidate number is 0018.
+  It is not integrated.
+- **Effort classification proposal** (outside the repository): GCP-specific, cross-cloud shareable,
+  upstream component remediation, Security Gate, EEF Core, EEF Adapter, rework (as a flag), operational
+  validation, human effort (only when measured). The DuckDB, Synthea and HAPI remediations are not
+  GCP-specific effort. Nothing is applied to the existing records yet.

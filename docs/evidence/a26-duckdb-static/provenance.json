@@ -230,7 +230,7 @@
   "https://services.nvd.nist.gov/rest/json/cves/2.0",
   "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
  ],
- "generated_at": "2026-12-16T00:10:12+00:00",
+ "generated_at": "2026-12-16T00:29:42+00:00",
  "historical_inputs": [
   {
    "name": "v156.grype.json",
@@ -245,7 +245,7 @@
  "sources": [
   {
    "path": "tools/images/duckdb_static_evidence.py",
-   "sha256": "857a8a7c01fe3d61ebecad8709704caf43d4f06bec83d0b5bd8bfb5ea97aee9d"
+   "sha256": "f84d72d4cc8402fcda5872a121d50d1b4708f1b6ec1b81ef82878600287f0e41"
   },
   {
    "path": "tools/images/hapi_static_evidence.py",
@@ -253,11 +253,16 @@
   },
   {
    "path": "tools/images/archive_inventory.py",
-   "sha256": "aadf798bd095f26b3078c600f906566ba4c21b66f4b9366a21fd2b0833cc4df5"
+   "sha256": "65e16f318d82ebfda30b74a3705f4c43b3032ea598b1d16ef4ca9e98cbcff735"
   },
   {
    "path": "docs/43-a24a-security-investigation.md",
    "sha256": "af0a39abdfc6228cac272ef72c59e44517f11beaf55565afa33e883e23362431"
+  },
+  {
+   "path": "docs/evidence/source-transitions.json",
+   "sha256": "814bb0a4689e3a0d6d4cebb65baf9a215f58caf5df6a8464ae992f10536196e5"
   }
- ]
+ ],
+ "tool_versions": "the investigation inputs were collected with no use of archive_inventory; the tool was changed in this PR (A-26 phase 1 and 1.2), each change declared in docs/evidence/source-transitions.json"
 }

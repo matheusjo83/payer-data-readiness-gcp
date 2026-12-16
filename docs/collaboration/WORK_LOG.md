@@ -876,3 +876,27 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - **Preventive review:** a nested jar whose entries could not be read consistently was caught as
   "not a zip" and skipped. It now refuses the inventory. A file that is not a ZIP at all is still recorded
   as skipped. Two tests were added and the A-26 evidence was rebuilt for the new tool hash.
+
+## 2026-12-16 — Claude Code (Opus 5.5), A-26 phase 1.1 (interrupted) and 1.2
+
+- **Phase 1.1** (00:19:17Z to about 00:23Z):
+  - preflight all as expected;
+  - full review of PR #20 at `fcbb8dd`;
+  - static probes of `archive_inventory` with synthetic fixtures in the scratchpad;
+  - merge **not done**: ADR number 0016 collides with the preserved A-24a proposal cited on `main`;
+  - non-blocking findings: no overall completeness signal, CRC wording, self-declared tool hash;
+  - four proposals written outside the repository.
+- **Phase 1.2** (from 00:25:17Z):
+  - preflight as expected; PR #20 returned to draft;
+  - 0017 and 0018 confirmed free on every branch;
+  - ADR renamed to 0017 and its references updated (doc 43 and the release plan A24A-EXT row keep their
+    legitimate 0016);
+  - `archive_inventory`: completeness indicator and strict mode; nested `IdentityError` re-raised with its
+    own type so `StrictError` survives;
+  - registry and checker for source transitions;
+  - evidence rebuilt (`families.json`, `provenance.json`, `MANIFEST.json` changed; `superseded-sources.json`
+    removed; 0 replacements);
+  - D proposal revised (0018, SG order).
+- **Rework:**
+  - the import assertion in a new test first matched a comment;
+  - a nested error lost its subclass.

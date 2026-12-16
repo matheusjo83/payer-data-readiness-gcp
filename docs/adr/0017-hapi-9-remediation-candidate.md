@@ -1,9 +1,13 @@
-# ADR 0016: HAPI FHIR Server: HAPI 9 line as remediation candidate
+# ADR 0017: HAPI FHIR Server: HAPI 9 line as remediation candidate
 
 Status: **Accepted as a candidate selection only** (owner decision in the A-25 phase 1.1 brief,
 2026-12-15; formalized in A-26 phase 1). It records the choice of the line to investigate. It
 does **not** authorize migration, a baseline change, a rebuild, a scan, an execution or a
 deployment. Source: A-25 phase 1 (doc 50, PR #19, merged as `80ab9f4`).
+
+Numbering: first drafted as 0016 in A-26 phase 1; renumbered 0017 in A-26 phase 1.2 because 0016 is
+already cited on `main` (doc 43, release plan A24A-EXT) for the preserved A-24a proposal "DuckDB extensions
+packaged in the pipeline image". The decision text is unchanged.
 
 A24A-SIGN.R stays mandatory before any real approval, and SIGN.3 before anything runs. The zero
 Critical gate stays in force without exceptions.

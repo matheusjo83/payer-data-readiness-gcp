@@ -2,6 +2,7 @@
 
 Synthetic fixtures only, built in a temporary directory. Nothing is extracted or executed.
 """
+import contextlib
 import io
 import json
 import tempfile
@@ -113,12 +114,14 @@ class ArchiveIdentity(unittest.TestCase):
         self.assertEqual(ident["case_only_collisions_total"], 1)
         self.assertEqual(ident["case_only_collisions"], [["META-INF/LICENSE", "META-INF/license"]])
 
-    def test_8_cli_refuses_and_writes_nothing(self):
+    def test_8_cli_rejects_and_writes_nothing(self):
         a = self._write("dup-cli.war", [("x", b"1"), ("x", b"2")])
         out = self.dir / "inv.json"
-        with self.assertRaises(AI.IdentityError):
-            AI.main([a, "--out", str(out)])
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(AI.main([a, "--out", str(out)]), 2)
         self.assertFalse(out.exists())
+        self.assertEqual(json.loads(err.getvalue())["completeness"], "rejected")
 
     def test_8b_inner_local_header_mismatch_refused(self):
         inner = bytearray(self.inner_ok)
@@ -138,6 +141,154 @@ class ArchiveIdentity(unittest.TestCase):
                          (200_000, 2_000, 128 << 20, 1 << 20, 4 << 30, 2))
         a = self._write("ok2.war", [("WEB-INF/lib/lib-1.0.jar", self.inner_ok)])
         json.dumps(AI.inventory(a))  # result stays JSON-serialisable
+
+
+def _corrupt(data: bytes, needle: bytes, new: bytes) -> bytes:
+    b = bytearray(data)
+    i = b.index(needle)  # first occurrence: the stored entry data or the local header
+    b[i:i + len(new)] = new
+    return bytes(b)
+
+
+def _stored(entries) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+        for name, data in entries:
+            z.writestr(name, data)
+    return buf.getvalue()
+
+
+class Completeness(unittest.TestCase):
+    """A-26 phase 1.2: completeness indicator, strict mode, CRC coverage (synthetic fixtures)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.jar = _zip([("META-INF/maven/org.example/lib/pom.properties", _pom("org.example", "lib", "1.0")),
+                         ("org/example/Lib.class", b"\xca\xfe\xba\xbe")])
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _write(self, name, entries) -> str:
+        p = self.dir / name
+        p.write_bytes(_zip(entries))
+        return str(p)
+
+    def _cli(self, archive, *extra):
+        out, so, se = self.dir / "out.json", io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(so), contextlib.redirect_stderr(se):
+            rc = AI.main([archive, "--out", str(out), *extra])
+        return rc, so.getvalue(), se.getvalue(), out
+
+    def test_c1_valid_archive_is_complete_in_both_modes(self):
+        a = self._write("ok.war", [("WEB-INF/lib/lib-1.0.jar", self.jar), ("WEB-INF/web.xml", b"<web-app/>")])
+        for strict in (False, True):
+            c = AI.inventory(a, strict=strict)["completeness"]
+            self.assertEqual((c["status"], c["reasons"]), ("complete", []))
+            self.assertIn("CRC checked only for entries read", c["scope"])
+
+    def test_c2_case_collision_of_nested_jars(self):
+        other = _zip([("META-INF/maven/org.example/lib/pom.properties", _pom("org.example", "lib", "9.9"))])
+        a = self._write("case.war", [("WEB-INF/lib/a-1.jar", self.jar), ("WEB-INF/lib/A-1.jar", other)])
+        inv = AI.inventory(a)
+        self.assertEqual(inv["completeness"]["status"], "incomplete")
+        self.assertEqual(inv["completeness"]["reason_counts"], {"case_only_collision": 1})
+        # both jars stay listed: a collision is not turned into one component or none
+        self.assertEqual(sorted(j["path"] for j in inv["nested"]), ["WEB-INF/lib/A-1.jar", "WEB-INF/lib/a-1.jar"])
+        cov = AI.classify(inv)
+        self.assertEqual(cov["case_only_collisions"][0]["component_relevant"], [["WEB-INF/lib/A-1.jar", "WEB-INF/lib/a-1.jar"]])
+        rc, so, _, out = self._cli(a)
+        self.assertEqual(rc, 0)
+        self.assertIn("case-only collisions 1", so)
+        self.assertIn("completeness incomplete", so)
+        self.assertEqual(json.loads(out.read_text())["completeness"]["status"], "incomplete")
+        with self.assertRaises(AI.StrictError):
+            AI.inventory(a, strict=True)
+        rc, _, se, out2 = self._cli(a, "--strict")
+        self.assertEqual(rc, 2)
+        self.assertEqual(json.loads(se)["completeness"], "rejected")
+
+    def test_c3_case_collision_inside_a_nested_jar(self):
+        inner = _zip([("META-INF/MANIFEST.MF", b"Implementation-Version: 1\n"),
+                      ("META-INF/manifest.mf", b"Implementation-Version: 2\n")])
+        a = self._write("inner-case.war", [("WEB-INF/lib/lib-1.0.jar", inner)])
+        r = AI.inventory(a)["completeness"]["reasons"]
+        self.assertEqual([(x["code"], x["archive"]) for x in r], [("case_only_collision", "WEB-INF/lib/lib-1.0.jar")])
+        with self.assertRaises(AI.StrictError):
+            AI.inventory(a, strict=True)
+
+    def test_c4_case_collision_of_plain_classes_is_recorded_not_a_component_gap(self):
+        inner = _zip([("META-INF/maven/g/x/pom.properties", _pom("g", "x", "1")),
+                      ("p/A.class", b"1"), ("p/a.class", b"2")])
+        a = self._write("cls.war", [("WEB-INF/lib/x-1.jar", inner)])
+        inv = AI.inventory(a)
+        self.assertEqual(inv["completeness"]["status"], "complete")
+        self.assertEqual(inv["nested"][0]["identity"]["case_only_collisions_total"], 1)
+        self.assertEqual(AI.classify(inv)["case_only_collisions"][0]["component_relevant"], [])
+        with self.assertRaises(AI.StrictError):  # strict refuses any case collision
+            AI.inventory(a, strict=True)
+
+    def test_c5_invalid_nested_archive_makes_it_incomplete_and_strict_refuses(self):
+        a = self._write("nozip.war", [("WEB-INF/lib/lib-1.0.jar", self.jar), ("WEB-INF/lib/bad-2.0.jar", b"junk")])
+        inv = AI.inventory(a)
+        self.assertEqual(inv["completeness"]["reason_counts"], {"nested_not_a_zip": 1})
+        self.assertEqual(AI.classify(inv)["skipped_nested"], [{"jar": "WEB-INF/lib/bad-2.0.jar", "reason": "not a zip"}])
+        rc, so, _, _ = self._cli(a)
+        self.assertIn("skipped nested 1", so)
+        with self.assertRaises(AI.StrictError):
+            AI.inventory(a, strict=True)
+
+    def test_c6_data_files_are_not_treated_as_archives(self):
+        a = self._write("data.war", [("WEB-INF/lib/lib-1.0.jar", self.jar), ("WEB-INF/data/blob.bin", b"junk"),
+                                     ("WEB-INF/data/table.dat", b"PK not really")])
+        inv = AI.inventory(a, strict=True)
+        self.assertEqual((inv["completeness"]["status"], len(inv["nested"])), ("complete", 1))
+
+    def test_c7_oversized_nested_archive(self):
+        a = self._write("big.war", [("WEB-INF/lib/lib-1.0.jar", self.jar)])
+        old = AI.MAX_NESTED_BYTES
+        AI.MAX_NESTED_BYTES = 4
+        try:
+            self.assertEqual(AI.inventory(a)["completeness"]["reason_counts"], {"nested_over_size_limit": 1})
+            with self.assertRaises(AI.StrictError):
+                AI.inventory(a, strict=True)
+        finally:
+            AI.MAX_NESTED_BYTES = old
+
+    def test_c8_unidentified_component_is_present_not_absent(self):
+        anon = _zip([("x/Y.class", b"1")])
+        a = self._write("anon.war", [("WEB-INF/lib/anonymous.jar", anon)])
+        for strict in (False, True):
+            inv = AI.inventory(a, strict=strict)
+            self.assertEqual(inv["completeness"]["status"], "incomplete")  # strict: identity gap, not structural
+            self.assertEqual(inv["completeness"]["reason_counts"], {"component_identity_unknown": 1})
+            self.assertEqual([j["path"] for j in inv["nested"]], ["WEB-INF/lib/anonymous.jar"])
+
+    def test_c9_deeper_archives_are_reported_as_not_opened(self):
+        deep = _zip([("META-INF/maven/g/x/pom.properties", _pom("g", "x", "1")), ("lib/inner-1.jar", self.jar)])
+        a = self._write("deep.war", [("WEB-INF/lib/x-1.jar", deep)])
+        self.assertEqual(AI.inventory(a)["completeness"]["reason_counts"], {"nested_archive_not_opened": 1})
+        with self.assertRaises(AI.StrictError):
+            AI.inventory(a, strict=True)
+
+    def test_c10_bad_crc_in_an_entry_that_is_read_is_refused(self):
+        inner = _corrupt(_stored([("META-INF/maven/g/a/pom.properties", _pom("g", "a", "1"))]),
+                         b"version=1", b"version=2")
+        a = self._write("crc-read.war", [("WEB-INF/lib/a-1.jar", inner)])
+        with self.assertRaises(AI.IdentityError) as cm:
+            AI.inventory(a)
+        self.assertIn("Bad CRC", str(cm.exception))
+
+    def test_c11_documented_limit_bad_crc_in_an_unread_entry_is_not_detected(self):
+        # Class files are never read, so their CRC is not checked (doc 51 §2; module docstring).
+        inner = _corrupt(_stored([("META-INF/maven/g/a/pom.properties", _pom("g", "a", "1")),
+                                  ("x/Y.class", b"CAFEBABE-original")]), b"CAFEBABE-original", b"CAFEBABE-tampered")
+        a = self._write("crc-unread.war", [("WEB-INF/lib/a-1.jar", inner)])
+        inv = AI.inventory(a, strict=True)
+        self.assertEqual(inv["completeness"]["status"], "complete")
+        self.assertIn("not read", inv["completeness"]["scope"])
+        self.assertIn("sha256", inv["nested"][0])  # the nested archive hash is still recorded
 
 
 if __name__ == "__main__":

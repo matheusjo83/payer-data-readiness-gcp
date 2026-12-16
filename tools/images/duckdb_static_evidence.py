@@ -418,8 +418,8 @@ FAMILIES = {
          "recommendation": "D: rebuild DuckDB 1.5.6 with the pinned extensions compiled in and fixed dependencies", "contingency": "C after a separate trust decision"},
         {"family": "Synthea generator", "doc": "49", "historical_critical": "17 matches = 5 advisories over 10 components; FreeMarker 2.3.31 Critical found statically", "kev": "none",
          "recommendation": "C: rebuild the pinned tag with commons-text >= 1.10.0, FreeMarker >= 2.3.35, HAPI libraries >= 8.10.3", "contingency": "doc 49"},
-        {"family": "HAPI FHIR Server", "doc": "50, ADR 0016", "historical_critical": "upstream v8.12.0-2: 11 (KEV libbrotli1); rc2: 2 (spring-webmvc 6.2.19)", "kev": "libbrotli1 (v8.12.0-2 base image)",
-         "recommendation": "HAPI 9 line as candidate (ADR 0016), then D2: rebuild of starter f92bae72 with Tomcat >= 11.0.25, no OTel agent, fixed JRE", "contingency": "doc 50"},
+        {"family": "HAPI FHIR Server", "doc": "50, ADR 0017", "historical_critical": "upstream v8.12.0-2: 11 (KEV libbrotli1); rc2: 2 (spring-webmvc 6.2.19)", "kev": "libbrotli1 (v8.12.0-2 base image)",
+         "recommendation": "HAPI 9 line as candidate (ADR 0017), then D2: rebuild of starter f92bae72 with Tomcat >= 11.0.25, no OTel agent, fixed JRE", "contingency": "doc 50"},
     ],
     "common_dependencies": [
         "compiled-in or shaded components invisible to package catalogers (OpenSSL/curl/libpq/CRoaring in extensions; fat-jar and WAR contents in Synthea and HAPI)",
@@ -433,14 +433,10 @@ FAMILIES = {
 }
 
 
-def superseded() -> dict:
-    p = "tools/images/archive_inventory.py"
-    return {"schema": SCHEMA, "sources": [{
-        "path": p, "recorded_in": "docs/evidence/a25-hapi-static/provenance.json",
-        "recorded_sha256": "3f9a7b7d03c3e518b1ccb5183df05e1e9e25a8e9bdc6e306df0757798d645e82",
-        "current_sha256": _sha((ROOT / p).read_bytes()),
-        "reason": "A-26 phase 1: fail-closed entry identity (duplicate, ambiguous and unsafe names) before any content is read; limits and outputs otherwise unchanged",
-        "historical_evidence": "not republished; A-25 outputs were produced by the recorded version"}]}
+# Tool changes after an evidence package was published are declared by hand in the cumulative registry
+# `docs/evidence/source-transitions.json` (checked by tools/checks/source_transitions.py). This builder
+# only records the registry's hash; it never writes or derives an authorization from a current hash.
+TRANSITIONS = "docs/evidence/source-transitions.json"
 
 
 def build(stage: Path, san, inputs: Path, r1: Path) -> None:
@@ -455,10 +451,9 @@ def build(stage: Path, san, inputs: Path, r1: Path) -> None:
                                "columns": ["A-23 row", "function", "D", "C", "B"],
                                "rows": [list(r) for r in COMPAT_ROWS], "storage_and_network": STORAGE},
         "families.json": FAMILIES,
-        "superseded-sources.json": superseded(),
     }
     srcs = ["tools/images/duckdb_static_evidence.py", "tools/images/hapi_static_evidence.py",
-            "tools/images/archive_inventory.py", "docs/43-a24a-security-investigation.md"]
+            "tools/images/archive_inventory.py", "docs/43-a24a-security-investigation.md", TRANSITIONS]
     ins = sorted(p.relative_to(inputs).as_posix() for p in inputs.rglob("*") if p.is_file())
     files["provenance.json"] = {
         "schema": SCHEMA, "generated_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
@@ -466,6 +461,8 @@ def build(stage: Path, san, inputs: Path, r1: Path) -> None:
                     "static-measured": "bytes, footers, dynamic sections, strings and symbol names of local cached extensions and of two nightly gzip streams",
                     "documentary": "official releases, manifests, ports, source code and vendor advisories at the query time",
                     "new-scan": "none", "execution": "none: no DuckDB, INSTALL, LOAD, build, container or scanner"},
+        "tool_versions": ("the investigation inputs were collected with no use of archive_inventory; the tool was "
+                          "changed in this PR (A-26 phase 1 and 1.2), each change declared in " + TRANSITIONS),
         "sources": [{"path": s, "sha256": _sha((ROOT / s).read_bytes())} for s in srcs],
         "historical_inputs": [{"name": n, "sha256": _sha((r1 / n).read_bytes())} for n in ("v156.grype.json", "v201.grype.json")],
         "external_inputs": [{"name": n, "sha256": _sha((inputs / n).read_bytes())} for n in ins],

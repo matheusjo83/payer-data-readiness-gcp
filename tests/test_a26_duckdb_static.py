@@ -126,9 +126,8 @@ class Parsers(unittest.TestCase):
         self.assertEqual([r["critical_total"] for r in h], [18, 11])
         self.assertEqual([r["kev_any_severity"] for r in h], [[], []])
         self.assertEqual(json.loads((d / "SANITIZATION-REPORT.json").read_text())["sanitization"]["replacements"], {})
-        sup = json.loads((d / "superseded-sources.json").read_text())["sources"][0]
-        self.assertEqual(sup["current_sha256"],
-                         hashlib.sha256((DE.ROOT / sup["path"]).read_bytes()).hexdigest())
+        self.assertFalse((d / "superseded-sources.json").exists())
+        self.assertIn(DE.TRANSITIONS, [s["path"] for s in prov["sources"]])
 
 
 if __name__ == "__main__":
