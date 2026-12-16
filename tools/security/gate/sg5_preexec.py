@@ -78,7 +78,7 @@ def platform_str(p: dict) -> str:
 @fail_closed("SG5")
 def check(subject: str, *, reference: str, pol: dict, inspect: Callable[[str], str | None] = docker_inspect_id,
           source: Callable[[str], tuple | None] | None = None, resolver: Callable[[str, dict, list | None], dict] | None = None,
-          trust=None, clock=None, runner=None, verifier_root=None) -> dict:
+          trust=None, clock=None, runner=None, verifier_root=None, run: dict | None = None) -> dict:
     """`source(image_id)` -> (record bytes, signature bytes, evidence dict), or raises `source.SourceError`;
     `resolver(image_id, artifact, layers)` -> identity dict (`oci_identity.resolve`), or raises `ResolveError`."""
     from tools.security.gate.oci_identity import ResolveError
@@ -106,7 +106,7 @@ def check(subject: str, *, reference: str, pol: dict, inspect: Callable[[str], s
             rs.append(reason(e.code, str(e)))
     rec, sig, ev = bundle if bundle else (None, None, None)
     v = sg4_approval.verify(subject, kind="execution", entry_point=subject, record=rec, signature=sig, evidence=ev, pol=pol,
-                            trust=trust, clock=clock, runner=runner, verifier_root=verifier_root)
+                            trust=trust, clock=clock, runner=runner, verifier_root=verifier_root, run=run)
     rs += v.get("reasons", []) if v.get("status") != "pass" else []
     if v.get("status") != "pass" and not v.get("reasons"):
         rs.append(reason("approval_invalid"))

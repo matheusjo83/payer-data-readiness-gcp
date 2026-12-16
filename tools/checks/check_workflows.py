@@ -47,6 +47,12 @@ SHA_PIN = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
 OFFLINE_FORBIDDEN = re.compile(r"google-github-actions/(auth|setup-gcloud)|\bgcloud\b|"
                                r"\bterraform\s+(plan|apply|destroy|import)\b")
 MAIN_ONLY = re.compile(r"github\.ref\s*==\s*'refs/heads/main'")
+CANDIDATE = "candidate.yml"
+CANDIDATE_ENV = "gcp-candidate"
+CANDIDATE_PERMS = {"contents": "read", "issues": "read"}
+CANDIDATE_DRIVER = re.compile(r"^/usr/bin/python3 -I tools/security/gate/candidate_run\.py (prepare|execute|cleanup) ")
+CANDIDATE_ACTIONS = ("actions/checkout@", "actions/upload-artifact@")
+CANDIDATE_MAX_TIMEOUT = 240
 
 
 def triggers(doc: dict) -> dict:
@@ -96,8 +102,9 @@ def check_active(path: str, text: str, doc: dict) -> list[str]:
         out.append(f"{path}: W1 cloud authentication or terraform plan/apply in an active workflow")
     if doc.get("permissions") != {"contents": "read"}:
         out.append(f"{path}: W2 top-level permissions must be exactly contents: read")
+    widen_ok = ({"contents": "read"}, {}, CANDIDATE_PERMS) if Path(path).name == CANDIDATE else ({"contents": "read"}, {})
     for jid, job in (doc.get("jobs") or {}).items():
-        if "permissions" in job and job["permissions"] not in ({"contents": "read"}, {}):
+        if "permissions" in job and job["permissions"] not in widen_ok:
             out.append(f"{path}: job {jid}: W2 job widens permissions")
     t = triggers(doc)
     for bad in ("pull_request_target", "workflow_run"):
@@ -146,6 +153,50 @@ def check_template(path: str, name: str, text: str, doc: dict, pairs: set) -> li
     return out
 
 
+def check_candidate(path: str, doc: dict) -> list[str]:
+    """SIGN.3-GH (doc 56): the candidate workflow. C1 dispatch only; C2 every job in the `gcp-candidate` environment and
+    guarded to main; C3 job permissions exactly contents/issues read; C4 non-cancelling concurrency and a bounded
+    timeout; C5 only checkout (no persisted credentials, full history) and upload-artifact (the system interpreter
+    measured by the trust loader runs the driver), never a
+    cache or a downloaded artifact; C6 every `run` is the driver with a fixed subcommand and no `${{` interpolation
+    (inputs reach the driver through `env` only); C7 a cleanup step that runs always."""
+    out = []
+    if set(triggers(doc)) != {"workflow_dispatch"}:
+        out.append(f"{path}: C1 candidate workflow must be workflow_dispatch only")
+    conc = doc.get("concurrency")
+    if not isinstance(conc, dict) or not conc.get("group") or conc.get("cancel-in-progress") is not False:
+        out.append(f"{path}: C4 concurrency group with cancel-in-progress: false is required")
+    for jid, job in (doc.get("jobs") or {}).items():
+        env = job.get("environment")
+        if (env.get("name") if isinstance(env, dict) else env) != CANDIDATE_ENV:
+            out.append(f"{path}: job {jid}: C2 environment must be {CANDIDATE_ENV}")
+        if not MAIN_ONLY.search(str(job.get("if", ""))):
+            out.append(f"{path}: job {jid}: C2 job not restricted to refs/heads/main")
+        if job.get("permissions") != CANDIDATE_PERMS:
+            out.append(f"{path}: job {jid}: C3 job permissions must be exactly contents: read, issues: read")
+        t = job.get("timeout-minutes")
+        if not isinstance(t, int) or not 1 <= t <= CANDIDATE_MAX_TIMEOUT:
+            out.append(f"{path}: job {jid}: C4 timeout-minutes must be 1..{CANDIDATE_MAX_TIMEOUT}")
+        cleanup = False
+        for s in _steps(job):
+            if "uses" in s:
+                u = s["uses"]
+                if not u.startswith(CANDIDATE_ACTIONS):
+                    out.append(f"{path}: job {jid}: C5 action not allowed in the candidate workflow: {u}")
+                w = s.get("with") or {}
+                if u.startswith("actions/checkout@") and (w.get("persist-credentials") is not False or w.get("fetch-depth") != 0):
+                    out.append(f"{path}: job {jid}: C5 checkout needs persist-credentials: false and fetch-depth: 0")
+            if "run" in s:
+                r = str(s["run"]).strip()
+                if "${{" in r or "\n" in r or not CANDIDATE_DRIVER.match(r):
+                    out.append(f"{path}: job {jid}: C6 run must be one driver call without expression interpolation")
+                elif " cleanup " in f" {r} " and str(s.get("if", "")).strip() == "always()":
+                    cleanup = True
+        if not cleanup:
+            out.append(f"{path}: job {jid}: C7 no cleanup step with if: always()")
+    return out
+
+
 def check_file(p: Path, active: bool, pairs: set) -> list[str]:
     rel = str(p.relative_to(ROOT))
     text = p.read_text()
@@ -155,7 +206,12 @@ def check_file(p: Path, active: bool, pairs: set) -> list[str]:
         return [f"{rel}: YAML error: {exc}"]
     if not isinstance(doc, dict) or "jobs" not in doc:
         return [f"{rel}: not a workflow"]
-    return check_active(rel, text, doc) if active else check_template(rel, p.name, text, doc, pairs)
+    out = check_active(rel, text, doc) if active else check_template(rel, p.name, text, doc, pairs)
+    if p.name == CANDIDATE:
+        out += check_candidate(rel, doc)
+        if active and (not (TEMPLATES / CANDIDATE).exists() or (TEMPLATES / CANDIDATE).read_bytes() != p.read_bytes()):
+            out.append(f"{rel}: C8 the active candidate workflow must be byte-identical to the reviewed template")
+    return out
 
 
 def main() -> int:

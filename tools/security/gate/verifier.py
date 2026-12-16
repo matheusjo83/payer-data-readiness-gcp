@@ -46,7 +46,7 @@ BUNDLE_FILES = (
     "tools/__init__.py", "tools/security/__init__.py", "tools/security/scan_compare.py",
     *(f"tools/security/gate/{n}.py" for n in (
         "__init__", "authorization", "clock", "contract", "oci_identity", "policy", "protected_file", "rollback",
-        "sg4_approval", "sg5_preexec", "source", "strictjson", "trust", "trusted", "verifier", "verifier_entry")),
+        "run_binding", "sg4_approval", "sg5_preexec", "source", "strictjson", "trust", "trusted", "verifier", "verifier_entry")),
 )
 REPO = Path(__file__).resolve().parents[3]
 

@@ -293,3 +293,12 @@ A24A-SIGN.R (2026-12-16; agent wall-clock [M], from about 21:52Z):
 - **GCP-specific engineering:** none; the gate is provider-neutral.
 - **Cloud cost:** USD 0.00.
 
+
+A24A-SIGN.3-GH (2026-12-16; agent wall-clock [M], from about 22:11Z):
+- **Total:** about 29 min until the PR, including about 10 min lost to the stalled mutation run.
+- **Integration check of PR #27 and the brief proposal:** recorded in the previous turn, about 12 min [M].
+- **Review and CI:** recorded in the PR.
+- **Owner effort to come [E]:** D6 hardware check, 30–45 min; activation PR, about 10 min; anchor review,
+  about 15 min.
+- **GCP-specific engineering:** none; the boundary is provider-neutral.
+- **Cloud cost:** USD 0.00.
