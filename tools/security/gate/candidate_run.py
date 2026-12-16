@@ -40,6 +40,7 @@ if str(REPO) not in sys.path:
 
 from tools.security.gate import authorization as A  # noqa: E402
 from tools.security.gate import clock as C  # noqa: E402
+from tools.security.gate import env_approval as EA  # noqa: E402
 from tools.security.gate import policy as P  # noqa: E402
 from tools.security.gate import run_binding as RB  # noqa: E402
 from tools.security.gate import runner_trust as RT  # noqa: E402
@@ -137,15 +138,9 @@ def prepare(repo: Path, env: dict, out: Path, *, candidate: str, now: dt.datetim
     if not _CANDIDATE.match(candidate or ""):
         raise CandidateError("candidate id", "candidate_invalid")
     ctx, trust, pol = setup(repo, env, work_root=str(out / "work"), runner=runner, **trust_kw)
-    pipe = (PIPELINES if pipelines is None else pipelines).get(candidate)
-    if pipe is None:
-        raise CandidateError(f"no pipeline registered for {candidate!r}", "pipeline_not_configured")
-    made = pipe(ctx, trust, pol, out / "work")
+    _require_modality(trust, "sshsig")
+    made = _pipeline(candidate, pipelines, ctx, trust, pol, out)
     record = made["record"]
-    try:
-        A.parse(record)
-    except A.AuthorizationError as e:
-        raise CandidateError(f"pipeline record: {e}", "record_invalid") from None
     envelope = RB.envelope(ctx, record, policy_sha256=pol["sha256"], now=now, hours=VALIDITY_HOURS)
     e = RB.parse(envelope)
     review = out / "review"
@@ -157,6 +152,99 @@ def prepare(repo: Path, env: dict, out: Path, *, candidate: str, now: dt.datetim
     _write(out / "state" / "state.json", A.canonical(state))
     _write(out / "state" / "evidence.json", json.dumps(_enc(made["evidence"]), sort_keys=True).encode())
     return state
+
+
+def _require_modality(trust: T.Trust, modality: str) -> None:
+    """Each subcommand serves exactly one modality of the anchor; there is no fallback between them (ADR 0019)."""
+    if getattr(trust, "modality", "sshsig") != modality:
+        raise CandidateError(f"the anchor's modality is not {modality}", "modality_mismatch")
+
+
+def _pipeline(candidate: str, pipelines, ctx, trust, pol, out: Path) -> dict:
+    if not _CANDIDATE.match(candidate or ""):
+        raise CandidateError("candidate id", "candidate_invalid")
+    pipe = (PIPELINES if pipelines is None else pipelines).get(candidate)
+    if pipe is None:
+        raise CandidateError(f"no pipeline registered for {candidate!r}", "pipeline_not_configured")
+    made = pipe(ctx, trust, pol, out / "work")
+    try:
+        A.parse(made["record"])
+    except (A.AuthorizationError, KeyError, TypeError) as e:
+        raise CandidateError(f"pipeline record: {e}", "record_invalid") from None
+    return made
+
+
+def artifact_sha256(record: bytes) -> str:
+    """Identity of everything the record says about the artifact (image, index, manifest, config, platform,
+    components, build): two builds are the same artifact only when this digest is equal."""
+    return hashlib.sha256(A.canonical(A.parse(record)["artifact"])).hexdigest()
+
+
+# ---------------------------------------------------------------------------------------------- B2 (ADR 0019)
+_HEX = re.compile(r"^[0-9a-f]{64}$")
+_IMAGE = re.compile(r"^sha256:[0-9a-f]{64}$")
+
+
+def build(repo: Path, env: dict, out: Path, *, candidate: str, pipelines: dict | None = None, runner=subprocess.run,
+          **trust_kw) -> dict:
+    """Job `build` (environment `gcp-candidate-build`): SG0-SG3 and the record; publishes the image ID and the
+    artifact digest as job outputs and the exact approval comment the owner must give. Nothing executes."""
+    ctx, trust, pol = setup(repo, env, work_root=str(out / "work"), runner=runner, **trust_kw)
+    _require_modality(trust, "github-environment")
+    made = _pipeline(candidate, pipelines, ctx, trust, pol, out)
+    record = made["record"]
+    image_id, digest = A.parse(record)["artifact"]["image_id"], artifact_sha256(record)
+    comment = EA.required_comment(image_id, ctx["run_id"], ctx["run_attempt"])
+    _write(out / "review" / "record.json", record)
+    _write(out / "review" / "summary.txt", (A.summary(record) + "\n".join([
+        "--- Environment approval (ADR 0019; not equivalent to a hardware-key signature) ---",
+        f"Artifact SHA-256: {digest}",
+        f"Approve the environment {trust.environment} only after reviewing this evidence, with the comment:",
+        f"  {comment}",
+        "If the run is re-attempted, the attempt number changes and a new approval with the new number is required.",
+    ]) + "\n").encode("ascii"))
+    outputs = {"image_id": image_id, "artifact_sha256": digest}
+    if env.get("GITHUB_OUTPUT"):
+        with open(env["GITHUB_OUTPUT"], "a", encoding="ascii") as f:
+            f.write("".join(f"{k}={v}\n" for k, v in outputs.items()))
+    return outputs
+
+
+def run_approved(repo: Path, env: dict, out: Path, *, candidate: str, expected_image: str, expected_artifact: str,
+                 fetch_approvals, clock, resolver, inspect=SG5.docker_inspect_id, docker=subprocess.run,
+                 pipelines: dict | None = None, is_cancelled=cancelled, runner=subprocess.run, verifier_root: Path = REPO,
+                 **trust_kw) -> dict:
+    """Job `execute` (environment `gcp-candidate`, B2): rebuild on this runner (no image transfer), require the same
+    artifact identity as the `build` job, verify the environment approval bound to that image, run and attempt
+    (SG4 through SG5), then run exactly the gated image. Any divergence or missing evidence refuses."""
+    if not _IMAGE.match(expected_image or "") or not _HEX.match(expected_artifact or ""):
+        raise CandidateError("expected image ID or artifact digest missing or malformed", "build_outputs_invalid")
+    ctx, trust, pol = setup(repo, env, work_root=str(out / "work"), runner=runner, **trust_kw)
+    _require_modality(trust, "github-environment")
+    made = _pipeline(candidate, pipelines, ctx, trust, pol, out)
+    record = made["record"]
+    if A.parse(record)["artifact"]["image_id"] != expected_image or artifact_sha256(record) != expected_artifact:
+        raise CandidateError("the rebuild is not the artifact the build job produced", "rebuild_divergent")
+    if is_cancelled():
+        raise Cancelled()
+    try:
+        approvals = fetch_approvals(ctx)
+    except (OSError, ValueError) as e:
+        raise CandidateError(f"approval listing unavailable: {e}", "approval_listing_unavailable") from None
+    res = SG5.check(made["entry_point"], reference=expected_image, pol=pol, inspect=inspect,
+                    source=lambda _id: (record, None, made["evidence"]), resolver=resolver, trust=trust, clock=clock,
+                    verifier_root=verifier_root, approval={"approvals": approvals, "context": ctx})
+    _write(out / "review" / "record.json", record)
+    _write(out / "review" / "sg5.json", json.dumps(res, sort_keys=True, default=str).encode())
+    if res.get("status") != "pass":
+        codes = ",".join(sorted({r.get("code", "?") for r in res.get("reasons", [])})) or "sg5_refused"
+        raise CandidateError(f"SG5 refused: {codes}", "sg5_refused")
+    if is_cancelled():
+        raise Cancelled()
+    name = f"pdr-candidate-{ctx['run_id']}-{ctx['run_attempt']}"
+    argv = SG5.run_argv(SG5.approved(res), ["docker", "run", "--name", name, *CONTAINER_FLAGS], [])
+    r = docker(argv, timeout=3600)
+    return {"status": "pass" if r.returncode == 0 else "fail", "returncode": r.returncode, "argv": argv}
 
 
 def review_text(e: dict) -> str:
@@ -215,6 +303,7 @@ def execute(repo: Path, env: dict, out: Path, *, fetch, clock, resolver, inspect
             docker=subprocess.run, sleep=time.sleep, is_cancelled=cancelled, wait_minutes: int = 120,
             runner=subprocess.run, ssh_runner=None, verifier_root: Path = REPO, **trust_kw) -> dict:
     ctx, trust, pol = setup(repo, env, work_root=str(out / "work"), runner=runner, **trust_kw)
+    _require_modality(trust, "sshsig")
     state = json.loads((out / "state" / "state.json").read_bytes())
     record = (out / "review" / "record.json").read_bytes()
     envelope = (out / "review" / "envelope.json").read_bytes()
@@ -269,6 +358,12 @@ def main(argv=None) -> int:
     p2.add_argument("--wait-minutes", type=int, default=120)
     p3 = sub.add_parser("cleanup")
     p3.add_argument("--out", required=True)
+    p4 = sub.add_parser("build")
+    p4.add_argument("--candidate", required=True)
+    p4.add_argument("--out", required=True)
+    p5 = sub.add_parser("run")
+    p5.add_argument("--candidate", required=True)
+    p5.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     out, env = Path(a.out), dict(os.environ)
     install_signal_handlers()
@@ -284,6 +379,18 @@ def main(argv=None) -> int:
             print("prepare: review files published; waiting for the owner's signature in the next step")
             return 0
         from tools.security.gate import oci_identity
+        if a.cmd == "build":
+            o = build(REPO, env, out, candidate=a.candidate)
+            print(f"build: {o['image_id']} artifact {o['artifact_sha256']}; approval comment in summary.txt")
+            return 0
+        if a.cmd == "run":
+            token = env.get("GH_TOKEN", "")
+            res = run_approved(REPO, env, out, candidate=a.candidate, expected_image=env.get("EXPECTED_IMAGE_ID", ""),
+                               expected_artifact=env.get("EXPECTED_ARTIFACT_SHA256", ""),
+                               fetch_approvals=lambda ctx: EA.fetch(ctx["repository"], ctx["run_id"], token),
+                               clock=C.SystemClock(), resolver=oci_identity.resolver())
+            print(f"run: {res['status']}")
+            return 0 if res["status"] == "pass" else 1
         ctx = RB.context_from_env(env)
         token = env.get("GH_TOKEN", "")
         fetch = lambda: github_comments(ctx["repository"], a.issue, token, since=json.loads((out / "state" / "state.json").read_bytes())["issued_at"])  # noqa: E731

@@ -64,7 +64,8 @@ def anchor(keys: S.Keys, pol: dict, *, sequence=1, identity="trust-pdr-test", ss
     d = S.trust_dict(keys, pol, sequence=sequence, **kw)
     for k in ("mode", "interpreter", "ssh_keygen", "work_root"):
         d.pop(k)
-    d.update(schema=RT.SCHEMA, identity=identity, runner={"os": "ubuntu-24.04", "ssh_min_version": ssh_min})
+    d.update(schema=RT.SCHEMA, identity=identity, runner={"os": "ubuntu-24.04", "ssh_min_version": ssh_min},
+             modality="sshsig-sk", approvers=[], environment="gcp-candidate")
     return d
 
 

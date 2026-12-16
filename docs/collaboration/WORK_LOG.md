@@ -1213,3 +1213,20 @@ PR #31 (owner, web interface):
 **Records:** doc 05, doc 56 §7.1, HANDOFF, status, effort.
 
 **Remediation sequencing:** a proposal outside the repository.
+
+## 2026-12-16 — Claude Code (Opus 5.5), A24A-SIGN.3-GH B2 (offline)
+
+**PR #32:** merged by the owner as `9cf52d6` (23:35:20Z); tree equal to the authorized head `b1cd122`; `main` CI
+run 49933026847 green; no candidate workflow run.
+
+**B2 (gate 1.6.0):** the anchor states one modality (`sshsig-sk` or `github-environment`); the environment
+modality binds the owner's approval to the image, run and attempt through an exact comment, checked against the
+run's approval history by login and ID; the `execute` job rebuilds and requires the same image ID and artifact
+digest. No fallback between modalities. ADR 0019 proposed; doc 56 §11; template v2 inactive.
+
+**Checks:** 1309 tests OK (8 skipped, 1 expected failure); repo, provenance, workflows (9 files), exec paths,
+protected set clean.
+
+**Reusable across clouds:** the approval check, the modality and the workflow shape are GitHub-native.
+
+**Cost:** USD 0.00. Nothing installed, created, enabled or run.

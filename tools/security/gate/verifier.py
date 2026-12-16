@@ -45,7 +45,7 @@ TIMEOUT = 120
 BUNDLE_FILES = (
     "tools/__init__.py", "tools/security/__init__.py", "tools/security/scan_compare.py",
     *(f"tools/security/gate/{n}.py" for n in (
-        "__init__", "authorization", "clock", "contract", "oci_identity", "policy", "protected_file", "rollback",
+        "__init__", "authorization", "clock", "contract", "env_approval", "oci_identity", "policy", "protected_file", "rollback",
         "run_binding", "sg4_approval", "sg5_preexec", "sk_flags", "source", "strictjson", "trust", "trusted", "verifier", "verifier_entry")),
 )
 REPO = Path(__file__).resolve().parents[3]

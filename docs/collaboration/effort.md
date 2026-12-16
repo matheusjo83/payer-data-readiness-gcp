@@ -15,6 +15,7 @@ Times are local (UTC-03:00).
 | 2026-12-11 | Claude Code (Opus 5.5) | v0.2.0 review, G-00 completion, v0.3.0 offline | 13:08–13:45 | not recorded | lease and cleanup defects found by new scenario tests (doc 23 §2, doc 11 §1) | — |
 | 2026-12-11 | Claude Code (Opus 5.5) | third brief: lease/watchdog fixes, cap study, SD-02, 0.3-01/04/07 | about 13:46–14:05 | not recorded | guardrails test assumed an empty cap map; price-status test scoped | — |
 | 2026-12-11 | Claude Code (Opus 5.5) | fourth brief (A-07): genesis marker, fencing, watchdog bound, Workflows reconciliation, 0.3-03, S-01/S-02/S-03 offline, G-08 plan, C1 benchmark | about 14:06–15:45 (start approximate: arrival of the brief; one context compaction) | not recorded | benchmark trial stopped before a hard-coded `docker start payer-fhir-gateway` could reach another stack's container (shim added); wrong readiness endpoint; `ALTER SYSTEM` overridden by `-c` in the drill | — |
+| 2026-12-16 | Claude Code (Opus 5.5) | PR #32 merge validation; A24A-SIGN.3-GH B2 offline (environment approval modality, driver build/run, template v2, ADR 0019) | about 23:37–23:55 | not recorded | test fixture for the anchor schema 1.1; template test matched a comment | — |
 
 ## Execution times (measured by the tools)
 

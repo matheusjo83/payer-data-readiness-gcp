@@ -80,6 +80,9 @@ class Trust:
     exec_owner_uid: int = 0     # owner of the pinned executables' directory chain (root in production)
     exec_anchor: str = "/"
     presence_check: object = None  # runner mode: test stand-in for sk_flags.attest; None uses sk_flags.attest
+    modality: str = "sshsig"        # "sshsig" (owner key) or "github-environment" (ADR 0019); never both, no fallback
+    approvers: tuple = ()           # github-environment: ({"login", "id"}, ...) from the anchor on main
+    environment: str = "gcp-candidate"  # github-environment: the execution environment whose approval is required
 
     def __getitem__(self, k):
         return self.cfg[k]
@@ -148,8 +151,8 @@ def validate(cfg: dict, *, mode: str) -> dict:
     _sorted_unique(rv["authorizations"], A._ID, "revoked.authorizations")
     _sorted_unique(rv["signer_keys"], _KEY, "revoked.signer_keys")
     _sorted_unique(rv["images"], _DIGEST, "revoked.images")
-    if not isinstance(cfg["signers"], list) or not 1 <= len(cfg["signers"]) <= 8:
-        raise TrustError("signers: 1 to 8 entries")
+    if not isinstance(cfg["signers"], list) or not (0 if mode == "runner" else 1) <= len(cfg["signers"]) <= 8:
+        raise TrustError("signers: 1 to 8 entries (0 only for a runner anchor of the github-environment modality)")
     seen = set()
     for s in cfg["signers"]:
         _keys(s, {"principal", "public_key", "valid_after", "valid_before"}, "signer")

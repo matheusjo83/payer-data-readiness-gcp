@@ -376,3 +376,21 @@ repositories, disposable keys and fake docker, and need no network.
 cloud credential, and their only GCP-specific names are the environment `gcp-candidate` and the anchor
 path. Another implementation would adopt them through its own brief, like the EEF kit. No change was made
 to those repositories.
+
+## 11. B2: environment approval bound to the image (gate 1.6.0; ADR 0019, proposed)
+
+The owner chose alternative B with B2 preferred (2026-12-16) instead of buying a hardware key. Implemented
+offline; nothing installed, created, enabled or run.
+
+| Part | Where |
+|---|---|
+| Approval history check (exact comment, approver login and ID, rejections, ambiguity, bounds) and fetch | `tools/security/gate/env_approval.py` |
+| Anchor schema 1.1: `modality` (`sshsig-sk` or `github-environment`), `approvers`, `environment`; 1.0 read as `sshsig-sk`; mixed refused | `runner_trust.py`, `trust.py` |
+| SG4 `approval=` path; modality mismatch refused both ways | `sg4_approval.py`, `sg5_preexec.py` |
+| Driver `build` (outputs image ID and artifact digest, exact comment in `summary.txt`) and `run` (rebuild, equality, approval, SG5, isolated run); `prepare`/`execute` refuse the environment modality | `candidate_run.py` |
+| Template v2 (two jobs, `actions: read` on `execute` only, no artifact download) and rules C1-C9; C8 accepts either reviewed template | `infra/github/workflow-templates/candidate-v2.yml`, `tools/checks/check_workflows.py` |
+| Tests (approval history, modality, SG4, driver, workflow v2 mutations) | `tests/test_security_gate_b2.py` |
+
+Open items [H], each refusing when it fails: token access to the approvals endpoint; re-run approval behaviour;
+reproducibility of the real build (R0). If the build is not reproducible, B1 (artifact transfer with digest
+check) is presented with measured costs and risks before any implementation.

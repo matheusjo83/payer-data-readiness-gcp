@@ -28,11 +28,14 @@ import re
 import subprocess
 from pathlib import Path
 
+from tools.security.gate import env_approval as EA
 from tools.security.gate import run_binding as RB
 from tools.security.gate import strictjson as SJ
 from tools.security.gate import trust as T
 
-SCHEMA = "pdr.security-gate-runner-trust/1.0"
+SCHEMA = "pdr.security-gate-runner-trust/1.1"
+OLD_SCHEMA = "pdr.security-gate-runner-trust/1.0"  # implies modality sshsig-sk; still read
+MODALITIES = ("sshsig-sk", "github-environment")
 ANCHOR = "security/trust/gcp.json"
 FIELDS = {"schema", "identity", "version", "sequence", "issued_at", "enabled", "signers", "revoked", "policy_pin",
           "superseded_policies", "verifier_pin", "superseded_verifiers", "runner"}
@@ -70,16 +73,34 @@ def parse(data: bytes, *, allow_test_principals: bool = False) -> dict:
         cfg = SJ.loads(data, max_bytes=T.MAX_BYTES)
     except SJ.StrictJSONError as e:
         raise T.TrustError(f"runner trust: {e}", "trust_anchor_invalid") from None
-    if not isinstance(cfg, dict) or cfg.get("schema") != SCHEMA:
+    if not isinstance(cfg, dict) or cfg.get("schema") not in (SCHEMA, OLD_SCHEMA):
         raise T.TrustError("runner trust schema", "trust_schema_unsupported")
-    T._keys(cfg, FIELDS, "runner trust")
+    if cfg["schema"] == OLD_SCHEMA:
+        T._keys(cfg, FIELDS, "runner trust")
+        cfg = dict(cfg, schema=SCHEMA, modality="sshsig-sk", approvers=[], environment=EA.ENVIRONMENT)
+    T._keys(cfg, FIELDS | {"modality", "approvers", "environment"}, "runner trust")
+    if cfg["modality"] not in MODALITIES:
+        raise T.TrustError("modality", "trust_config_invalid")
+    if not isinstance(cfg["environment"], str) or not EA._ENV.match(cfg["environment"]):
+        raise T.TrustError("environment", "trust_config_invalid")
+    if cfg["modality"] == "github-environment":
+        if cfg.get("signers") != []:
+            raise T.TrustError("github-environment modality: signers must be empty (no second modality)", "modality_mismatch")
+        try:
+            EA.validate_approvers(cfg["approvers"])
+        except ValueError as e:
+            raise T.TrustError(f"approvers: {e}", "trust_config_invalid") from None
+    else:
+        if cfg["approvers"] != [] or not isinstance(cfg.get("signers"), list) or not cfg["signers"]:
+            raise T.TrustError("sshsig-sk modality: at least one signer and no approvers", "modality_mismatch")
     T._keys(cfg["runner"], {"os", "ssh_min_version"}, "runner")
     if cfg["runner"]["os"] != "ubuntu-24.04":
         raise T.TrustError("runner.os: only ubuntu-24.04 is supported")
     T.ssh_version(cfg["runner"]["ssh_min_version"])
     if not allow_test_principals and any(str(s.get("principal", "")).endswith(".invalid") for s in cfg.get("signers") or []):
         raise T.TrustError("test principal in a runner trust anchor")
-    if not allow_test_principals and any(not str(s.get("public_key", "")).startswith(HARDWARE_KEY + " ") for s in cfg.get("signers") or []):
+    if cfg["modality"] == "sshsig-sk" and not allow_test_principals and any(
+            not str(s.get("public_key", "")).startswith(HARDWARE_KEY + " ") for s in cfg.get("signers") or []):
         raise T.TrustError(f"every runner signer must be a {HARDWARE_KEY} key (no software-key fallback)", "signer_not_hardware")
     return cfg
 
@@ -154,9 +175,11 @@ def load(repo: Path, ctx: dict, *, work_root: str, runner=subprocess.run, measur
     os.makedirs(work_root, mode=0o700, exist_ok=True)
     os.chmod(work_root, 0o700)
     cfg11 = {k: cfg[k] for k in FIELDS - {"schema", "runner"}}
+    modality = "sshsig" if cfg["modality"] == "sshsig-sk" else "github-environment"
     cfg11.update(schema=T.SCHEMA, mode="runner", work_root=work_root,
                  interpreter={"path": INTERPRETER, "sha256": measure_fn(INTERPRETER)},
                  ssh_keygen={"path": SSH_KEYGEN, "sha256": measure_fn(SSH_KEYGEN), "version": ver})
     T.validate(cfg11, mode="runner")
     return T.Trust(cfg=cfg11, sha256=hashlib.sha256(data).hexdigest(), mode="runner", rollback_checked=True,
-                   presence_check=presence_check)
+                   presence_check=presence_check, modality=modality,
+                   approvers=tuple(dict(a) for a in cfg["approvers"]), environment=cfg["environment"])

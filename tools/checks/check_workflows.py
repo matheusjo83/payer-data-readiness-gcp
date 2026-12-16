@@ -50,6 +50,12 @@ MAIN_ONLY = re.compile(r"github\.ref\s*==\s*'refs/heads/main'")
 CANDIDATE = "candidate.yml"
 CANDIDATE_ENV = "gcp-candidate"
 CANDIDATE_PERMS = {"contents": "read", "issues": "read"}
+CANDIDATE_V2 = "candidate-v2.yml"
+V2_JOBS = {"build": ("gcp-candidate-build", {"contents": "read"}),
+           "execute": ("gcp-candidate", {"contents": "read", "actions": "read"})}
+V2_DRIVER = re.compile(r"^/usr/bin/python3 -I tools/security/gate/candidate_run\.py (build|run|cleanup) ")
+V2_EXPECTED_ENV = {"EXPECTED_IMAGE_ID": "${{ needs.build.outputs.image_id }}",
+                   "EXPECTED_ARTIFACT_SHA256": "${{ needs.build.outputs.artifact_sha256 }}"}
 CANDIDATE_DRIVER = re.compile(r"^/usr/bin/python3 -I tools/security/gate/candidate_run\.py (prepare|execute|cleanup) ")
 CANDIDATE_ACTIONS = ("actions/checkout@", "actions/upload-artifact@")
 CANDIDATE_MAX_TIMEOUT = 240
@@ -102,7 +108,8 @@ def check_active(path: str, text: str, doc: dict) -> list[str]:
         out.append(f"{path}: W1 cloud authentication or terraform plan/apply in an active workflow")
     if doc.get("permissions") != {"contents": "read"}:
         out.append(f"{path}: W2 top-level permissions must be exactly contents: read")
-    widen_ok = ({"contents": "read"}, {}, CANDIDATE_PERMS) if Path(path).name == CANDIDATE else ({"contents": "read"}, {})
+    widen_ok = (({"contents": "read"}, {}, CANDIDATE_PERMS, V2_JOBS["execute"][1]) if Path(path).name == CANDIDATE
+                else ({"contents": "read"}, {}))
     for jid, job in (doc.get("jobs") or {}).items():
         if "permissions" in job and job["permissions"] not in widen_ok:
             out.append(f"{path}: job {jid}: W2 job widens permissions")
@@ -197,6 +204,67 @@ def check_candidate(path: str, doc: dict) -> list[str]:
     return out
 
 
+def is_v2(doc: dict) -> bool:
+    return set((doc.get("jobs") or {})) == set(V2_JOBS)
+
+
+def check_candidate_v2(path: str, doc: dict) -> list[str]:
+    """B2 (ADR 0019): two jobs. `build` in `gcp-candidate-build` with `contents: read`; `execute` needs `build`, in
+    `gcp-candidate` with `contents: read` and `actions: read` (approval history), and receives the expected image ID
+    and artifact digest only from the build job's outputs. C1, C2, C3, C4, C6 and C7 as for v1; C5 adds: no
+    `download-artifact` (B2 rebuilds; no image transfer); C9 the execute job's expected values come from
+    `needs.build.outputs` exactly."""
+    out = []
+    if set(triggers(doc)) != {"workflow_dispatch"}:
+        out.append(f"{path}: C1 candidate workflow must be workflow_dispatch only")
+    conc = doc.get("concurrency")
+    if not isinstance(conc, dict) or not conc.get("group") or conc.get("cancel-in-progress") is not False:
+        out.append(f"{path}: C4 concurrency group with cancel-in-progress: false is required")
+    jobs = doc.get("jobs") or {}
+    if set(jobs) != set(V2_JOBS):
+        return out + [f"{path}: C2 jobs must be exactly build and execute"]
+    needs = jobs["execute"].get("needs")
+    if needs not in ("build", ["build"]):
+        out.append(f"{path}: job execute: C2 must need build")
+    for jid, (env_name, perms) in V2_JOBS.items():
+        job = jobs[jid]
+        env = job.get("environment")
+        if (env.get("name") if isinstance(env, dict) else env) != env_name:
+            out.append(f"{path}: job {jid}: C2 environment must be {env_name}")
+        if not MAIN_ONLY.search(str(job.get("if", ""))):
+            out.append(f"{path}: job {jid}: C2 job not restricted to refs/heads/main")
+        if job.get("permissions") != perms:
+            out.append(f"{path}: job {jid}: C3 job permissions must be exactly {perms}")
+        t = job.get("timeout-minutes")
+        if not isinstance(t, int) or not 1 <= t <= CANDIDATE_MAX_TIMEOUT:
+            out.append(f"{path}: job {jid}: C4 timeout-minutes must be 1..{CANDIDATE_MAX_TIMEOUT}")
+        cleanup = False
+        for s in _steps(job):
+            if "uses" in s:
+                u = s["uses"]
+                if not u.startswith(CANDIDATE_ACTIONS):
+                    out.append(f"{path}: job {jid}: C5 action not allowed in the candidate workflow: {u}")
+                w = s.get("with") or {}
+                if u.startswith("actions/checkout@") and (w.get("persist-credentials") is not False or w.get("fetch-depth") != 0):
+                    out.append(f"{path}: job {jid}: C5 checkout needs persist-credentials: false and fetch-depth: 0")
+            if "run" in s:
+                r = str(s["run"]).strip()
+                if "${{" in r or "\n" in r or not V2_DRIVER.match(r):
+                    out.append(f"{path}: job {jid}: C6 run must be one driver call without expression interpolation")
+                elif " cleanup " in f" {r} " and str(s.get("if", "")).strip() == "always()":
+                    cleanup = True
+                elif jid == "execute" and " run " in f" {r} ":
+                    envs = s.get("env") or {}
+                    for k, v in V2_EXPECTED_ENV.items():
+                        if envs.get(k) != v:
+                            out.append(f"{path}: job execute: C9 {k} must be {v}")
+                elif jid == "execute" or " build " not in f" {r} ":
+                    out.append(f"{path}: job {jid}: C6 unexpected driver subcommand")
+        if not cleanup:
+            out.append(f"{path}: job {jid}: C7 no cleanup step with if: always()")
+    return out
+
+
 def check_file(p: Path, active: bool, pairs: set) -> list[str]:
     rel = str(p.relative_to(ROOT))
     text = p.read_text()
@@ -207,10 +275,11 @@ def check_file(p: Path, active: bool, pairs: set) -> list[str]:
     if not isinstance(doc, dict) or "jobs" not in doc:
         return [f"{rel}: not a workflow"]
     out = check_active(rel, text, doc) if active else check_template(rel, p.name, text, doc, pairs)
-    if p.name == CANDIDATE:
-        out += check_candidate(rel, doc)
-        if active and (not (TEMPLATES / CANDIDATE).exists() or (TEMPLATES / CANDIDATE).read_bytes() != p.read_bytes()):
-            out.append(f"{rel}: C8 the active candidate workflow must be byte-identical to the reviewed template")
+    if p.name in (CANDIDATE, CANDIDATE_V2):
+        out += check_candidate_v2(rel, doc) if is_v2(doc) else check_candidate(rel, doc)
+        reviewed = [t.read_bytes() for t in (TEMPLATES / CANDIDATE, TEMPLATES / CANDIDATE_V2) if t.exists()]
+        if active and (p.name != CANDIDATE or p.read_bytes() not in reviewed):
+            out.append(f"{rel}: C8 the active candidate workflow must be byte-identical to a reviewed template")
     return out
 
 
