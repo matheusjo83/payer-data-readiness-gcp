@@ -53,3 +53,5 @@ Start with [docs/status.md](docs/status.md), then [docs/05-approvals.md](docs/05
 ## Licence
 
 Intended MIT, like the upstream and AWS repositories (decision Q-11); no licence file until approved.
+
+<!-- T8 N3 probe: harmless test change, never merged. -->
