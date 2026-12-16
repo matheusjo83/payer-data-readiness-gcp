@@ -85,6 +85,9 @@ Reason codes:
 - identity: `component_identity_unknown` (no pom.properties, manifest version or file-name version),
   `native_library_identity_unknown`, `relocated_packages_identity_unknown`.
 
+The `complete` status indicates completeness only within the declared inventory scope. It does not
+constitute security approval, vulnerability clearance, or authorization to execute the artifact.
+
 An unidentified component stays listed as present with unknown identity; it is never dropped. `classify()`
 gains `case_only_collisions` and `skipped_nested`, and the CLI summary prints the collisions, the skipped
 archives and the completeness status with its reason counts.
