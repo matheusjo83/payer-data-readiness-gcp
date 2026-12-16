@@ -1,5 +1,15 @@
 # Handoff
 
+## Boundary step 1 (2026-12-16): records PR
+
+- **A24A-HIST:** merged as `3f9611c`.
+  - Decisions are recorded in doc 05 and doc 53 §8.
+  - The 131/132 correction is in doc 53 §2: one resource uuid, 27 measured against 26 reported.
+- **Boundary direction:** doc 54, with release plan rows BOUNDARY-GH and EEF-PREC. A24A-SIGN.3 is
+  redefined.
+- **Next:** a minimal implementation path is presented to the owner. Each further step needs its own
+  brief. Tokens, ruleset, environments, workflows, host and gate are unchanged.
+
 ## A24A-HIST (2026-12-16): historical EEF-scan findings classified (doc 53), draft PR
 
 - **Merge:** A-27 merged as `7e63209`. Decisions are recorded in doc 05 (row "A-27 merge"); mandatory

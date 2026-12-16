@@ -1,5 +1,15 @@
 # Project status
 
+**Update 2026-12-16 (A24A-HIST integrated; boundary direction).**
+- **A24A-HIST:** PR #22 merged as `3f9611c` (`main` CI green).
+  - The 132 findings are the classified historical baseline, without automatic exceptions.
+  - 131 was an earlier category sum, one resource uuid short (doc 53 §2).
+- **Boundary direction (doc 54):** no new local infrastructure.
+  - Candidate artifacts go only to GitHub-hosted ephemeral runners, behind an enforced human approval.
+  - Owner-performed merges are preferred.
+  - The residual risks of the privileged local host are stated.
+- **Nothing was implemented.** Approvals stay disabled; no cloud call or cost.
+
 **Update 2026-12-16 (A-27 integrated; A24A-HIST).**
 - **A-27:** PR #21 merged as `7e63209` (`main` CI green). Its decisions are approved conceptually only;
   the mandatory remediation activities are release plan row A-27-REM.

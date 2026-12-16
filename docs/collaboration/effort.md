@@ -257,3 +257,11 @@ A-27 merge and A24A-HIST (agent wall-clock [M]):
 - **GCP-specific engineering:** none.
 - **Human:** not measured.
 - **Cloud cost:** USD 0.00.
+
+A24A-HIST merge, boundary reassessment and records PR (agent wall-clock [M]):
+- **Integration:** about 1.5 min (01:32:04Z to 01:33:29Z).
+- **Boundary v1 and v2 proposals:** about 5 min and 7 min.
+- **Records PR and minimal-path study:** from 01:42:29Z; recorded in the PR.
+- **GCP-specific engineering:** none.
+- **Human:** not measured.
+- **Cloud cost:** USD 0.00.
