@@ -485,6 +485,6 @@ See `docs/collaboration/effort.md` (A24A-SIGN.2).
   - a category B: a dedicated WSL distribution for the agent, without `sudo`, interop or automount, with the launcher and verifier installed by the owner. Distributions share the WSL2 VM kernel;
   - a category C: a separate host.
 - **Owner decision (A-24b brief):** alternative 1 is adopted temporarily. Alternative 2 + B is a SIGN.3 candidate and is **not authorized**.
-- **Mandatory before any real enablement** (backlog A24A-SIGN.R, not implemented):
+- **Mandatory before any real enablement** (backlog A24A-SIGN.R; implemented offline on 2026-12-16, doc 55):
   - re-check the subject of the SG1 and SG2 records;
   - verifiable layer handling when there are several SG3 records.

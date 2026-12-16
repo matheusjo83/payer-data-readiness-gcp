@@ -1,6 +1,7 @@
 # 18. Threat model (no-organization environment)
 
-Status: 2026-12-11, written for Q-03 (no organization) and Q-10 (two projects). Labels as in
+Status: 2026-12-11, written for Q-03 (no organization) and Q-10 (two projects). Updated 2026-12-16 (A24A-SIGN.R
+R3): actor A7 and threats T-19 and T-20. Labels as in
 document 03. Validation levels as in document 07 §4: **S** static/offline, **P** Terraform plan,
 **M** policy analyzer, **A** real call outside a campaign, **C** only in a campaign. Nothing here
 is validated beyond level S; every "A" is pending its gate.
@@ -26,6 +27,7 @@ is validated beyond level S; every "A" is pending its gate.
 | A4 a stale holder (paused process, old run) | holds a token and an outdated lease view |
 | A5 a mistake by an agent in this repository | edits code, Terraform, policy, docs |
 | A6 the owner's identity | Owner of both projects: out of scope of technical controls |
+| A7 an agent process on the shared local host (WSL), for this or another implementation | runs as the same Linux user as every other agent; reads every file of that user, including the machine-account token (doc 54 §4.6); member of `docker`, `sudo` and `adm` [M, doc 48 §2.2] |
 
 ## 3. Threats, controls and validation
 
@@ -49,6 +51,8 @@ is validated beyond level S; every "A" is pending its gate.
 | T-16 | Supply chain (images, actions, providers) | A5 | digests, actions by SHA, provider lock file with hashes, toolchain checksums, SBOM + scan | upstream images pinned by tag upstream | S |
 | T-17 | Lost access to the account / projects without an organization | A6 | owner's account recovery; no organization-level recovery exists | yes | none |
 | T-18 | A lease writer deletes the lease object (GCS overwrite requires `storage.objects.delete`, so every holder has it) to free it, or an old version is restored | A2, A3, A4, A5 | acquisition judges an absent lease from its newest noncurrent version (a live holder still blocks; fail-closed if history is unreadable); numbering continues; pending intent handed over; restored versions never adopted; versioning + soft delete keep the content (recovery, not prevention) | deletion is not prevented; an identity with lease write access can overwrite the record; a call issued between intent and deletion lands (no GCP resource API takes our fencing token, doc 23 §4); alternative store in ADR 0013 | S (`tests/test_lease.py` `DeletionThreatTest`, 13 tests); A at G-08 |
+| T-19 | Elevation to root on the local host through WSL interop (`wsl.exe -u root`), independently of the `sudo` and `docker` groups, and reach into the owner's Windows session (browser, credential stores) | A7 | **none on the host.** The local host is not a trust boundary (doc 54). Candidate artifacts are never executed locally (doc 48 §2.4 alternative 1). Execution approval and candidate execution are intended to run on GitHub-hosted ephemeral runners behind an environment approval (SIGN.3-GH, not yet validated). GitHub-side controls separate the agent identity from the owner's (doc 54 §4) | **D5: residual, not accepted.** Detection only: GitHub notifications, security log, audit of approvals and merges | observed [M]: interop enabled (`/proc/sys/fs/binfmt_misc/WSLInterop`), no `[interop]` section in `/etc/wsl.conf`, `wsl.exe` on the agent's `PATH` (doc 48 §2.2). Hypothesis [H], never executed: the root path itself and the reach into Windows processes |
+| T-20 | A signed authorization accepted with stage records of another artifact, build or scan, or with an unchecked layer list | A5, A7 | SG4 binds every SG1, SG2 and SG3 record to its exact subject. SG5 requires one consistent ordered layer list from every SG3 record and compares it with the image the daemon would run. Contract 1.2; 1.0 and 1.1 are refused (A24A-SIGN.R, doc 55) | approvals stay disabled; the verifier is trusted code on an untrusted host until SIGN.3-GH | S (adversarial tests, doc 55) |
 
 ## 4. Assumptions to falsify
 

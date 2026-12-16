@@ -6,7 +6,9 @@ explicit reference (no implicit `latest`), an image neither blocked nor revoked,
 yields exactly one record (`source.py`), a verified **signed execution authorization** for exactly that ID
 (SG4: trust with rollback state, single policy pin, signature, signer, scope, evidence, the SG0-SG3 records,
 verifier identity, time), and the OCI resolver (`oci_identity.py`) confirming that the daemon holds the
-authorized manifest for the authorized platform (and the authorized layers when visible). A second
+authorized manifest for the authorized platform and the authorized ordered layer list (R2: one consistent list
+from every SG3 record or refusal; compared when the inspect view is of the authorized platform, otherwise bound by
+the manifest digest). A second
 inspection right before returning must give the same ID.
 
 It returns an `ApprovedImage`: the image ID plus the authorized platform, manifest and authorization.
@@ -32,6 +34,7 @@ from tools.security.gate import sg4_approval
 from tools.security.gate.contract import fail_closed, reason, result
 
 _ID = re.compile(r"^sha256:[0-9a-f]{64}$")
+_DIFF_ID = _ID
 
 
 class ApprovedImage(str):
@@ -120,6 +123,8 @@ def check(subject: str, *, reference: str, pol: dict, inspect: Callable[[str], s
                 got = resolver(first, art, _layers(ev))
                 if got.get("manifest_digest") != art["manifest_digest"] or got.get("platform") != plat:
                     rs.append(reason("manifest_mismatch"))
+            except LayersUnverifiable as e:
+                rs.append(reason("layers_unverifiable", str(e)))
             except ResolveError as e:
                 rs.append(reason(e.code, str(e)))
         out_ev.update(platform=plat, manifest_digest=art["manifest_digest"], authorization_id=v["evidence"]["authorization_id"],
@@ -131,14 +136,32 @@ def check(subject: str, *, reference: str, pol: dict, inspect: Callable[[str], s
                   limits=["the caller must run exactly the returned ID with --platform and --pull=never; manual docker commands are out of scope"])
 
 
-def _layers(ev: dict | None) -> list | None:
-    """Authorized layer digests from the SG3 record bound by the authorization (verified by SG4)."""
+class LayersUnverifiable(Exception):
+    """The SG3 records bound by the authorization do not give one well-formed ordered layer list (R2)."""
+
+
+def _layers(ev: dict | None) -> list:
+    """Authorized layer digests (`diff_ids`, ordered) from the SG3 records bound by the authorization (verified by SG4).
+
+    A24A-SIGN.R R2: every SG3 record must carry the same non-empty ordered list of `sha256:` digests; absent,
+    malformed, incomplete, reordered or divergent lists refuse (fail closed). The list is then compared with the
+    image the daemon would run (`oci_identity.resolve`); there is no path that skips the layer comparison."""
     import json
     recs = ((ev or {}).get("stages") or {}).get("SG3") or []
-    if len(recs) != 1:
-        return None
-    layers = (json.loads(recs[0]).get("evidence") or {}).get("diff_ids")
-    return layers if isinstance(layers, list) else None
+    if not isinstance(recs, list) or not recs:
+        raise LayersUnverifiable("no SG3 record")
+    lists = []
+    for b in recs:
+        try:
+            layers = (json.loads(b).get("evidence") or {}).get("diff_ids")
+        except (ValueError, TypeError, AttributeError) as e:
+            raise LayersUnverifiable("unreadable SG3 record") from e
+        if not (isinstance(layers, list) and layers and all(isinstance(x, str) and _DIFF_ID.match(x) for x in layers)):
+            raise LayersUnverifiable("SG3 record without a well-formed layer list")
+        lists.append(layers)
+    if any(x != lists[0] for x in lists[1:]):
+        raise LayersUnverifiable("SG3 records disagree on the ordered layer list")
+    return lists[0]
 
 
 def approved(res: dict) -> ApprovedImage:
