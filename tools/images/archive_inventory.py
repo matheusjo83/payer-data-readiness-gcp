@@ -29,7 +29,10 @@ Entry identity (A-26 phase 1; fail closed, checked before any content is read):
   leading `/`, Unicode NFC/NFD forms) are ambiguous and refuse the inventory;
 - names with `..` segments, NUL bytes or a drive prefix have no safe identity and refuse it;
 - names that differ only by case are recorded (`case_only_collisions`), not refused: inside an
-  archive they remain distinct, case-sensitive entries.
+  archive they remain distinct, case-sensitive entries;
+- a nested archive that opens but whose entries cannot be read consistently (a local header name that
+  differs from the central directory, a bad CRC) refuses the inventory; one that is not a ZIP at all is
+  recorded as skipped. In the outer archive both errors propagate.
 The check applies to the outer archive and to every nested archive that is opened.
 """
 from __future__ import annotations
@@ -242,14 +245,21 @@ def inventory(archive: str, budget: Budget | None = None) -> dict:
             data = outer.read(info)
             rec["sha256"] = hashlib.sha256(data).hexdigest()
             try:
-                with zipfile.ZipFile(io.BytesIO(data)) as inner:
-                    d = describe(inner, budget, 1, name)
-            except IdentityError as e:
-                raise IdentityError(f"nested archive {name!r}: {e}") from None
+                inner = zipfile.ZipFile(io.BytesIO(data))
             except zipfile.BadZipFile:
+                # no central directory at all: recorded, not inventoried
                 rec["skipped"] = "not a zip"
                 nested.append(rec)
                 continue
+            try:
+                with inner:
+                    d = describe(inner, budget, 1, name)
+            except IdentityError as e:
+                raise IdentityError(f"nested archive {name!r}: {e}") from None
+            except zipfile.BadZipFile as e:
+                # a readable zip whose entries cannot be read consistently (for example a local header
+                # name that differs from the central directory, or a bad CRC): identity not established
+                raise IdentityError(f"nested archive {name!r}: inconsistent entry: {e}") from None
             if MAX_DEPTH <= 1:
                 d["nested_archives_not_opened"] = d["nested_archives"]
             rec.update({k: v for k, v in d.items() if k != "path"})

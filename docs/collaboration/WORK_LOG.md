@@ -873,3 +873,6 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   `static_evaluation_failed`. The execution-path tripwire matched the Cloud Storage FUSE tool name in two
   prose strings of `duckdb_static_evidence.py`. They were reworded with the same meaning, and the evidence
   was rebuilt (0 replacements). Tripwire and inventory unchanged.
+- **Preventive review:** a nested jar whose entries could not be read consistently was caught as
+  "not a zip" and skipped. It now refuses the inventory. A file that is not a ZIP at all is still recorded
+  as skipped. Two tests were added and the A-26 evidence was rebuilt for the new tool hash.

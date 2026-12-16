@@ -38,7 +38,7 @@
   {
    "bytes": 9083,
    "path": "provenance.json",
-   "sha256": "654d3428fda3cef11da2ecfafc76af1ad3662c8bfb42696f6576853abeb26b61"
+   "sha256": "5601a74a45a6987d94cee130cc8c8b492c66dc1b2c6245b71ba8de7b60509f06"
   },
   {
    "bytes": 2933,
@@ -48,7 +48,7 @@
   {
    "bytes": 623,
    "path": "superseded-sources.json",
-   "sha256": "c7917758ebe964b83af0663471c5c23e53d28c923ba401adfcefd65364f1d1fc"
+   "sha256": "390d72d04e83d44137cf7811654f48a2dc7683527b36fb2f3c3823d01712c4a5"
   },
   {
    "bytes": 8404,

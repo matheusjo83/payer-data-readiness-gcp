@@ -230,7 +230,7 @@
   "https://services.nvd.nist.gov/rest/json/cves/2.0",
   "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
  ],
- "generated_at": "2026-12-16T00:07:59+00:00",
+ "generated_at": "2026-12-16T00:10:12+00:00",
  "historical_inputs": [
   {
    "name": "v156.grype.json",
@@ -253,7 +253,7 @@
   },
   {
    "path": "tools/images/archive_inventory.py",
-   "sha256": "1ff75523dd0d9d4e3f9ac73cdded292803aba0423590b68e858603543529fc27"
+   "sha256": "aadf798bd095f26b3078c600f906566ba4c21b66f4b9366a21fd2b0833cc4df5"
   },
   {
    "path": "docs/43-a24a-security-investigation.md",

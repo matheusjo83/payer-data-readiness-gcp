@@ -62,6 +62,7 @@ read**. It works from central-directory names, CRC values and sizes only.
 | distinct raw names resolving to one path (`//`, `./`, leading `/`, `\`, Unicode NFC/NFD) | refused (ambiguous) |
 | `..` segments, NUL, drive prefix | refused (no safe identity) |
 | names differing only by case | recorded (`case_only_collisions`), not refused: a case-sensitive archive keeps them distinct |
+| nested archive that opens but whose entries are inconsistent (local header name differs from the central directory, bad CRC) | refused (`inconsistent entry`); a nested file that is not a ZIP at all stays recorded as skipped |
 | valid archive | inventory as before, plus an `identity` block |
 
 What did not change:
@@ -72,13 +73,14 @@ What did not change:
 
 On a refusal the CLI writes no output.
 
-Tests: `tests/test_a26_archive_identity.py`, with 11 tests (and 7 subtests) on synthetic fixtures. They cover:
+Tests: `tests/test_a26_archive_identity.py`, with 13 tests (and 7 subtests) on synthetic fixtures. They cover:
 - identical duplicates;
 - divergent duplicates;
 - a duplicate refused before any budget is used;
 - an inner jar with duplicates;
 - five ambiguous-path cases, plus an inner one;
 - unsafe names;
+- an inner local-header mismatch, and an inner file that is not a ZIP;
 - case collisions;
 - the CLI;
 - the limits.

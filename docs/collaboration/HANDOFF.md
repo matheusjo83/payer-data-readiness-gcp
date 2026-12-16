@@ -5,7 +5,7 @@
 - Branch `duckdb-security-static-investigation`, one draft PR; no merge without authorization.
 - A-25 phase 1.1 records incorporated (doc 50 §16). ADR 0016 records the HAPI 9 line as a candidate only.
 - `tools/images/archive_inventory.py` refuses duplicate, ambiguous or unsafe entry names before reading any
-  content, in outer and nested archives (11 tests). The A-25 evidence is not republished; the hash change is
+  content, in outer and nested archives (13 tests). The A-25 evidence is not republished; the hash change is
   declared in `docs/evidence/a26-duckdb-static/superseded-sources.json`.
 - Results:
   - no official signed extension carries fixed OpenSSL or curl (1.5.6, 2.0.1 and the nightlies);

@@ -120,6 +120,18 @@ class ArchiveIdentity(unittest.TestCase):
             AI.main([a, "--out", str(out)])
         self.assertFalse(out.exists())
 
+    def test_8b_inner_local_header_mismatch_refused(self):
+        inner = bytearray(self.inner_ok)
+        i = inner.index(b"META-INF/MANIFEST.MF")  # first occurrence: the local header, not the directory
+        inner[i:i + 20] = b"META-INF/MANIFEST.MX"
+        a = self._write("inner-hdr.war", [("WEB-INF/lib/lib-1.0.jar", bytes(inner))])
+        self.assertRefused(a, "nested archive", "inconsistent entry")
+
+    def test_8c_inner_not_a_zip_is_recorded_as_skipped(self):
+        a = self._write("inner-nozip.war", [("WEB-INF/lib/lib-1.0.jar", b"not a zip at all")])
+        inv = AI.inventory(a)
+        self.assertEqual(inv["nested"][0]["skipped"], "not a zip")
+
     def test_9_limits_unchanged(self):
         self.assertEqual((AI.MAX_ENTRIES, AI.MAX_NESTED, AI.MAX_NESTED_BYTES, AI.MAX_SMALL_BYTES,
                           AI.MAX_TOTAL_BYTES, AI.MAX_DEPTH),
