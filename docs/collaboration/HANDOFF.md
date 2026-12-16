@@ -1,5 +1,18 @@
 # Handoff
 
+## A24A-SIGN.3-GH fix (2026-12-16): presence check blocked, fail closed; records
+
+- **PR #28:** merged by the owner as `2f9abaa`; `main` CI green; template SHA-256 `ab66d8f1…`.
+- **Finding:** no released OpenSSH enforces FIDO presence or PIN in `ssh-keygen -Y verify`.
+  - The `allowed_signers` options exist only in master.
+  - ssh-keygen 10.2 refuses them as "unknown key option".
+- **Fix:** in runner mode every signature is refused (`user_presence_unverifiable`). Gate 1.4.1.
+- **Ways forward (owner decision):** a future OpenSSH release, or a strict SSHSIG flag parser.
+- **Other decisions:** D6 deferred; no purchase, no key.
+- **FinOps:** owner statement about a My First Project storage charge, recorded as a ledger observation
+  outside the experiment; not reconciled.
+- **Workflow installation:** still to do, with the bot's approval only on explicit owner authorization.
+
 ## A24A-SIGN.3-GH (2026-12-16): signed candidate runs on hosted runners, offline
 
 - **PR #27:** merged by the owner as `8cab049`; `main` CI green. The owner approved contract 1.2 and

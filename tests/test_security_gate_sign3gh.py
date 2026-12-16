@@ -44,6 +44,11 @@ GIT_ENV = {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "GIT_CONFIG_GLOBAL":
 BLOCK = b"-----BEGIN SSH SIGNATURE-----\n" + b"U1NIU0lH" * 8 + b"\n-----END SSH SIGNATURE-----"
 
 
+def ATTESTED(signature: bytes) -> bool:
+    """Test stand-in for a FIDO presence and verification attestation (no released ssh-keygen offers one)."""
+    return True
+
+
 def codes(res):
     return {r["code"] for r in res["reasons"]}
 
@@ -112,6 +117,7 @@ class Base(unittest.TestCase):
     def load(self, ctx=None, repo=None, **kw):
         kw.setdefault("ssh_version_fn", lambda: "10.2")
         kw.setdefault("allow_test_principals", True)
+        kw.setdefault("presence_check", ATTESTED)
         return RT.load(repo or self.repo, ctx or context(git(repo or self.repo, "rev-parse", "HEAD")),
                        work_root=str(self.tmp() / "w"), **kw)
 
@@ -359,6 +365,45 @@ class SG4Run(Base):
         other = S.record(self.pol, self.ev)
         self.assertIn("run_binding_mismatch", codes(self.sg4(sig, rec=other)))
 
+    def test_10_production_runner_trust_refuses_every_signature(self):
+        self.commit_anchor(anchor(self.keys, self.pol, sequence=2))
+        with mock.patch.object(RT, "parse", lambda data, allow_test_principals=False: RT.SJ.loads(data, max_bytes=T.MAX_BYTES)):
+            self.trust = RT.load(self.repo, context(git(self.repo, "rev-parse", "HEAD")), work_root=str(self.tmp() / "w"),
+                                 ssh_version_fn=lambda: "10.2")
+        self.assertIsNone(self.trust.presence_check)
+        r = self.sg4(self.keys.sign("owner", self.envb, RB.RUN_NAMESPACE))
+        self.assertIn("user_presence_unverifiable", codes(r))
+        self.assertNotEqual(r["status"], "pass")
+
+    def test_11_signature_without_presence_attestation_refused(self):
+        self.trust = self.load(presence_check=lambda sig: False)
+        r = self.sg4(self.keys.sign("owner", self.envb, RB.RUN_NAMESPACE))
+        self.assertIn("user_presence_not_attested", codes(r))
+        self.trust = self.load(presence_check=lambda sig: "yes")
+        self.assertIn("user_presence_not_attested", codes(self.sg4(self.keys.sign("owner", self.envb, RB.RUN_NAMESPACE))))
+
+    def test_12_presence_check_injection_refused_outside_tests(self):
+        with mock.patch.object(RT, "parse", lambda data, allow_test_principals=False: RT.SJ.loads(data, max_bytes=T.MAX_BYTES)), \
+                self.assertRaises(T.TrustError) as cm:
+            RT.load(self.repo, context(self.head), work_root=str(self.tmp() / "w"), ssh_version_fn=lambda: "10.2",
+                    presence_check=ATTESTED)
+        self.assertEqual(cm.exception.code, "presence_check_not_allowed")
+
+    def test_13_allowed_signers_carries_no_fido_option_and_ssh_keygen_status_recorded(self):
+        line = T.allowed_signers(self.trust)
+        self.assertNotIn("touch-required", line)
+        self.assertNotIn("verify-required", line)
+        d = self.tmp()
+        asf = d / "as"
+        asf.write_text(f'{S.OWNER} touch-required,verify-required,namespaces="{RB.RUN_NAMESPACE}" {self.keys.pub["owner"]}\n')
+        sig = d / "s"
+        sig.write_bytes(self.keys.sign("owner", self.envb, RB.RUN_NAMESPACE))
+        r = subprocess.run([T.SYSTEM_SSH_KEYGEN, "-Y", "verify", "-f", str(asf), "-I", S.OWNER, "-n", RB.RUN_NAMESPACE,
+                            "-s", str(sig)], input=self.envb, capture_output=True, env=S.env(str(d)), timeout=30)
+        if r.returncode == 0 or b"unknown key option" not in r.stderr:
+            self.skipTest("this ssh-keygen accepts the FIDO allowed_signers options: revisit doc 56 §5")
+        self.assertIn(b"unknown key option", r.stderr)
+
     def test_09_approvals_disabled_in_the_committed_policy_still_refuse(self):
         from tools.security.gate import policy as P
         committed = P.load_untrusted(P.POLICY_PATH)
@@ -389,7 +434,7 @@ class Driver(Base):
         self.genv = gh_env(self.ctx)
         self.out = self.tmp() / "pdr"
         self.pipes = {"synthetic": lambda ctx, trust, pol, work: {"record": self.rec, "evidence": self.ev, "entry_point": "t"}}
-        self.kw = {"ssh_version_fn": lambda: "10.2", "allow_test_principals": True}
+        self.kw = {"ssh_version_fn": lambda: "10.2", "allow_test_principals": True, "presence_check": ATTESTED}
 
     def prepare(self, **kw):
         return CR.prepare(self.repo, self.genv, self.out, candidate="synthetic", now=F.NOW - dt.timedelta(minutes=5),

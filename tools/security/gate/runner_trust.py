@@ -128,8 +128,12 @@ def ssh_version(runner=subprocess.run) -> str:
 
 
 def load(repo: Path, ctx: dict, *, work_root: str, runner=subprocess.run, measure_fn=measure, ssh_version_fn=None,
-         allow_test_principals: bool = False) -> T.Trust:
-    """The trust of this run, or TrustError (fail closed)."""
+         allow_test_principals: bool = False, presence_check=None) -> T.Trust:
+    """The trust of this run, or TrustError (fail closed). `presence_check` attests FIDO touch and PIN in a signature;
+    no released OpenSSH offers one for `-Y verify` (doc 56 §5), so in production it is None and every signature is
+    refused (`user_presence_unverifiable`). Tests may inject one, only together with `allow_test_principals`."""
+    if presence_check is not None and not allow_test_principals:
+        raise T.TrustError("a presence check can only be injected in tests", "presence_check_not_allowed")
     RB.validate_context(ctx)
     head = _git(repo, "rev-parse", "HEAD", runner=runner).decode().strip()
     if head != ctx["commit"]:
@@ -154,4 +158,5 @@ def load(repo: Path, ctx: dict, *, work_root: str, runner=subprocess.run, measur
                  interpreter={"path": INTERPRETER, "sha256": measure_fn(INTERPRETER)},
                  ssh_keygen={"path": SSH_KEYGEN, "sha256": measure_fn(SSH_KEYGEN), "version": ver})
     T.validate(cfg11, mode="runner")
-    return T.Trust(cfg=cfg11, sha256=hashlib.sha256(data).hexdigest(), mode="runner", rollback_checked=True)
+    return T.Trust(cfg=cfg11, sha256=hashlib.sha256(data).hexdigest(), mode="runner", rollback_checked=True,
+                   presence_check=presence_check)
