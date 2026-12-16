@@ -122,9 +122,9 @@ an observation on the agent's host.
     option, with "bad options: unknown key option".
   - The runner image ships an older OpenSSH, 9.6 [H].
   - The guard is the test `test_13_allowed_signers_carries_no_fido_option_and_ssh_keygen_status_recorded`.
-- **Consequence in code (no permissive fallback).**
-  - In runner mode, every signature is refused with `user_presence_unverifiable`, because no attestation
-    check exists.
+- **Consequence in code, first fix (gate 1.4.1; superseded by option B below).**
+  - In runner mode, every signature was refused with `user_presence_unverifiable`, because no attestation
+    check existed.
   - A future check must return exactly `True`; otherwise the signature is refused with
     `user_presence_not_attested`.
   - Such a check can be injected only in tests (`presence_check_not_allowed`).
@@ -135,6 +135,52 @@ an observation on the agent's host.
   - (a) wait for an OpenSSH release with the enforcement, and require that version in the anchor;
   - (b) a strict parser of the SSHSIG signature blob that reads the FIDO flags (presence `0x01`,
     verification `0x04`), which the authenticator signs, after `ssh-keygen` reports a good signature.
+
+**Option B, chosen by the owner and implemented (gate 1.5.0, `tools/security/gate/sk_flags.py`).**
+
+*Why the flags can be trusted.* The official OpenSSH sources establish the binding:
+- `PROTOCOL.u2f`: the authenticator signs `SHA256(application) | flags | counter | SHA256(message)`.
+- `ssh-ed25519-sk.c` `ssh_ed25519_sk_verify`: rebuilds that data from the flags carried in the signature blob
+  before the Ed25519 check, and rejects trailing data.
+- `sk-api.h`: `SSH_SK_USER_PRESENCE_REQD 0x01`, `SSH_SK_USER_VERIFICATION_REQD 0x04`.
+- Measured with synthetic vectors: the real `ssh-keygen` refuses a signature whose flag byte differs from
+  the signed one (`flags_tampered`). It accepts a valid signature without UP or UV (`none`), which is the
+  gap closed here.
+
+*How the check runs.*
+- `trust.verify_signature` hands the reader the same byte string it wrote for `ssh-keygen` (test
+  `test_05_reader_sees_exactly_the_bytes_given_to_ssh_keygen`). The reader runs only after a good result.
+- UP and UV are both required, the signer must be an active anchor key, and the namespace must match.
+  Otherwise the signature is refused with `user_presence_not_attested`.
+- The reader does no cryptography.
+- It is stricter than `sshsig_dearmor`:
+  - one armor block, LF only, canonical base64;
+  - every length checked, no trailing bytes at any level;
+  - version 1, empty `reserved`, `sha256` or `sha512`;
+  - key and signature type exactly `sk-ssh-ed25519`, a 32-byte key, a 64-byte signature, and an `ssh:`
+    application.
+
+*What UV does and does not prove.* UV means the authenticator verified the user by some method: a FIDO2
+PIN or a built-in biometric. It does **not** prove a PIN specifically. A PIN follows only from owner-side
+facts, recorded here and not verifiable from the signature:
+- a key model without a biometric sensor;
+- creation with `-O verify-required`.
+
+*Tests* (`tests/test_security_gate_skflags.py`, 15 tests):
+- synthetic vectors from a disposable key (`tests/sk_vectors/make_sk_vectors.py`, which uses `cryptography`
+  locally; CI reads only the committed JSON);
+- end to end with the real `ssh-keygen`;
+- every truncation, trailing data at each level, unexpected formats, missing flags, software keys,
+  revoked signers;
+- mutation check: removing each of 9 protections was tried. Seven made their tests fail. The other two
+  are redundant layers, not gaps:
+  - the canonical-base64 check needed a dedicated test, which was added;
+  - the CRLF check stays a redundant second layer, because the header and line checks also refuse CR.
+
+*Limits that remain.*
+- The runner's OpenSSH (9.6 [H]) must verify `sk-ssh-ed25519` signatures. That is supported since 8.2, per
+  Yubico's documentation; it is not measured on the runner.
+- `-Y sign` with security keys on Windows stays undocumented by Microsoft (D6).
 
 **Hardware (D6, deferred; no purchase, no key).** Vendor documentation read on 2026-12-16:
 
@@ -295,6 +341,7 @@ repositories, disposable keys and fake docker, and need no network.
 **Versions.**
 - Gate implementation 1.4.0: `run_binding` joins the verifier bundle, which changes its identity.
 - Gate implementation 1.4.1 (fix): the runner presence refusal in `trust.py`.
+- Gate implementation 1.5.0 (option B): `sk_flags` joins the verifier bundle.
 - Policy 1.2.1 unchanged; approvals stay disabled.
 - Authorization contract 1.2 unchanged.
 

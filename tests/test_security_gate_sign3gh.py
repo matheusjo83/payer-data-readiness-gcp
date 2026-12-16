@@ -44,8 +44,8 @@ GIT_ENV = {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "GIT_CONFIG_GLOBAL":
 BLOCK = b"-----BEGIN SSH SIGNATURE-----\n" + b"U1NIU0lH" * 8 + b"\n-----END SSH SIGNATURE-----"
 
 
-def ATTESTED(signature: bytes) -> bool:
-    """Test stand-in for a FIDO presence and verification attestation (no released ssh-keygen offers one)."""
+def ATTESTED(signature: bytes, **kw) -> bool:
+    """Test stand-in for sk_flags.attest (the disposable test keys are software keys, without FIDO flags)."""
     return True
 
 
@@ -370,16 +370,16 @@ class SG4Run(Base):
         with mock.patch.object(RT, "parse", lambda data, allow_test_principals=False: RT.SJ.loads(data, max_bytes=T.MAX_BYTES)):
             self.trust = RT.load(self.repo, context(git(self.repo, "rev-parse", "HEAD")), work_root=str(self.tmp() / "w"),
                                  ssh_version_fn=lambda: "10.2")
-        self.assertIsNone(self.trust.presence_check)
+        self.assertIsNone(self.trust.presence_check)  # production: sk_flags.attest; a software key has no FIDO flags
         r = self.sg4(self.keys.sign("owner", self.envb, RB.RUN_NAMESPACE))
-        self.assertIn("user_presence_unverifiable", codes(r))
+        self.assertIn("user_presence_not_attested", codes(r))
         self.assertNotEqual(r["status"], "pass")
 
     def test_11_signature_without_presence_attestation_refused(self):
-        self.trust = self.load(presence_check=lambda sig: False)
+        self.trust = self.load(presence_check=lambda sig, **kw: False)
         r = self.sg4(self.keys.sign("owner", self.envb, RB.RUN_NAMESPACE))
         self.assertIn("user_presence_not_attested", codes(r))
-        self.trust = self.load(presence_check=lambda sig: "yes")
+        self.trust = self.load(presence_check=lambda sig, **kw: "yes")
         self.assertIn("user_presence_not_attested", codes(self.sg4(self.keys.sign("owner", self.envb, RB.RUN_NAMESPACE))))
 
     def test_12_presence_check_injection_refused_outside_tests(self):

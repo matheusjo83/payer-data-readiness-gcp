@@ -313,3 +313,8 @@ A24A-SIGN.3-GH follow-ups (2026-12-16; agent wall-clock [M], from the owner-mess
   them.
 - **Owner:** reviews and merges; no measured figure.
 - **Cloud cost:** USD 0.00.
+
+A24A-SIGN.3-GH option B (2026-12-16; agent wall-clock [M], from 23:02Z):
+- **Integration check, specification reading and vector proof (feasibility):** about 3 min.
+- **Implementation, tests, mutation check and records:** about 10 min until the PR.
+- **Cloud cost:** USD 0.00.

@@ -1144,3 +1144,39 @@ no permissive fallback.
 - The owner reviews and merges.
 - Workflow installation (a separate authorization for the bot's approval).
 - D6 and the presence mechanism: owner decisions.
+
+## 2026-12-16 — Claude Code (Opus 5.5), A24A-SIGN.3-GH option B (offline)
+
+**Session:** about 23:02Z to about 23:12Z. Branch `a24a-sign3gh-skflags` from `b9aef73`. The 30-minute
+investigation limit was respected: the feasibility check took about 3 min.
+
+**PR #29 integration:** checked read-only.
+- Merged by the owner as `b9aef73` at 23:00:43Z; tree equal to the head `a3aa69a`.
+- `main` CI run 49926906857 green.
+- Protected set and EEF kit intact.
+
+**Specifications read:**
+- OpenSSH portable `PROTOCOL.u2f`, `PROTOCOL.sshsig`, `ssh-ed25519-sk.c` and `sk-api.h`;
+- `sshsig.c`, for the armor handling.
+
+**Result:** the flags are inside the signed data and are rebuilt from the blob before the Ed25519 check.
+Synthetic vectors confirmed it with the real `ssh-keygen` 10.2: a tampered flag byte is refused, and a
+valid signature without UP or UV is accepted.
+
+**Work**
+- `sk_flags.py`: a strict reader; no cryptography.
+- `trust.verify_signature`: in runner mode it calls the reader on the same bytes, after a good signature,
+  and requires UP and UV.
+- Verifier bundle; gate 1.5.0.
+- Vectors in `tests/sk_vectors/` (disposable key, generator kept).
+- `tests/test_security_gate_skflags.py`: 15 tests.
+- Records: doc 56 §5, doc 18 T-21, doc 05, HANDOFF, status, effort.
+
+**Tests**
+- The full suite passed.
+- The mutation check tried 9 protections; 7 made their tests fail.
+  - The canonical-base64 check was not caught at first; a test was added and it now fails.
+  - The CRLF check is a redundant second layer and was kept.
+
+**Next:** the owner reviews and merges. The workflow installation, D6 and the enabling of approvals remain
+separate decisions.

@@ -1,5 +1,15 @@
 # Handoff
 
+## A24A-SIGN.3-GH option B (2026-12-16): FIDO flags reader
+
+- **PR #29:** merged as `b9aef73`; CI green.
+- **Option B is feasible and implemented:** `sk_flags.py` reads UP and UV from the exact bytes `ssh-keygen`
+  verified. The flags are signed (`PROTOCOL.u2f`, `ssh_ed25519_sk_verify`); synthetic vectors prove it with
+  the real `ssh-keygen`.
+- **Rule:** UP and UV are both required. UV does not prove a PIN specifically.
+- **Version:** gate 1.5.0.
+- **Unchanged:** D6 deferred, approvals disabled, workflow not installed.
+
 ## A24A-SIGN.3-GH fix (2026-12-16): presence check blocked, fail closed; records
 
 - **PR #28:** merged by the owner as `2f9abaa`; `main` CI green; template SHA-256 `ab66d8f1…`.
