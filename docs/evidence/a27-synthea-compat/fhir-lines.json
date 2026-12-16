@@ -1,0 +1,144 @@
+{
+ "class": "documentary (Maven Central POMs and metadata at the query time)",
+ "core_releases": {
+  "5.6.36": {
+   "built_against_hapi_fhir_base": "5.4.0",
+   "java": null,
+   "r4_module_depends_on_hapi_fhir_base": true
+  },
+  "6.9.10": {
+   "built_against_hapi_fhir_base": "8.4.0",
+   "java": "17",
+   "r4_module_depends_on_hapi_fhir_base": true
+  },
+  "6.9.12": {
+   "built_against_hapi_fhir_base": "8.10.0",
+   "java": "17",
+   "r4_module_depends_on_hapi_fhir_base": true
+  }
+ },
+ "findings": [
+  {
+   "text": "no HAPI 6.x or 7.x release ships FHIR core >= 6.9.0 (latest 7.6.1 uses 6.4.0; 6.10.5 uses <v0>)",
+   "versions": {
+    "<v0>": [
+     6,
+     1,
+     2,
+     2
+    ]
+   }
+  },
+  "the Critical FHIR core advisories have one fixed line each (6.9.x); no 5.6.x backport is listed",
+  "FHIR core 6.9.10 and 6.9.12 are built against hapi-fhir-base 8.4.0 and 8.10.0 and Java 17, and their r4 and utilities modules depend on hapi-fhir-base: under HAPI 6.1.0 the build would either resolve hapi-fhir-base to 8.x (no longer HAPI 6.1) or force 6.1.0 under classes compiled for 8.x (unsupported mix)",
+  {
+   "text": "HAPI 8.10.0 uses core <v0> (< 6.9.10); 8.10.1, 8.10.2, 8.10.3 and 8.12.1 use 6.9.12",
+   "versions": {
+    "<v0>": [
+     6,
+     9,
+     4,
+     1
+    ]
+   }
+  }
+ ],
+ "first_hapi_with_sufficient_core": "8.10.1",
+ "fixes_needed": {
+  "fhir_core": ">= 6.9.10 (CVE-2026-55471; also 6.9.0, 6.9.4 for the other Critical advisories)"
+ },
+ "hapi_latest_patch_per_minor": {
+  "6.0": "6.0.5",
+  "6.1": "6.1.3",
+  "6.10": "6.10.5",
+  "6.2": "6.2.5",
+  "6.4": "6.4.7",
+  "6.6": "6.6.2",
+  "6.8": "6.8.8",
+  "7.0": "7.0.3",
+  "7.2": "7.2.3",
+  "7.4": "7.4.5",
+  "7.6": "7.6.1",
+  "8.0": "8.0.0",
+  "8.10": "8.10.3",
+  "8.12": "8.12.1",
+  "8.2": "8.2.2",
+  "8.4": "8.4.3",
+  "8.6": "8.6.8",
+  "8.8": "8.8.3",
+  "9.0": "9.0.1"
+ },
+ "hapi_releases": {
+  "6.1.0": {
+   "commons_text": "1.9",
+   "fhir_core": "5.6.36",
+   "java": "11"
+  },
+  "6.10.5": {
+   "commons_text": "1.10.0",
+   "fhir_core": {
+    "text": "<v0>",
+    "versions": {
+     "<v0>": [
+      6,
+      1,
+      2,
+      2
+     ]
+    }
+   },
+   "java": "11"
+  },
+  "7.6.1": {
+   "commons_text": "1.10.0",
+   "fhir_core": "6.4.0",
+   "java": "11"
+  },
+  "8.10.0": {
+   "commons_text": "1.10.0",
+   "fhir_core": {
+    "text": "<v0>",
+    "versions": {
+     "<v0>": [
+      6,
+      9,
+      4,
+      1
+     ]
+    }
+   },
+   "java": "17"
+  },
+  "8.10.1": {
+   "commons_text": "1.10.0",
+   "fhir_core": "6.9.12",
+   "java": "17"
+  },
+  "8.10.2": {
+   "commons_text": "1.10.0",
+   "fhir_core": "6.9.12",
+   "java": "17"
+  },
+  "8.10.3": {
+   "commons_text": "1.10.0",
+   "fhir_core": "6.9.12",
+   "java": "17"
+  },
+  "8.12.1": {
+   "commons_text": "1.10.0",
+   "fhir_core": "6.9.12",
+   "java": "17"
+  },
+  "8.8.3": {
+   "commons_text": "1.10.0",
+   "fhir_core": "6.7.9",
+   "java": "17"
+  },
+  "9.0.1": {
+   "commons_text": "1.10.0",
+   "fhir_core": "6.10.3",
+   "java": "17"
+  }
+ },
+ "not_this_artifact": "HAPI here is the library inside the generator; ADR 0017 concerns the HAPI FHIR Server (HAPI 9) and does not apply"
+}

@@ -1,0 +1,203 @@
+{
+ "alternatives": [
+  {
+   "covers": "would remove the FHIR core advisories only if the mix worked [hypothesis]",
+   "id": "A",
+   "name": "selective FHIR core update, HAPI 6.1.0 kept",
+   "verdict": "not viable [documentary]",
+   "why": "core >= 6.9.10 is built against hapi-fhir-base 8.x and Java 17; keeping HAPI 6.1.0 means an unsupported mix or a silent move of hapi-fhir-base to 8.x; no 5.6.x backport of the Critical fixes exists"
+  },
+  {
+   "covers": "all 6 known Critical advisories with commons-text >= 1.10.0 and FreeMarker >= 2.3.35 [documentary]",
+   "id": "B",
+   "name": "smallest sufficient HAPI: 8.10.x (8.10.1 minimum; 8.10.3 latest patch)",
+   "verdict": "main candidate [proposed]",
+   "why": "first HAPI line with core 6.9.12; same core as 8.12.1; Java 17 (build JDK 17 as today); 359 of 362 referenced classes present, active-path signatures unchanged; one Flexporter import change"
+  },
+  {
+   "covers": "same as B [documentary]",
+   "id": "C",
+   "name": "full move to the latest 8.x (8.12.1)",
+   "verdict": "contingency [proposed]",
+   "why": "same core 6.9.12 as B; more distance from 6.1 with no extra Critical removed; useful if 8.10.x shows a defect or loses support"
+  },
+  {
+   "covers": "build only; no security effect by itself",
+   "id": "D",
+   "name": "minimal Synthea source changes",
+   "verdict": "needed inside B or C, limited to one Flexporter file [documentary]",
+   "why": "FHIRPathEngine and ExpressionNode moved to org.hl7.fhir.r4.fhirpath; the file must compile even though Flexporter is not on the generation path"
+  }
+ ],
+ "class": "analysis with labelled evidence; proposed, not approved",
+ "code_changes": [
+  {
+   "alternatives_without_code": "none that compiles: excluding Flexporter from the build is itself a source change",
+   "apis": [
+    "org.hl7.fhir.r4.utils.FHIRPathEngine",
+    "org.hl7.fhir.r4.model.ExpressionNode",
+    "org.hl7.fhir.r4.model.ExpressionNode.Kind"
+   ],
+   "complexity": "low: import lines; method names and arities unchanged, types moved [measured]",
+   "equivalence_impact": "none expected [hypothesis]",
+   "file": "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java",
+   "needs_human_authorization": true,
+   "reason": "classes moved to org.hl7.fhir.r4.fhirpath in core 6.9.x (measured in the class tables)",
+   "regression": "compile; Flexporter unit tests of Synthea (not run here)",
+   "semantic_impact": "none on the generation path (Flexporter runs only with mapping files)"
+  }
+ ],
+ "matrix": [
+  [
+   "known Critical coverage",
+   "unproven mix [hypothesis]",
+   "6/6 advisories [documentary]",
+   "6/6 [documentary]",
+   "none alone"
+  ],
+  [
+   "documentary compatibility",
+   "incompatible coupling",
+   "359/362 classes; 1 file to change [measured]",
+   "not measured (expected as B) [hypothesis]",
+   "1 file, imports only [measured]"
+  ],
+  [
+   "deviation from upstream",
+   "small on paper, unsupported",
+   "dependency versions + 1 import",
+   "larger version jump",
+   "source patch recorded"
+  ],
+  [
+   "code change",
+   "unknown",
+   "1 file (Flexporter)",
+   "1 file or more [hypothesis]",
+   "is the change"
+  ],
+  [
+   "semantic risk",
+   "high (mixed binaries)",
+   "medium: serializer and narrative changes 6.1 -> 8.10 [hypothesis]",
+   "medium to high [hypothesis]",
+   "none on the generation path"
+  ],
+  [
+   "reproducibility",
+   "poor",
+   "locked Gradle graph achievable [estimate]",
+   "same [estimate]",
+   "n/a"
+  ],
+  [
+   "build complexity",
+   "high",
+   "medium",
+   "medium",
+   "low"
+  ],
+  [
+   "future maintenance",
+   "unsupported",
+   "patch line of 8.10 [documentary]",
+   "current 8.x line",
+   "rebase per release"
+  ],
+  [
+   "portability AWS/GCP/Azure",
+   "neutral",
+   "neutral",
+   "neutral",
+   "neutral"
+  ],
+  [
+   "effort",
+   "n/a",
+   "medium [estimate]",
+   "medium to high [estimate]",
+   "low [estimate]"
+  ],
+  [
+   "reversibility",
+   "n/a",
+   "high: baseline jar kept",
+   "high",
+   "high"
+  ],
+  [
+   "missing evidence",
+   "n/a",
+   "compilation, scan, record comparison [blocked]",
+   "same [blocked]",
+   "compilation [blocked]"
+  ]
+ ],
+ "matrix_columns": [
+  "criterion",
+  "A",
+  "B (8.10.x)",
+  "C (8.12.1)",
+  "D"
+ ],
+ "recommendation": {
+  "contingency": "C: the same on HAPI 8.12.1; if neither compiles or passes §13, the generator stays blocked (no waiver)",
+  "jre": {
+   "contingency": "Temurin JRE tarball pinned by SHA-256 and signature, only after per-CVE patch evidence for that build",
+   "main": "Debian openjdk-21-jre-headless pinned to an exact version from trixie-security, with the changelog/tracker check per advisory repeated at build time"
+  },
+  "main": "B: rebuild of tag 0185c09e with HAPI 8.10.x (8.10.3) aligned on every hapi-fhir-* module (FHIR core 6.9.12), commons-text >= 1.10.0, FreeMarker 2.3.35, and the one-file Flexporter import change",
+  "status": "candidate strategy only; no build, scan or execution authorized"
+ },
+ "regression_plan": {
+  "classes": [
+   "equal",
+   "equal modulo serialization (owner acceptance)",
+   "divergent",
+   "inconclusive"
+  ],
+  "comparisons": [
+   "file identity and count",
+   "records per file",
+   "multiset of raw records",
+   "canonical content",
+   "duplicates",
+   "referential integrity",
+   "patient identity",
+   "FHIR resource types and cardinality",
+   "terminologies and clinical codes",
+   "dates",
+   "references between resources",
+   "serialization semantics",
+   "relevant distributions",
+   "ingestion and downstream processing",
+   "A-23 matrix results"
+  ],
+  "order": "record-order differences are not divergence; any content difference goes to the owner",
+  "reference": {
+   "clinician_seed": 42,
+   "files": 24,
+   "location": "Texas/Austin",
+   "normalizations": "only those already authorized (record order; canonical JSON key order, doc 49 §9)",
+   "population": 500,
+   "records": 609078,
+   "reference_and_end_date": "20260928",
+   "seed": 42
+  },
+  "repetitions": "two independent builds and two independent generations per build, when authorized",
+  "status": "not executed; no equivalence declared"
+ },
+ "supply_chain_plan": [
+  "source at commit 0185c09e (tag v4.0.0), not the release jar's a07a6555",
+  "dependencies pinned by version and SHA-256: Gradle dependency locking plus verification-metadata.xml",
+  "Gradle wrapper 9.2.1 with distributionSha256Sum (absent today); plugins pinned",
+  "toolchain: JDK 17 image pinned by digest; no download during the build (SG0 acquisition first)",
+  "repositories: Maven Central only; the snapshot repository removed from the build",
+  "resolution reproducible: locked graph committed; no dynamic or snapshot versions",
+  "hermetic build: network off after SG0; two independent builds with equal jar SHA-256",
+  "inventory: SBOM plus archive_inventory --strict plus the Gradle graph; unknown components named",
+  "provenance record and licence inventory of the built jar",
+  "SG0 acquisition, SG1 static inspection before the build, SG2 build authorization, SG3 image as data and scan, SG4 signed authorization (needs SIGN.R), SG5 before any run (needs SIGN.3)",
+  "build, scan and execution are separate authorizations; zero Critical and zero KEV, no exception"
+ ]
+}

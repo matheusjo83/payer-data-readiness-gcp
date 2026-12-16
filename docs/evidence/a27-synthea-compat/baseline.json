@@ -1,0 +1,296 @@
+{
+ "class": "measured (source tree, release jar) + historical-measured (2026-12-11 SBOM) + documentary",
+ "declared_dependencies": [
+  {
+   "artifact": "gson",
+   "group": "com.google.code.gson",
+   "version": "2.9.0"
+  },
+  {
+   "artifact": "json-path",
+   "group": "com.jayway.jsonpath",
+   "version": "2.7.0"
+  },
+  {
+   "artifact": "hapi-fhir-base",
+   "group": "ca.uhn.hapi.fhir",
+   "version": "6.1.0"
+  },
+  {
+   "artifact": "hapi-fhir-structures-dstu3",
+   "group": "ca.uhn.hapi.fhir",
+   "version": "6.1.0"
+  },
+  {
+   "artifact": "hapi-fhir-structures-dstu2",
+   "group": "ca.uhn.hapi.fhir",
+   "version": "6.1.0"
+  },
+  {
+   "artifact": "hapi-fhir-structures-r4",
+   "group": "ca.uhn.hapi.fhir",
+   "version": "6.1.0"
+  },
+  {
+   "artifact": "hapi-fhir-client",
+   "group": "ca.uhn.hapi.fhir",
+   "version": "6.1.0"
+  },
+  {
+   "artifact": "hapi-fhir-validation",
+   "group": "ca.uhn.hapi.fhir",
+   "version": "6.1.0"
+  },
+  {
+   "artifact": "hapi-fhir-validation-resources-r4",
+   "group": "ca.uhn.hapi.fhir",
+   "version": "6.1.0"
+  },
+  {
+   "artifact": "hapi-fhir-validation-resources-dstu3",
+   "group": "ca.uhn.hapi.fhir",
+   "version": "6.1.0"
+  },
+  {
+   "artifact": "hapi-fhir-validation-resources-dstu2",
+   "group": "ca.uhn.hapi.fhir",
+   "version": "6.1.0"
+  },
+  {
+   "artifact": "freemarker",
+   "group": "org.freemarker",
+   "version": "2.3.31"
+  },
+  {
+   "artifact": "guava",
+   "group": "com.google.guava",
+   "version": "31.1-jre"
+  },
+  {
+   "artifact": "graphviz-java",
+   "group": "guru.nidi",
+   "version": "0.18.1"
+  },
+  {
+   "artifact": "js",
+   "group": "org.graalvm.js",
+   "version": "25.0.1"
+  },
+  {
+   "artifact": "js-scriptengine",
+   "group": "org.graalvm.js",
+   "version": "25.0.1"
+  },
+  {
+   "artifact": "graal-sdk",
+   "group": "org.graalvm.sdk",
+   "version": "25.0.1"
+  },
+  {
+   "artifact": "commons-csv",
+   "group": "org.apache.commons",
+   "version": "1.9.0"
+  },
+  {
+   "artifact": "jackson-dataformat-csv",
+   "group": "com.fasterxml.jackson.dataformat",
+   "version": "2.13.4"
+  },
+  {
+   "artifact": "snakeyaml",
+   "group": "org.yaml",
+   "version": "1.33"
+  },
+  {
+   "artifact": "commons-math3",
+   "group": "org.apache.commons",
+   "version": "3.6.1"
+  },
+  {
+   "artifact": "commons-text",
+   "group": "org.apache.commons",
+   "version": "1.9"
+  },
+  {
+   "artifact": "commons-validator",
+   "group": "commons-validator",
+   "version": "1.7"
+  },
+  {
+   "artifact": "engine.jackson",
+   "group": "org.opencds.cqf.cql",
+   "version": "2.0.0"
+  },
+  {
+   "artifact": "engine",
+   "group": "org.opencds.cqf.cql",
+   "version": "2.0.0"
+  },
+  {
+   "artifact": "cql",
+   "group": "info.cqframework",
+   "version": "2.1.0"
+  },
+  {
+   "artifact": "model",
+   "group": "info.cqframework",
+   "version": "2.1.0"
+  },
+  {
+   "artifact": "cql-to-elm",
+   "group": "info.cqframework",
+   "version": "2.1.0"
+  },
+  {
+   "artifact": "model-jackson",
+   "group": "info.cqframework",
+   "version": "2.1.0"
+  },
+  {
+   "artifact": "elm-jackson",
+   "group": "info.cqframework",
+   "version": "2.1.0"
+  },
+  {
+   "artifact": "okhttp",
+   "group": "com.squareup.okhttp3",
+   "version": "4.10.0"
+  },
+  {
+   "artifact": "reflections",
+   "group": "org.reflections",
+   "version": "0.10.2"
+  },
+  {
+   "artifact": "zip4j",
+   "group": "net.lingala.zip4j",
+   "version": "2.11.5"
+  },
+  {
+   "artifact": "jaxb-api",
+   "group": "javax.xml.bind",
+   "version": "2.4.0-b180830.0359"
+  },
+  {
+   "artifact": "jaxb-runtime",
+   "group": "org.glassfish.jaxb",
+   "version": "4.0.0"
+  },
+  {
+   "artifact": "javax.activation-api",
+   "group": "javax.activation",
+   "version": "1.2.0"
+  },
+  {
+   "artifact": "slf4j-api",
+   "group": "org.slf4j",
+   "version": "2.0.0"
+  },
+  {
+   "artifact": "jsbml",
+   "group": "org.sbml.jsbml",
+   "version": "1.6.1"
+  },
+  {
+   "artifact": "commons-math",
+   "group": "org.apache.commons",
+   "version": "2.2"
+  },
+  {
+   "artifact": "jfreechart",
+   "group": "org.jfree",
+   "version": "1.5.3"
+  },
+  {
+   "file": "lib/sbscl/SimulationCoreLibrary_v1.5_slim.jar",
+   "identity": "local file dependency, no Maven coordinate"
+  }
+ ],
+ "identities": [
+  {
+   "class": "measured",
+   "component": "HAPI FHIR (library)",
+   "how": "declared in build.gradle; pom.properties in the jar",
+   "version": "6.1.0"
+  },
+  {
+   "class": "measured",
+   "component": "FHIR core (org.hl7.fhir.*)",
+   "how": "transitive through HAPI 6.1.0 (fhir_core_version); pom.properties in the jar",
+   "version": "5.6.36"
+  },
+  {
+   "class": "measured",
+   "component": "commons-text",
+   "how": "direct in build.gradle; pom.properties in the jar",
+   "version": "1.9"
+  },
+  {
+   "class": "measured",
+   "component": "FreeMarker",
+   "how": "freemarker/version.properties in the jar (no pom.properties)",
+   "version": "2.3.31"
+  },
+  {
+   "class": "measured",
+   "component": "GraalVM polyglot and Truffle",
+   "how": "META-INF/graalvm/*/version in the jar; build.gradle",
+   "modules": [
+    "org.graalvm.polyglot",
+    "org.graalvm.truffle"
+   ],
+   "version": [
+    "25.0.1"
+   ]
+  },
+  {
+   "class": "inferred",
+   "component": "ICU4J, not shaded",
+   "how": "5234 entries under com/ibm/icu, 0 pom.properties; version from the data directory name only",
+   "note": "not listed by A-24b: no Maven metadata, so the historical scan could not match it",
+   "version": "ICU 69 (data directory icudt69b)"
+  },
+  {
+   "class": "historical-measured",
+   "component": "JRE of the generator image",
+   "how": "historical SBOM of image ec612c6d (2026-12-11); installed by an unpinned `apt-get install openjdk-21-jre-headless` on the pipeline base (Debian 13)",
+   "version": [
+    {
+     "name": "base-files",
+     "version": "13.8+deb13u8"
+    },
+    {
+     "name": "openjdk-21-jre-headless",
+     "version": {
+      "text": "<v0>+2-1~deb13u1",
+      "versions": {
+       "<v0>": [
+        21,
+        0,
+        13,
+        1
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "not_changed": "baseline unchanged: upstream v3.10.0 pins this jar; nothing here alters it",
+ "synthea": {
+  "build_gradle_sha256": "72255331788f0674fd5c8195445b212e5cc64d4ae8cb86abaf115747673c318f",
+  "commit": "0185c09ea9d10a822c6f5f3ef9bdcbcbe960c813",
+  "release_jar": {
+   "bytes": 201164144,
+   "manifest": {
+    "Build-Jdk": "17.0.18 (Homebrew 17.0.18+0)",
+    "Build-Version": "v3.4.0-18-ga07a65555",
+    "Created-By": "Gradle 9.2.1"
+   },
+   "name": "synthea-with-dependencies.jar",
+   "pin": "equal to the Dockerfile pin and the upstream v3.10.0 script (whole-file hash recomputed now; closes A-24b identity D)",
+   "sha256": "ed43c20ad40ba5c3bc724503a5af032715fe3c491620b766148e7c2361e6ecc1"
+  },
+  "tag": "v4.0.0"
+ }
+}

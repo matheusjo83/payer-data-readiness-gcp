@@ -1,0 +1,1110 @@
+{
+ "advisory_queries": {
+  "a24b": {
+   "coordinates": 32,
+   "fixed_lines_without_advisory": {
+    "org.apache.commons:commons-text@1.10.0": 0,
+    "org.freemarker:freemarker@2.3.35": 0
+   },
+   "queried_at": "2026-12-15T23:03:23+00:00"
+  },
+  "a27": {
+   "queried_at": "2026-12-16T00:53:35Z",
+   "results": {
+    "com.ibm.icu:icu4j-69.1": [],
+    "org.graalvm.js:js-language-25.0.1": [],
+    "org.graalvm.polyglot:polyglot-25.0.1": [],
+    "org.graalvm.regex:regex-25.0.1": [],
+    "org.graalvm.truffle:truffle-runtime-25.0.1": []
+   }
+  }
+ },
+ "candidate_summary": [
+  {
+   "action": "addressed by the candidate version line",
+   "pairs": 18,
+   "severity": "Critical"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "pairs": 48,
+   "severity": "High"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "pairs": 22,
+   "severity": "High"
+  }
+ ],
+ "class": "historical-measured (Grype 0.122.1, DB of 2026-12-11, not re-run) + documentary (advisory database queries) + static finding",
+ "kev": "0 for every advisory in scope at the A-24b query (2026-12-15); not re-queried",
+ "limits": [
+  "documentary: an advisory database without a record is not a clean scan",
+  "High findings outside HAPI/FHIR core/commons-text/FreeMarker need their own version decision; they do not block the Critical gate but are reported",
+  "Gradle resolves transitive versions to the highest requested; the effective versions are known only after a locked dependency graph (phase 2)"
+ ],
+ "pairs": [
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-599f-7c49-w659",
+   "candidate_version": "1.10.0",
+   "component": "commons-text",
+   "fixed_in": [
+    "1.10.0"
+   ],
+   "severity_scanner": "Critical",
+   "version": "1.9"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-jqh6-9574-5x22",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.convertors",
+   "fixed_in": [
+    "5.6.92"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-p7m9-v2cm-2h7m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.convertors",
+   "fixed_in": [
+    "6.9.0"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-p7m9-v2cm-2h7m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu2",
+   "fixed_in": [
+    "6.9.0"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-p7m9-v2cm-2h7m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu2016may",
+   "fixed_in": [
+    "6.9.0"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-p7m9-v2cm-2h7m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu3",
+   "fixed_in": [
+    "6.9.0"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-p7m9-v2cm-2h7m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4",
+   "fixed_in": [
+    "6.9.0"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-jqh6-9574-5x22",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4b",
+   "fixed_in": [
+    "5.6.92"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-p7m9-v2cm-2h7m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4b",
+   "fixed_in": [
+    "6.9.0"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-jqh6-9574-5x22",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r5",
+   "fixed_in": [
+    "5.6.92"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-p7m9-v2cm-2h7m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r5",
+   "fixed_in": [
+    "6.9.0"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-2f55-g35j-5jmf",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.utilities",
+   "fixed_in": [
+    "6.9.10"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-jqh6-9574-5x22",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.utilities",
+   "fixed_in": [
+    "5.6.92"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-p7m9-v2cm-2h7m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.utilities",
+   "fixed_in": [
+    "6.9.0"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-jqh6-9574-5x22",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.validation",
+   "fixed_in": [
+    "5.6.92"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-p7m9-v2cm-2h7m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.validation",
+   "fixed_in": [
+    "6.9.0"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-vr79-8m62-wh98",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.validation",
+   "fixed_in": [
+    "6.9.4"
+   ],
+   "severity_scanner": "Critical",
+   "version": "5.6.36"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-wxr5-93ph-8wr9",
+   "candidate_version": null,
+   "component": "commons-beanutils",
+   "fixed_in": [
+    "1.11.0"
+   ],
+   "severity_scanner": "High",
+   "version": "1.9.4"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-7hfm-57qf-j43q",
+   "candidate_version": null,
+   "component": "commons-compress",
+   "fixed_in": [
+    "1.21"
+   ],
+   "severity_scanner": "High",
+   "version": "1.20"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-crv7-7245-f45f",
+   "candidate_version": null,
+   "component": "commons-compress",
+   "fixed_in": [
+    "1.21"
+   ],
+   "severity_scanner": "High",
+   "version": "1.20"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-mc84-pj99-q6hh",
+   "candidate_version": null,
+   "component": "commons-compress",
+   "fixed_in": [
+    "1.21"
+   ],
+   "severity_scanner": "High",
+   "version": "1.20"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-xqfj-vm6h-2x34",
+   "candidate_version": null,
+   "component": "commons-compress",
+   "fixed_in": [
+    "1.21"
+   ],
+   "severity_scanner": "High",
+   "version": "1.20"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-78wr-2p64-hpwj",
+   "candidate_version": null,
+   "component": "commons-io",
+   "fixed_in": [
+    "2.14.0"
+   ],
+   "severity_scanner": "High",
+   "version": "2.11.0"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-xxph-c9ww-hj94",
+   "candidate_version": null,
+   "component": "guava",
+   "fixed_in": [
+    "33.7.2-android"
+   ],
+   "severity_scanner": "High",
+   "version": "31.1-jre"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-7hhh-6rmp-j9qf",
+   "candidate_version": null,
+   "component": "jackson-core",
+   "fixed_in": [
+    "2.18.11"
+   ],
+   "severity_scanner": "High",
+   "version": "2.13.4"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-h46c-h94j-95f3",
+   "candidate_version": null,
+   "component": "jackson-core",
+   "fixed_in": [
+    "2.15.0"
+   ],
+   "severity_scanner": "High",
+   "version": "2.13.4"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-r7wm-3cxj-wff9",
+   "candidate_version": null,
+   "component": "jackson-core",
+   "fixed_in": [
+    "2.18.8"
+   ],
+   "severity_scanner": "High",
+   "version": "2.13.4"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-cxp5-3px4-pw24",
+   "candidate_version": null,
+   "component": "jackson-databind",
+   "fixed_in": [
+    "2.18.11"
+   ],
+   "severity_scanner": "High",
+   "version": "2.13.4"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-j3rv-43j4-c7qm",
+   "candidate_version": null,
+   "component": "jackson-databind",
+   "fixed_in": [
+    "2.18.8"
+   ],
+   "severity_scanner": "High",
+   "version": "2.13.4"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-jjjh-jjxp-wpff",
+   "candidate_version": null,
+   "component": "jackson-databind",
+   "fixed_in": [
+    {
+     "text": "<v0>",
+     "versions": {
+      "<v0>": [
+       2,
+       13,
+       4,
+       2
+      ]
+     }
+    }
+   ],
+   "severity_scanner": "High",
+   "version": "2.13.4"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-rmj7-2vxq-3g9f",
+   "candidate_version": null,
+   "component": "jackson-databind",
+   "fixed_in": [
+    "2.18.8"
+   ],
+   "severity_scanner": "High",
+   "version": "2.13.4"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-wv8q-qhhj-9h54",
+   "candidate_version": null,
+   "component": "jackson-databind",
+   "fixed_in": [
+    "2.18.11"
+   ],
+   "severity_scanner": "High",
+   "version": "2.13.4"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-493p-pfq6-5258",
+   "candidate_version": null,
+   "component": "json-smart",
+   "fixed_in": [
+    "2.4.9"
+   ],
+   "severity_scanner": "High",
+   "version": "2.4.7"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-4cf2-cxp3-rjr7",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.convertors",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-9654-pr4f-gh6m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.convertors",
+   "fixed_in": [
+    "5.6.106"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-fxj4-p9xp-37v5",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.convertors",
+   "fixed_in": [
+    "6.9.10"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-3653-68v6-rq57",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu2",
+   "fixed_in": [
+    "6.9.7"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-4cf2-cxp3-rjr7",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu2",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-7cmj-v6x8-frvv",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu2",
+   "fixed_in": [
+    {
+     "text": "<v0>",
+     "versions": {
+      "<v0>": [
+       6,
+       9,
+       4,
+       2
+      ]
+     }
+    }
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-fxj4-p9xp-37v5",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu2",
+   "fixed_in": [
+    "6.9.10"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-3653-68v6-rq57",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu2016may",
+   "fixed_in": [
+    "6.9.7"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-4cf2-cxp3-rjr7",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu2016may",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-6cr6-ph3p-f5rf",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu2016may",
+   "fixed_in": [
+    "6.3.23"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-7cmj-v6x8-frvv",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu2016may",
+   "fixed_in": [
+    {
+     "text": "<v0>",
+     "versions": {
+      "<v0>": [
+       6,
+       9,
+       4,
+       2
+      ]
+     }
+    }
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-gr3c-q7xf-47vh",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu2016may",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-3653-68v6-rq57",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu3",
+   "fixed_in": [
+    "6.9.7"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-4cf2-cxp3-rjr7",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu3",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-6cr6-ph3p-f5rf",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu3",
+   "fixed_in": [
+    "6.3.23"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-7cmj-v6x8-frvv",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu3",
+   "fixed_in": [
+    {
+     "text": "<v0>",
+     "versions": {
+      "<v0>": [
+       6,
+       9,
+       4,
+       2
+      ]
+     }
+    }
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-gr3c-q7xf-47vh",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.dstu3",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-3653-68v6-rq57",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4",
+   "fixed_in": [
+    "6.9.7"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-4cf2-cxp3-rjr7",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-6cr6-ph3p-f5rf",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4",
+   "fixed_in": [
+    "6.3.23"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-7cmj-v6x8-frvv",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4",
+   "fixed_in": [
+    {
+     "text": "<v0>",
+     "versions": {
+      "<v0>": [
+       6,
+       9,
+       4,
+       2
+      ]
+     }
+    }
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-gr3c-q7xf-47vh",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-3653-68v6-rq57",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4b",
+   "fixed_in": [
+    "6.9.7"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-4cf2-cxp3-rjr7",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4b",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-6cr6-ph3p-f5rf",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4b",
+   "fixed_in": [
+    "6.3.23"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-7cmj-v6x8-frvv",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4b",
+   "fixed_in": [
+    {
+     "text": "<v0>",
+     "versions": {
+      "<v0>": [
+       6,
+       9,
+       4,
+       2
+      ]
+     }
+    }
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-9654-pr4f-gh6m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4b",
+   "fixed_in": [
+    "5.6.106"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-gr3c-q7xf-47vh",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r4b",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-3653-68v6-rq57",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r5",
+   "fixed_in": [
+    "6.9.7"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-3w98-rrpr-fprr",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r5",
+   "fixed_in": [
+    "6.9.12"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-4cf2-cxp3-rjr7",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r5",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-6cr6-ph3p-f5rf",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r5",
+   "fixed_in": [
+    "6.3.23"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-7cmj-v6x8-frvv",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r5",
+   "fixed_in": [
+    {
+     "text": "<v0>",
+     "versions": {
+      "<v0>": [
+       6,
+       9,
+       4,
+       2
+      ]
+     }
+    }
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-9654-pr4f-gh6m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r5",
+   "fixed_in": [
+    "5.6.106"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-gq9c-wmrm-5hvr",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r5",
+   "fixed_in": [
+    "6.9.12"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-gr3c-q7xf-47vh",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.r5",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-4cf2-cxp3-rjr7",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.utilities",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-6cr6-ph3p-f5rf",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.utilities",
+   "fixed_in": [
+    "6.3.23"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-9654-pr4f-gh6m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.utilities",
+   "fixed_in": [
+    "5.6.106"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-fgv2-4q4g-wc35",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.utilities",
+   "fixed_in": [
+    "6.9.4"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-gr3c-q7xf-47vh",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.utilities",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-3653-68v6-rq57",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.validation",
+   "fixed_in": [
+    "6.9.7"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-3w98-rrpr-fprr",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.validation",
+   "fixed_in": [
+    "6.9.12"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-4cf2-cxp3-rjr7",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.validation",
+   "fixed_in": [
+    "6.4.0"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-7cmj-v6x8-frvv",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.validation",
+   "fixed_in": [
+    {
+     "text": "<v0>",
+     "versions": {
+      "<v0>": [
+       6,
+       9,
+       4,
+       2
+      ]
+     }
+    }
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-9654-pr4f-gh6m",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.validation",
+   "fixed_in": [
+    "5.6.106"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-fxj4-p9xp-37v5",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.validation",
+   "fixed_in": [
+    "6.9.10"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-gq9c-wmrm-5hvr",
+   "candidate_version": "6.9.12",
+   "component": "org.hl7.fhir.validation",
+   "fixed_in": [
+    "6.9.12"
+   ],
+   "severity_scanner": "High",
+   "version": "5.6.36"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-mjmj-j48q-9wg2",
+   "candidate_version": null,
+   "component": "snakeyaml",
+   "fixed_in": [
+    "2.0"
+   ],
+   "severity_scanner": "High",
+   "version": "1.33"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-w9j7-phm3-f97j",
+   "candidate_version": null,
+   "component": "ucum",
+   "fixed_in": [
+    "1.0.9"
+   ],
+   "severity_scanner": "High",
+   "version": "1.0.3"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-f8cc-g7j8-xxpm",
+   "candidate_version": null,
+   "component": "xstream",
+   "fixed_in": [
+    "1.4.20"
+   ],
+   "severity_scanner": "High",
+   "version": "1.4.18"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-hfq9-hggm-c56q",
+   "candidate_version": null,
+   "component": "xstream",
+   "fixed_in": [
+    "1.4.21"
+   ],
+   "severity_scanner": "High",
+   "version": "1.4.18"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-j563-grx4-pjpv",
+   "candidate_version": null,
+   "component": "xstream",
+   "fixed_in": [
+    "1.4.20"
+   ],
+   "severity_scanner": "High",
+   "version": "1.4.18"
+  },
+  {
+   "action": "needs its own version decision (outside HAPI/FHIR core/commons-text/FreeMarker)",
+   "advisory": "GHSA-rmr5-cpv2-vgjf",
+   "candidate_version": null,
+   "component": "xstream",
+   "fixed_in": [
+    "1.4.19"
+   ],
+   "severity_scanner": "High",
+   "version": "1.4.18"
+  },
+  {
+   "action": "addressed by the candidate version line",
+   "advisory": "GHSA-27j2-h3m2-8237",
+   "candidate_version": "2.3.35",
+   "component": "freemarker",
+   "cve": "CVE-2026-84939",
+   "fixed_in": [
+    "2.3.35"
+   ],
+   "severity_advisory": "critical",
+   "severity_scanner": "not matched (no pom.properties)",
+   "source": "A-24b static finding (doc 49 §3); version measured from freemarker/version.properties",
+   "version": "2.3.31"
+  }
+ ],
+ "units": {
+  "critical_advisories": 6,
+  "critical_pairs": 18,
+  "high_advisories": 32,
+  "high_pairs": 70,
+  "note": "pairs are advisory/component; occurrences are scanner matches; never summed together",
+  "occurrences_by_severity_historical": {
+   "Critical": 17,
+   "High": 70
+  }
+ }
+}

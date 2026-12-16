@@ -1,0 +1,5939 @@
+{
+ "apis": 390,
+ "class": "measured (class tables and method tables read from jars) + inferred (generation path from configuration)",
+ "counts": {
+  "dependent on operational validation": 1,
+  "documentally compatible": 4,
+  "incompatible": 3,
+  "potentially compatible": 382
+ },
+ "counts_by_scope": [
+  {
+   "apis": 1,
+   "classification": "dependent on operational validation",
+   "scope": "main"
+  },
+  {
+   "apis": 4,
+   "classification": "documentally compatible",
+   "scope": "main"
+  },
+  {
+   "apis": 3,
+   "classification": "incompatible",
+   "scope": "main"
+  },
+  {
+   "apis": 354,
+   "classification": "potentially compatible",
+   "scope": "main"
+  },
+  {
+   "apis": 28,
+   "classification": "potentially compatible",
+   "scope": "test only"
+  }
+ ],
+ "counts_on_generation_path": {
+  "dependent on operational validation": 1,
+  "documentally compatible": 2,
+  "potentially compatible": 131
+ },
+ "coverage_limits": [
+  "Class.forName, ServiceLoader and reflection resolve names at run time: listed, not resolved",
+  "member-level checks cover the classes in `signatures` only; model classes are checked for presence",
+  "presence and signatures do not prove behaviour; no compilation was run"
+ ],
+ "dynamic_references": [
+  {
+   "file": "src/main/java/org/mitre/synthea/engine/State.java",
+   "kind": "Class.forName",
+   "occurrences": 1
+  },
+  {
+   "file": "src/main/java/org/mitre/synthea/export/Exporter.java",
+   "kind": "ServiceLoader",
+   "occurrences": 2
+  },
+  {
+   "file": "src/main/java/org/mitre/synthea/export/FhirR4.java",
+   "kind": "Class.forName",
+   "occurrences": 1
+  },
+  {
+   "file": "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java",
+   "kind": "Class.forName",
+   "occurrences": 1
+  },
+  {
+   "file": "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+   "kind": "Class.forName",
+   "occurrences": 1
+  },
+  {
+   "file": "src/main/java/org/mitre/synthea/export/rif/tools/StaticFieldConfig.java",
+   "kind": "reflection",
+   "occurrences": 2
+  },
+  {
+   "file": "src/main/java/org/mitre/synthea/helpers/InnerClassTypeAdapterFactory.java",
+   "kind": "Class.forName",
+   "occurrences": 1
+  },
+  {
+   "file": "src/main/java/org/mitre/synthea/helpers/physiology/PreGenerator.java",
+   "kind": "Class.forName",
+   "occurrences": 3
+  }
+ ],
+ "rows": [
+  {
+   "api": "ca.uhn.fhir.context.BaseRuntimeChildDatatypeDefinition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.context.BaseRuntimeChildDefinition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.context.BaseRuntimeElementDefinition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.context.FhirContext",
+   "classification": "documentally compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java",
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestDstu2.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestR4.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestStu3.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestDstu2.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestR4.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestStu3.java",
+    "src/test/java/org/mitre/synthea/export/ValidationResources.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportSTU3.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": {
+    "new_class": "ca/uhn/fhir/context/FhirContext",
+    "old_class": "ca/uhn/fhir/context/FhirContext",
+    "removed_descriptors": {},
+    "unchanged": true
+   }
+  },
+  {
+   "api": "ca.uhn.fhir.context.RuntimeCompositeDatatypeDefinition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.context.RuntimePrimitiveDatatypeDefinition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.context.RuntimeResourceBlockDefinition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.context.RuntimeResourceDefinition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.context.support.ConceptValidationOptions",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.context.support.DefaultProfileValidationSupport",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationResources.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.context.support.ValidationSupportContext",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.api.ExtensionDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterDstu2.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.api.IDatatype",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.AddressDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.AttachmentDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.CodeableConceptDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.CodingDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.ContactPointDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.HumanNameDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.IdentifierDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.MoneyDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.NarrativeDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.PeriodDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.QuantityDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.ResourceReferenceDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.SampledDataDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.SimpleQuantityDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.TimingDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.composite.TimingDt.Repeat",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.AllergyIntolerance",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.BaseResource",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Bundle",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/Exporter.java",
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterDstu2.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterDstu2.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Bundle.Entry",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/Exporter.java",
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterDstu2.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterDstu2.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Bundle.EntryRequest",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.CarePlan",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.CarePlan.Activity",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.CarePlan.ActivityDetail",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Claim",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Claim.Diagnosis",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Claim.Item",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Condition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Device",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.DiagnosticReport",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Encounter",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Encounter.Hospitalization",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Goal",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.ImagingStudy",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.ImagingStudy.Series",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.ImagingStudy.SeriesInstance",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Immunization",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Media",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.MedicationAdministration",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.MedicationOrder",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.MedicationOrder.DosageInstruction",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Observation",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Observation.Component",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Organization",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Patient",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Patient.Communication",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Practitioner",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.Procedure",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.resource.SupplyDelivery",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.AdministrativeGenderEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.AllergyIntoleranceCategoryEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.AllergyIntoleranceCriticalityEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.AllergyIntoleranceStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.AllergyIntoleranceTypeEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.BundleTypeEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterDstu2.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.CarePlanActivityStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.CarePlanStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.ClaimTypeEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.ConditionCategoryCodesEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.ConditionClinicalStatusCodesEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.ConditionVerificationStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.ContactPointSystemEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.ContactPointUseEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.DeviceStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.DiagnosticReportStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.DigitalMediaTypeEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.EncounterClassEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.EncounterStateEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.GoalStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.HTTPVerbEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.IdentifierTypeCodesEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.InstanceAvailabilityEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.MaritalStatusCodesEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.MedicationAdministrationStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.MedicationOrderStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.NameUseEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.NarrativeStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.ObservationStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.ProcedureStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.SupplyDeliveryStatusEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.UnitsOfTimeEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.dstu2.valueset.UseEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.Base64BinaryDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.BooleanDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.CodeDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.DateDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.DateTimeDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.DecimalDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.InstantDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.IntegerDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterDstu2.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.OidDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.PositiveIntDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.StringDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.UnsignedIntDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.model.primitive.XhtmlDt",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirDstu2.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.parser.DataFormatException",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/RunFlexporter.java",
+    "src/test/java/org/mitre/synthea/helpers/RandomCodeGeneratorTest.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.parser.IParser",
+   "classification": "dependent on operational validation",
+   "files": [
+    "src/main/java/RunFlexporter.java",
+    "src/main/java/org/mitre/synthea/export/Exporter.java",
+    "src/main/java/org/mitre/synthea/export/FhirGroupExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterDstu2.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterStu3.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterDstu2.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterStu3.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java",
+    "src/main/java/org/mitre/synthea/helpers/RandomCodeGenerator.java",
+    "src/main/java/org/mitre/synthea/helpers/Utilities.java",
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportSTU3.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FlexporterJavaScriptContextTest.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": "serialization output (field order, narrative, numbers) is only decided by generating and comparing records (§13)",
+   "scope": "main",
+   "signature_check": {
+    "new_class": "ca/uhn/fhir/parser/IParser",
+    "old_class": "ca/uhn/fhir/parser/IParser",
+    "removed_descriptors": {},
+    "unchanged": true
+   }
+  },
+  {
+   "api": "ca.uhn.fhir.parser.StrictErrorHandler",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportSTU3.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.rest.annotation.Operation",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/helpers/TerminologyClient.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.rest.annotation.OperationParam",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/helpers/TerminologyClient.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.rest.client.api.IRestfulClient",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/helpers/TerminologyClient.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.validation.FhirValidator",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestDstu2.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestR4.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestStu3.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestDstu2.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestR4.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestStu3.java",
+    "src/test/java/org/mitre/synthea/export/ValidationResources.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.validation.ResultSeverityEnum",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.validation.SingleValidationMessage",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestDstu2.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestR4.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestStu3.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestDstu2.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestR4.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestStu3.java",
+    "src/test/java/org/mitre/synthea/export/ValidationResources.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "ca.uhn.fhir.validation.ValidationResult",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestDstu2.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestR4.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestStu3.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestDstu2.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestR4.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestStu3.java",
+    "src/test/java/org/mitre/synthea/export/ValidationResources.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.common.hapi.validation.support.CommonCodeSystemsTerminologyService",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationResources.java"
+   ],
+   "module_new": "hapi-fhir-validation-8.10.3.jar",
+   "module_old": "hapi-fhir-validation-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.common.hapi.validation.support.InMemoryTerminologyServerValidationSupport",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationResources.java"
+   ],
+   "module_new": "hapi-fhir-validation-8.10.3.jar",
+   "module_old": "hapi-fhir-validation-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.common.hapi.validation.support.PrePopulatedValidationSupport",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportSTU3.java"
+   ],
+   "module_new": "hapi-fhir-validation-8.10.3.jar",
+   "module_old": "hapi-fhir-validation-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.common.hapi.validation.support.ValidationSupportChain",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationResources.java"
+   ],
+   "module_new": "hapi-fhir-validation-8.10.3.jar",
+   "module_old": "hapi-fhir-validation-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.common.hapi.validation.validator.FhirInstanceValidator",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationResources.java"
+   ],
+   "module_new": "hapi-fhir-validation-8.10.3.jar",
+   "module_old": "hapi-fhir-validation-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu2.model.ResourceType.Encounter",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu2-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu2-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu2.model.ResourceType.Observation",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu2-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu2-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Address",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.AllergyIntolerance",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.AllergyIntolerance.AllergyIntoleranceCategory",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.AllergyIntolerance.AllergyIntoleranceClinicalStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.AllergyIntolerance.AllergyIntoleranceCriticality",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.AllergyIntolerance.AllergyIntoleranceType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.AllergyIntolerance.AllergyIntoleranceVerificationStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Attachment",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Base64BinaryType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.BooleanType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Bundle",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/Exporter.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterStu3.java",
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterStu3.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Bundle.BundleEntryComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/Exporter.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterStu3.java",
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterStu3.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Bundle.BundleEntryRequestComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Bundle.BundleType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterStu3.java",
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Bundle.HTTPVerb",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.CarePlan",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.CarePlan.CarePlanActivityComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.CarePlan.CarePlanActivityDetailComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.CarePlan.CarePlanActivityStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.CarePlan.CarePlanIntent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.CarePlan.CarePlanStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Claim",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Claim.ClaimStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Claim.DiagnosisComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Claim.ItemComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Claim.ProcedureComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Claim.SpecialConditionComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Claim.Use.COMPLETE",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.CodeSystem",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationSupportSTU3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.CodeType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.CodeableConcept",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Coding",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Condition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/ExportHelper.java",
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Condition.ConditionClinicalStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Condition.ConditionVerificationStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ContactPoint",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ContactPoint.ContactPointSystem",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ContactPoint.ContactPointUse",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Coverage",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.DateTimeType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.DateType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.DecimalType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Device",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Device.FHIRDeviceStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.DiagnosticReport",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/test/java/org/mitre/synthea/export/FHIRDSTU2ExporterTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.DiagnosticReport.DiagnosticReportStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Dosage",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Encounter",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Encounter.EncounterHospitalizationComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Encounter.EncounterStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Enumerations.AdministrativeGender",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ExplanationOfBenefit",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ExplanationOfBenefit.ExplanationOfBenefitStatus.ACTIVE",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Extension",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Goal",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Goal.GoalStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.HumanName",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Identifier",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ImagingStudy",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ImagingStudy.ImagingStudySeriesComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ImagingStudy.ImagingStudySeriesInstanceComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ImagingStudy.InstanceAvailability",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Immunization",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Immunization.ImmunizationStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.IntegerType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterStu3.java",
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Media",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Media.DigitalMediaType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.MedicationAdministration",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.MedicationAdministration.MedicationAdministrationDosageComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.MedicationAdministration.MedicationAdministrationStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.MedicationRequest",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.MedicationRequest.MedicationRequestIntent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.MedicationRequest.MedicationRequestRequesterComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.MedicationRequest.MedicationRequestStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Money",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Narrative",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Narrative.NarrativeStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Observation",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Observation.ObservationComponentComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Observation.ObservationStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Organization",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Patient",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Patient.ContactComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Patient.PatientCommunicationComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Period",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.PositiveIntType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Practitioner",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterStu3.java",
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Procedure",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Procedure.ProcedureStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Property",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Quantity",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Reference",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ReferralRequest",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Resource",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ResourceType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.SampledData",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java",
+    "src/test/java/org/mitre/synthea/export/FHIRSTU3ExporterTest.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.SimpleQuantity",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.StringType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.StructureDefinition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationSupportSTU3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.SupplyDelivery",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.SupplyDelivery.SupplyDeliveryStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.SupplyDelivery.SupplyDeliverySuppliedItemComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Timing",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Timing.TimingRepeatComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Timing.UnitsOfTime",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.Type",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.dstu3.model.ValueSet",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationSupportSTU3.java"
+   ],
+   "module_new": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "module_old": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.instance.model.api.IBase",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FieldWrapperTest.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.instance.model.api.IBaseResource",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/RunFlexporter.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestDstu2.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestR4.java",
+    "src/test/java/org/mitre/synthea/export/HospitalExporterTestStu3.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestDstu2.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestR4.java",
+    "src/test/java/org/mitre/synthea/export/PractitionerExportTestStu3.java",
+    "src/test/java/org/mitre/synthea/export/ValidationResources.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportSTU3.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.instance.model.api.ICompositeType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.instance.model.api.IPrimitiveType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java"
+   ],
+   "module_new": "hapi-fhir-base-8.10.3.jar",
+   "module_old": "hapi-fhir-base-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.hapi.ctx.HapiWorkerContext",
+   "classification": "documentally compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java"
+   ],
+   "module_new": "hapi-fhir-structures-r4-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-r4-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": {
+    "new_class": "org/hl7/fhir/r4/hapi/ctx/HapiWorkerContext",
+    "old_class": "org/hl7/fhir/r4/hapi/ctx/HapiWorkerContext",
+    "removed_descriptors": {},
+    "unchanged": true
+   }
+  },
+  {
+   "api": "org.hl7.fhir.r4.hapi.fluentpath.FhirPathR4",
+   "classification": "documentally compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/FhirPathUtils.java"
+   ],
+   "module_new": "hapi-fhir-structures-r4-8.10.3.jar",
+   "module_old": "hapi-fhir-structures-r4-6.1.0.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": {
+    "new_class": "org/hl7/fhir/r4/hapi/fluentpath/FhirPathR4",
+    "old_class": "org/hl7/fhir/r4/hapi/fluentpath/FhirPathR4",
+    "removed_descriptors": {},
+    "unchanged": true
+   }
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Address",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4Test.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.AllergyIntolerance",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.AllergyIntolerance.AllergyIntoleranceCategory",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.AllergyIntolerance.AllergyIntoleranceCriticality",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.AllergyIntolerance.AllergyIntoleranceType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Attachment",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Base",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FhirPathUtils.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FhirPathUtilsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Base64BinaryType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.BooleanType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FhirPathUtils.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FhirPathUtilsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Bundle",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/RunFlexporter.java",
+    "src/main/java/org/mitre/synthea/export/Exporter.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FhirPathUtils.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FhirPathUtilsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FlexporterJavaScriptContextTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Bundle.BundleEntryComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/RunFlexporter.java",
+    "src/main/java/org/mitre/synthea/export/Exporter.java",
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FhirPathUtils.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Bundle.BundleEntryRequestComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Bundle.BundleType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Bundle.HTTPVerb",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CarePlan",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CarePlan.CarePlanActivityComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CarePlan.CarePlanActivityDetailComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CarePlan.CarePlanActivityStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CarePlan.CarePlanIntent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CarePlan.CarePlanStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CareTeam",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CareTeam.CareTeamParticipantComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CareTeam.CareTeamStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Claim",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Claim.ClaimStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Claim.DiagnosisComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Claim.InsuranceComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Claim.ItemComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Claim.ProcedureComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Claim.SupportingInformationComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Claim.Use.CLAIM",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CodeSystem",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CodeType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.CodeableConcept",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4PatientHome.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Coding",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4PatientHome.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Condition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ContactPoint",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ContactPoint.ContactPointSystem",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ContactPoint.ContactPointUse",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Coverage",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Coverage.CoverageStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.DateTimeType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FieldWrapperTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.DateType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4Test.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FieldWrapperTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FlexporterJavaScriptContextTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.DecimalType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Device",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Device.DeviceNameType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Device.FHIRDeviceStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.DiagnosticReport",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.DiagnosticReport.DiagnosticReportStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.DocumentReference",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.DocumentReference.DocumentReferenceContextComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.DomainResource",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/flexporter/FlexporterJavaScriptContextTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Dosage",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Dosage.DosageDoseAndRateComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Encounter",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Encounter.EncounterHospitalizationComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Encounter.EncounterStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Enumeration",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Enumerations.AdministrativeGender",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Enumerations.DocumentReferenceStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ExplanationOfBenefit",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ExplanationOfBenefit.ExplanationOfBenefitStatus.ACTIVE",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ExplanationOfBenefit.RemittanceOutcome",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ExplanationOfBenefit.TotalComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ExplanationOfBenefit.Use",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ExpressionNode",
+   "classification": "incompatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java"
+   ],
+   "module_new": null,
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": [
+    "org.hl7.fhir.r4.fhirpath.ExpressionNode"
+   ],
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ExpressionNode.Kind",
+   "classification": "incompatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java"
+   ],
+   "module_new": null,
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": [
+    "org.hl7.fhir.r4.fhirpath.ExpressionNode.Kind"
+   ],
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Extension",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterR4.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4Test.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Goal",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FieldWrapperTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Goal.GoalLifecycleStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Group",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirGroupExporterR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Group.GroupType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirGroupExporterR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.HumanName",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4Test.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.HumanName.NameUse",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4Test.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Identifier",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4PatientHome.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Identifier.IdentifierUse",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ImagingStudy",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ImagingStudy.ImagingStudySeriesComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ImagingStudy.ImagingStudySeriesInstanceComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ImagingStudy.ImagingStudyStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Immunization",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Immunization.ImmunizationStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.InstantType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.IntegerType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java",
+    "src/main/java/org/mitre/synthea/helpers/TerminologyClient.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Location",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4PatientHome.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Location.LocationMode.KIND",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4PatientHome.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Location.LocationPositionComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Location.LocationStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Media",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Media.MediaStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Medication",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Medication.MedicationStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.MedicationAdministration",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.MedicationAdministration.MedicationAdministrationDosageComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.MedicationRequest",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestIntent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Meta",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Money",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Narrative",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Narrative.NarrativeStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Observation",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FieldWrapperTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Observation.ObservationComponentComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Observation.ObservationStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.OperationOutcome",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/helpers/RandomCodeGenerator.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Organization",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Parameters",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/Exporter.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Patient",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4Test.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FhirPathUtilsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FlexporterJavaScriptContextTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Patient.ContactComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Patient.PatientCommunicationComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Period",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.PositiveIntType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Practitioner",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.PractitionerRole",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.PractitionerRole.DaysOfWeek",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Procedure",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FieldWrapperTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Procedure.ProcedureStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Property",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Provenance",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Provenance.ProvenanceAgentComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Quantity",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Reference",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirGroupExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FieldWrapperTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Resource",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/RunFlexporter.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Actions.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FhirPathUtils.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/main/java/org/mitre/synthea/helpers/RandomCodeGenerator.java",
+    "src/main/java/org/mitre/synthea/helpers/Utilities.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ResourceType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirPractitionerExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/HospitalExporterR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ResourceType.Encounter",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ResourceType.Observation",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/CodeResolveAndExportTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.SampledData",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/test/java/org/mitre/synthea/export/FHIRR4ExporterTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ServiceRequest",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.SimpleQuantity",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.StringType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/Exporter.java",
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FhirPathUtils.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4Test.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/FhirPathUtilsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.StructureDefinition",
+   "classification": "potentially compatible",
+   "files": [
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "test only",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.SupplyDelivery",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.SupplyDelivery.SupplyDeliveryStatus",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.SupplyDelivery.SupplyDeliverySuppliedItemComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.TimeType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/FieldWrapper.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Timing",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Timing.TimingRepeatComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Timing.UnitsOfTime",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.Type",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.UriType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/helpers/TerminologyClient.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ValueSet",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/RunFlexporter.java",
+    "src/main/java/org/mitre/synthea/export/flexporter/Mapping.java",
+    "src/main/java/org/mitre/synthea/helpers/RandomCodeGenerator.java",
+    "src/main/java/org/mitre/synthea/helpers/TerminologyClient.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ValueSet.ConceptReferenceComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/helpers/RandomCodeGenerator.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ValueSet.ConceptSetComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/helpers/RandomCodeGenerator.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java",
+    "src/test/java/org/mitre/synthea/export/flexporter/ActionsTest.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ValueSet.ValueSetComposeComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/helpers/RandomCodeGenerator.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ValueSet.ValueSetExpansionComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/helpers/RandomCodeGenerator.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.ValueSet.ValueSetExpansionContainsComponent",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/helpers/RandomCodeGenerator.java",
+    "src/test/java/org/mitre/synthea/export/ValidationSupportR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.codesystems.DoseRateType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.model.codesystems.LocationPhysicalType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4PatientHome.java"
+   ],
+   "module_new": "org.hl7.fhir.r4-6.9.12.jar",
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.r4.utils.FHIRPathEngine",
+   "classification": "incompatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/flexporter/CustomFHIRPathResourceGeneratorR4.java"
+   ],
+   "module_new": null,
+   "module_old": "org.hl7.fhir.r4-5.6.36.jar",
+   "moved_to": [
+    "org.hl7.fhir.r4.fhirpath.FHIRPathEngine"
+   ],
+   "on_generation_path": false,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": {
+    "new_class": "org/hl7/fhir/r4/fhirpath/FHIRPathEngine",
+    "old_class": "org/hl7/fhir/r4/utils/FHIRPathEngine",
+    "removed_descriptors": {
+     "evaluate": [
+      "(Ljava/lang/Object;Lorg/hl7/fhir/r4/model/Base;Lorg/hl7/fhir/r4/model/Base;Lorg/hl7/fhir/r4/model/Base;Lorg/hl7/fhir/r4/model/ExpressionNode;)Ljava/util/List;",
+      "(Ljava/lang/Object;Lorg/hl7/fhir/r4/model/Resource;Lorg/hl7/fhir/r4/model/Resource;Lorg/hl7/fhir/r4/model/Base;Lorg/hl7/fhir/r4/model/ExpressionNode;)Ljava/util/List;",
+      "(Lorg/hl7/fhir/r4/model/Base;Lorg/hl7/fhir/r4/model/ExpressionNode;)Ljava/util/List;"
+     ],
+     "parse": [
+      "(Ljava/lang/String;)Lorg/hl7/fhir/r4/model/ExpressionNode;",
+      "(Ljava/lang/String;Ljava/lang/String;)Lorg/hl7/fhir/r4/model/ExpressionNode;",
+      "(Lorg/hl7/fhir/r4/utils/FHIRLexer;)Lorg/hl7/fhir/r4/model/ExpressionNode;"
+     ]
+    },
+    "unchanged": false
+   }
+  },
+  {
+   "api": "org.hl7.fhir.utilities.xhtml.NodeType",
+   "classification": "potentially compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.utilities-6.9.12.jar",
+   "module_old": "org.hl7.fhir.utilities-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": null
+  },
+  {
+   "api": "org.hl7.fhir.utilities.xhtml.XhtmlNode",
+   "classification": "documentally compatible",
+   "files": [
+    "src/main/java/org/mitre/synthea/export/FhirR4.java",
+    "src/main/java/org/mitre/synthea/export/FhirStu3.java"
+   ],
+   "module_new": "org.hl7.fhir.utilities-6.9.12.jar",
+   "module_old": "org.hl7.fhir.utilities-5.6.36.jar",
+   "moved_to": null,
+   "on_generation_path": true,
+   "operational_note": null,
+   "scope": "main",
+   "signature_check": {
+    "new_class": "org/hl7/fhir/utilities/xhtml/XhtmlNode",
+    "old_class": "org/hl7/fhir/utilities/xhtml/XhtmlNode",
+    "removed_descriptors": {},
+    "unchanged": true
+   }
+  }
+ ],
+ "signatures": {
+  "ca/uhn/fhir/context/FhirContext": {
+   "new_class": "ca/uhn/fhir/context/FhirContext",
+   "old_class": "ca/uhn/fhir/context/FhirContext",
+   "removed_descriptors": {},
+   "unchanged": true
+  },
+  "ca/uhn/fhir/parser/IParser": {
+   "new_class": "ca/uhn/fhir/parser/IParser",
+   "old_class": "ca/uhn/fhir/parser/IParser",
+   "removed_descriptors": {},
+   "unchanged": true
+  },
+  "org/hl7/fhir/r4/hapi/ctx/HapiWorkerContext": {
+   "new_class": "org/hl7/fhir/r4/hapi/ctx/HapiWorkerContext",
+   "old_class": "org/hl7/fhir/r4/hapi/ctx/HapiWorkerContext",
+   "removed_descriptors": {},
+   "unchanged": true
+  },
+  "org/hl7/fhir/r4/hapi/fluentpath/FhirPathR4": {
+   "new_class": "org/hl7/fhir/r4/hapi/fluentpath/FhirPathR4",
+   "old_class": "org/hl7/fhir/r4/hapi/fluentpath/FhirPathR4",
+   "removed_descriptors": {},
+   "unchanged": true
+  },
+  "org/hl7/fhir/r4/utils/FHIRPathEngine|org/hl7/fhir/r4/fhirpath/FHIRPathEngine": {
+   "new_class": "org/hl7/fhir/r4/fhirpath/FHIRPathEngine",
+   "old_class": "org/hl7/fhir/r4/utils/FHIRPathEngine",
+   "removed_descriptors": {
+    "evaluate": [
+     "(Ljava/lang/Object;Lorg/hl7/fhir/r4/model/Base;Lorg/hl7/fhir/r4/model/Base;Lorg/hl7/fhir/r4/model/Base;Lorg/hl7/fhir/r4/model/ExpressionNode;)Ljava/util/List;",
+     "(Ljava/lang/Object;Lorg/hl7/fhir/r4/model/Resource;Lorg/hl7/fhir/r4/model/Resource;Lorg/hl7/fhir/r4/model/Base;Lorg/hl7/fhir/r4/model/ExpressionNode;)Ljava/util/List;",
+     "(Lorg/hl7/fhir/r4/model/Base;Lorg/hl7/fhir/r4/model/ExpressionNode;)Ljava/util/List;"
+    ],
+    "parse": [
+     "(Ljava/lang/String;)Lorg/hl7/fhir/r4/model/ExpressionNode;",
+     "(Ljava/lang/String;Ljava/lang/String;)Lorg/hl7/fhir/r4/model/ExpressionNode;",
+     "(Lorg/hl7/fhir/r4/utils/FHIRLexer;)Lorg/hl7/fhir/r4/model/ExpressionNode;"
+    ]
+   },
+   "unchanged": false
+  },
+  "org/hl7/fhir/utilities/xhtml/XhtmlNode": {
+   "new_class": "org/hl7/fhir/utilities/xhtml/XhtmlNode",
+   "old_class": "org/hl7/fhir/utilities/xhtml/XhtmlNode",
+   "removed_descriptors": {},
+   "unchanged": true
+  }
+ },
+ "versions": {
+  "candidate": {
+   "core": "6.9.12",
+   "hapi": "8.10.3"
+  },
+  "current": {
+   "core": "5.6.36",
+   "hapi": "6.1.0"
+  }
+ }
+}

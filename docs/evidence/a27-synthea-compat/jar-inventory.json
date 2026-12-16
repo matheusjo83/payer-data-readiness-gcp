@@ -1,0 +1,107 @@
+{
+ "class": "measured (ZIP metadata and small metadata entries of the release jar; archive_inventory, no extraction)",
+ "completeness_default": {
+  "mode": "default",
+  "reason_counts": {
+   "component_identity_unknown": 2,
+   "native_library_identity_unknown": 1,
+   "relocated_packages_identity_unknown": 1
+  },
+  "reasons": [
+   {
+    "archive": "synthea-with-dependencies.jar",
+    "code": "native_library_identity_unknown",
+    "detail": "5 native file(s), not read"
+   },
+   {
+    "archive": "synthea-with-dependencies.jar",
+    "code": "relocated_packages_identity_unknown",
+    "detail": "63 relocated package(s)"
+   },
+   {
+    "archive": "export/cms_uat_map.zip",
+    "code": "component_identity_unknown",
+    "detail": "no pom.properties, manifest version or file-name version"
+   },
+   {
+    "archive": "export/cms_uat_provider_map.zip",
+    "code": "component_identity_unknown",
+    "detail": "no pom.properties, manifest version or file-name version"
+   }
+  ],
+  "reasons_total": 4,
+  "scope": "ZIP central directories of the outer archive and of nested archives up to MAX_DEPTH; pom.properties, MANIFEST.MF and *version*.properties entries up to MAX_SMALL_BYTES; CRC checked only for entries read; class files, native libraries and other entries not read",
+  "status": "incomplete"
+ },
+ "completeness_strict": {
+  "mode": "strict",
+  "reason_counts": {
+   "component_identity_unknown": 2,
+   "native_library_identity_unknown": 1,
+   "relocated_packages_identity_unknown": 1
+  },
+  "reasons": [
+   {
+    "archive": "synthea-with-dependencies.jar",
+    "code": "native_library_identity_unknown",
+    "detail": "5 native file(s), not read"
+   },
+   {
+    "archive": "synthea-with-dependencies.jar",
+    "code": "relocated_packages_identity_unknown",
+    "detail": "63 relocated package(s)"
+   },
+   {
+    "archive": "export/cms_uat_map.zip",
+    "code": "component_identity_unknown",
+    "detail": "no pom.properties, manifest version or file-name version"
+   },
+   {
+    "archive": "export/cms_uat_provider_map.zip",
+    "code": "component_identity_unknown",
+    "detail": "no pom.properties, manifest version or file-name version"
+   }
+  ],
+  "reasons_total": 4,
+  "scope": "ZIP central directories of the outer archive and of nested archives up to MAX_DEPTH; pom.properties, MANIFEST.MF and *version*.properties entries up to MAX_SMALL_BYTES; CRC checked only for entries read; class files, native libraries and other entries not read",
+  "status": "incomplete"
+ },
+ "counts": {
+  "case_only_collisions": 0,
+  "classes": 60048,
+  "entries": 73461,
+  "native_files": 5,
+  "nested_archives": 2,
+  "pom_properties": 110,
+  "relocated_packages": 63
+ },
+ "meaning": "complete/incomplete describe the declared inventory scope only; neither is a security result",
+ "native_files": [
+  "META-INF/resources/engine/libtruffleattach/linux/amd64/bin/libtruffleattach.so",
+  "META-INF/resources/engine/libtruffleattach/linux/aarch64/bin/libtruffleattach.so",
+  "META-INF/resources/engine/libtruffleattach/darwin/amd64/bin/libtruffleattach.dylib",
+  "META-INF/resources/engine/libtruffleattach/darwin/aarch64/bin/libtruffleattach.dylib",
+  "META-INF/resources/engine/libtruffleattach/windows/amd64/bin/truffleattach.dll"
+ ],
+ "nested": [
+  {
+   "classes": 0,
+   "entries": 3,
+   "path": "export/cms_uat_map.zip",
+   "sha256": "18823b88640e3ea7ba9071e674faabbcf40dedde4edde46ecfd21bee10f24f53",
+   "size": 7682
+  },
+  {
+   "classes": 0,
+   "entries": 2,
+   "path": "export/cms_uat_provider_map.zip",
+   "sha256": "639fb6f2f118f4047c597009e1751ce2671cf07a0068945a8eef6cc608369c6f",
+   "size": 2972
+  }
+ ],
+ "tool": {
+  "note": "used unchanged; its versions are declared in docs/evidence/source-transitions.json",
+  "path": "tools/images/archive_inventory.py",
+  "sha256": "65e16f318d82ebfda30b74a3705f4c43b3032ea598b1d16ef4ca9e98cbcff735"
+ }
+}

@@ -1,0 +1,642 @@
+{
+ "archive_versions": [
+  "openjdk-21 | 21.0.13+9-1~deb13u2   | trixie          | source",
+  {
+   "text": "openjdk-21 | <v0>+2-1~deb13u1 | trixie-p-u      | source",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ]
+   }
+  },
+  {
+   "text": "openjdk-21 | <v0>+2-1~deb13u1 | trixie-security | source",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ]
+   }
+  },
+  {
+   "text": "openjdk-21 | <v0>+2-1         | forky           | source",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ]
+   }
+  },
+  {
+   "text": "openjdk-21 | <v0>+2-1         | sid             | source",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ]
+   }
+  }
+ ],
+ "class": "historical-measured (installed package) + documentary (OpenJDK advisories, Debian changelog and tracker, Adoptium API)",
+ "counts": {
+  "Debian tracker names the installed version as fixed; not named in the changelog": 2,
+  "fix named in the Debian changelog of the installed build lineage": 47,
+  "not applicable: Java 21 not marked in the advisory risk matrix": 11,
+  "not applicable: OpenJFX is not part of openjdk-21-jre-headless": 7
+ },
+ "cves": [
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "client-libs/ 2d",
+   "cve": "CVE-2026-91415",
+   "cvss": 7.0,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.net",
+   "cve": "CVE-2026-91398",
+   "cvss": 6.8,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": false,
+   "component": "client-libs/ 2d",
+   "cve": "CVE-2026-91382",
+   "cvss": 6.5,
+   "status": "not applicable: Java 21 not marked in the advisory risk matrix"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": false,
+   "component": "security-libs/ org.ietf.jgss",
+   "cve": "CVE-2026-91411",
+   "cvss": 6.5,
+   "status": "not applicable: Java 21 not marked in the advisory risk matrix"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ java.security",
+   "cve": "CVE-2026-101516",
+   "cvss": 6.5,
+   "status": "Debian tracker names the installed version as fixed; not named in the changelog"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.net",
+   "cve": "CVE-2026-83395",
+   "cvss": 6.5,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ java.security",
+   "cve": "CVE-2026-87294",
+   "cvss": 6.5,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": false,
+   "component": "core-libs/ java.util.jar",
+   "cve": "CVE-2026-91395",
+   "cvss": 6.5,
+   "status": "not applicable: Java 21 not marked in the advisory risk matrix"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": false,
+   "component": "core-libs/ java.util.jar",
+   "cve": "CVE-2026-91396",
+   "cvss": 6.5,
+   "status": "not applicable: Java 21 not marked in the advisory risk matrix"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": false,
+   "component": "hotspot/ compiler",
+   "cve": "CVE-2026-101737",
+   "cvss": 5.9,
+   "status": "not applicable: Java 21 not marked in the advisory risk matrix"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.net",
+   "cve": "CVE-2026-91394",
+   "cvss": 5.9,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "xml/ jaxp",
+   "cve": "CVE-2026-87290",
+   "cvss": 5.9,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.sql",
+   "cve": "CVE-2026-83387",
+   "cvss": 5.9,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ org.ietf.jgss",
+   "cve": "CVE-2026-91462",
+   "cvss": 5.9,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ java.security",
+   "cve": "CVE-2026-83374",
+   "cvss": 5.9,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": false,
+   "component": "core-libs/ java.rmi",
+   "cve": "CVE-2026-87293",
+   "cvss": 5.4,
+   "status": "not applicable: Java 21 not marked in the advisory risk matrix"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.io",
+   "cve": "CVE-2026-91410",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.net",
+   "cve": "CVE-2026-87291",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.net",
+   "cve": "CVE-2026-91332",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.net",
+   "cve": "CVE-2026-91451",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ javax.net.ssl",
+   "cve": "CVE-2026-91373",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": false,
+   "component": "other-libs/ corba",
+   "cve": "CVE-2026-91417",
+   "cvss": 5.3,
+   "status": "not applicable: Java 21 not marked in the advisory risk matrix"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ javax.security",
+   "cve": "CVE-2026-83380",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "xml/ jaxp",
+   "cve": "CVE-2026-83400",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ org.ietf.jgss",
+   "cve": "CVE-2026-91463",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ org.ietf.jgss",
+   "cve": "CVE-2026-91464",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.net",
+   "cve": "CVE-2026-91453",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.net",
+   "cve": "CVE-2026-91452",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "client-libs/ javax.imageio",
+   "cve": "CVE-2026-91418",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "hotspot/ compiler",
+   "cve": "CVE-2026-83378",
+   "cvss": 4.8,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "hotspot/ compiler",
+   "cve": "CVE-2026-91487",
+   "cvss": 4.8,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ java.security",
+   "cve": "CVE-2026-83381",
+   "cvss": 4.8,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-svc/ tools",
+   "cve": "CVE-2026-91374",
+   "cvss": 4.8,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "tools/ jlink",
+   "cve": "CVE-2026-91375",
+   "cvss": 4.7,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "tools/ jshell",
+   "cve": "CVE-2026-91379",
+   "cvss": 4.7,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.util",
+   "cve": "CVE-2026-91380",
+   "cvss": 4.0,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": false,
+   "component": "hotspot/ compiler",
+   "cve": "CVE-2026-87255",
+   "cvss": 3.7,
+   "status": "not applicable: Java 21 not marked in the advisory risk matrix"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": false,
+   "component": "core-libs/ java.net",
+   "cve": "CVE-2026-91409",
+   "cvss": 3.7,
+   "status": "not applicable: Java 21 not marked in the advisory risk matrix"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ java.security",
+   "cve": "CVE-2026-91333",
+   "cvss": 3.7,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": false,
+   "component": "client-libs/ 2d",
+   "cve": "CVE-2026-91381",
+   "cvss": 3.7,
+   "status": "not applicable: Java 21 not marked in the advisory risk matrix"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "client-libs/ javax.imageio",
+   "cve": "CVE-2026-91334",
+   "cvss": 3.7,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "xml/ jaxp",
+   "cve": "CVE-2026-87367",
+   "cvss": 3.7,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-libs/ java.net",
+   "cve": "CVE-2026-87292",
+   "cvss": 3.7,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ javax.net.ssl",
+   "cve": "CVE-2026-83376",
+   "cvss": 3.7,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "security-libs/ java.security",
+   "cve": "CVE-2026-91461",
+   "cvss": 3.7,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "core-svc",
+   "cve": "CVE-2026-91397",
+   "cvss": 3.6,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "client-libs/ javax.sound",
+   "cve": "CVE-2026-91400",
+   "cvss": 3.1,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "affects_21": true,
+   "component": "client-libs/ java.awt",
+   "cve": "CVE-2026-91335",
+   "cvss": 2.6,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-20",
+   "component": "OpenJFX",
+   "cve": "CVE-2026-43660",
+   "status": "not applicable: OpenJFX is not part of openjdk-21-jre-headless"
+  },
+  {
+   "advisory": "2026-10-20",
+   "component": "OpenJFX",
+   "cve": "CVE-2026-46470",
+   "status": "not applicable: OpenJFX is not part of openjdk-21-jre-headless"
+  },
+  {
+   "advisory": "2026-10-20",
+   "component": "OpenJFX",
+   "cve": "CVE-2026-6732",
+   "status": "not applicable: OpenJFX is not part of openjdk-21-jre-headless"
+  },
+  {
+   "advisory": "2026-10-20",
+   "component": "OpenJFX",
+   "cve": "CVE-2026-91385",
+   "status": "not applicable: OpenJFX is not part of openjdk-21-jre-headless"
+  },
+  {
+   "advisory": "2026-10-20",
+   "component": "OpenJFX",
+   "cve": "CVE-2026-91402",
+   "status": "not applicable: OpenJFX is not part of openjdk-21-jre-headless"
+  },
+  {
+   "advisory": "2026-10-20",
+   "component": "OpenJFX",
+   "cve": "CVE-2026-91477",
+   "status": "not applicable: OpenJFX is not part of openjdk-21-jre-headless"
+  },
+  {
+   "advisory": "2026-10-21",
+   "affects_21": true,
+   "component": "security-libs/ java.security",
+   "cve": "CVE-2026-91403",
+   "cvss": 9.1,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-10-24",
+   "affects_21": true,
+   "component": "security-libs/ java.security",
+   "cve": "CVE-2026-114820",
+   "cvss": 9.1,
+   "status": "Debian tracker names the installed version as fixed; not named in the changelog"
+  },
+  {
+   "advisory": "2026-11-17",
+   "affects_21": true,
+   "component": "hotspot/ compiler",
+   "cve": "CVE-2026-114938",
+   "cvss": 8.1,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-11-17",
+   "affects_21": true,
+   "component": "security-libs/ org.ietf.jgss",
+   "cve": "CVE-2026-114939",
+   "cvss": 7.4,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-11-17",
+   "affects_21": true,
+   "component": "security-libs/ javax.net.ssl",
+   "cve": "CVE-2026-114940",
+   "cvss": 7.4,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-11-17",
+   "affects_21": true,
+   "component": "hotspot/ compiler",
+   "cve": "CVE-2026-114941",
+   "cvss": 7.0,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-11-17",
+   "affects_21": true,
+   "component": "core-libs",
+   "cve": "CVE-2026-114942",
+   "cvss": 7.0,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-11-17",
+   "affects_21": true,
+   "component": "hotspot/ runtime",
+   "cve": "CVE-2026-114943",
+   "cvss": 6.5,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-11-17",
+   "affects_21": true,
+   "component": "core-svc/ java.lang.management",
+   "cve": "CVE-2026-114944",
+   "cvss": 5.9,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-11-17",
+   "affects_21": true,
+   "component": "core-libs/ java.lang",
+   "cve": "CVE-2026-114945",
+   "cvss": 5.3,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-11-17",
+   "affects_21": true,
+   "component": "hotspot/ compiler",
+   "cve": "CVE-2026-114946",
+   "cvss": 4.8,
+   "status": "fix named in the Debian changelog of the installed build lineage"
+  },
+  {
+   "advisory": "2026-11-17",
+   "affects_21": false,
+   "component": "security-libs/ javax.net.ssl",
+   "cve": "CVE-2026-114947",
+   "cvss": 3.7,
+   "status": "not applicable: Java 21 not marked in the advisory risk matrix"
+  },
+  {
+   "advisory": "2026-11-17",
+   "component": "OpenJFX",
+   "cve": "CVE-2026-86144",
+   "status": "not applicable: OpenJFX is not part of openjdk-21-jre-headless"
+  }
+ ],
+ "installed": {
+  "changelog_head": {
+   "text": "openjdk-21 (<v0>+2-1~deb13u1) trixie-security; urgency=medium",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ]
+   }
+  },
+  "distribution": "Debian 13 (trixie-security)",
+  "package": "openjdk-21-jre-headless",
+  "source": "historical SBOM of the generator image (2026-12-11)",
+  "version": {
+   "text": "<v0>+2-1~deb13u1",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ]
+   }
+  }
+ },
+ "limits": [
+  "advisories through 2026-11-17 (A-25 query of 2026-12-15); later advisories not read",
+  "a changelog naming a CVE documents the maintainer's claim for that build lineage, not a test of the binary",
+  "the Dockerfile installs the package without a version pin: a rebuild may install a different build"
+ ],
+ "temurin_alternative": {
+  "jre_linux_x64": {
+   "checksum": "18f44fab9065217f3ba61d0eef8a7b5f3c3713aa7293001b0d4ac10ede3850f0",
+   "name": {
+    "text": "OpenJDK21U-jre_x64_linux_hotspot_<v0>_2.tar.gz",
+    "versions": {
+     "<v0>": [
+      21,
+      0,
+      13,
+      1
+     ]
+    }
+   },
+   "size": 52190567
+  },
+  "patch_evidence": "not proven: no per-CVE mapping read for this build (A-25 §4.1); version order alone is not accepted",
+  "release": {
+   "text": "jdk-<v0>+2",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ]
+   }
+  },
+  "signature_published": true
+ }
+}

@@ -900,3 +900,31 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 - **Rework:**
   - the import assertion in a new test first matched a comment;
   - a nested error lost its subclass.
+
+## 2026-12-16 — Claude Code (Opus 5.5), A-26 phases 1.3–1.5 and A-27 phase 1
+
+- **A-26 phase 1.3** (00:36:52Z to 00:37:45Z, 53 s recorded; about 2 min reported):
+  - preflight as expected;
+  - incremental review;
+  - merge interrupted because the A-25 phase 1.1 row still cited "ADR 0016" for the HAPI ADR.
+- **A-26 phase 1.4** (00:38:57Z to 00:40:51Z, 114 s including CI): one documentary commit `1fddb78`,
+  covering the approvals row and the meaning of `complete` in doc 51; 4 checks green.
+- **A-26 phase 1.5** (00:42:03Z to 00:44:06Z):
+  - squash merge as `067ce0d`;
+  - tree equal to the head;
+  - `main` CI 49685894516 green: 1158 collected, 1147 passed, 10 skipped, 1 expected failure.
+- **A-27 phase 1** (from 00:46:09Z):
+  - preflight as expected; A-27 free; branch `synthea-compatibility-static`;
+  - Synthea source cloned at the tag;
+  - HAPI and FHIR core jars downloaded with SHA-1 verification and read as data;
+  - official release jar downloaded and hashed;
+  - Debian tracker and changelog, Apache release notes and advisory database read;
+  - builder and 16 tests;
+  - doc 52; ADR 0018.
+- **Rework:**
+  - parser fixes in the JRE mapping (CVSS cell);
+  - generation-path marking (path prefix);
+  - two validation and dstu2 jars added after "unknown" rows appeared;
+  - one test fixture made a valid class file;
+  - one ADR test matched across a line break;
+  - two counts in doc 52 corrected.
