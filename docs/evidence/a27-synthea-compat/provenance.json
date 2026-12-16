@@ -1,0 +1,400 @@
+{
+ "classes": {
+  "documentary": "Maven Central POMs and metadata, Debian tracker, changelog and archive versions, Apache release notes, GitHub Advisory Database, OpenJDK advisories",
+  "execution": "none: no Java, JAR, Gradle, Maven, build, container or scanner",
+  "historical-measured": "generator SBOM and Grype scan of 2026-12-11 in docs/evidence/v0.3.0/images; not re-run",
+  "measured": "release jar (whole-file hash, ZIP metadata), Synthea source text, class and method tables of Maven Central jars",
+  "new-scan": "none"
+ },
+ "external_inputs": [
+  {
+   "name": "commons-text-changes.html",
+   "sha256": "900c782a169fddb101023c504813ca8d8efde783ea5a0fcbd34c17b99779e583"
+  },
+  {
+   "name": "core-5.6.36.pom",
+   "sha256": "6e20c1984bb36f06be7c91457b5183498d510677234120a35e98c1021ed860c7"
+  },
+  {
+   "name": "core-6.9.10.pom",
+   "sha256": "d3071086af8772c69071c2cf8e49ee379852ee512434c1270044484a44bb989f"
+  },
+  {
+   "name": "core-6.9.12.pom",
+   "sha256": "75ca638d280448a9574aec4bc6e6517853be3da743f5c3621ef26a7ea1fdd35d"
+  },
+  {
+   "name": "core-maven-metadata.xml",
+   "sha256": "a30d42634385323df4eb4a12660d63c0f44da8633128204ae2947c9c81012642"
+  },
+  {
+   "name": "core-r4-5.6.36.pom",
+   "sha256": "fdc882827c8d45f537c7ab3012f2a4395ca77c67baab49a5406b2e19aefd139f"
+  },
+  {
+   "name": "core-r4-6.9.10.pom",
+   "sha256": "eac29fec322bac3ccbf829e19bd7f0abb717560a8c3f2d99b59e0aecc3925d40"
+  },
+  {
+   "name": "core-r4-6.9.12.pom",
+   "sha256": "f13fc5b3785b00d5b5e86e14333884a06afa540806887616bbade973a6b70fa4"
+  },
+  {
+   "name": "core-utilities-5.6.36.pom",
+   "sha256": "dd72c4870a478004abfdc2e81d04b005a8e966d63f0f6bd074a2c2805d1373dc"
+  },
+  {
+   "name": "core-utilities-6.9.10.pom",
+   "sha256": "06d519b58a0bb0a3b12eb0bf22e87fb782d532c8b129f4029c6ca135928597eb"
+  },
+  {
+   "name": "core-utilities-6.9.12.pom",
+   "sha256": "d153c59a58f5d38b0e1bb99e1843b363432fd817c20f0f40ee200d5181a1201a"
+  },
+  {
+   "name": "debian-madison-openjdk-21.txt",
+   "sha256": "950a44b248e721fc653200c8e13ceaa357dff7ff0086b49314fa028edaef9263"
+  },
+  {
+   "name": "debian-openjdk-21-changelog.txt",
+   "sha256": "b7b64843ffe2836abff879ae7ca5fe08f7d4afd71298798afe87a88ae01bc211"
+  },
+  {
+   "name": "debian-tracker-CVE-2026-101516.html",
+   "sha256": "7490f461d0d7542ae5c55eabb1dfd94490305fb3e95713186cae74c9780071af"
+  },
+  {
+   "name": "debian-tracker-CVE-2026-114820.html",
+   "sha256": "af4e41e2a4e2ae97bfbde0817156b51ef9647066b4f038f87ff193956935888b"
+  },
+  {
+   "name": "debian-tracker-openjdk-21.html",
+   "sha256": "44c99becc429bac32ec07408dcf2eda4a6b385ff6b9dff8fbaf4816b8a346ca6"
+  },
+  {
+   "name": "freemarker-versions-2.3.x.html",
+   "sha256": "75484ae6dac62856cdada5b1341309a6493505488d5d18070d8d87fc4ca02d3a"
+  },
+  {
+   "name": "freemarker-versions_2_3_32.html",
+   "sha256": "4443777f3140615b9683298f454b676c72e35b8a7cf94bed43b971f4cf35dc54"
+  },
+  {
+   "name": "freemarker-versions_2_3_33.html",
+   "sha256": "8f8fb4d872e2e26bb1ca5d1c6b4322cc770e9fc9d69fe29165715b8427cb5f90"
+  },
+  {
+   "name": "freemarker-versions_2_3_34.html",
+   "sha256": "0ad7c9ff1e187af59e957042eb8ddeb50a50a5f942599d7730c94b5a6f8903c9"
+  },
+  {
+   "name": "freemarker-versions_2_3_35.html",
+   "sha256": "91b5dfacb4df4963a3d3b47f03a3522b76a146b62f7854c47335d926719d2e9b"
+  },
+  {
+   "name": "ghsa-a27-queried_at.txt",
+   "sha256": "a06785ad60161e3d2c34eed7f251afa3e5c42bafe1db34cd8bd86c92b74be58e"
+  },
+  {
+   "name": "ghsa-com.ibm.icu:icu4j-69.1.json",
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "name": "ghsa-org.graalvm.js:js-language-25.0.1.json",
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "name": "ghsa-org.graalvm.polyglot:polyglot-25.0.1.json",
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "name": "ghsa-org.graalvm.regex:regex-25.0.1.json",
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "name": "ghsa-org.graalvm.truffle:truffle-runtime-25.0.1.json",
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "name": "hapi-6.1.0.pom",
+   "sha256": "1e913d7b93b61214da809aebbd142fdf5c324fb75cb380f2e86929ec6d6a2701"
+  },
+  {
+   "name": "hapi-6.10.5.pom",
+   "sha256": "388fbc1585911512776a27393dafaed2d986cdb7263f1e9e5a5870199a3621ad"
+  },
+  {
+   "name": "hapi-7.6.1.pom",
+   "sha256": "7ba7584c27ecc5e3ac1b8f3f8c1c6e0e8f9a4444edd77ec5bd41e3f4aae6adbd"
+  },
+  {
+   "name": "hapi-8.10.0.pom",
+   "sha256": "11f38ef138875ce26fc66c09666f71dd416c60bdffce6a1d8830c4ab85719853"
+  },
+  {
+   "name": "hapi-8.10.1.pom",
+   "sha256": "9b754757034bcd4360c3858fff3cd7b56cbfdec915004f5a407604a4bcd01b01"
+  },
+  {
+   "name": "hapi-8.10.2.pom",
+   "sha256": "8f7889b5ca1d9b3c89b099cdf1eaa4f66e7acbe59a18fac3f54818bd1fca572c"
+  },
+  {
+   "name": "hapi-base-6.1.0.pom",
+   "sha256": "7459cca6c48cb6d00a337db91971e2de3853de962e19cf01e8a7c0f11ae80ffd"
+  },
+  {
+   "name": "hapi-maven-metadata.xml",
+   "sha256": "bd4e3b1afec88262627f05005b720c418f66c374f4c92964287a43b4364786d6"
+  },
+  {
+   "name": "hapi-structures-r4-6.1.0.pom",
+   "sha256": "28382e18eab2dce27f53630b0e04c1a22527bf6c8580f7d813263a0f6a05593e"
+  },
+  {
+   "name": "hapi-structures-r4-8.10.3.pom",
+   "sha256": "3b7bb8b4a6d793b90322c0154270440dcbdfcdb7c813ded9179f0b420d8d5813"
+  },
+  {
+   "name": "meta-com-google-guava-guava.xml",
+   "sha256": "bd996cb2d1f8f1b7e4ab28329e957fd77a22a266bc96c5eb9142697f5a71dc6f"
+  },
+  {
+   "name": "meta-com-ibm-icu-icu4j.xml",
+   "sha256": "23ce084daa035a39c045a7dcfb66f6f023f5f72877064c4fc5d5f3d86e94f02e"
+  },
+  {
+   "name": "meta-com-jayway-jsonpath-json-path.xml",
+   "sha256": "44d9a236e8c7256bd5582e440a455b31542dab8e8452a226090140b73f26f67e"
+  },
+  {
+   "name": "meta-com-thoughtworks-xstream-xstream.xml",
+   "sha256": "e0333bfb8b60afae3e499c57a2f7bdb0668a1f119ddf7898dbe85a5242108954"
+  },
+  {
+   "name": "meta-net-minidev-json-smart.xml",
+   "sha256": "74265ff93176d794e619810eedb660a445214096ba5a364886fe4c0013589c69"
+  },
+  {
+   "name": "meta-org-apache-commons-commons-text.xml",
+   "sha256": "906c7557ae0bb2f7c6df550459e817102a1f399264b9403690a09ceb54e7e9e3"
+  },
+  {
+   "name": "meta-org-freemarker-freemarker.xml",
+   "sha256": "184128f9c5653d372c292ff40ee055b4427ca157dba29de36a0c41bfa06f9f2f"
+  },
+  {
+   "name": "meta-org-graalvm-js-js.xml",
+   "sha256": "391d1638f86122a6efbae229c7fb34b54c9bd57c99b9a95150c42a9395b4a325"
+  },
+  {
+   "name": "meta-org-graalvm-polyglot-polyglot.xml",
+   "sha256": "89ce14c4f643d961d9fc7601b2360c530bbeb9afbcc04cf1fb5e3353874010d7"
+  },
+  {
+   "name": "meta-org-yaml-snakeyaml.xml",
+   "sha256": "f07a62e28bfa01356dbbbdf10f0137ae73c74bd1bda4cdf01af5959d468d5f45"
+  },
+  {
+   "name": "reused/a24b-ghsa-queries.json",
+   "sha256": "0de94fe0ad0df0ece789c0f2fc9031a193cabddca187004d53a05b94bdface45"
+  },
+  {
+   "name": "reused/adoptium-21.0.13.1.json",
+   "sha256": "95471e038b2ebded280794f67b1a96a6033a400eb24562f3cf79e519f5868f44"
+  },
+  {
+   "name": "reused/hapi-8.10.3.pom",
+   "sha256": "ddf9731aa9051a915b14e635f2cde02b87447a17050d5fee1a1de472e78fb3b7"
+  },
+  {
+   "name": "reused/hapi-8.12.1.pom",
+   "sha256": "6abfd559e609ccb193ce0a17dffcc5e72c611eb92d3375dcefb8bbfc50d6d7a0"
+  },
+  {
+   "name": "reused/hapi-8.8.3.pom",
+   "sha256": "e7ae1304ae2cdd44da05a61900c72052e5ef49b0bd9d91edb55529f8b252230f"
+  },
+  {
+   "name": "reused/hapi-9.0.1.pom",
+   "sha256": "105801056ef86c143c3a5fc641836e93eceb97efa707b509f26e035946ee5cad"
+  },
+  {
+   "name": "reused/openjdk-advisory-2026-10-20.html",
+   "sha256": "42fc2d0b452c4f881bd97d8658c50723a62f857be0af6a80a2185571752095c8"
+  },
+  {
+   "name": "reused/openjdk-advisory-2026-10-21.html",
+   "sha256": "8b07621f5eae125219c335140a69f791c5a5aee62430979395a4dcbefe0b57f6"
+  },
+  {
+   "name": "reused/openjdk-advisory-2026-10-24.html",
+   "sha256": "6545f87fe9c67cabdc04ba1decb488efb3fb4d5e71cbacf5a0e8fdca492d4ec4"
+  },
+  {
+   "name": "reused/openjdk-advisory-2026-11-17.html",
+   "sha256": "8299171fce9ff2ed6cccaa4c34a0e38214caad94502bfa5bc8bf75362fd7043f"
+  }
+ ],
+ "external_origins": [
+  "https://github.com/synthetichealth/synthea (tag v4.0.0; release asset synthea-with-dependencies.jar)",
+  "https://repo1.maven.org/maven2 (ca.uhn.hapi.fhir, org.freemarker, org.apache.commons, com.google.guava, org.yaml, com.jayway.jsonpath, com.thoughtworks.xstream, net.minidev, org.graalvm, com.ibm.icu)",
+  "https://security-tracker.debian.org/tracker (openjdk-21 and two CVE pages)",
+  {
+   "text": "https://metadata.ftp-master.debian.org/changelogs (openjdk-21 <v0>+2-1~deb13u1)",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ]
+   }
+  },
+  "https://qa.debian.org/madison.php (openjdk-21)",
+  "https://commons.apache.org/proper/commons-text/changes.html",
+  "https://freemarker.apache.org/docs (version history 2.3.32 to 2.3.35)",
+  "https://api.github.com/advisories (ecosystem maven)"
+ ],
+ "generated_at": "2026-12-16T00:57:25+00:00",
+ "historical_inputs": [
+  {
+   "path": "docs/evidence/v0.3.0/images/sbom/generator.spdx.json.gz",
+   "sha256": "ab4a488191709982739655982a0ee24c7f098743f5033c834ae487183a94e33c"
+  },
+  {
+   "path": "docs/evidence/v0.3.0/images/scan/generator.grype.json.gz",
+   "sha256": "21a472d57ffe0226bede87d6f6d36975bb6810f8149bf7c71d015870aa11e93e"
+  }
+ ],
+ "maven_jars": [
+  {
+   "name": "hapi-fhir-base-6.1.0.jar",
+   "sha256": "00a46d2b1de0869dfdc8e09ca09644cdc3a5d2de79d7904d6b01fdc7ace70424",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "hapi-fhir-base-8.10.3.jar",
+   "sha256": "fba4a75110d3d2d183ecb5ad34a46390f1f226a1a2025461af7033f41db08195",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "hapi-fhir-client-6.1.0.jar",
+   "sha256": "5fac11c10173af5d726651c7cdb8cac8db31d850420c93cc0dbac3d0193413c4",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "hapi-fhir-client-8.10.3.jar",
+   "sha256": "ff2dd0cfd3ab2400ca876ce86e8989ab955a35e755a6745374c21007611ec9e2",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "hapi-fhir-structures-dstu2-6.1.0.jar",
+   "sha256": "e3b1e7b132a99579949a746d922f2e324f140b8050998220e9678bd47a800365",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "hapi-fhir-structures-dstu2-8.10.3.jar",
+   "sha256": "5d33dfef8f97a89a2c9d42ddbe363d927b7cc0c0a79b4d31423f301ea21d8f15",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "hapi-fhir-structures-dstu3-6.1.0.jar",
+   "sha256": "6601ead24169da633791ba489b2b0a6f1a331f0d80b258a224c09d0aaae7a69f",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "hapi-fhir-structures-dstu3-8.10.3.jar",
+   "sha256": "542bb2d9cc444942db853e0bbdf0dcbf7326b3ab803fc4bd11b563a3ef10d2d4",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "hapi-fhir-structures-r4-6.1.0.jar",
+   "sha256": "db11644b4d9ff1e7cb9603a66263d991872eb400adcabbef205e6eff30eda121",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "hapi-fhir-structures-r4-8.10.3.jar",
+   "sha256": "820208836ca2316366b8dde29b5c2e0ce7747600ef480196011aed0a458b82cf",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "hapi-fhir-validation-6.1.0.jar",
+   "sha256": "b180c8a7e0ce4b5e8178f04f139d2c15522c87e6d76791996cf4b86001ce9df4",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "hapi-fhir-validation-8.10.3.jar",
+   "sha256": "69294f90aa7be0d5de3c621e2b1e5cce900a67c6a0e9286ca7f2fd2dae6d16e9",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "org.hl7.fhir.dstu2-5.6.36.jar",
+   "sha256": "9bef7968a4bc7cbf68c8e36c3eb912a467fc1faef31fa75da035376108f30195",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "org.hl7.fhir.dstu2-6.9.12.jar",
+   "sha256": "9c3e6b9070b5ba18734a67d28d576b4a80d41ef403fcad97990346289475ff1f",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "org.hl7.fhir.dstu3-5.6.36.jar",
+   "sha256": "973942190a9160a33f1257f59573145064bc77f575d2572053533039f1718d87",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "org.hl7.fhir.dstu3-6.9.12.jar",
+   "sha256": "1aab5c401741ba3afd7ba1ede508e1b8741455e7131be5768d5d3ca086297246",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "org.hl7.fhir.r4-5.6.36.jar",
+   "sha256": "8af151d472c3e6d2a0fb0ead67056c80c561989ed59ace5b12b6e0948b917daa",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "org.hl7.fhir.r4-6.9.12.jar",
+   "sha256": "eb95034c79c5a3a6de2a82afaad3a8beec6ed6b2c720da430a40b2d0924bf0f8",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "org.hl7.fhir.utilities-5.6.36.jar",
+   "sha256": "28184b360858b1de8418b6f54a6a11920fc24548e45cf389d967257ce1bbb0e5",
+   "verified": "SHA-1 published by Maven Central"
+  },
+  {
+   "name": "org.hl7.fhir.utilities-6.9.12.jar",
+   "sha256": "f36f062e9cb561143691bf7908c6fb6ecbcefacda53e478fada82b1b534788eb",
+   "verified": "SHA-1 published by Maven Central"
+  }
+ ],
+ "release_jar": {
+  "name": "synthea-with-dependencies.jar",
+  "sha256": "ed43c20ad40ba5c3bc724503a5af032715fe3c491620b766148e7c2361e6ecc1"
+ },
+ "reused": "inputs under reused/ are byte-identical copies of A-25 (OpenJDK advisories, Adoptium) and A-24b (advisory queries, HAPI POMs) inputs",
+ "schema": "pdr.a27-synthea-compat/1.0",
+ "sources": [
+  {
+   "path": "tools/images/synthea_compat_evidence.py",
+   "sha256": "2df7a2be4db34bcad9135d2c6c9ce03fe44560dade1d20e9e7a956f61fb22b54"
+  },
+  {
+   "path": "tools/images/archive_inventory.py",
+   "sha256": "65e16f318d82ebfda30b74a3705f4c43b3032ea598b1d16ef4ca9e98cbcff735"
+  },
+  {
+   "path": "tools/images/hapi_static_evidence.py",
+   "sha256": "7cbe2bb80cef40bdd8a913d1f9a1300af35d7ce48120a6cd42679f1d34341747"
+  },
+  {
+   "path": "docs/evidence/source-transitions.json",
+   "sha256": "814bb0a4689e3a0d6d4cebb65baf9a215f58caf5df6a8464ae992f10536196e5"
+  }
+ ],
+ "synthea_source": {
+  "build_gradle_sha256": "72255331788f0674fd5c8195445b212e5cc64d4ae8cb86abaf115747673c318f",
+  "commit": "0185c09ea9d10a822c6f5f3ef9bdcbcbe960c813"
+ }
+}

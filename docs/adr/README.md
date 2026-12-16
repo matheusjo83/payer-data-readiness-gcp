@@ -23,3 +23,4 @@ validations still required). Acceptance never authorizes a GCP action: gates do.
 | [0015](0015-experimental-evidence-framework.md) | Experimental Evidence Framework and the Common Evidence Contract (core, providers, templates, contracts, fixtures; GCP first reference, multicloud adoption later) | proposed (A-14); offline only |
 | [0016] (not on `main`) | DuckDB extensions packaged in the pipeline image; preserved, unintegrated, on `a24a-full-preserved` (cited by doc 43 and the release plan A24A-EXT row) | proposed (A-24a); reserved number |
 | [0017](0017-hapi-9-remediation-candidate.md) | HAPI FHIR Server: HAPI 9 line as remediation candidate (no migration, baseline change, build, scan or execution) | accepted as candidate selection only (A-25 phase 1.1); SIGN.R and SIGN.3 before any use |
+| [0018](0018-duckdb-rebuilt-package-candidate.md) | DuckDB: rebuilt 1.5.6 package with the pinned extensions compiled in (alternative D) | accepted as candidate only |

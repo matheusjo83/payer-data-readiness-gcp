@@ -1,5 +1,18 @@
 # Project status
 
+**Update 2026-12-16 (A-26 integrated; A-27 phase 1).**
+- **A-26:** PR #20 merged as `067ce0d` (`main` CI green). This came after a preventive interruption
+  (phase 1.3) and a one-line documentary correction (phase 1.4).
+- **A-27:** the static Synthea study (doc 52) finds that a FHIR-core-only update under HAPI 6.1 is not
+  viable.
+  - **Candidate:** HAPI 8.10.x with FHIR core 6.9.12, commons-text 1.10.0, FreeMarker 2.3.35 and a one-file
+    import change.
+  - **Contingency:** HAPI 8.12.1.
+  - **Generator JRE:** the installed Debian build has documentary patch evidence for every applicable
+    OpenJDK advisory CVE.
+- **ADR 0018:** records DuckDB alternative D as a candidate only.
+- **Nothing was run.** No cloud call or cost.
+
 **Update 2026-12-16 (A-26 phase 1.1 and 1.2).** The PR #20 merge was interrupted: ADR number 0016 was already
 cited on `main` for the preserved A-24a proposal, so the HAPI 9 ADR is now 0017. Alternative D is approved
 only as the main DuckDB remediation candidate. In the same PR, `archive_inventory` gained a completeness

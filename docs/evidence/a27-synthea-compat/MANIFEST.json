@@ -1,0 +1,55 @@
+{
+ "entries": [
+  {
+   "bytes": 126,
+   "path": "SANITIZATION-REPORT.json",
+   "sha256": "f884f024c832251bc5571628a8bd2a2d7292b6d5f4929cc0ebc8199743b462c8"
+  },
+  {
+   "bytes": 193439,
+   "path": "api-matrix.json",
+   "sha256": "485c045505e6cd56dc312031f1785749786d21b51c0e733378b6f2c49bac2865"
+  },
+  {
+   "bytes": 6648,
+   "path": "baseline.json",
+   "sha256": "6b00ce18fd5eff28428d4fbb83ba09184736fd232be034b30d1da3452b103e22"
+  },
+  {
+   "bytes": 7214,
+   "path": "decision.json",
+   "sha256": "ddf81193d3612b4d1c6ca3dca53b967851d0c93f4e3fe9f1ed726d1cafbd5921"
+  },
+  {
+   "bytes": 3090,
+   "path": "fhir-lines.json",
+   "sha256": "ecea63b84040f5ef285d34d75bf85abdf80ba2d5295e11fbf896d47ee048889c"
+  },
+  {
+   "bytes": 3843,
+   "path": "jar-inventory.json",
+   "sha256": "3a46a1dcb18541c06ba0e1058d90a91acb9caa64fc7a70f45f2188dd2cce64f7"
+  },
+  {
+   "bytes": 4360,
+   "path": "libraries.json",
+   "sha256": "b49c30078f84687bce0509fd39bd64c021714cd84944678ef2ef89cdbbf482fd"
+  },
+  {
+   "bytes": 14129,
+   "path": "provenance.json",
+   "sha256": "8a6a7085bdcfb464eaeeb81cd1902f94c2d20da89f57a99c0be92c98681bfb9a"
+  },
+  {
+   "bytes": 17355,
+   "path": "runtime-java.json",
+   "sha256": "f648b52a9e8c8365aec9cc25abeb773f495bc8b0c507dd45beb6bf6f52462f40"
+  },
+  {
+   "bytes": 26985,
+   "path": "vulnerabilities.json",
+   "sha256": "b9b9738d84f979aa8920e68f49a56cd9f5a616bb8872aa813cd2f3bf7b31d917"
+  }
+ ],
+ "schema": "pdr.a27-synthea-compat/1.0"
+}

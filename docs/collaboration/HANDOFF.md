@@ -1,5 +1,24 @@
 # Handoff
 
+## A-27 phase 1 (2026-12-16): static Synthea compatibility (doc 52), draft PR
+
+- **Baseline:** v4.0.0 `0185c09e`. The release jar is hashed whole: `ed43c20a…`, equal to the pin.
+- **FHIR core alone is not viable:** core 6.9.x is built against `hapi-fhir-base` 8.x and Java 17, and
+  there is no 5.6.x backport.
+- **Smallest sufficient HAPI:** 8.10.1. Candidate 8.10.3; contingency 8.12.1.
+- **APIs:** 390 classified, 0 unknown. 3 are incompatible, all in Flexporter (moved FHIRPath classes, one
+  file), and none is on the generation path.
+- **FreeMarker is on the generation path:** clinical notes feed the exported records.
+- **Critical:** 18 pairs, all addressed on paper by the candidate lines.
+- **High:** 22 pairs need their own version decisions.
+- **JRE:** 49 applicable CVEs with changelog or tracker evidence for `21.0.13.1+2-1~deb13u1`. The Dockerfile
+  install is unpinned.
+- **New blind spot:** ICU4J 69, not shaded.
+- **Evidence:** `docs/evidence/a27-synthea-compat/` (11 files). Raw inputs are in
+  `~/.cache/pdr-a24a-runs/a27_1/`.
+- **ADR 0018** formalized as candidate only. A-26 phases 1.3–1.5 are recorded.
+- **Next:** merge authorization for this PR. A24A-HIST stays the next activity, not started.
+
 ## A-26 phase 1.1 and 1.2 (2026-12-16): merge interrupted, corrections in PR #20
 
 - The merge at `fcbb8dd` was interrupted: "ADR 0016" is already cited on `main` (doc 43, release plan

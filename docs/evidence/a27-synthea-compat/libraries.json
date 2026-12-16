@@ -1,0 +1,98 @@
+{
+ "freemarker_and_commons_text": {
+  "changes": [
+   "2.3.32: c_format default changes only with incompatible_improvements >= 2.3.32 (Synthea pins 2.3.26)",
+   "2.3.33: Java 8 minimum; DefaultObjectWrapper creates GenericObjectModel instead of StringModel regardless of incompatible_improvements [possible output effect]",
+   "2.3.34: #sep fix gated by incompatible_improvements",
+   "2.3.35: ClassTemplateLoader rejects backing out of the base directory (the advisory fix); freemarker.debug removed"
+  ],
+  "class": "documentary (Apache release notes) + measured (Synthea source)",
+  "commons_text": {
+   "changes": "1.10.0 release notes list no WordUtils change; later WordUtils changes (locale-independent lower casing, surrogate pairs) are outside the minimum version",
+   "historical": "1.9",
+   "latest": "1.15.0",
+   "minimum_fixed": "1.10.0",
+   "note": "HAPI 8.10.x itself manages commons-text 1.10.0",
+   "use": "WordUtils.capitalize in TextExporter and SymptomTextExporter only (both disabled in the upstream configuration); StringSubstitutor, the vulnerable class, is not used by Synthea source"
+  },
+  "configuration": "incompatible_improvements 2.3.26; DefaultObjectWrapper(2.3.26, exposeFields=true); api built-in enabled; templates from the class loader (ClassTemplateLoader)",
+  "risk": "low to medium: note text could change through the object wrapper; decided only by record comparison [hypothesis]",
+  "use": "ClinicalNoteExporter and CCDAExporter; ClinicalNoteExporter is on the generation path (FhirR4 with US Core, default on) and its text goes into the exported records",
+  "versions": {
+   "historical": "2.3.31",
+   "latest": "2.3.35",
+   "minimum_fixed": "2.3.35"
+  }
+ },
+ "graalvm_and_unknown": [
+  {
+   "advisories": "none in the GitHub database for the modules queried; Oracle CPU products named 'GraalVM for JDK' not mapped to these Maven artifacts",
+   "component": "GraalVM polyglot, Truffle, js, regex 25.0.1",
+   "identity": "confirmed (version files)",
+   "latest": {
+    "text": "<v0> on Maven Central",
+    "versions": {
+     "<v0>": [
+      25,
+      6,
+      5,
+      1
+     ]
+    }
+   },
+   "status": "dependent on later verification",
+   "use": "Flexporter JavaScript and Graphviz fallback; not the generation path"
+  },
+  {
+   "component": "GraalVM shadowed icu4j and xz (org.graalvm.shadowed)",
+   "identity": "inferred (shipped with GraalVM 25.0.1; no own version file)",
+   "status": "dependent on later verification"
+  },
+  {
+   "component": "libtruffleattach native libraries (5 platforms)",
+   "identity": "inferred (Truffle 25.0.1)",
+   "note": "native files not read",
+   "status": "dependent on later verification"
+  },
+  {
+   "advisories": "none for com.ibm.icu:icu4j 69.1 in the GitHub database (query of this phase); latest 79.1",
+   "component": "ICU4J (com.ibm.icu, not shaded)",
+   "identity": "inferred: ICU 69 from the data directory name",
+   "note": "new blind spot, not in A-24b",
+   "status": "dependent on later verification"
+  },
+  {
+   "component": "json-path 2.7.0, json-smart 2.4.7",
+   "identity": "confirmed (build.gradle; scanner matched json-smart)",
+   "status": "identity confirmed; json-smart High needs a version decision"
+  },
+  {
+   "component": "CQL engine 2.0.0 and cqframework 2.1.0",
+   "identity": "confirmed (build.gradle)",
+   "status": "no advisory found [documentary]",
+   "use": "ExpressionProcessor (module expressions)"
+  },
+  {
+   "component": "OkHttp 4.10.0, Kotlin stdlib, okio",
+   "identity": "OkHttp confirmed; Kotlin 1.6.20 and okio 3.0.0 inferred",
+   "status": "dependent on later verification",
+   "use": "RandomCodeGenerator terminology client (off by default)"
+  },
+  {
+   "component": "SimulationCoreLibrary_v1.5_slim.jar",
+   "identity": "unknown (local file dependency, no Maven coordinate)",
+   "status": "unknown identity: blocks a complete inventory",
+   "use": "physiology (off in the default configuration)"
+  },
+  {
+   "component": "export/cms_uat_map.zip, export/cms_uat_provider_map.zip",
+   "identity": "not applicable: data archives with no class or native file (measured)",
+   "status": "not applicable, with justification"
+  },
+  {
+   "component": "com.ctc.wstx.shaded.msv, com.google.thirdparty.publicsuffix",
+   "identity": "inferred (shaded inside Woodstox and Guava, whose versions are known)",
+   "status": "identity inferred"
+  }
+ ]
+}

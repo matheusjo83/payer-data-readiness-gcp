@@ -224,3 +224,23 @@ Proposed effort classes (not yet applied; outside the repository):
 - rework (flag);
 - operational validation;
 - human (only when measured).
+
+A-26 phases 1.3–1.5 (agent wall-clock):
+- **Phase 1.3, preventive review:** 53 s recorded [M] (00:36:52Z to 00:37:45Z); about 2 min reported,
+  including the report [E].
+- **Phase 1.4, documentation rework:** 114 s [M] (00:38:57Z to 00:40:51Z), including about 90 s of CI.
+- **Phase 1.5, integration:** about 2 min [M] (00:42:03Z to 00:44:06Z), including about 90 s of `main` CI.
+- **Not counted again:** phase 1 (about 27 min), 1.1 (about 4 min) and 1.2 (about 10 min).
+
+A-27 phase 1 (agent wall-clock [M]; classes of the proposed effort classification):
+- **Context and preflight:** 00:46:09Z to about 00:47Z.
+- **Compatibility investigation (shared-component remediation, not GCP-specific):**
+  - about 00:47–00:50Z: API inventory, POM coupling, JRE mapping;
+  - about 00:50–00:55Z: jars and signatures, release jar, inventory.
+- **Evidence:** builder and evidence, about 00:55–00:58Z.
+- **Documentation:** doc 52, ADR 0018 and records, from about 00:58Z.
+- **Review and CI:** recorded in the PR.
+- **Rework:** a few minutes inside the intervals above (parsers, path prefix, fixtures).
+- **GCP-specific engineering:** none.
+- **Human:** not measured.
+- **Cloud cost:** USD 0.00.
