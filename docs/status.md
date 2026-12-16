@@ -1,5 +1,15 @@
 # Project status
 
+**Update 2026-12-16 (A-27 integrated; A24A-HIST).**
+- **A-27:** PR #21 merged as `7e63209` (`main` CI green). Its decisions are approved conceptually only;
+  the mandatory remediation activities are release plan row A-27-REM.
+- **A24A-HIST (doc 53):** the 132 historical EEF-scan findings are reproduced with a pinned command and
+  set hash at two commits.
+  - All come from v0.1.0–v0.4.0 evidence.
+  - Classes: 0 confirmed exposure, 46 proven false positives, 86 non-sensitive identifiers, 0 inconclusive.
+  - No source was found for a count of 131.
+- **Nothing was rewritten or suppressed.** No cloud call or cost.
+
 **Update 2026-12-16 (A-26 integrated; A-27 phase 1).**
 - **A-26:** PR #20 merged as `067ce0d` (`main` CI green). This came after a preventive interruption
   (phase 1.3) and a one-line documentary correction (phase 1.4).

@@ -928,3 +928,34 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
   - one test fixture made a valid class file;
   - one ADR test matched across a line break;
   - two counts in doc 52 corrected.
+
+## 2026-12-16 — Claude Code (Opus 5.5), A-27 merge and A24A-HIST
+
+**A-27 merge (01:05:52Z to 01:07:39Z)**
+- Pre-merge checks:
+  - head `9ede24e`;
+  - 4 checks green;
+  - diff of 22 files, none in forbidden paths;
+  - 150 protected files intact;
+  - Kit `70718580…`;
+  - ruleset active with 0 bypass actors.
+- Squash merge with `--match-head-commit`, as `7e63209`. Tree equal; linear history.
+- `main` ci run 49689608567 green. Branch kept.
+
+**A24A-HIST (from 01:08:34Z)**
+- Preflight:
+  - `main` = `origin/main` = `7e63209`;
+  - clean tree;
+  - 0 open PRs;
+  - branch `historical-findings-classification`.
+- Origin of the 132: the full `docs/evidence` scan, recorded at A24A-SIGN.1.1. A scan of only
+  `docs/evidence/eef` gives 0.
+- Reproduction: 132 at `00a0fde` and `7e63209`, same hash. Each scan takes about 65 s.
+- Classification:
+  - the values were located again privately;
+  - 15 named rules;
+  - one rule was narrowed after a synthetic test showed that its context window crossed JSON fields, and
+    the published counts were unchanged after the rebuild.
+- The owner identifier was checked from a private list outside the repository: 0 matches.
+- Evidence `docs/evidence/a24a-hist` (6 files, 0 replacements, scans clean), doc 53 and 12 tests.
+- No scanner, sanitizer or Kit change. No history rewrite. No cloud call or billing query.

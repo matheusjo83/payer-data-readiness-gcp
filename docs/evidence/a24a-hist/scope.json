@@ -1,0 +1,54 @@
+{
+ "historical_vs_current": {
+  "files_with_findings": 48,
+  "findings_in_evidence_added_after_v0.4.0": 0,
+  "findings_in_files_introduced_before_the_reference_commit": 132,
+  "introducing_commits": {
+   "024d9ee": {
+    "findings": 49,
+    "subject": "v0.4.0: offline lifecycle controls, HAPI rc2 candidate, first Cloud SQL spike (#2)"
+   },
+   "8f7a94e": {
+    "findings": 82,
+    "subject": "v0.3.0: foundation plus offline adapters (#1)"
+   },
+   "a486f98": {
+    "findings": 1,
+    "subject": "Incorporate the owner's discovery decisions and add repository checks (G-00)"
+   }
+  }
+ },
+ "identical_across_commits": true,
+ "runs": [
+  {
+   "commit": "00a0fde519bb557890796b4306b7269914138279",
+   "count_line": "132 finding(s)",
+   "docs_evidence_tree": "f1dc0c2389d752ef6ddb8642db9a6e00358c1806",
+   "exit_code": 1,
+   "findings": 132,
+   "set_sha256": "73a7656d5b59080935940623107b04f7719e0d28d9f0e0ecfc47de83af3d1c1e"
+  },
+  {
+   "commit": "7e63209a7acabfce7ba864240948d1913c1a21e5",
+   "count_line": "132 finding(s)",
+   "docs_evidence_tree": "f554a72be85316603baf64e06a69454302aef603",
+   "exit_code": 1,
+   "findings": 132,
+   "set_sha256": "73a7656d5b59080935940623107b04f7719e0d28d9f0e0ecfc47de83af3d1c1e"
+  }
+ ],
+ "schema": "pdr.a24a-hist/1.0",
+ "scope": "docs/evidence as committed (git archive), whole tree, no exclusion",
+ "set_definition": "the scanner's output lines without the final count line, UTF-8, each followed by a newline; SHA-256 over the concatenation",
+ "tool": {
+  "command": "python3 tools/eef/eef.py scan docs/evidence",
+  "files": {
+   "eef/core/sanitize.py": "82f78711f58188a5c656f5acbe1977eeaf517f2fa82432827a6568219d873db8",
+   "eef/providers/gcp/patterns.py": "63aa5137220459d5a97614d362fffe9d29ba4abc53add6ae5c48785fd1fac8b3",
+   "tools/eef/eef.py": "c23c085c9a9b0cfdd55027eaf5f8da36d099fb449f0adf6ebbf627c1bf7fc9ad"
+  },
+  "kit_version": "1.0.0",
+  "provider": "gcp (default of eef scan)",
+  "python": "3.14"
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "classes": {
+  "execution": "eef scan only (pinned command, offline); no network, no cloud",
+  "measured": "scanner output and the bytes of the committed evidence at the named commits"
+ },
+ "generated_at": "2026-12-16T01:23:47+00:00",
+ "private_inputs": "a list of private owner identifiers kept outside the repository; values and hashes not published",
+ "schema": "pdr.a24a-hist/1.0",
+ "sources": [
+  {
+   "path": "tools/evidence/hist_findings.py",
+   "sha256": "dfcdda0c33f8624b209cdd37e34a894a31337fbdae8ad28f06f9338e4e09be63"
+  },
+  {
+   "path": "docs/evidence/v0.3.0/s01/inventory-after-cleanup.json",
+   "sha256": "3233397d98240b012a51f946d918221ef69271d81f54aa04d178fdf0b0fb3f8e"
+  },
+  {
+   "path": "docs/evidence/v0.3.0/s01-bearer-probe.json",
+   "sha256": "a2ff6b0ef63dc04f6f001ccb9619ef2855aba9bfaaad53555909d3fe407f4c77"
+  },
+  {
+   "path": "docs/evidence/v0.3.0/s01-token-rotation.json",
+   "sha256": "3faaa86047cd5e5e7f4c443e79fc6cea0eb5beb7a9248953c737f20be32833d0"
+  }
+ ]
+}

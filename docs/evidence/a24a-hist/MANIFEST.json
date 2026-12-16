@@ -1,0 +1,30 @@
+{
+ "entries": [
+  {
+   "bytes": 126,
+   "path": "SANITIZATION-REPORT.json",
+   "sha256": "f884f024c832251bc5571628a8bd2a2d7292b6d5f4929cc0ebc8199743b462c8"
+  },
+  {
+   "bytes": 2868,
+   "path": "classification.json",
+   "sha256": "e6df7948d9675117bb7d3071ee267b8dca3bfb35fc1079ecb92eb5d89c03434f"
+  },
+  {
+   "bytes": 38944,
+   "path": "findings.json",
+   "sha256": "7e085f750e7eeb4bf72ff094c5b4264601d8d6bd61c3d97d70d7a2fcc4cd1cf9"
+  },
+  {
+   "bytes": 993,
+   "path": "provenance.json",
+   "sha256": "434c7bf2e0b89c9bc532e718596b7f30a5400cfece5882852094c321143b992c"
+  },
+  {
+   "bytes": 1953,
+   "path": "scope.json",
+   "sha256": "69adbbd2dbd8f5e3e9eed255f681e07e6f099e132a6c0c8a4759b01128ff3eb0"
+  }
+ ],
+ "schema": "pdr.a24a-hist/1.0"
+}
