@@ -29,6 +29,7 @@
   {"file": "tests/test_security_gate_signing.py", "treatment": "test-double", "what": "signed-authorization tests (A24A-SIGN.1): argv built by run_argv and asserted, never executed; mocks and disposable keys only"},
   {"file": "tests/test_security_gate_sign2.py", "treatment": "test-double", "what": "operational-trust tests (A24A-SIGN.2): argv built by run_argv and asserted, never executed; fixtures, a synthetic local socket and disposable keys only"},
   {"file": "tests/test_security_gate_paths.py", "treatment": "test-double", "what": "tripwire and static-mode tests: recording fakes only"},
+  {"file": "tools/security/gate/candidate_run.py", "treatment": "gated", "guard": "SG5.check(", "what": "SIGN.3-GH candidate driver on a GitHub-hosted runner (doc 56): one controlled docker run of the image SG5 approved with a run-bound owner signature; no candidate pipeline registered", "runs": "docker run <approved image ID> --pull=never --platform --network=none --read-only --cap-drop=ALL"},
   {"file": "tools/security/gate/sg5_preexec.py", "treatment": "constrained", "what": "the gate itself: docker image inspect only; run_argv builds an argv, never executes"},
   {"file": "tools/security/gate/sg2_build.py", "treatment": "data", "what": "Dockerfile analyzer patterns"},
   {"file": "tools/workflows/image_inputs.py", "treatment": "data", "what": "classifier patterns"},

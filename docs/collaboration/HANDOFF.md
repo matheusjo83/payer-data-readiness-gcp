@@ -1,5 +1,24 @@
 # Handoff
 
+## A24A-SIGN.3-GH (2026-12-16): signed candidate runs on hosted runners, offline
+
+- **PR #27:** merged by the owner as `8cab049`; `main` CI green. The owner approved contract 1.2 and
+  policy 1.2.1.
+- **Run binding:** the owner signs a run envelope bound to repository, workflow, run, attempt, commit,
+  record, image, policy, nonce and validity. Replay is refused.
+- **Signature transport:** an issue comment, treated as untrusted data.
+- **Trust anchor:** `security/trust/gcp.json` on `main`, read from git with full history and a strictly
+  increasing sequence. Hardware signer keys only. No anchor is committed yet.
+- **Driver:** `tools/security/gate/candidate_run.py` (prepare, execute, cleanup); `PIPELINES` is empty.
+- **Workflow:** inactive template `candidate.yml`, enforced by rules C1–C8.
+- **Version:** gate 1.4.0. Approvals stay disabled.
+- **Details:** doc 56.
+- **Owner decisions pending:**
+  - D6, hardware key;
+  - the activation procedure (§7);
+  - the trust-anchor PR;
+  - enabling approvals.
+
 ## A24A-SIGN.R (2026-12-16): stage-record binding, offline
 
 - **R1:** SG4 binds every SG1 and SG2 record to its exact subject: the component set, the scan targets by

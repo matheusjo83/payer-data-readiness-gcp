@@ -225,7 +225,8 @@ def _ssh_time(s: str) -> str:
 
 def allowed_signers(cfg) -> str:
     cfg = cfg.cfg if isinstance(cfg, Trust) else cfg
-    lines = [f'{s["principal"]} namespaces="{A.NAMESPACE}",valid-after="{_ssh_time(s["valid_after"])}",'
+    from tools.security.gate.run_binding import RUN_NAMESPACE
+    lines = [f'{s["principal"]} namespaces="{A.NAMESPACE},{RUN_NAMESPACE}",valid-after="{_ssh_time(s["valid_after"])}",'
              f'valid-before="{_ssh_time(s["valid_before"])}" {s["public_key"]}'
              for s in cfg["signers"] if s["public_key"] not in cfg["revoked"]["signer_keys"]]
     return "\n".join(lines) + "\n"

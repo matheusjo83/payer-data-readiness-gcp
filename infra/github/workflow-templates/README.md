@@ -10,6 +10,7 @@ approved in `docs/05-approvals.md`, in its own reviewed change.
 | `cleanup.yml` | `gcp-campaign-cleanup`, `gcp-audit` | G-08 |
 | `audit.yml` | `gcp-audit` | G-08 |
 | `publish.yml` | `gcp-publish` | G-07 |
+| `candidate.yml` | `gcp-candidate` (no WIF, no `id-token`) | A24A-SIGN.3-GH activation decision (doc 56 §7); rules C1–C8 |
 
 Rules, enforced by `tools/checks/check_workflows.py` (tests in `tests/test_check_workflows.py`):
 `workflow_dispatch` only; `id-token: write` only on jobs bound to an environment that the WIF

@@ -1,0 +1,62 @@
+# Template (inactive). SIGN.3-GH candidate run (doc 56). Activated only by the owner, byte-identical copy to
+# .github/workflows/candidate.yml in its own reviewed change (rule C8); approvals stay disabled in the committed
+# policy until a separate owner decision. One ephemeral job: prepare (SG0-SG3, run envelope) -> owner review and
+# SSHSIG in the tracking issue -> SG4/SG5 -> controlled run (no network, no pull) -> cleanup. No cloud, no secrets.
+name: candidate
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: "candidate id (a pipeline registered in tools/security/gate/candidate_run.py)"
+        required: true
+        type: string
+      tracking_issue:
+        description: "issue number where the owner posts the SSHSIG of envelope.json"
+        required: true
+        type: number
+permissions:
+  contents: read
+concurrency:
+  group: candidate
+  cancel-in-progress: false
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/main'
+    environment: gcp-candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Prepare (trust anchor, pinned policy, SG0-SG3, run envelope; nothing executes)
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+        run: /usr/bin/python3 -I tools/security/gate/candidate_run.py prepare --candidate "$CANDIDATE" --out "$RUNNER_TEMP/pdr"
+      - name: Publish review files (record, envelope, summary)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: candidate-review
+          path: ${{ runner.temp }}/pdr/review
+          retention-days: 7
+          if-no-files-found: error
+      - name: Execute (wait for the signature, SG4/SG5, controlled run)
+        env:
+          ISSUE: ${{ inputs.tracking_issue }}
+          GH_TOKEN: ${{ github.token }}
+        run: /usr/bin/python3 -I tools/security/gate/candidate_run.py execute --issue "$ISSUE" --out "$RUNNER_TEMP/pdr" --wait-minutes 120
+      - name: Publish run evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: candidate-evidence
+          path: ${{ runner.temp }}/pdr/review
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Cleanup (container and work files)
+        if: always()
+        run: /usr/bin/python3 -I tools/security/gate/candidate_run.py cleanup --out "$RUNNER_TEMP/pdr"

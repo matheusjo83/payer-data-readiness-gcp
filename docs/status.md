@@ -1,5 +1,13 @@
 # Project status
 
+**Update 2026-12-16 (A24A-SIGN.3-GH, offline).** The GitHub-runner boundary is implemented in code and
+tests (doc 56):
+- the owner's signature is bound to one run;
+- the trust anchor lives on `main` with a rollback check;
+- the candidate workflow is an inactive template.
+
+No key, anchor, active workflow or approval exists yet; nothing was built or run; no cloud call or cost.
+
 **Update 2026-12-16 (A24A-SIGN.R, offline).** The SIGN.2.1 gaps are closed in code and tests (doc 55):
 - stage records are bound to their exact subject;
 - the layer check can no longer be skipped;

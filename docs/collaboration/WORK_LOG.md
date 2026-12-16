@@ -1058,3 +1058,44 @@ to 1.2.1. Thresholds and grants are unchanged.
 
 **Next:** SIGN.3-GH, which needs its own brief.
 
+
+## 2026-12-16 — Claude Code (Opus 5.5), A24A-SIGN.3-GH (offline)
+
+**Session:** about 22:11Z to about 22:40Z. Branch `a24a-sign3gh` from `8cab049`. Work was sequential: no
+other agent, no worktree.
+
+**PR #27 integration:** checked read-only.
+- Merged by the owner as `8cab049`; tree equal to the authorized head `9da3bf5`.
+- `main` CI run 49916441223 green.
+- Protected set and EEF kit 1.0.0 intact.
+
+**Work**
+- **New modules:**
+  - `run_binding.py`: run envelope `pdr.run-authorization/1.0` and comment transport;
+  - `runner_trust.py`: anchor on `main` from the git object, full history, strictly increasing sequence,
+    working-tree identity, measured executables, hardware signer keys only;
+  - `candidate_run.py`: prepare, execute and cleanup; fail closed; cancellation handling; bounded polling.
+- **SG4 and SG5:** accept an optional `run`. With a run, only an envelope signature in the run namespace
+  is accepted.
+- **Verifier bundle:** now includes `run_binding`. Gate 1.4.0.
+- **Workflow:** `check_workflows` rules C1–C8 and the inactive template `candidate.yml`. Inventory entry
+  for the driver.
+- **Records:** doc 56; docs 04, 05 and 18 (T-21); the template README; HANDOFF, status and effort.
+
+**Tests**
+- 57 new synthetic tests. The full suite passed.
+- `check_repo`, `check_provenance`, `check_workflows` and the execution-path inventory passed. The EEF
+  kit is up to date.
+- The mutation check removed nine protections; each made its tests fail.
+- **Incident:** one mutation (the cancellation check) made the wait loop spin. The run was stopped by its
+  task ID, and the files were restored from a scratch backup. As a result, the loop is now also bounded by
+  a poll count.
+
+**Divergences from the brief text**
+- No candidate pipeline is registered. SG0–SG3 for a real candidate belong to each remediation brief.
+- The driver runs on the measured system interpreter. There is no `setup-python`, which removes one action
+  from the trust chain.
+- GitHub artifact attestations are deferred, because W1 forbids `id-token`.
+
+**Next:** owner decisions D6 (hardware key), activation (doc 56 §7), trust-anchor PR, then enabling
+approvals as a separate decision.

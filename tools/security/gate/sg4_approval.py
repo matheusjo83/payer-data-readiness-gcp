@@ -37,6 +37,7 @@ import json
 
 from tools.security import scan_compare as SC
 from tools.security.gate import authorization as A
+from tools.security.gate import run_binding as RB
 from tools.security.gate import clock as C
 from tools.security.gate import strictjson as SJ
 from tools.security.gate import trust as T
@@ -224,7 +225,10 @@ def _evidence(r: dict, evidence: dict, pol: dict) -> list[dict]:
 
 @fail_closed("SG4")
 def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, signature: bytes | None, evidence: dict | None,
-           pol: dict, trust: T.Trust | None, clock=None, runner=None, verifier_root=None) -> dict:
+           pol: dict, trust: T.Trust | None, clock=None, runner=None, verifier_root=None, run: dict | None = None) -> dict:
+    """`run` (SIGN.3-GH, doc 56): {"envelope": bytes, "context": dict, "nonce": str}. When given, the signature must be
+    over the run envelope (namespace `run_binding.RUN_NAMESPACE`), which must bind this exact record to this run;
+    a signature over the record alone is then refused. Without it, the record signature (SIGN.1/2) is verified."""
     clock = clock or C.SystemClock()
     now = C.read(clock)
     rs: list[dict] = []
@@ -264,8 +268,9 @@ def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, s
     else:
         if not any(C.parse_utc(s["valid_after"]) <= now < C.parse_utc(s["valid_before"]) for s in live):
             rs.append(reason("signer_not_valid_now"))
+        signed, ns = (record, A.NAMESPACE) if run is None else (run.get("envelope") or b"", RB.RUN_NAMESPACE)
         try:
-            if not T.verify_signature(record, signature, principal=principal, trust=trust, namespace=A.NAMESPACE, at=C.fmt_utc(now),
+            if not T.verify_signature(signed, signature, principal=principal, trust=trust, namespace=ns, at=C.fmt_utc(now),
                                       **({"runner": runner} if runner else {})):
                 rs.append(reason("bad_signature"))
         except T.TrustError as e:  # pinned ssh-keygen absent, unprotected or divergent; bad work root
@@ -283,6 +288,10 @@ def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, s
     vsha = verifier_identity(verifier_root)
     if r["verifier"]["sha256"] != vsha or vsha != cfg["verifier_pin"]["sha256"]:
         rs.append(reason("verifier_divergent"))
+    if run is not None:
+        for code, detail in RB.check(run.get("envelope") or b"", record, run.get("context") or {}, policy_sha256=pol["sha256"],
+                                     now=now, expected_nonce=run.get("nonce") or ""):
+            rs.append(reason(code, detail))
     rs += _evidence(r, evidence or {}, pol)
     rs += stages(r, (evidence or {}).get("stages"), pol, evidence or {})
     if r["evidence"]["stages"]["SG2"]["status"] == "not_applicable" and r["artifact"]["build"] is not None:
