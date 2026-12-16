@@ -1,0 +1,75 @@
+{
+ "class": "hypothesis per alternative; measured only where A-23 or S-01 measured",
+ "columns": [
+  "A-23 row",
+  "function",
+  "D",
+  "C",
+  "B"
+ ],
+ "rows": [
+  [
+   "INV-03",
+   "DuckDB / DuckLake: snapshots, time travel, catalog in PostgreSQL",
+   "same source, same version [H]",
+   "same source; extension loaded unsigned [H]",
+   "major version: catalog migration risk [P]"
+  ],
+  [
+   "INV-01/02",
+   "CDC (wal2json) and watermarks",
+   "not touched by the extensions [D]",
+   "idem",
+   "idem; DuckDB 2.0 SQL changes [P]"
+  ],
+  [
+   "INV-04",
+   "dbt (dbt-duckdb 1.11.0)",
+   "package version 1.5.6 kept [H]",
+   "idem",
+   "dbt-duckdb support of 2.0 [P]"
+  ],
+  [
+   "INV-05",
+   "Splink 5.0.0",
+   "same [H]",
+   "same [H]",
+   "[P]"
+  ],
+  [
+   "INV-08/09",
+   "SQL on FHIR views",
+   "same [H]",
+   "same [H]",
+   "[P]"
+  ],
+  [
+   "INV-19/20",
+   "incremental processing, deduplication, replay",
+   "same [H]",
+   "same [H]",
+   "[P]"
+  ],
+  [
+   "types/Parquet",
+   "types and Parquet I/O (core, not an extension)",
+   "core unchanged [D]",
+   "unchanged [D]",
+   "[P]"
+  ],
+  [
+   "FHIR publication",
+   "HAPI publication path (blocked, A-25)",
+   "not affected [D]",
+   "not affected [D]",
+   "not affected [D]"
+  ]
+ ],
+ "storage_and_network": {
+  "credential_handling": "short-lived tokens only; no HMAC or permanent key; S-01 finding on DuckDB 1.5.6 HTTP logging must be re-checked on the rebuilt artifact",
+  "gcs_via_httpfs": "S-01 measured httpfs with short-lived bearer tokens (no HMAC): reads, writes, multipart, token expiry and renewal, orphan multipart uploads; the same httpfs source keeps that behaviour [H] and S-01's cases form the regression set",
+  "network": "no NAT and no public IP kept; extensions pre-packaged in the image (D: compiled in), never INSTALLed at run time; autoinstall_known_extensions off",
+  "retries_orphans": "retry and orphan behaviour come from httpfs source, unchanged in C and D [H]; S-01 cases 16-17 re-run in controlled validation",
+  "s3_azure": "not used by the GCP pipeline; the AWS and Azure implementations keep their own decisions (provider-neutral EEF); nothing here changes them"
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "common_dependencies": [
+  "compiled-in or shaded components invisible to package catalogers (OpenSSL/curl/libpq/CRoaring in extensions; fat-jar and WAR contents in Synthea and HAPI)",
+  {
+   "text": "a JRE in two families (generator openjdk-21 <v0> Debian package, still to assess; HAPI Temurin <v1> with OpenJDK advisories of 2026-10)",
+   "versions": {
+    "<v0>": [
+     21,
+     0,
+     13,
+     1
+    ],
+    "<v1>": [
+     21,
+     0,
+     12,
+     1
+    ]
+   }
+  },
+  "version identity read from binaries rather than from metadata",
+  "vendor-advisory checks with recorded query times",
+  "reproducible rebuilds from pinned sources with only dependency versions raised",
+  "Security Gate SG0-SG5 with signed authorizations (SIGN.R, SIGN.3) before any real build or scan",
+  "regression and equivalence against the A-23 matrix"
+ ],
+ "families": [
+  {
+   "contingency": "C after a separate trust decision",
+   "doc": "43, 51",
+   "family": "DuckDB extensions",
+   "historical_critical": "1.5.6: 18 vulnerability x component matches (13 curl, 5 OpenSSL); 2.0.1: 11",
+   "kev": "none",
+   "recommendation": "D: rebuild DuckDB 1.5.6 with the pinned extensions compiled in and fixed dependencies"
+  },
+  {
+   "contingency": "doc 49",
+   "doc": "49",
+   "family": "Synthea generator",
+   "historical_critical": "17 matches = 5 advisories over 10 components; FreeMarker 2.3.31 Critical found statically",
+   "kev": "none",
+   "recommendation": "C: rebuild the pinned tag with commons-text >= 1.10.0, FreeMarker >= 2.3.35, HAPI libraries >= 8.10.3"
+  },
+  {
+   "contingency": "doc 50",
+   "doc": "50, ADR 0017",
+   "family": "HAPI FHIR Server",
+   "historical_critical": "upstream v8.12.0-2: 11 (KEV libbrotli1); rc2: 2 (spring-webmvc 6.2.19)",
+   "kev": "libbrotli1 (v8.12.0-2 base image)",
+   "recommendation": "HAPI 9 line as candidate (ADR 0017), then D2: rebuild of starter f92bae72 with Tomcat >= 11.0.25, no OTel agent, fixed JRE"
+  }
+ ],
+ "units": "each family keeps its own unit; counts are never summed across families"
+}

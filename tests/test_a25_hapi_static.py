@@ -155,8 +155,16 @@ class EvidenceRepresentation(unittest.TestCase):
         self.assertEqual(h["rc2"]["critical"]["components"], ["spring-webmvc@6.2.19"])
         self.assertEqual(h["v9.0.0-1 (A-10)"]["critical"], 19)
         prov = json.loads((d / "provenance.json").read_text())
+        # A later step may change a source after this evidence was published (A-26 hardened
+        # archive_inventory.py). The A-25 evidence is not republished; a changed source is accepted only
+        # through the hand-written cumulative registry of authorized transitions (A-26 phase 1.2).
+        from tools.checks import source_transitions as ST
+        reg_file = HE.ROOT / ST.REGISTRY
+        reg = json.loads(reg_file.read_text()) if reg_file.exists() else {"schema": ST.SCHEMA, "sources": []}
         for s in prov["sources"]:
-            self.assertEqual(hashlib.sha256((HE.ROOT / s["path"]).read_bytes()).hexdigest(), s["sha256"], s["path"])
+            cur = hashlib.sha256((HE.ROOT / s["path"]).read_bytes()).hexdigest()
+            if cur != s["sha256"]:
+                self.assertTrue(ST.accepted(reg, s["path"], s["sha256"], cur), s["path"])
         self.assertEqual(prov["classes"]["new-scan"], "none")
 
 

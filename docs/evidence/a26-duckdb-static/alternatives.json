@@ -1,0 +1,144 @@
+{
+ "alternatives": [
+  {
+   "critical_expected": "18 (unchanged)",
+   "decision_needed": "none; only monitoring",
+   "equivalence": "full (no change)",
+   "id": "A",
+   "name": "Stay on 1.5.6 with corrected official extensions",
+   "trust": "official signature",
+   "viability": "not available [M]",
+   "why": "the official 1.5.6 extensions were last modified 2026-09-27 and the v1.5 CI line keeps vcpkg 84bab45d (OpenSSL 3.6.0, curl 8.17.0)"
+  },
+  {
+   "critical_expected": "11 for 2.0.1 [M]; unknown for a future build [P]",
+   "decision_needed": "owner decision to deviate from the upstream DuckDB pin",
+   "equivalence": "a major version change: DuckLake catalog format, dbt-duckdb 1.11.0 and Splink 5.0.0 compatibility and every A-23 row must be re-proven [P]",
+   "id": "B",
+   "name": "Later official release (2.0.1 or a future 2.0.x)",
+   "trust": "official signature",
+   "viability": "blocked today [M]; possible in the future [H]",
+   "why": "2.0.1 keeps OpenSSL 3.6.3 and curl 8.21.0: 11 Critical in the same database; a newer official build would also leave the upstream pin duckdb==1.5.6"
+  },
+  {
+   "critical_expected": "0 for the historical Critical by scanner fix versions [H]; a new scan decides [P]",
+   "decision_needed": "a separate human decision on a material trust change (allow_unsigned_extensions is not equivalent to a signature); not proposed as automatic",
+   "equivalence": "same extension and DuckDB source; dependency behaviour changes only by patch releases [H]",
+   "id": "C",
+   "name": "Reproducible rebuild of the three extensions at their pinned commits with fixed dependencies",
+   "trust": "not DuckDB-signed: DuckDB 1.5.6 loads it only with allow_unsigned_extensions",
+   "viability": "technically feasible [H]; blocked by trust on 1.5.6 [D]",
+   "why": "same source commits (httpfs 4bc690db, postgres_scanner 318dabb2, ducklake ac7595b0); vcpkg release 2026.10.16 has OpenSSL 3.6.5 and curl 8.23.0, an overlay can give curl 8.24.0 and libpq 18.7"
+  },
+  {
+   "critical_expected": "0 for the historical Critical by scanner fix versions [H]; a new scan decides [P]",
+   "decision_needed": "owner approval of a self-built DuckDB package in the pipeline image (build provenance replaces the vendor signature)",
+   "equivalence": "same DuckDB and extension source; version string 1.5.6; must be re-proven against A-23 [P]",
+   "id": "D",
+   "name": "Rebuild DuckDB 1.5.6 (Python package) with the three extensions compiled in, dependencies fixed",
+   "trust": "no extension signature involved; integrity and origin come from our reproducible build, its provenance and the Security Gate (not equivalent to DuckDB's signature)",
+   "viability": "technically feasible [H]; the build path exists in the official sources [D]",
+   "why": "duckdb-python v1.5.6 builds DuckDB 069cc9f9 with BUILD_EXTENSIONS; the extension configs of the release pin the same commits; compiled-in extensions are not loaded from files"
+  },
+  {
+   "critical_expected": "5 [M]",
+   "decision_needed": "-",
+   "equivalence": "-",
+   "id": "E",
+   "name": "Selective substitution (rebuild only httpfs, keep official postgres_scanner and ducklake)",
+   "trust": "mixed",
+   "viability": "insufficient [M]",
+   "why": "postgres_scanner alone keeps OpenSSL 3.6.0: 5 Critical on 1.5.6 (2 CONFIRMED); ducklake needs postgres_scanner for the PostgreSQL catalog"
+  },
+  {
+   "critical_expected": "5 on 1.5.6, 2 on 2.0.1 [M]",
+   "decision_needed": "an architecture decision (ADR 0004 data path) and still a remediation of postgres_scanner",
+   "equivalence": "different storage semantics (multipart, listing consistency, caching); its own spike needed [P]",
+   "id": "F",
+   "name": "Architectural contingency: data path through a mounted filesystem (Cloud Storage FUSE volume mount) instead of httpfs",
+   "trust": "official signature for the remaining extensions",
+   "viability": "partial [M]; changes the data path [D]",
+   "why": "removes httpfs and its 13 curl Critical, but postgres_scanner still carries OpenSSL 3.6.0 (5 Critical); ADR 0004 keeps the Cloud Storage FUSE volume mount as the fallback data path and S-01 measured httpfs only"
+  }
+ ],
+ "class": "analysis with labelled evidence",
+ "decision_matrix": {
+  "criteria": [
+   "zero Critical expected",
+   "trust without allow_unsigned_extensions",
+   "upstream pin 1.5.6 kept",
+   "functional equivalence risk",
+   "storage path unchanged",
+   "effort",
+   "decision needed"
+  ],
+  "labels": {
+   "B": "blocked",
+   "D": "documentary",
+   "E": "estimate",
+   "H-M": "hypothesis supported by measurement",
+   "M": "measured",
+   "P": "pending"
+  },
+  "recommendation": {
+   "contingency": "C, only after a separate human trust decision; B is monitored as a trigger for re-evaluation",
+   "main": "D"
+  },
+  "rows": {
+   "A": [
+    "no [M]",
+    "yes [D]",
+    "yes [D]",
+    "none [M]",
+    "yes [D]",
+    "none",
+    "none"
+   ],
+   "B": [
+    "no for 2.0.1 [M]; future [P]",
+    "yes [D]",
+    "no [D]",
+    "high [H-M]",
+    "yes [D]",
+    "medium [E]",
+    "deviation from upstream pin"
+   ],
+   "C": [
+    "yes for the historical set [H-M]",
+    "no on 1.5.6 [D]",
+    "yes [D]",
+    "low [H-M]",
+    "yes [D]",
+    "medium [E]",
+    "trust change (separate)"
+   ],
+   "D": [
+    "yes for the historical set [H-M]",
+    "yes: no extension load [D]",
+    "yes [D]",
+    "low to medium [H-M]",
+    "yes [D]",
+    "high [E]",
+    "self-built DuckDB package"
+   ],
+   "E": [
+    "no: 5 [M]",
+    "mixed [D]",
+    "yes [D]",
+    "low [H-M]",
+    "yes [D]",
+    "low [E]",
+    "-"
+   ],
+   "F": [
+    "no: 5 [M]",
+    "yes [D]",
+    "yes [D]",
+    "medium to high [H-M]",
+    "no [D]",
+    "high [E]",
+    "ADR 0004 data path"
+   ]
+  }
+ }
+}

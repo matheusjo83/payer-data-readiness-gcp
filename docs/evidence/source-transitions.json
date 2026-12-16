@@ -1,0 +1,40 @@
+{
+ "schema": "pdr.source-transitions/1.0",
+ "about": "Hand-written, cumulative record of authorized changes to sources after the evidence that recorded them was published. Append-only: never edit or remove an earlier transition. Checked by tools/checks/source_transitions.py; no builder writes it. A registry versioned in the same repository as its checker does not, by itself, stop an agent able to change both; diff review remains necessary.",
+ "sources": [
+  {
+   "path": "tools/images/archive_inventory.py",
+   "origin": {
+    "sha256": "3f9a7b7d03c3e518b1ccb5183df05e1e9e25a8e9bdc6e306df0757798d645e82",
+    "recorded_in": "docs/evidence/a25-hapi-static/provenance.json",
+    "note": "version that produced the A-25 WAR inventory; that evidence is not republished"
+   },
+   "transitions": [
+    {
+     "seq": 1,
+     "from": "3f9a7b7d03c3e518b1ccb5183df05e1e9e25a8e9bdc6e306df0757798d645e82",
+     "to": "1ff75523dd0d9d4e3f9ac73cdded292803aba0423590b68e858603543529fc27",
+     "authorized_by": "owner brief A-26 phase 1, section 4 (targeted hardening of archive_inventory)",
+     "reason": "Refuse duplicate, ambiguous and unsafe entry names in outer and nested archives before any content is read (commit 6a3af88).",
+     "prev": "7969cd585cd919c972112973db16b4d7b9c52a097febd78b478ae73a7a827a11"
+    },
+    {
+     "seq": 2,
+     "from": "1ff75523dd0d9d4e3f9ac73cdded292803aba0423590b68e858603543529fc27",
+     "to": "aadf798bd095f26b3078c600f906566ba4c21b66f4b9366a21fd2b0833cc4df5",
+     "authorized_by": "owner brief A-26 phase 1, section 4 (preventive review before ready)",
+     "reason": "Refuse a nested archive whose entries cannot be read consistently (local header name mismatch, bad CRC in a read entry) instead of skipping it as not a zip (commit fcbb8dd).",
+     "prev": "fbaac85fcecf3a827ec5cdb22f10bd7854a47b627cb767cb320833d6b9ccbcd3"
+    },
+    {
+     "seq": 3,
+     "from": "aadf798bd095f26b3078c600f906566ba4c21b66f4b9366a21fd2b0833cc4df5",
+     "to": "65e16f318d82ebfda30b74a3705f4c43b3032ea598b1d16ef4ca9e98cbcff735",
+     "authorized_by": "owner brief A-26 phase 1.2, sections 4 to 7",
+     "reason": "Completeness indicator with structured reasons, propagation to classify() and the CLI summary, strict mode refusing structural gaps (case collisions, invalid, oversized or unopened nested archives), CLI exit code 2 on rejection, documented CRC coverage.",
+     "prev": "b4a2fab6e5a653212c3d017528fae3b82f9b22c743b2e30c6e3c6bf1fd249ade"
+    }
+   ]
+  }
+ ]
+}

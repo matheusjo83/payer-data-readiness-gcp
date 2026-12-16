@@ -1,5 +1,41 @@
 # Handoff
 
+## A-26 phase 1.1 and 1.2 (2026-12-16): merge interrupted, corrections in PR #20
+
+- The merge at `fcbb8dd` was interrupted: "ADR 0016" is already cited on `main` (doc 43, release plan
+  A24A-EXT) for the preserved A-24a proposal. The HAPI 9 ADR is now `0017`; 0016 is reserved.
+- D is approved only as the main candidate; C after a separate trust decision; B monitored.
+- `archive_inventory`:
+  - `completeness` (`complete`, `incomplete`, `rejected`) with structured reasons, propagated to
+    `classify()` and the CLI;
+  - `--strict` refuses structural gaps;
+  - the CLI exits with code 2 on rejection;
+  - CRC is checked only for the entries that are read (documented).
+- Provenance: `superseded-sources.json` removed; it is replaced by the hand-written registry
+  `docs/evidence/source-transitions.json` and the read-only checker `tools/checks/source_transitions.py`.
+  Limit: registry and checker live in the same repository.
+- Local proposals in `~/.cache/pdr-a24a-runs/a26_1_1/` (not started): the D ADR (candidate 0018, SG0–SG5
+  order corrected), effort classification, Synthea brief, A24A-HIST.
+- The merge needs a new authorization on the new head.
+
+## A-26 phase 1 (2026-12-16): static DuckDB extension investigation (doc 51)
+
+- Branch `duckdb-security-static-investigation`, one draft PR; no merge without authorization.
+- A-25 phase 1.1 records incorporated (doc 50 §16). ADR 0017 records the HAPI 9 line as a candidate only.
+- `tools/images/archive_inventory.py` refuses duplicate, ambiguous or unsafe entry names before reading any
+  content, in outer and nested archives. The A-25 evidence is not republished; tool changes are declared
+  in `docs/evidence/source-transitions.json` (phase 1.2).
+- Results:
+  - no official signed extension carries fixed OpenSSL or curl (1.5.6, 2.0.1 and the nightlies);
+  - libpq is major 18 [M] and minor 18.3 [I]; CRoaring is 4.5.0 [I];
+  - vendor-clean minimums: OpenSSL 3.6.5, curl 8.24.0, libpq 18.7;
+  - DuckDB 1.5.6 has no way to trust a self-signed extension.
+- Recommendation: D, a rebuild of the duckdb-python 1.5.6 package with httpfs, postgres_scanner and ducklake
+  compiled in at their pinned commits, with only dependencies raised. C is the contingency, only after a
+  separate trust decision. B is monitored.
+- New: `tools/images/duckdb_static_evidence.py` with 8 tests, and evidence in
+  `docs/evidence/a26-duckdb-static/`. Raw inputs are in `~/.cache/pdr-a24a-runs/a26_1/inputs` (52 files).
+
 
 ## A-25 phase 1 (2026-12-15): static HAPI FHIR Server investigation (doc 50)
 

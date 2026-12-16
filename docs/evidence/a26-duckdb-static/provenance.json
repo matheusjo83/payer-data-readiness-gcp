@@ -1,0 +1,268 @@
+{
+ "classes": {
+  "documentary": "official releases, manifests, ports, source code and vendor advisories at the query time",
+  "execution": "none: no DuckDB, INSTALL, LOAD, build, container or scanner",
+  "historical-measured": "A-24a-R1 Grype output of 2026-12-14, preserved outside the repository; not re-run",
+  "new-scan": "none",
+  "static-measured": "bytes, footers, dynamic sections, strings and symbol names of local cached extensions and of two nightly gzip streams"
+ },
+ "external_inputs": [
+  {
+   "name": "ci-v1.5-variegata.yml",
+   "sha256": "e8d9f67e03e6789a2b5a9939b880e54f73416592ccdc17fa1b8a2b150b5cf41b"
+  },
+  {
+   "name": "ci-v2.0-cyanoptera.yml",
+   "sha256": "0212112a8ed66b3cb4603ae695d14a800974935ef29f3e228bc5b82bc4da87f6"
+  },
+  {
+   "name": "cisa-kev-current.json",
+   "sha256": "fcc812c1421b90122420d51b05cb6229d1a87cd6f4ca3123b594a1816a66deb0"
+  },
+  {
+   "name": "croaring.json",
+   "sha256": "c07bda59267b9bc2c7ce790e2e19340acea52cdc1de7b021d813274a7b496097"
+  },
+  {
+   "name": "curl-vuln-2026-12-15.json",
+   "sha256": "da480f6bad4a8f145bde39b66dc9e79a0e60bcf93bd4388200488a1fba7ce9bc"
+  },
+  {
+   "name": "duckdb-python-v1.5.6-pyproject.toml",
+   "sha256": "64210531ce33a271b73ad4f2e717e1e0d6c277d7f3c1e9ed2c29b9daf82edd64"
+  },
+  {
+   "name": "duckdb-releases.json",
+   "sha256": "5a7005cb1152636ef5afff62a57b172de1471dba1936a9a14d5c257ba743d65c"
+  },
+  {
+   "name": "duckdb-v1.5.6-extension_helper.cpp",
+   "sha256": "31b5b95314a98537a2eed7553a89fedfb6fd96688c376bbdff1154914115dae1"
+  },
+  {
+   "name": "duckdb-v1.5.6-extension_load.cpp",
+   "sha256": "9e1bee29744b811aa83cd7a78aca87cdb8c054ec662154c43bc99ee857c261a5"
+  },
+  {
+   "name": "duckdb-v2.0.1-extension_helper.cpp",
+   "sha256": "fe0ab8d6d2ad048aa0763e60b0e13af97b88a1210c8ff53d1844075500464548"
+  },
+  {
+   "name": "duckdb-v2.0.1-extension_load.cpp",
+   "sha256": "d24281c66b69df224c0e6b75d510fbf1fe9a99c994f56a233be53bae4ebe7228"
+  },
+  {
+   "name": "duckdb-v2.0.1-extension_repository_manager.cpp",
+   "sha256": "6ce175cd1d6cebcc10cf6f1734ae74fc6ff0df3910299cc87f996a97c9980930"
+  },
+  {
+   "name": "ext-v1.5.6-ducklake.cmake",
+   "sha256": "c57d3e375fa86b9410893ccc0e0b81cec87495c356c0cc101386181de35a5863"
+  },
+  {
+   "name": "ext-v1.5.6-httpfs.cmake",
+   "sha256": "2c50493f6d0bb52a21f6d04b53b666e40355a0ef914ce7ad0601f1f5c4f6f196"
+  },
+  {
+   "name": "ext-v1.5.6-postgres_scanner.cmake",
+   "sha256": "0722679c720bf21c5bef52f7719d7e0304991098793e0bc6742f497df4056706"
+  },
+  {
+   "name": "ext-v2.0.1-ducklake.cmake",
+   "sha256": "ead5b6b686c12690f6485cb825d62ae30575a9bc4600cee29bddf0db85db5161"
+  },
+  {
+   "name": "ext-v2.0.1-httpfs.cmake",
+   "sha256": "34c242d0ad1a7ce87220ef56603aac4ef3bc020718650d81e056630773ea14c1"
+  },
+  {
+   "name": "ext-v2.0.1-postgres_scanner.cmake",
+   "sha256": "10224155ce21a73a0777b7f9f325fcdd7bc47a78cf0eaf372d8051b544432552"
+  },
+  {
+   "name": "extension-host-head.json",
+   "sha256": "54b9f067b741e59597fb513467d9e030592b93f15f504a774211753bf9ed65eb"
+  },
+  {
+   "name": "extension-pins.json",
+   "sha256": "23fd7ccf2701adb7b338e826631411be0fa15d526c0d60edadb64d57973df128"
+  },
+  {
+   "name": "libpq-318dabb2.json",
+   "sha256": "7d05a42852885c6c235a73e70a247e79f3b3fd36db18ede78a43245b8a176167"
+  },
+  {
+   "name": "libpq-8b9d0bbe.json",
+   "sha256": "d8452b62237518ee9c9950da5366f2486d6b9bf9b6d055bf380cb1a0b2e4278f"
+  },
+  {
+   "name": "local-extensions-static.json",
+   "sha256": "d417e782b22644d99b331867fb3f6c86fbf0ea29ca8d662367b5a1bf525111df"
+  },
+  {
+   "name": "nightly-gz.sha256",
+   "sha256": "fbef230e541dd7580cb7c21e48baf0dd4de04e55d9bc539f13b8c3f5da22e743"
+  },
+  {
+   "name": "nightly-static.json",
+   "sha256": "5ec127d76774949aea20f1b4cc0fd7df63eee4fe6efa2e7a3708802594d8d461"
+  },
+  {
+   "name": "openssl-vulnerabilities.html",
+   "sha256": "04460139bb205ea91a1050f8061f3f8366f6b0f34840530cc041d8e824c8f1db"
+  },
+  {
+   "name": "postgresql-security.html",
+   "sha256": "23ae3f72e664982e4035cf93a0f88cdd956dd0240781fed47752aefb073a0893"
+  },
+  {
+   "name": "v156.cdx.json",
+   "sha256": "9d359a8bf46bfb226ef8a93e006517f0b0e83286d005cc208c4327be311e9a62"
+  },
+  {
+   "name": "v156.grype.json",
+   "sha256": "dd38206ab5b00df754e3768285f36e958df9a79c114bc6bc80f6ceefd22ae9ef"
+  },
+  {
+   "name": "v201.cdx.json",
+   "sha256": "e3b429d3b29e4f35a12fdc6695dda9de15f64dc845a4b62f056b9bcde091d5db"
+  },
+  {
+   "name": "v201.grype.json",
+   "sha256": "c40a9e16888f8d22ecf55df84c97d3a124027c3afdba41ee2334e395208e2534"
+  },
+  {
+   "name": "vcpkg-brotli-84bab45d.json",
+   "sha256": "cdf730f77189ca34cdf16b4879582dc57f7a5ee1898f2787887d035aa1fee629"
+  },
+  {
+   "name": "vcpkg-brotli-cd61e1e2.json",
+   "sha256": "cdf730f77189ca34cdf16b4879582dc57f7a5ee1898f2787887d035aa1fee629"
+  },
+  {
+   "name": "vcpkg-curl-84bab45d.json",
+   "sha256": "062c6ea4830fba52a712515d1d81677be48c56c5e134f2c2253c1e0b0aaa5d90"
+  },
+  {
+   "name": "vcpkg-curl-cd61e1e2.json",
+   "sha256": "d7466c144006b166863fb005303e3c4488a7ac43e546a73e941611442189a846"
+  },
+  {
+   "name": "vcpkg-lz4-84bab45d.json",
+   "sha256": "dbc58f209d5e2ddbfd04ef4984c657a6c097710461114313a26617d983694666"
+  },
+  {
+   "name": "vcpkg-lz4-cd61e1e2.json",
+   "sha256": "dbc58f209d5e2ddbfd04ef4984c657a6c097710461114313a26617d983694666"
+  },
+  {
+   "name": "vcpkg-openssl-84bab45d.json",
+   "sha256": "60ba2bb21c7220d5236fcdbcab814f15e4f8f54bd3c99815c122b45ee9e58939"
+  },
+  {
+   "name": "vcpkg-openssl-cd61e1e2.json",
+   "sha256": "61ee8b0da1b861ce5e19c06a4e9628eba8d2faaebea8e581d04d30b0f6b2c4f8"
+  },
+  {
+   "name": "vcpkg-ports.json",
+   "sha256": "e2659cac47fb7271d768e39a123a73d4762947b7c42e11207cb55117df38f0db"
+  },
+  {
+   "name": "vcpkg-roaring-84bab45d.json",
+   "sha256": "79f68702d298ba83ddfca81fa0d933566fe51b7a8f8542de3a036cb93def5a68"
+  },
+  {
+   "name": "vcpkg-roaring-cd61e1e2.json",
+   "sha256": "4d874482defef7e364e474c5385ab45ed8a71689c6348c2bd640a8b6bb7815c2"
+  },
+  {
+   "name": "vcpkg-zlib-84bab45d.json",
+   "sha256": "8ad7072167e1bf56d2ed531e43ecc95026d5b305ed0393140d5ec78f5c6b6c00"
+  },
+  {
+   "name": "vcpkg-zlib-cd61e1e2.json",
+   "sha256": "a2bd232ce1b37aa4c3a2508ce37e297e0144a8c12bd4ce029b40ecee6cae4937"
+  },
+  {
+   "name": "vcpkg-zstd-84bab45d.json",
+   "sha256": "1d6262377eaee174cc4934c4cc9cf13d0f679b26d129fb4b5707f49bf876d20a"
+  },
+  {
+   "name": "vcpkg-zstd-cd61e1e2.json",
+   "sha256": "1d6262377eaee174cc4934c4cc9cf13d0f679b26d129fb4b5707f49bf876d20a"
+  },
+  {
+   "name": "vcpkg.duckdb-httpfs.4bc690db.json",
+   "sha256": "b5e8c3f85cac7949aab41270b29281c904c398616c3ebfcbc2fe5a4cb4fcc115"
+  },
+  {
+   "name": "vcpkg.duckdb-httpfs.f71cfdb4.json",
+   "sha256": "19cb3a2721ae952fde176177adc891b038459511f431ccc5836341239e6fdca0"
+  },
+  {
+   "name": "vcpkg.duckdb-postgres.318dabb2.json",
+   "sha256": "3d327fab7b00b12f5fe7dcd75f0bd9da5fc6f99c05f1e8b37c8e44eae636c2c4"
+  },
+  {
+   "name": "vcpkg.duckdb-postgres.8b9d0bbe.json",
+   "sha256": "3d327fab7b00b12f5fe7dcd75f0bd9da5fc6f99c05f1e8b37c8e44eae636c2c4"
+  },
+  {
+   "name": "vcpkg.ducklake.08089b16.json",
+   "sha256": "8218bbb2fa7a864a0fab8f3147b66e183c87c21ca7e9d65f8282ece849fd7dd9"
+  },
+  {
+   "name": "vcpkg.ducklake.ac7595b0.json",
+   "sha256": "8218bbb2fa7a864a0fab8f3147b66e183c87c21ca7e9d65f8282ece849fd7dd9"
+  }
+ ],
+ "external_origins": [
+  "https://api.github.com/repos/duckdb/duckdb (releases, contents at v1.5.6 and v2.0.1)",
+  "https://api.github.com/repos/duckdb/duckdb-python (contents at v1.5.6)",
+  "https://api.github.com/repos/duckdb/{duckdb-httpfs,duckdb-postgres,ducklake} (contents at pinned commits)",
+  "https://api.github.com/repos/duckdb/extension-ci-tools (branches v1.5-variegata, v2.0-cyanoptera)",
+  "https://api.github.com/repos/microsoft/vcpkg (ports at baselines, releases)",
+  "http://extensions.duckdb.org and http://nightly-extensions.duckdb.org (HEAD; two nightly gzip downloads read and deleted)",
+  "https://openssl-library.org/news/vulnerabilities/",
+  "https://curl.se/docs/vuln.json",
+  "https://www.postgresql.org/support/security/",
+  "https://api.github.com/repos/RoaringBitmap/CRoaring",
+  "https://services.nvd.nist.gov/rest/json/cves/2.0",
+  "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+ ],
+ "generated_at": "2026-12-16T00:29:42+00:00",
+ "historical_inputs": [
+  {
+   "name": "v156.grype.json",
+   "sha256": "dd38206ab5b00df754e3768285f36e958df9a79c114bc6bc80f6ceefd22ae9ef"
+  },
+  {
+   "name": "v201.grype.json",
+   "sha256": "c40a9e16888f8d22ecf55df84c97d3a124027c3afdba41ee2334e395208e2534"
+  }
+ ],
+ "schema": "pdr.a26-duckdb-static/1.0",
+ "sources": [
+  {
+   "path": "tools/images/duckdb_static_evidence.py",
+   "sha256": "f84d72d4cc8402fcda5872a121d50d1b4708f1b6ec1b81ef82878600287f0e41"
+  },
+  {
+   "path": "tools/images/hapi_static_evidence.py",
+   "sha256": "7cbe2bb80cef40bdd8a913d1f9a1300af35d7ce48120a6cd42679f1d34341747"
+  },
+  {
+   "path": "tools/images/archive_inventory.py",
+   "sha256": "65e16f318d82ebfda30b74a3705f4c43b3032ea598b1d16ef4ca9e98cbcff735"
+  },
+  {
+   "path": "docs/43-a24a-security-investigation.md",
+   "sha256": "af0a39abdfc6228cac272ef72c59e44517f11beaf55565afa33e883e23362431"
+  },
+  {
+   "path": "docs/evidence/source-transitions.json",
+   "sha256": "814bb0a4689e3a0d6d4cebb65baf9a215f58caf5df6a8464ae992f10536196e5"
+  }
+ ],
+ "tool_versions": "the investigation inputs were collected with no use of archive_inventory; the tool was changed in this PR (A-26 phase 1 and 1.2), each change declared in docs/evidence/source-transitions.json"
+}

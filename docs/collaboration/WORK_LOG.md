@@ -844,3 +844,59 @@ Append-only. Each entry: date, agent, session start/end, files, commands, tests,
 
   Both are fixed in the builder with structured fields: 0 replacements, nothing omitted.
 - The upstream HAPI configuration was read from the project-cache export of v3.10.0.
+
+## 2026-12-15/16 — Claude Code (Opus 5.5), A-25 phase 1.1 and A-26 phase 1
+
+- **A-25 phase 1.1:** review of PR #19; merge with `--match-head-commit d41df4a…` at 23:43:41Z, giving
+  `80ab9f4`. `main` ci green. ADR draft and DuckDB brief proposal written outside the repository.
+- **A-26 preflight** at 23:48:44Z:
+  - main = origin/main = `80ab9f4`, CI success, clean tree, 1 worktree, 24 branches, 0 PRs, 4 images;
+  - ruleset intact; gate and policy 1.2.0, approvals disabled, trust directories absent;
+  - kit `70718580…`, adapter 1.0.1, v0.4.0 Latest, upstream v3.10.0, 150 files intact.
+- **Reused:** doc 43 (A-24a-R1) and its preserved scanner output, doc 42 (A-23 matrix), doc 28 (S-01),
+  ADR 0004, the A-25 builder pattern.
+- **Public read-only sources:**
+  - GitHub: duckdb, duckdb-python, the three extension repositories, extension-ci-tools, vcpkg, CRoaring;
+  - extension host HEAD requests;
+  - the OpenSSL, curl and PostgreSQL advisory pages;
+  - NVD and CISA KEV.
+
+  Two nightly gzip streams were read as strings in memory and then deleted.
+- **Static local reads** of the cached 1.5.6 `postgres_scanner` and `ducklake`: footer, `readelf -d`/`-Ws`,
+  strings. Nothing was loaded or executed.
+- **Sanitizer false positives:**
+  - a key named `credentials` (renamed `credential_handling`);
+  - libpq's OAUTHBEARER help text, now kept by marker name.
+
+  0 replacements, nothing material omitted, sanitizer unchanged.
+- **Images judge, simulated merge on a scratch clone, base-commit judge:** the first run returned
+  `static_evaluation_failed`. The execution-path tripwire matched the Cloud Storage FUSE tool name in two
+  prose strings of `duckdb_static_evidence.py`. They were reworded with the same meaning, and the evidence
+  was rebuilt (0 replacements). Tripwire and inventory unchanged.
+- **Preventive review:** a nested jar whose entries could not be read consistently was caught as
+  "not a zip" and skipped. It now refuses the inventory. A file that is not a ZIP at all is still recorded
+  as skipped. Two tests were added and the A-26 evidence was rebuilt for the new tool hash.
+
+## 2026-12-16 — Claude Code (Opus 5.5), A-26 phase 1.1 (interrupted) and 1.2
+
+- **Phase 1.1** (00:19:17Z to about 00:23Z):
+  - preflight all as expected;
+  - full review of PR #20 at `fcbb8dd`;
+  - static probes of `archive_inventory` with synthetic fixtures in the scratchpad;
+  - merge **not done**: ADR number 0016 collides with the preserved A-24a proposal cited on `main`;
+  - non-blocking findings: no overall completeness signal, CRC wording, self-declared tool hash;
+  - four proposals written outside the repository.
+- **Phase 1.2** (from 00:25:17Z):
+  - preflight as expected; PR #20 returned to draft;
+  - 0017 and 0018 confirmed free on every branch;
+  - ADR renamed to 0017 and its references updated (doc 43 and the release plan A24A-EXT row keep their
+    legitimate 0016);
+  - `archive_inventory`: completeness indicator and strict mode; nested `IdentityError` re-raised with its
+    own type so `StrictError` survives;
+  - registry and checker for source transitions;
+  - evidence rebuilt (`families.json`, `provenance.json`, `MANIFEST.json` changed; `superseded-sources.json`
+    removed; 0 replacements);
+  - D proposal revised (0018, SG order).
+- **Rework:**
+  - the import assertion in a new test first matched a comment;
+  - a nested error lost its subclass.

@@ -1,0 +1,55 @@
+{
+ "entries": [
+  {
+   "bytes": 126,
+   "path": "SANITIZATION-REPORT.json",
+   "sha256": "f884f024c832251bc5571628a8bd2a2d7292b6d5f4929cc0ebc8199743b462c8"
+  },
+  {
+   "bytes": 5707,
+   "path": "alternatives.json",
+   "sha256": "0ba03c07195f27c46a5d8a98349360a9074bb273bff004e6503feb4875cd2d1d"
+  },
+  {
+   "bytes": 2156,
+   "path": "compatibility.json",
+   "sha256": "cfdc869374a331d69c4075138ddfade0868c529bffca8e137b952c086d5ddb19"
+  },
+  {
+   "bytes": 9932,
+   "path": "components.json",
+   "sha256": "d55f9b8dae23906696b9b4558ce3dfb97affd4435518ccae321b35ef42970a93"
+  },
+  {
+   "bytes": 2033,
+   "path": "families.json",
+   "sha256": "64c8c003f233c771c3402fe7318e8b9642bfaeec88f51888ffc6b2434f97895a"
+  },
+  {
+   "bytes": 15425,
+   "path": "historical-reconciliation.json",
+   "sha256": "1e99d2e2cf70ce4522a48afab16eb8400f88468bc556e9c33918f8eed50af19b"
+  },
+  {
+   "bytes": 8748,
+   "path": "official-artifacts.json",
+   "sha256": "6c942259c65bb5ac8025ae3db64c0ec907539c4bda94c4c5558157b7f00c2248"
+  },
+  {
+   "bytes": 9437,
+   "path": "provenance.json",
+   "sha256": "0a83cd0b1f6d2d586099a1aaa25dd24d1140db403a235465df33fa7f7e405372"
+  },
+  {
+   "bytes": 2933,
+   "path": "signing-trust.json",
+   "sha256": "23c573adfadde7a7e651b2356ba247aa804f35c1c17d093b29e9a9f05744d00a"
+  },
+  {
+   "bytes": 8404,
+   "path": "vendor-fixes.json",
+   "sha256": "0b145e9742ce90a4df77bdc8da870d27b90477af70d4e6035082efc9688346f5"
+  }
+ ],
+ "schema": "pdr.a26-duckdb-static/1.0"
+}

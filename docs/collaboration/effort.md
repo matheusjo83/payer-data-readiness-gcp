@@ -169,3 +169,58 @@ A-25 phase 1 (agent wall-clock [M]; intervals do not overlap):
   - the cached upstream export.
 - **Human:** the brief. Not measured.
 - **Cloud cost:** USD 0.00.
+
+A-25 phase 1.1 (agent wall-clock [M]):
+- **Review and merge, `main` CI included:** about 3 min (merge at 23:43:41Z).
+- **Proposals (ADR draft, DuckDB brief) and report:** about 4 min.
+- **Human:** not measured.
+
+A-26 phase 1 (agent wall-clock [M]; intervals do not overlap):
+- **Preflight:** 23:48:44Z to about 23:49Z.
+- **Public research and static reads:** about 23:49–23:58Z. This covers the releases, pins, vcpkg
+  baselines, overlay ports, host metadata, vendor advisories, signing code and the duckdb-python build.
+- **`archive_inventory` hardening and tests:** about 23:58Z to 00:00Z (2026-12-16).
+- **Evidence builder, tests, sanitizer rework and publication:** about 00:00–00:02Z.
+  - Of which rework: under 1 min (two sanitizer false positives, the staging directory).
+- **HAPI 9 ADR (then numbered 0016, now 0017), doc 51 and records:** from about 00:02Z.
+- **Review and CI time:** recorded in the PR.
+- **Reused components:**
+  - `safe_publish`, `EvidenceSanitizer` and `structured()`;
+  - the A-24a-R1 scanner output and statuses;
+  - the A-23 matrix and S-01 results;
+  - the A-25 builder pattern.
+- **Human:** the brief. Not measured.
+- **Cloud cost:** USD 0.00.
+
+A-26 phase 1, completion (agent wall-clock [M]): review, push, CI and marking ready took 00:02Z to
+00:15:58Z, inside the phase 1 total of about 27 min (23:48:44Z to 00:15:58Z). Rework inside that time:
+- two sanitizer false positives;
+- the images tripwire wording;
+- the inconsistent-nested-entry gap.
+
+A-26 phase 1.1 (agent wall-clock [M]):
+- **Review and interruption:** 00:19:17Z to about 00:23Z, about 4 min. It covers the preflight, the diff
+  review, the static probes and the four proposals outside the repository.
+- **Human:** not measured.
+
+A-26 phase 1.2 (agent wall-clock [M]; intervals do not overlap with the above):
+- **Preflight and ADR renumbering:** 00:25:17Z to about 00:26Z.
+- **Tool correction (completeness, strict mode):** about 00:26–00:28Z.
+- **Provenance registry, checker and tests:** about 00:28–00:29Z.
+- **Evidence rebuild, D proposal revision (SG order):** about 00:29–00:30Z.
+- **Documentation and records:** from about 00:30Z.
+- **Review and CI:** recorded in the PR.
+- **Rework:** under 1 min (one test assertion, one exception subclass).
+- **Human:** not measured.
+- **Cloud cost:** USD 0.00.
+
+Proposed effort classes (not yet applied; outside the repository):
+- GCP-specific;
+- cross-cloud shareable;
+- upstream component remediation;
+- Security Gate;
+- EEF Core;
+- EEF Adapter;
+- rework (flag);
+- operational validation;
+- human (only when measured).
