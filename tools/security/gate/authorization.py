@@ -1,4 +1,4 @@
-"""Signed authorization contract `pdr.signed-authorization/1.1` (A24A-SIGN.1, A24A-SIGN.2; docs 46 and 48). pdr: security-relevant
+"""Signed authorization contract `pdr.signed-authorization/1.2` (A24A-SIGN.1, A24A-SIGN.2, A24A-SIGN.R; docs 46, 48, 55). pdr: security-relevant
 
 One record authorizes **one kind** of action (`build`, `execution`, `test` or `publication`) on **one
 exact artifact** (image ID, OCI index, manifest, config, platform, component hashes), bound to the
@@ -6,7 +6,10 @@ evidence of the decision (SBOM, both scans, provenance, scanner versions, DB ide
 result records of the stages SG0-SG3** (`evidence.stages`, B1: each stage either `pass` with the SHA-256 of
 its result records, or `not_applicable` with a justification code that the verifier re-derives from the
 trusted policy and the record, never from the producer's word), the policy and the trusted verifier, for a
-bounded time and a declared set of entry points. Version 1.0 (SIGN.1) bound only SG1 and is refused. A build
+bounded time and a declared set of entry points. Version 1.0 (SIGN.1) bound only SG1 and is refused.
+Version 1.1 (SIGN.2) could not name the build an SG2 record judged and is refused: 1.2 adds `artifact.build`
+(`null`, or the image name and Dockerfile SHA-256 of the build), so SG4 binds every SG1, SG2 and SG3 record
+to its exact subject (A24A-SIGN.R, doc 55). A build
 authorization never authorizes execution; an execution authorization never authorizes publication; no
 security authorization replaces a cloud, budget, IAM or campaign authorization (`does_not_authorize`).
 
@@ -28,8 +31,8 @@ import secrets
 
 from tools.security.gate.clock import fmt_utc, parse_utc
 
-CONTRACT = "pdr.signed-authorization/1.1"
-OLD_CONTRACTS = ("pdr.signed-authorization/1.0",)
+CONTRACT = "pdr.signed-authorization/1.2"
+OLD_CONTRACTS = ("pdr.signed-authorization/1.0", "pdr.signed-authorization/1.1")
 MAX_RECORD = 65536
 STAGES = ("SG0", "SG1", "SG2", "SG3")
 MAX_STAGE_RESULTS = 64
@@ -102,7 +105,7 @@ def validate(r: dict) -> None:
     _keys(r, {"contract", "id", "kind", "purpose", "scope", "artifact", "evidence", "policy", "verifier", "signer", "issued_at",
               "expires_at", "namespace", "does_not_authorize"}, "record")
     if r["contract"] in OLD_CONTRACTS:
-        raise AuthorizationError("contract 1.0 does not bind the SG0-SG3 records; not accepted")
+        raise AuthorizationError("contracts 1.0 and 1.1 do not bind the exact subject of every stage record; not accepted")
     if r["contract"] != CONTRACT or r["namespace"] != NAMESPACE:
         raise AuthorizationError("contract or namespace")
     _match(_ID, r["id"], "id")
@@ -122,7 +125,7 @@ def validate(r: dict) -> None:
     if not isinstance(s["reusable"], bool) or not (s["max_uses"] is None or (isinstance(s["max_uses"], int) and not isinstance(s["max_uses"], bool) and s["max_uses"] > 0)):
         raise AuthorizationError("scope.reusable / scope.max_uses")
     a = r["artifact"]
-    _keys(a, {"image_id", "index_digest", "manifest_digest", "config_digest", "platform", "components"}, "artifact")
+    _keys(a, {"image_id", "index_digest", "manifest_digest", "config_digest", "platform", "components", "build"}, "artifact")
     for k in ("image_id", "manifest_digest", "config_digest"):
         _match(_DIGEST, a[k], f"artifact.{k}")
     if a["index_digest"] is not None:
@@ -137,6 +140,10 @@ def validate(r: dict) -> None:
     for p, h in a["components"].items():
         _match(_PATH, p, "artifact.components key")
         _match(_HEX, h, "artifact.components value")
+    if a["build"] is not None:
+        _keys(a["build"], {"image", "dockerfile_sha256"}, "artifact.build")
+        _match(_NAME, a["build"]["image"], "artifact.build.image")
+        _match(_HEX, a["build"]["dockerfile_sha256"], "artifact.build.dockerfile_sha256")
     ev = r["evidence"]
     _keys(ev, {"sbom_sha256", "conventional_scan_sha256", "compiled_scan_sha256", "provenance_sha256", "scanners", "db", "stages"},
           "evidence")
@@ -205,6 +212,7 @@ def summary(data: bytes) -> str:
         f"Image ID: {a['image_id']}",
         f"Index: {a['index_digest']}  Manifest: {a['manifest_digest']}  Config: {a['config_digest']}",
         f"Platform: {plat}  Components: {len(a['components'])}",
+        "Build: " + (f"{a['build']['image']} Dockerfile {a['build']['dockerfile_sha256']}" if a["build"] else "none (prebuilt image)"),
         f"SBOM: {ev['sbom_sha256']}",
         f"Scans: conventional {ev['conventional_scan_sha256']} ({ev['scanners']['conventional']['name']} {ev['scanners']['conventional']['version']}); "
         f"compiled {ev['compiled_scan_sha256']} ({ev['scanners']['compiled']['name']} {ev['scanners']['compiled']['version']})",

@@ -147,7 +147,7 @@ def check(subject: str, *, image: str, dockerfile: str, pol: dict) -> dict:
                 rs.append(reason("review_finding_not_acknowledged", f"{f['code']} line {f['line']}"))
     limits = ["static analysis of instructions; indirect execution (copied scripts, package maintainer scripts, ONBUILD of the base) "
               "is flagged, not proven absent; enforcement relies on the build entry points calling the guard"]
-    return result("SG2", subject, reasons=rs, evidence={"dockerfile": a, "authorization": bool(auth)}, policy=p, limits=limits)
+    return result("SG2", subject, reasons=rs, evidence={"image": image, "dockerfile": a, "authorization": bool(auth)}, policy=p, limits=limits)
 
 
 def blocked_name(p: dict, image: str) -> bool:

@@ -73,6 +73,34 @@ class Keys:
 
 
 LAYERS = ["sha256:" + "7" * 64]
+BUILD = {"image": "synthetic/app:1", "dockerfile_sha256": "b" * 64}
+COMPILED_SBOM = "f" * 64
+
+
+def scan_files(conventional=None, compiled=None) -> dict:
+    """The scan files as the authorization signs them (bytes)."""
+    return {"conventional_scan": json.dumps(conventional or F.scan()).encode(), "compiled_scan": json.dumps(compiled or F.scan()).encode()}
+
+
+def result_hash(data: bytes) -> str:
+    """Result hash of a scan file as SG1 records it (`contract.canonical` of the parsed JSON)."""
+    from tools.security.gate.contract import canonical
+    return hashlib.sha256(canonical(json.loads(data))).hexdigest()
+
+
+def sg1_evidence(art: dict, files: dict, *, conventional_target=None) -> dict:
+    """A passing SG1 result's evidence about `art` and the signed scan files (R1 subject)."""
+    target = conventional_target or {"type": "image_config", "sha256": art["config_digest"].split(":", 1)[1]}
+    return {"compiled_sbom_sha256": COMPILED_SBOM,
+            "subject": {"artifacts_sha256": sorted(set(art["components"].values())),
+                        "scans": {"compiled": {"target": {"type": "compiled_sbom", "sha256": COMPILED_SBOM},
+                                               "result_sha256": result_hash(files["compiled_scan"])},
+                                  "conventional": {"target": target, "result_sha256": result_hash(files["conventional_scan"])}}}}
+
+
+def sg2_evidence(build: dict | None) -> dict:
+    b = build or BUILD
+    return {"image": b["image"], "dockerfile": {"sha256": b["dockerfile_sha256"]}, "authorization": True}
 
 
 def stage_result(stage: str, pol: dict, *, status="pass", reasons=(), evidence=None, policy_sha=None) -> bytes:
@@ -80,21 +108,22 @@ def stage_result(stage: str, pol: dict, *, status="pass", reasons=(), evidence=N
                          "policy": {"version": pol["policy"]["version"], "sha256": policy_sha or pol["sha256"]}})
 
 
-def stage_results(pol: dict, art: dict | None = None) -> dict:
-    """Passing SG0-SG3 records about `art` (one SG0 record per gated component)."""
+def stage_results(pol: dict, art: dict | None = None, files: dict | None = None) -> dict:
+    """Passing SG0-SG3 records about `art` and the signed scan files (one SG0 record per gated component)."""
     a = art or artifact()
+    files = files or scan_files()
     sg3 = {"identity": {"image_id": a["image_id"], "manifest_digest": a["manifest_digest"], "config_digest": a["config_digest"]},
            "platform": {k: v for k, v in a["platform"].items() if v}, "diff_ids": LAYERS}
     return {"SG0": [stage_result("SG0", pol, evidence={"sha256": h}) for h in sorted(set(a["components"].values()))],
-            "SG1": [stage_result("SG1", pol, evidence={"compiled_sbom_sha256": "f" * 64})],
-            "SG2": [stage_result("SG2", pol, evidence={"authorization": True})],
+            "SG1": [stage_result("SG1", pol, evidence=sg1_evidence(a, files))],
+            "SG2": [stage_result("SG2", pol, evidence=sg2_evidence(a.get("build")))],
             "SG3": [stage_result("SG3", pol, evidence=sg3)]}
 
 
 def evidence(pol: dict, *, conventional=None, compiled=None, art=None, stages=None) -> dict:
-    return {"sbom": b'{"synthetic":"sbom"}', "conventional_scan": json.dumps(conventional or F.scan()).encode(),
-            "compiled_scan": json.dumps(compiled or F.scan()).encode(), "provenance": b'{"synthetic":"provenance"}',
-            "stages": stages if stages is not None else stage_results(pol, art)}
+    files = scan_files(conventional, compiled)
+    return {"sbom": b'{"synthetic":"sbom"}', **files, "provenance": b'{"synthetic":"provenance"}',
+            "stages": stages if stages is not None else stage_results(pol, art, files)}
 
 
 def stage_block(stages: dict, overrides: dict | None = None) -> dict:
@@ -115,15 +144,17 @@ def evidence_block(ev: dict, stages_override: dict | None = None) -> dict:
             "stages": stage_block(ev["stages"], stages_override)}
 
 
-def artifact(image_id=ID, manifest=MANIFEST, arch="amd64") -> dict:
+def artifact(image_id=ID, manifest=MANIFEST, arch="amd64", build=BUILD) -> dict:
     return {"image_id": image_id, "index_digest": image_id, "manifest_digest": manifest, "config_digest": CONFIG,
-            "platform": {"os": "linux", "architecture": arch, "variant": None}, "components": {"usr/bin/app": "e" * 64}}
+            "platform": {"os": "linux", "architecture": arch, "variant": None}, "components": {"usr/bin/app": "e" * 64},
+            "build": dict(build) if build else None}
 
 
 def enabled_policy(**changes) -> dict:
     """The committed policy with approvals enabled, as a trusted policy would look after SIGN.3 (tests only)."""
     p = F.policy()
     p["policy"]["approval"]["enabled"] = True
+    p["policy"]["build_authorizations"] = [dict(BUILD, reviewed=[])]
     for k, v in changes.items():
         p["policy"][k] = v
     from tools.security.gate.contract import digest
@@ -151,7 +182,7 @@ def trust_dict(keys: Keys, pol: dict, *, signer="owner", principal=OWNER, revoke
             "revoked": {"authorizations": sorted(revoked_auth), "signer_keys": sorted(revoked_keys), "images": sorted(revoked_images)},
             "policy_pin": {"sha256": pol["sha256"], "valid_until": C.fmt_utc(pin_until)},
             "superseded_policies": sorted(superseded_policies),
-            "verifier_pin": {"sha256": verifier or V.bundle_sha256(), "version": "1.2.0"}, "superseded_verifiers": [],
+            "verifier_pin": {"sha256": verifier or V.bundle_sha256(), "version": "1.3.0"}, "superseded_verifiers": [],
             "interpreter": {"path": INTERPRETER, "sha256": interpreter or INTERPRETER_SHA},
             "ssh_keygen": {"path": T.SYSTEM_SSH_KEYGEN, "sha256": ssh_sha or SSH_KEYGEN_SHA, "version": "10.2"},
             "work_root": str(keys.work)}

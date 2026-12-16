@@ -1,5 +1,17 @@
 # Handoff
 
+## A24A-SIGN.R (2026-12-16): stage-record binding, offline
+
+- **R1:** SG4 binds every SG1 and SG2 record to its exact subject: the component set, the scan targets by
+  type, the result hashes of the signed scan files, and the build named in the authorization.
+  - Authorization contract 1.2 adds `artifact.build`; 1.0 and 1.1 are refused.
+- **R2:** SG5 requires one consistent ordered layer list from every SG3 record and always compares it.
+- **R3:** doc 18 has T-19 (WSL interop elevation, D5 residual, not accepted) and T-20.
+- **Versions:** gate implementation 1.3.0; policy 1.2.1. Only `approval.contract` changed in the policy;
+  approvals stay disabled.
+- **Details:** doc 55.
+- **Next:** SIGN.3-GH, which needs its own brief.
+
 ## A1 transition (2026-12-16): shared automation identity, records PR
 
 - **Identity:** the agent acts on GitHub as the machine account `payer-readiness-bot` (classic token

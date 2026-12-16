@@ -13,6 +13,14 @@ incomplete or failed, database invalid or older than the policy window at scan t
 KEV, any new High without a triage entry, any exception present in the image policy. A version match is
 not treated as proof of exploitation, and the absence of reachability is not treated as remediation:
 neither changes a verdict here.
+
+Subject (A24A-SIGN.R R1): the result records exactly what was evaluated, so SG4 can bind the record to one
+authorization and refuse it for any other artifact: `evidence.subject.artifacts_sha256` (the sorted SHA-256 of
+every inventory artifact, `null` when any is missing or malformed), and per scan the target type and SHA-256 and the result
+hash. Target types: `compiled_sbom` (compiled scan: the canonical CycloneDX of the inventory, always) and, for the
+conventional scan, exactly one of `sbom` (the SBOM file the authorization signs) or `image_config` (the config
+digest of the authorized image). Any other or missing type is recorded as given and refused by SG4; it does not
+change this stage's verdict.
 """
 
 from __future__ import annotations
@@ -26,6 +34,7 @@ from tools.security.gate import metrics as M
 from tools.security.gate.contract import canonical, fail_closed, reason, result
 
 SCAN_SCHEMA = "pdr.scan-record/1.0"
+CONVENTIONAL_TARGET_TYPES = ("sbom", "image_config")
 
 
 def parse_time(s: str) -> dt.datetime:
@@ -76,8 +85,8 @@ def check_scan(kind: str, rec: dict | None, data: dict | None, *, expected_targe
 
 @fail_closed("SG1")
 def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dict, triage: dict, image_policy: dict,
-          conventional_target: str, baseline: dict | None = None, vendor: dict | None = None,
-          now: dt.datetime | None = None) -> dict:
+          conventional_target: str, conventional_target_type: str | None = None, baseline: dict | None = None,
+          vendor: dict | None = None, now: dt.datetime | None = None) -> dict:
     p = pol["policy"]
     now = now or dt.datetime.now(dt.UTC)
     SC.check_inventory(inventory)
@@ -117,9 +126,23 @@ def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dic
     ev = {"inventory": {k: len(v) for k, v in inv.items()}, "unidentified": [c["component"] for c in inv["unknown"] + inv["partial"]],
           "compiled_sbom_sha256": cdx_sha, "metrics": M.summarize(inventory, findings, new=new, removed=removed),
           "scans": {k: {"scanner": (v or {}).get("scanner"), "db": (v or {}).get("db"), "scanned_at": (v or {}).get("scanned_at")}
-                    for k, v in scans.items()}}
+                    for k, v in scans.items()},
+          "subject": subject_binding(inventory, scans, compiled_target=cdx_sha, conventional_target=conventional_target,
+                                     conventional_target_type=conventional_target_type)}
     limits = ["CPE and package matching on declared versions; applicability not assessed; a missing finding is not proof of absence"]
     return result("SG1", subject, reasons=rs, evidence=ev, policy=p, limits=limits)
+
+
+def subject_binding(inventory: dict, scans: dict, *, compiled_target: str, conventional_target: str,
+                    conventional_target_type: str | None) -> dict:
+    """What this SG1 result is about (R1); SG4 compares it with the signed authorization."""
+    arts = [a.get("sha256") for a in inventory.get("artifacts", [])]
+    ok = all(isinstance(h, str) and len(h) == 64 and all(c in "0123456789abcdef" for c in h) for h in arts)
+    return {"artifacts_sha256": sorted(set(arts)) if ok else None,
+            "scans": {"compiled": {"target": {"type": "compiled_sbom", "sha256": compiled_target},
+                                   "result_sha256": (scans.get("compiled") or {}).get("result_sha256")},
+                      "conventional": {"target": {"type": conventional_target_type, "sha256": conventional_target},
+                                       "result_sha256": (scans.get("conventional") or {}).get("result_sha256")}}}
 
 
 def scan_record(kind: str, data: dict, *, target_sha256: str, scanned_at: str, exit_code: int = 0) -> dict:

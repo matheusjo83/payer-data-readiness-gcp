@@ -4,7 +4,9 @@
 
 `docs/evidence/a24a-sign1/` was produced by this script at 00a0fde (contract 1.0) and is kept as published;
 from SIGN.2 on the script produces the SIGN.2 evidence (contract 1.1, trust configuration 1.1, stage records,
-rollback state, protected verifier, OCI resolver, tool grants).
+rollback state, protected verifier, OCI resolver, tool grants). `docs/evidence/a24a-sign2/` is kept as published
+(contract 1.1); from A24A-SIGN.R on the synthetic records follow contract 1.2 (`artifact.build`, SG1 and SG2
+subjects; doc 55), so a new run is a new evidence set, never a rewrite of the published one.
 
 Evidence classes, never mixed:
 - `crypto-local`: SSHSIG sign/verify with **disposable** Ed25519 keys in an isolated temporary directory (no
@@ -47,7 +49,7 @@ from tools.security.gate import sg4_approval  # noqa: E402
 from tools.security.gate import strictjson as SJ  # noqa: E402
 from tools.security.gate import trust as T  # noqa: E402
 from tools.security.gate import verifier as V  # noqa: E402
-from tools.security.gate.contract import GateBlocked, digest  # noqa: E402
+from tools.security.gate.contract import GateBlocked, canonical, digest  # noqa: E402
 
 SCHEMA = "pdr.security-gate-evidence/1.0"
 NOW = dt.datetime(2026, 12, 14, 12, 0, tzinfo=dt.UTC)  # fixed synthetic instant (deterministic records)
@@ -66,6 +68,7 @@ def _env(home: str) -> dict:
 
 
 LAYERS = ["sha256:" + "7" * 64]
+BUILD = {"image": "synthetic/app:1", "dockerfile_sha256": "b" * 64}
 
 
 def _file_sha(path: str) -> str:
@@ -80,13 +83,20 @@ def _stage(stage: str, pol: dict, evidence: dict, status: str = "pass") -> bytes
 def _fixture(pol_doc: dict, *, sg2_status: str = "pass") -> tuple[dict, dict, bytes]:
     pol_doc = json.loads(json.dumps(pol_doc))
     pol_doc["approval"]["enabled"] = True  # synthetic copy only; the committed policy stays disabled
+    pol_doc["build_authorizations"] = [dict(BUILD, reviewed=[])]  # synthetic copy only (SIGN.R: SG2 binds to it)
     pol = {"policy": pol_doc, "trusted": True, "pinned": True, "ref": "synthetic", "commit": "0" * 40, "sha256": digest(pol_doc)}
     db = {"status": {"built": C.fmt_utc(NOW - dt.timedelta(hours=2)), "schemaVersion": "v6.1.10", "from": "https://example.invalid/db",
                      "valid": True}}
     scan = json.dumps({"descriptor": {"name": "grype", "version": "0.122.1", "db": db}, "matches": []}).encode()
     plat = {"os": "linux", "architecture": "amd64", "variant": None}
-    stages = {"SG1": [_stage("SG1", pol, {"compiled_sbom_sha256": "f" * 64})],
-              "SG2": [_stage("SG2", pol, {"authorization": True}, sg2_status)],
+    result = hashlib.sha256(canonical(json.loads(scan))).hexdigest()
+    sg1 = {"compiled_sbom_sha256": "f" * 64,
+           "subject": {"artifacts_sha256": [], "scans": {"compiled": {"target": {"type": "compiled_sbom", "sha256": "f" * 64}, "result_sha256": result},
+                                                         "conventional": {"target": {"type": "image_config", "sha256": CONFIG_D.split(":", 1)[1]},
+                                                                          "result_sha256": result}}}}
+    stages = {"SG1": [_stage("SG1", pol, sg1)],
+              "SG2": [_stage("SG2", pol, {"image": BUILD["image"], "dockerfile": {"sha256": BUILD["dockerfile_sha256"]}, "authorization": True},
+                             sg2_status)],
               "SG3": [_stage("SG3", pol, {"identity": {"image_id": ID, "manifest_digest": MANIFEST_D, "config_digest": CONFIG_D},
                                           "platform": {"os": "linux", "architecture": "amd64"}, "diff_ids": LAYERS})]}
     ev = {"sbom": b'{"synthetic":"sbom"}', "conventional_scan": scan, "compiled_scan": scan, "provenance": b'{"synthetic":"provenance"}',
@@ -95,7 +105,7 @@ def _fixture(pol_doc: dict, *, sg2_status: str = "pass") -> tuple[dict, dict, by
     block["SG0"] = {"status": "not_applicable", "justification": "no_gated_components"}  # the synthetic image has no gated component
     rec = A.candidate(kind="execution", purpose="synthetic evidence authorization", entry_points=["synthetic-entry"],
                       artifact={"image_id": ID, "index_digest": ID, "manifest_digest": MANIFEST_D, "config_digest": CONFIG_D,
-                                "platform": plat, "components": {}},
+                                "platform": plat, "components": {}, "build": dict(BUILD)},
                       evidence={"sbom_sha256": _sha(ev["sbom"]), "conventional_scan_sha256": _sha(scan), "compiled_scan_sha256": _sha(scan),
                                 "provenance_sha256": _sha(ev["provenance"]),
                                 "scanners": {"conventional": {"name": "grype", "version": "0.122.1"}, "compiled": {"name": "grype", "version": "0.122.1"}},

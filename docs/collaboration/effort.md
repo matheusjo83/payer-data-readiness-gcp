@@ -283,3 +283,13 @@ action time not measured):
 - **GCP-specific engineering:** none.
 - **Cloud cost:** USD 0.00. The CI runs used standard hosted runners in a public repository.
 
+A24A-SIGN.R (2026-12-16; agent wall-clock [M], from about 21:52Z):
+- **Integration check of PR #26:** about 3 min.
+- **Code reading and design:** about 6 min.
+- **Implementation:** about 5 min.
+- **Tests and mutation check:** about 4 min.
+- **Records:** about 3 min.
+- **Review and CI:** recorded in the PR.
+- **GCP-specific engineering:** none; the gate is provider-neutral.
+- **Cloud cost:** USD 0.00.
+

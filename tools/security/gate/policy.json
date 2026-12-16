@@ -1,6 +1,6 @@
 {
  "schema": "pdr.security-gate-policy/1.0",
- "version": "1.2.0",
+ "version": "1.2.1",
  "about": "Preventive security gate policy (A-24a-R3, A24A-SIGN.1, A24A-SIGN.2; docs 45, 46 and 48). Trusted only as read from the protected branch (origin/main locally, the pull request base in CI); a pull request cannot change the policy that judges it. Thresholds preserved from tools/images/policy.json (block Critical, no exception) and tools/images/triage.json (every new High evaluated). Changing this file never makes an artifact pass by itself: approvals are disabled. Signed authorizations are verified only by the protected verifier against a trust configuration and rollback state outside the clone (docs 46 and 48); none is configured. Fields added in 1.2.0 (stage_requirements, prebuilt_images, tool_grants) are additive: absent, they grant nothing.",
  "severity": {
   "block": [
@@ -32,7 +32,7 @@
  "approval": {
   "enabled": false,
   "disabled_reason": "signed authorizations are verifiable by the protected verifier (A24A-SIGN.1/2, docs 46 and 48) but no trust root or rollback state is installed, the operational boundary (doc 48 \u00a72) is not decided, and the owner has not enabled approvals; real authorization stays blocked",
-  "contract": "pdr.signed-authorization/1.1",
+  "contract": "pdr.signed-authorization/1.2",
   "signature": "ssh-sshsig",
   "namespace": "pdr-security-gate-authorization@v1",
   "validity_hours": 24,

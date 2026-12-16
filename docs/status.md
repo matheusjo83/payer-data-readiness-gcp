@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-16 (A24A-SIGN.R, offline).** The SIGN.2.1 gaps are closed in code and tests (doc 55):
+- stage records are bound to their exact subject;
+- the layer check can no longer be skipped;
+- the threat model states the WSL interop path.
+
+Approvals stay disabled; nothing was built or run; no cloud call or cost.
+
 **Update 2026-12-16 (A1 transition: shared automation identity).**
 - **Agent identity on GitHub:** the agent now acts as a dedicated machine account, shared by the AWS
   and GCP implementations (doc 54 §4).

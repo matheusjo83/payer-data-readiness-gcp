@@ -17,8 +17,12 @@ Checks, all fail closed (every reason is reported):
 - **stages (B1)**: for each of SG0-SG3 the record says `pass` with result hashes, or `not_applicable` with a
   justification. `pass`: the supplied records must be exactly those hashes (`stage_record_mismatch` on a missing,
   extra, replaced or altered record), each must be that stage, `pass` with no reason (`stage_not_passed`), under
-  this policy (`stage_policy_mismatch`) and about this artifact (`stage_subject_mismatch`: SG3 identity, manifest,
-  config and platform; SG0 coverage of every gated component). `not_applicable`: the code must be allowed for the
+  this policy (`stage_policy_mismatch`) and about this artifact (`stage_subject_mismatch`, A24A-SIGN.R R1, doc 55:
+  SG0 the hash of a gated component, with coverage of every gated component; SG1 the exact set of component
+  hashes, the compiled scan of its own compiled SBOM and the conventional scan of the signed SBOM or of the
+  authorized config digest, each with the result hash of the signed scan file; SG2 the exact image name and
+  Dockerfile hash of `artifact.build`, re-derived as a build authorization of the trusted policy; SG3 identity,
+  manifest, config, platform and a well-formed ordered layer list). `not_applicable`: the code must be allowed for the
   kind by the trusted policy (`stage_requirements`) **and** re-derived true by the verifier from the record and
   the trusted policy (`stage_justification_invalid`); a policy without `stage_requirements` blocks;
 - time (R1, R5): issuance not in the future, DB age at issuance and execution, expiry, pin and signer windows;
@@ -65,7 +69,63 @@ def _condition(code: str, r: dict, p: dict) -> bool:
     return False
 
 
-def _stage_subject(stage: str, res: dict, r: dict) -> list[str]:
+def _scan_hash(files: dict, name: str) -> str | None:
+    """Result hash of a signed scan file, computed as SG1 computes it (`contract.canonical` of the parsed JSON)."""
+    from tools.security.gate.contract import canonical
+    try:
+        return hashlib.sha256(canonical(json.loads(files[name]))).hexdigest()
+    except Exception:  # noqa: BLE001 - absent or unreadable: no hash, the binding fails
+        return None
+
+
+def _layers_ok(v, p: dict) -> bool:
+    lim = (p.get("limits") or {}).get("max_layers", 128)
+    return (isinstance(v, list) and 1 <= len(v) <= lim
+            and all(isinstance(x, str) and A._DIGEST.match(x) for x in v))
+
+
+def _sg1_subject(ev: dict, r: dict, files: dict) -> list[str]:
+    a, sub = r["artifact"], ev.get("subject")
+    if not isinstance(sub, dict):
+        return ["subject absent"]
+    if sub.get("artifacts_sha256") != sorted(set(a["components"].values())):
+        return ["components"]
+    scans = sub.get("scans") if isinstance(sub.get("scans"), dict) else {}
+    comp, conv = scans.get("compiled") or {}, scans.get("conventional") or {}
+    ct, vt = comp.get("target") or {}, conv.get("target") or {}
+    if ct != {"type": "compiled_sbom", "sha256": ev.get("compiled_sbom_sha256")} or not isinstance(ev.get("compiled_sbom_sha256"), str):
+        return ["compiled scan target"]
+    if comp.get("result_sha256") is None or comp.get("result_sha256") != _scan_hash(files, "compiled_scan"):
+        return ["compiled scan result"]
+    if set(vt) != {"type", "sha256"}:
+        return ["conventional scan target"]
+    if vt["type"] == "sbom":
+        if vt["sha256"] != r["evidence"]["sbom_sha256"]:
+            return ["conventional scan target (sbom)"]
+    elif vt["type"] == "image_config":
+        if not isinstance(vt["sha256"], str) or "sha256:" + vt["sha256"] != a["config_digest"]:
+            return ["conventional scan target (image_config)"]
+    else:
+        return ["conventional scan target type"]
+    if conv.get("result_sha256") is None or conv.get("result_sha256") != _scan_hash(files, "conventional_scan"):
+        return ["conventional scan result"]
+    return []
+
+
+def _sg2_subject(ev: dict, r: dict, p: dict) -> list[str]:
+    b = r["artifact"]["build"]
+    if b is None:
+        return ["build absent from the authorization"]
+    df = ev.get("dockerfile") if isinstance(ev.get("dockerfile"), dict) else {}
+    if (ev.get("image"), df.get("sha256")) != (b["image"], b["dockerfile_sha256"]) or ev.get("authorization") is not True:
+        return ["build"]
+    hits = [x for x in p.get("build_authorizations", []) if (x.get("image"), x.get("dockerfile_sha256")) == (b["image"], b["dockerfile_sha256"])]
+    if len(hits) != 1:
+        return ["build not authorized by the trusted policy"]
+    return []
+
+
+def _stage_subject(stage: str, res: dict, r: dict, files: dict, p: dict) -> list[str]:
     a, ev = r["artifact"], res.get("evidence") or {}
     if stage == "SG3":
         ident = ev.get("identity") or {}
@@ -75,12 +135,19 @@ def _stage_subject(stage: str, res: dict, r: dict) -> list[str]:
             return ["identity"]
         if {k: v for k, v in plat.items() if v} != want_plat:
             return ["platform"]
+        if not _layers_ok(ev.get("diff_ids"), p):
+            return ["layers"]
+        return []
     if stage == "SG0":
         return [] if ev.get("sha256") in set(a["components"].values()) else ["component"]
-    return []
+    if stage == "SG1":
+        return _sg1_subject(ev, r, files)
+    if stage == "SG2":
+        return _sg2_subject(ev, r, p)
+    return ["unknown stage"]
 
 
-def stages(r: dict, supplied: dict | None, pol: dict) -> list[dict]:
+def stages(r: dict, supplied: dict | None, pol: dict, files: dict | None = None) -> list[dict]:
     """B1: the exact stage records of the decision (see module docstring)."""
     p = pol["policy"]
     req = p.get("stage_requirements")
@@ -117,7 +184,7 @@ def stages(r: dict, supplied: dict | None, pol: dict) -> list[dict]:
                 rs.append(reason("stage_not_passed", st))
             if (res.get("policy") or {}).get("sha256") != pol["sha256"]:
                 rs.append(reason("stage_policy_mismatch", st))
-            bad = _stage_subject(st, res, r)
+            bad = _stage_subject(st, res, r, files or {}, p)
             if bad:
                 rs.append(reason("stage_subject_mismatch", f"{st}: {bad[0]}"))
             if st == "SG0":
@@ -217,7 +284,9 @@ def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, s
     if r["verifier"]["sha256"] != vsha or vsha != cfg["verifier_pin"]["sha256"]:
         rs.append(reason("verifier_divergent"))
     rs += _evidence(r, evidence or {}, pol)
-    rs += stages(r, (evidence or {}).get("stages"), pol)
+    rs += stages(r, (evidence or {}).get("stages"), pol, evidence or {})
+    if r["evidence"]["stages"]["SG2"]["status"] == "not_applicable" and r["artifact"]["build"] is not None:
+        rs.append(reason("stage_subject_mismatch", "SG2: a build is named but SG2 is declared not applicable"))
     issued, expires, built = C.parse_utc(r["issued_at"]), C.parse_utc(r["expires_at"]), C.parse_utc(r["evidence"]["db"]["built"])
     win_issue = dt.timedelta(hours=p["vulnerability_db"]["max_age_hours_at_approval"])
     win_exec = dt.timedelta(hours=p["vulnerability_db"].get("max_age_hours_at_execution", 24))

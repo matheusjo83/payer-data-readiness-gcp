@@ -1024,3 +1024,37 @@ the PR).
 
 **Next:** SIGN.R with its own brief.
 
+## 2026-12-16 — Claude Code (Opus 5.5), A24A-SIGN.R (offline)
+
+**Session:** about 21:52Z to about 22:10Z. Branch `sign-r-binding` from `63fec90`. Work was sequential:
+no other agent, no worktree.
+
+**PR #26 integration:** checked read-only.
+- Squash `63fec90`, tree equal to head `74a909c`.
+- `main` CI run 49912997869 green.
+- Protected-set tests passed; EEF kit 1.0.0 up to date.
+
+**Work**
+- **R1:** SG1 and SG2 producers record their exact subject.
+  - SG4 binds SG1 to the component set, typed scan targets and signed scan result hashes.
+  - SG4 binds SG2 to `artifact.build` and a single trusted build authorization.
+  - Authorization contract 1.2.
+- **R2:** `_layers` gives one consistent ordered list or refuses; the comparison is never skipped.
+- **R3:** doc 18 has A7, T-19 and T-20.
+- **Versions:** gate 1.3.0; policy 1.2.1 (declarative contract field only).
+
+**Files:**
+- `tools/security/gate/` `authorization.py`, `sg1_inspect.py`, `sg2_build.py`, `sg4_approval.py`,
+  `sg5_preexec.py`, `evidence_sign.py`, `__init__.py` and `policy.json`;
+- `tests/sign_fixtures.py`, `tests/test_security_gate.py` and `tests/test_security_gate_signr.py` (new);
+- docs 18, 48 (pointer) and 55 (new); the release plan, doc 05, HANDOFF, status and effort.
+
+**Tests:** full suite, `check_repo`, `check_provenance` and the gate static checks (results in the PR).
+The mutation check reverted each fix and confirmed that its tests fail.
+
+**Divergence from the brief text:** the brief said the gate policy stays unchanged. The declarative
+`approval.contract` field had to follow the contract version, so the policy version changed from 1.2.0
+to 1.2.1. Thresholds and grants are unchanged.
+
+**Next:** SIGN.3-GH, which needs its own brief.
+
