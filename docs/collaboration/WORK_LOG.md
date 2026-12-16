@@ -1180,3 +1180,36 @@ valid signature without UP or UV is accepted.
 
 **Next:** the owner reviews and merges. The workflow installation, D6 and the enabling of approvals remain
 separate decisions.
+
+## 2026-12-16 — Claude Code (Opus 5.5), SIGN.3-GH activation records
+
+**Validated read-only**
+
+PR #30:
+- Merged as `dc210ce`; tree equal to the head `2e462a2`.
+- CI 49929506674 green.
+- Template SHA-256 `ab66d8f1…` reconfirmed on `main`.
+
+PR #31 (owner, web interface):
+- Head `4615cca`, parent `dc210ce`.
+- Branch creation and push by the owner only (repository activity API).
+- One file added, byte-identical to the template (`cmp`): 2648 bytes, blob `2fc27283…`.
+- Four checks green; `check_workflows`: 8 files, 0 findings.
+- Locks confirmed:
+  - policy 1.2.1 with approvals disabled;
+  - no anchor; empty `PIPELINES`;
+  - `gcp-candidate`: owner reviewer, prevent self-review, no admin bypass, 0 secrets.
+
+**Bot review**
+- Under the owner's one-off authorization, after reconfirming the head and the checks.
+- Review 6382242847, bound to `4615cca`, text as the owner prescribed.
+
+**Merge**
+- By the owner as `147015e`. CI 49931692701 green.
+- The installed file equals the template.
+- The workflow `candidate` is active, with no runs.
+- Protected set and EEF kit intact.
+
+**Records:** doc 05, doc 56 §7.1, HANDOFF, status, effort.
+
+**Remediation sequencing:** a proposal outside the repository.

@@ -1,5 +1,16 @@
 # Handoff
 
+## A24A-SIGN.3-GH activation (2026-12-16): workflow installed, nothing enabled
+
+- **PR #30:** merged as `dc210ce`. The owner approved gate 1.5.0 and the UP/UV check, with its PIN
+  limitation.
+- **PR #31:** `.github/workflows/candidate.yml`, byte-identical to the template, merged by the owner as
+  `147015e`. The bot's review was a one-off mechanical identity check (doc 56 §7.1).
+- **Still missing:** a trust anchor (waits for D6, deferred), a candidate pipeline and approvals (disabled).
+- **Workflow state:** active, with no runs. The agent does not dispatch it without an authorization naming
+  the run.
+- **Next:** the remediation sequence, as a proposal outside the repository; each step needs its own brief.
+
 ## A24A-SIGN.3-GH option B (2026-12-16): FIDO flags reader
 
 - **PR #29:** merged as `b9aef73`; CI green.
