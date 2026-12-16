@@ -1099,3 +1099,48 @@ other agent, no worktree.
 
 **Next:** owner decisions D6 (hardware key), activation (doc 56 §7), trust-anchor PR, then enabling
 approvals as a separate decision.
+
+## 2026-12-16 — Claude Code (Opus 5.5), A24A-SIGN.3-GH fix and records (offline)
+
+**Session:** about 22:50Z to about 22:58Z. Branch `a24a-sign3gh-fix` from `2f9abaa`. Work was sequential.
+
+**PR #28 integration:** checked read-only.
+- Merged by the owner as `2f9abaa` at 22:45:14Z; tree equal to the head `51028d7`.
+- `main` CI run 49924154985 green.
+- Protected set and EEF kit intact.
+- Template SHA-256 `ab66d8f1…` and blob `2fc27283…` confirmed.
+
+**OpenSSH check**
+
+Sources:
+- the manual page `ssh-keygen.1` (ALLOWED SIGNERS): presence and verification are not required by default;
+- the portable source `sshsig.c` (master rev 1.48, 2026-12-15): `check_allowed_keys_line()` enforces
+  `touch-required` and `verify-required` on the `-Y verify` path;
+- the release notes up to 10.6p2: no announcement of it.
+
+**Local measurement (ssh-keygen 10.2p1, disposable software key):** any of those options in
+`allowed_signers` fails with "bad options: unknown key option".
+
+**Result:** the proposed mechanism is not supported by any released version. The block is reported, with
+no permissive fallback.
+
+**Work**
+- `trust.verify_signature`: in runner mode, a signature is refused without an attestation check
+  (`user_presence_unverifiable`), or when the check does not return exactly `True`
+  (`user_presence_not_attested`).
+- `runner_trust.load`: a check can be injected only in tests (`presence_check_not_allowed`).
+- Gate 1.4.1.
+- Doc 56 §5 corrected: the D6 vendor table, the limitations and the ways forward.
+- Doc 18 T-21; doc 05 rows (the SIGN.3-GH merge, the activation procedure, this fix).
+- Cost ledger: observation `OBS-2026-12-16-my-first-project-storage`. It is an owner statement; it does not
+  count toward spending and nothing is reconciled.
+
+**Tests**
+- Four new tests; the full suite passed.
+- The mutation check removed four protections, and each made its tests fail. A first version of the
+  injection test was masked by the test-principal refusal; it was corrected with a distinct code.
+
+**Next**
+- The owner reviews and merges.
+- Workflow installation (a separate authorization for the bot's approval).
+- D6 and the presence mechanism: owner decisions.

@@ -1,5 +1,12 @@
 # Project status
 
+**Update 2026-12-16 (A24A-SIGN.3-GH fix).** No released OpenSSH can verify a security key's touch or PIN in
+a signature check. The GitHub-runner path therefore refuses every signature until that can be verified
+(doc 56 §5).
+
+The owner reported a storage charge in a project outside the experiment. It is recorded separately and not
+reconciled. No cloud call or cost.
+
 **Update 2026-12-16 (A24A-SIGN.3-GH, offline).** The GitHub-runner boundary is implemented in code and
 tests (doc 56):
 - the owner's signature is bound to one run;

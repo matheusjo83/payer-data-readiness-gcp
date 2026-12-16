@@ -100,15 +100,53 @@ The agent's account can comment, but a signature by any key outside the anchor f
 `sk-ssh-ed25519` (security-key) signers. A software key is refused with `signer_not_hardware`; there is no
 fallback. No key was generated.
 
-**To confirm before any acquisition or setup** (decision D6, pending; nothing here is a verified claim):
+**Correction (A24A-SIGN.3-GH fix, 2026-12-16).** An earlier version of this table assumed that the verifier
+refuses signatures without the presence flag. That hypothesis was false. In this section, Measured means
+an observation on the agent's host.
+
+**OpenSSH verification of presence and PIN**
 
 | Requirement | Status |
 |---|---|
-| A FIDO2 authenticator with Ed25519 support (`ed25519-sk`); otherwise `ecdsa-sk` would need an anchor change | pending (vendor documentation and model) |
-| OpenSSH 8.2 or later with FIDO support on the signing machine (`ssh-keygen -t ed25519-sk`), outside WSL (D5) | pending |
-| Physical presence on every signature; the verifier refuses signatures without the presence flag unless `no-touch-required` is set, which the anchor never sets | hypothesis, to confirm against the OpenSSH documentation |
-| User verification (PIN or biometric, `-O verify-required`): assessed; whether `ssh-keygen -Y verify` can require it through `allowed_signers` | pending; not claimed |
-| A backup authenticator, enrolled as a second signer in the anchor | recommended |
+| Physical presence and user verification checked by `ssh-keygen -Y verify` | **not available in any released OpenSSH (blocked)**; details below |
+| Mechanism | the refusal is implemented in code; see "Consequence in code" |
+
+- **Default behaviour.** The OpenSSH manual (`ssh-keygen.1`, ALLOWED SIGNERS) says: "By default, user
+  presence is not required" and "By default, user verification is not required".
+- **Where the options exist.** The `touch-required` and `verify-required` options of the allowed-signers
+  file are enforced in `sshsig.c` `check_allowed_keys_line()` on the `-Y verify` path (OpenSSH portable
+  master, rev 1.48, 2026-12-15). They are distinct from the `authorized_keys` options of `sshd`.
+- **Released versions.** No release note up to 10.6p2 announces this enforcement.
+- **Measured: ssh-keygen 10.2p1 refuses the options.**
+  - On the agent's host, the released ssh-keygen 10.2p1 refuses every one of these options, and any other
+    option, with "bad options: unknown key option".
+  - The runner image ships an older OpenSSH, 9.6 [H].
+  - The guard is the test `test_13_allowed_signers_carries_no_fido_option_and_ssh_keygen_status_recorded`.
+- **Consequence in code (no permissive fallback).**
+  - In runner mode, every signature is refused with `user_presence_unverifiable`, because no attestation
+    check exists.
+  - A future check must return exactly `True`; otherwise the signature is refused with
+    `user_presence_not_attested`.
+  - Such a check can be injected only in tests (`presence_check_not_allowed`).
+  - `allowed_signers` stays without FIDO options, because adding them would break verification on every
+    released version.
+  - The local record path (SIGN.1/2, approvals disabled) is unchanged.
+- **Possible ways forward.** Each needs its own owner decision:
+  - (a) wait for an OpenSSH release with the enforcement, and require that version in the anchor;
+  - (b) a strict parser of the SSHSIG signature blob that reads the FIDO flags (presence `0x01`,
+    verification `0x04`), which the authenticator signs, after `ssh-keygen` reports a good signature.
+
+**Hardware (D6, deferred; no purchase, no key).** Vendor documentation read on 2026-12-16:
+
+| Device or platform | What the documentation states |
+|---|---|
+| YubiKey 5 | `ed25519-sk` needs firmware 5.2.3 or later; PIN (`-O verify-required`) and touch; Windows OpenSSH 8.9 or later |
+| YubiKey Security Key series | FIDO2 SSH stated; `ed25519-sk` not stated |
+| Nitrokey 3 | `ed25519-sk` shown; touch and FIDO2 PIN; no Windows instructions; no minimum firmware |
+| Google Titan | only "FIDO standards"; not usable on the documentation available |
+| Microsoft (Win32-OpenSSH) | FIDO from 8.9.0.0, with `ecdsa-sk` examples only; `ed25519-sk` and `-Y sign` with sk keys on Windows not documented |
+
+A backup authenticator, enrolled as a second signer, remains recommended.
 
 **Independent review.** The record and the envelope are produced by the run from code on `main`, not by the
 agent's session. The owner reviews them before signing:
@@ -120,8 +158,8 @@ agent's session. The owner reviews them before signing:
 The owner signs `envelope.json` from the downloaded artifact, on the owner's own machine.
 
 **D5.** WSL interop, through which a root process can reach the Windows session, remains a residual risk;
-it is not accepted. The hardware key's presence requirement limits what a compromised host can sign
-without a touch. It does not remove the risk.
+it is not accepted. A hardware key's touch would limit what a compromised host can sign, but only once
+presence can be verified (see above). It does not remove the risk.
 
 ## 6. Workflow template and static rules
 
@@ -195,7 +233,7 @@ Removing environment reviewers is **not** a security mechanism and is not part o
 
 ## 9. Tests
 
-The tests are in `tests/test_security_gate_sign3gh.py`: 57 synthetic tests. They use temporary git
+The tests are in `tests/test_security_gate_sign3gh.py`: 57 synthetic tests, 61 after the fix (§5). They use temporary git
 repositories, disposable keys and fake docker, and need no network.
 
 **Runner trust**
@@ -256,6 +294,7 @@ repositories, disposable keys and fake docker, and need no network.
 
 **Versions.**
 - Gate implementation 1.4.0: `run_binding` joins the verifier bundle, which changes its identity.
+- Gate implementation 1.4.1 (fix): the runner presence refusal in `trust.py`.
 - Policy 1.2.1 unchanged; approvals stay disabled.
 - Authorization contract 1.2 unchanged.
 

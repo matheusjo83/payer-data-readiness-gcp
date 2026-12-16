@@ -234,6 +234,27 @@
       "rounding": "console display rounding: smaller amounts may be hidden; nothing is inferred as zero",
       "conversion": "none (no rate, source and date recorded)",
       "counts_toward_spent": false
+    },
+    {
+      "id": "OBS-2026-12-16-my-first-project-storage",
+      "label": "owner statement (not measured, not reconciled, outside the experiment)",
+      "observed_at": "2026-12-16",
+      "usage_date": null,
+      "source": "owner report in the session: recurring Cloud Storage Standard Storage (US multi-region) charge identified in the project My First Project; the owner deleted the bucket manually on 2026-12-16",
+      "evidence_file": null,
+      "evidence_note": "no capture, amount, bucket name or billing export was supplied; none is invented; the agent made no GCP call and never touches that project",
+      "original_currency": null,
+      "amounts_as_displayed": null,
+      "total_as_displayed": null,
+      "basis": "no amount stated",
+      "attribution": "not attributed to G-08, S-01, S-02 or any experiment line; My First Project is excluded from the experiment (CLAUDE.md); may explain the separate BRL 0.001562 Cloud Storage amount of OBS-2026-12-12-console, which is not concluded",
+      "rounding": "not applicable",
+      "conversion": "none",
+      "counts_toward_spent": false,
+      "open_items": [
+        "soft delete of the bucket not yet confirmed by the owner (objects in a soft-delete window may still be billed [H])",
+        "stop of the recurring charge to be confirmed in Cloud Billing after the deletion; no definitive reconciliation"
+      ]
     }
   ],
   "methodology": {

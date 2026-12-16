@@ -302,3 +302,14 @@ A24A-SIGN.3-GH (2026-12-16; agent wall-clock [M], from about 22:11Z):
   about 15 min.
 - **GCP-specific engineering:** none; the boundary is provider-neutral.
 - **Cloud cost:** USD 0.00.
+
+A24A-SIGN.3-GH follow-ups (2026-12-16; agent wall-clock [M], from the owner-message timestamps):
+- **PR #27 validation and the SIGN.3-GH brief proposal:** about 5 min (22:06Z to 22:11Z).
+- **Install procedure, D6 draft and FinOps note:** about 3 min (22:43Z to 22:46Z).
+- **PR #28 validation, D6 vendor documentation check and Windows commands:** about 3 min (22:46Z to 22:49Z).
+- **Fix and records:** about 9 min until the PR, from 22:49:41Z (OpenSSH source and manual reading, local
+  probe, fix, tests, mutation, records).
+- **Earlier per-turn figures** given in chat (12, 6 and 8 min) were overestimates; these figures replace
+  them.
+- **Owner:** reviews and merges; no measured figure.
+- **Cloud cost:** USD 0.00.
