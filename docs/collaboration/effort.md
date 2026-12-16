@@ -244,3 +244,16 @@ A-27 phase 1 (agent wall-clock [M]; classes of the proposed effort classificatio
 - **GCP-specific engineering:** none.
 - **Human:** not measured.
 - **Cloud cost:** USD 0.00.
+
+A-27 merge and A24A-HIST (agent wall-clock [M]):
+- **A-27 integration:** about 2 min (01:05:52Z to 01:07:39Z), including about 1.5 min of `main` CI.
+- **A24A-HIST:**
+  - Context and reproduction (EEF Core use, not GCP-specific): about 01:08–01:14Z, including two scans of
+    about 65 s.
+  - Classification and builder: about 01:14–01:22Z, including two evidence builds of about 2 min.
+  - Documentation and records: from about 01:22Z.
+  - Review and CI: recorded in the PR.
+  - Rework: one rule narrowed, about 1 min.
+- **GCP-specific engineering:** none.
+- **Human:** not measured.
+- **Cloud cost:** USD 0.00.

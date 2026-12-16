@@ -1,0 +1,1599 @@
+{
+ "rows": [
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "ipv4",
+   "id": "H001",
+   "introduced_in": "a486f98",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.1.0/price-snapshots/vpc_network-pricing.txt",
+   "rules": {
+    "IP-DOC-EXAMPLE": 2
+   },
+   "values": 2
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H002",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/c1-local-benchmark.json",
+   "rules": {
+    "IP-VERSION": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H003",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/s01-bearer-probe.json",
+   "rules": {
+    "UUID-DUCKLAKE-OBJECT": 2
+   },
+   "values": 2
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H004",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/s01-token-rotation.json",
+   "rules": {
+    "UUID-DUCKLAKE-OBJECT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H005",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/synthea-equivalence.json",
+   "rules": {
+    "IP-VERSION": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H006",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/vulnerability-inventory.json",
+   "rules": {
+    "IP-VERSION": 8
+   },
+   "values": 8
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H007",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/vulnerability-inventory.json",
+   "rules": {
+    "UUID-CNA": 143
+   },
+   "values": 143
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H008",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/sbom/api.spdx.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H009",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/api.spdx.json",
+   "rules": {
+    "IP-VERSION": 12
+   },
+   "values": 12
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H010",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/api.spdx.json",
+   "rules": {
+    "UUID-SYFT-NAMESPACE": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H011",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/api.spdx.json",
+   "rules": {
+    "SECRET-CPE": 5
+   },
+   "values": 5
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H012",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/sbom/fhir-python-upstream.spdx.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H013",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/fhir-python-upstream.spdx.json",
+   "rules": {
+    "IP-VERSION": 12
+   },
+   "values": 12
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H014",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/fhir-python-upstream.spdx.json",
+   "rules": {
+    "UUID-SYFT-NAMESPACE": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H015",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/fhir-python-upstream.spdx.json",
+   "rules": {
+    "SECRET-CPE": 5
+   },
+   "values": 5
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H016",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/sbom/generator.spdx.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H017",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/generator.spdx.json",
+   "rules": {
+    "IP-VERSION": 42
+   },
+   "values": 42
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H018",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/generator.spdx.json",
+   "rules": {
+    "UUID-SYFT-NAMESPACE": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H019",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/generator.spdx.json",
+   "rules": {
+    "SECRET-CPE": 5
+   },
+   "values": 5
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H020",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/sbom/hapi.spdx.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H021",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/hapi.spdx.json",
+   "rules": {
+    "IP-VERSION": 30
+   },
+   "values": 30
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H022",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/hapi.spdx.json",
+   "rules": {
+    "UUID-SYFT-NAMESPACE": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H023",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/sbom/legacy-db.spdx.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H024",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/legacy-db.spdx.json",
+   "rules": {
+    "UUID-SYFT-NAMESPACE": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H025",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/legacy-db.spdx.json",
+   "rules": {
+    "SECRET-CPE": 5
+   },
+   "values": 5
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H026",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/sbom/pipeline.spdx.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H027",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/pipeline.spdx.json",
+   "rules": {
+    "IP-VERSION": 12
+   },
+   "values": 12
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H028",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/pipeline.spdx.json",
+   "rules": {
+    "UUID-SYFT-NAMESPACE": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H029",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/pipeline.spdx.json",
+   "rules": {
+    "SECRET-CPE": 5
+   },
+   "values": 5
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H030",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/sbom/postgres-base.spdx.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H031",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/postgres-base.spdx.json",
+   "rules": {
+    "UUID-SYFT-NAMESPACE": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H032",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/postgres-base.spdx.json",
+   "rules": {
+    "SECRET-CPE": 5
+   },
+   "values": 5
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H033",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/sbom/python-base.spdx.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H034",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/python-base.spdx.json",
+   "rules": {
+    "IP-VERSION": 12
+   },
+   "values": 12
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H035",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/python-base.spdx.json",
+   "rules": {
+    "UUID-SYFT-NAMESPACE": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H036",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/sbom/python-base.spdx.json",
+   "rules": {
+    "SECRET-CPE": 5
+   },
+   "values": 5
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H037",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/scan/api.grype.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "12-digit number (possible project number)",
+   "id": "H038",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/api.grype.json",
+   "rules": {
+    "N12-TIMEOUT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H039",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/api.grype.json",
+   "rules": {
+    "IP-VERSION": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H040",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/api.grype.json",
+   "rules": {
+    "UUID-CNA": 463
+   },
+   "values": 463
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H041",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/api.grype.json",
+   "rules": {
+    "SECRET-CPE": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "url-encoded email",
+   "id": "H042",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/api.grype.json",
+   "rules": {
+    "EMAIL-IN-URL": 9
+   },
+   "values": 9
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H043",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/scan/fhir-python-upstream.grype.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "12-digit number (possible project number)",
+   "id": "H044",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/fhir-python-upstream.grype.json",
+   "rules": {
+    "N12-TIMEOUT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H045",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/fhir-python-upstream.grype.json",
+   "rules": {
+    "IP-VERSION": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H046",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/fhir-python-upstream.grype.json",
+   "rules": {
+    "UUID-CNA": 463
+   },
+   "values": 463
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H047",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/fhir-python-upstream.grype.json",
+   "rules": {
+    "SECRET-CPE": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "url-encoded email",
+   "id": "H048",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/fhir-python-upstream.grype.json",
+   "rules": {
+    "EMAIL-IN-URL": 9
+   },
+   "values": 9
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H049",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/scan/generator.grype.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "12-digit number (possible project number)",
+   "id": "H050",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/generator.grype.json",
+   "rules": {
+    "N12-TIMEOUT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H051",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/generator.grype.json",
+   "rules": {
+    "IP-VERSION": 49
+   },
+   "values": 49
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H052",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/generator.grype.json",
+   "rules": {
+    "UUID-CNA": 472
+   },
+   "values": 472
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H053",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/generator.grype.json",
+   "rules": {
+    "SECRET-CPE": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "url-encoded email",
+   "id": "H054",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/generator.grype.json",
+   "rules": {
+    "EMAIL-IN-URL": 17
+   },
+   "values": 17
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H055",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/scan/hapi.grype.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "12-digit number (possible project number)",
+   "id": "H056",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/hapi.grype.json",
+   "rules": {
+    "N12-TIMEOUT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H057",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/hapi.grype.json",
+   "rules": {
+    "IP-VERSION": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H058",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/hapi.grype.json",
+   "rules": {
+    "UUID-CNA": 289
+   },
+   "values": 289
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "url-encoded email",
+   "id": "H059",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/hapi.grype.json",
+   "rules": {
+    "EMAIL-IN-URL": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H060",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/scan/legacy-db.grype.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "12-digit number (possible project number)",
+   "id": "H061",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/legacy-db.grype.json",
+   "rules": {
+    "N12-TIMEOUT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H062",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/legacy-db.grype.json",
+   "rules": {
+    "IP-VERSION": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H063",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/legacy-db.grype.json",
+   "rules": {
+    "UUID-CNA": 820
+   },
+   "values": 820
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H064",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/legacy-db.grype.json",
+   "rules": {
+    "SECRET-CPE": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "url-encoded email",
+   "id": "H065",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/legacy-db.grype.json",
+   "rules": {
+    "EMAIL-IN-URL": 9
+   },
+   "values": 9
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H066",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/scan/pipeline.grype.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "12-digit number (possible project number)",
+   "id": "H067",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/pipeline.grype.json",
+   "rules": {
+    "N12-TIMEOUT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H068",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/pipeline.grype.json",
+   "rules": {
+    "UUID-CNA": 348
+   },
+   "values": 348
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H069",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/pipeline.grype.json",
+   "rules": {
+    "SECRET-CPE": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "url-encoded email",
+   "id": "H070",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/pipeline.grype.json",
+   "rules": {
+    "EMAIL-IN-URL": 9
+   },
+   "values": 9
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H071",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/scan/postgres-base.grype.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "12-digit number (possible project number)",
+   "id": "H072",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/postgres-base.grype.json",
+   "rules": {
+    "N12-TIMEOUT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H073",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/postgres-base.grype.json",
+   "rules": {
+    "IP-VERSION": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H074",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/postgres-base.grype.json",
+   "rules": {
+    "UUID-CNA": 820
+   },
+   "values": 820
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H075",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/postgres-base.grype.json",
+   "rules": {
+    "SECRET-CPE": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "url-encoded email",
+   "id": "H076",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/postgres-base.grype.json",
+   "rules": {
+    "EMAIL-IN-URL": 9
+   },
+   "values": 9
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "",
+   "id": "H077",
+   "introduced_in": "8f7a94e",
+   "kind": "gzip original filename metadata",
+   "path": "docs/evidence/v0.3.0/images/scan/python-base.grype.json.gz",
+   "rules": {
+    "GZ-NAME-PUBLISHED": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "12-digit number (possible project number)",
+   "id": "H078",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/python-base.grype.json",
+   "rules": {
+    "N12-TIMEOUT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H079",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/python-base.grype.json",
+   "rules": {
+    "UUID-CNA": 347
+   },
+   "values": 347
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "secret assignment",
+   "id": "H080",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/python-base.grype.json",
+   "rules": {
+    "SECRET-CPE": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "url-encoded email",
+   "id": "H081",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/images/scan/python-base.grype.json",
+   "rules": {
+    "EMAIL-IN-URL": 9
+   },
+   "values": 9
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H082",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/s01/cases-215820.json",
+   "rules": {
+    "UUID-DUCKLAKE-OBJECT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H083",
+   "introduced_in": "8f7a94e",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.3.0/s01/client-results-cases-215820-supplement.json",
+   "rules": {
+    "UUID-DUCKLAKE-OBJECT": 288
+   },
+   "values": 288
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "12-digit number (possible project number)",
+   "id": "H084",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc1.grype.json",
+   "rules": {
+    "N12-TIMEOUT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "email",
+   "id": "H085",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc1.grype.json",
+   "rules": {
+    "EMAIL-CNA": 338,
+    "EMAIL-IN-URL": 7
+   },
+   "values": 345
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H086",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc1.grype.json",
+   "rules": {
+    "IP-VERSION": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H087",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc1.grype.json",
+   "rules": {
+    "UUID-CNA": 257,
+    "UUID-IN-URL": 4
+   },
+   "values": 261
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "email",
+   "id": "H088",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc1.spdx.json",
+   "rules": {
+    "EMAIL-PKG-VERSION": 17,
+    "EMAIL-SPDX": 24
+   },
+   "values": 41
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H089",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc1.spdx.json",
+   "rules": {
+    "IP-VERSION": 30
+   },
+   "values": 30
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H090",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc1.spdx.json",
+   "rules": {
+    "UUID-SYFT-NAMESPACE": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "12-digit number (possible project number)",
+   "id": "H091",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc2.grype.json",
+   "rules": {
+    "N12-TIMEOUT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "email",
+   "id": "H092",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc2.grype.json",
+   "rules": {
+    "EMAIL-CNA": 337,
+    "EMAIL-IN-URL": 7
+   },
+   "values": 344
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H093",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc2.grype.json",
+   "rules": {
+    "IP-VERSION": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H094",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc2.grype.json",
+   "rules": {
+    "UUID-CNA": 256,
+    "UUID-IN-URL": 4
+   },
+   "values": 260
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "email",
+   "id": "H095",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc2.spdx.json",
+   "rules": {
+    "EMAIL-PKG-VERSION": 17,
+    "EMAIL-SPDX": 24
+   },
+   "values": 41
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H096",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc2.spdx.json",
+   "rules": {
+    "IP-VERSION": 30
+   },
+   "values": 30
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H097",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/rc2.spdx.json",
+   "rules": {
+    "UUID-SYFT-NAMESPACE": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "12-digit number (possible project number)",
+   "id": "H098",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/upstream.grype.json",
+   "rules": {
+    "N12-TIMEOUT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "email",
+   "id": "H099",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/upstream.grype.json",
+   "rules": {
+    "EMAIL-CNA": 379,
+    "EMAIL-IN-URL": 7
+   },
+   "values": 386
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H100",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/upstream.grype.json",
+   "rules": {
+    "IP-VERSION": 3
+   },
+   "values": 3
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H101",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/upstream.grype.json",
+   "rules": {
+    "UUID-CNA": 289,
+    "UUID-IN-URL": 4
+   },
+   "values": 293
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "email",
+   "id": "H102",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/upstream.spdx.json",
+   "rules": {
+    "EMAIL-PKG-VERSION": 17,
+    "EMAIL-SPDX": 24
+   },
+   "values": 41
+  },
+  {
+   "class": "false_positive_proven",
+   "detail": "ipv4",
+   "id": "H103",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/upstream.spdx.json",
+   "rules": {
+    "IP-VERSION": 30
+   },
+   "values": 30
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "resource uuid",
+   "id": "H104",
+   "introduced_in": "024d9ee",
+   "kind": "sensitive value",
+   "path": "docs/evidence/v0.4.0/hapi/upstream.spdx.json",
+   "rules": {
+    "UUID-SYFT-NAMESPACE": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H105",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!.",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H106",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_api.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H107",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_failure.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H108",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_prior_auth.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H109",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_provider_api.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H110",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_publish_check.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H111",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_reference_audit",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H112",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_reference_audit/incremental",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H113",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_reference_audit/incremental/fhir_reference_audit_patient-access.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H114",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_reference_audit/incremental/fhir_reference_audit_provider-access.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H115",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_reference_audit/initial",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H116",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_reference_audit/initial/fhir_reference_audit_patient-access.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H117",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_reference_audit/initial/fhir_reference_audit_provider-access.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H118",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-candidate.tar.gz!./fhir_security.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H119",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!.",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H120",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_api.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H121",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_failure.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H122",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_prior_auth.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H123",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_provider_api.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H124",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_publish_check.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H125",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_reference_audit",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H126",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_reference_audit/incremental",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H127",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_reference_audit/incremental/fhir_reference_audit_patient-access.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H128",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_reference_audit/incremental/fhir_reference_audit_provider-access.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H129",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_reference_audit/initial",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H130",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_reference_audit/initial/fhir_reference_audit_patient-access.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H131",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_reference_audit/initial/fhir_reference_audit_provider-access.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  },
+  {
+   "class": "non_sensitive_identifier",
+   "detail": "root",
+   "id": "H132",
+   "introduced_in": "024d9ee",
+   "kind": "archive owner metadata",
+   "path": "docs/evidence/v0.4.0/hapi/regression/run1/reports-original.tar.gz!./fhir_security.json",
+   "rules": {
+    "TAR-OWNER-ROOT": 1
+   },
+   "values": 1
+  }
+ ],
+ "schema": "pdr.a24a-hist/1.0",
+ "unit": "finding (one scanner output line)"
+}

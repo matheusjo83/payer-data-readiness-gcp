@@ -1,5 +1,20 @@
 # Handoff
 
+## A24A-HIST (2026-12-16): historical EEF-scan findings classified (doc 53), draft PR
+
+- **Merge:** A-27 merged as `7e63209`. Decisions are recorded in doc 05 (row "A-27 merge"); mandatory
+  activities in release plan row A-27-REM.
+- **Reproduction:** `python3 tools/eef/eef.py scan docs/evidence` on `git archive` trees of `00a0fde` and
+  `7e63209` gives 132 findings at both. Set SHA-256 `73a7656d…`, identical.
+- **Classes (per finding):** 0 confirmed exposure, 46 proven false positives, 86 non-sensitive
+  identifiers, 0 inconclusive. Every matched value is explained by a named rule. Values are never
+  published.
+- **Historical versus current:** all 132 are in files from v0.1.0–v0.4.0; 0 come from later evidence.
+- **131:** no recorded source. The hypothesis (unconfirmed) is the count without the v0.1.0 finding.
+- **Proposals (not implemented):** a classified-baseline record; scanner precision notes for the EEF
+  backlog.
+- **Next:** owner review and merge authorization tied to the SHA.
+
 ## A-27 phase 1 (2026-12-16): static Synthea compatibility (doc 52), draft PR
 
 - **Baseline:** v4.0.0 `0185c09e`. The release jar is hashed whole: `ed43c20a…`, equal to the pin.
