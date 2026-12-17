@@ -161,15 +161,16 @@ def _require_modality(trust: T.Trust, modality: str) -> None:
         raise CandidateError(f"the anchor's modality is not {modality}", "modality_mismatch")
 
 
-def spec_pipeline(repo: Path, runner=subprocess.run, tools=None):
+def spec_pipeline(repo: Path, runner=subprocess.run, tools=None, builds: int = 2):
     """R0: the generic pipeline of a candidate with a committed specification (build_pipeline)."""
     def pipe(ctx, trust, pol, work, *, candidate):
         spec = BP.load_spec(repo, ctx["commit"], candidate, runner)
-        return BP.run(spec, ctx, trust, pol, work, repo=repo, now=C.read(C.SystemClock()), tools=tools, runner=runner)
+        return BP.run(spec, ctx, trust, pol, work, repo=repo, now=C.read(C.SystemClock()), tools=tools, runner=runner,
+                      builds=builds)
     return pipe
 
 
-def _pipeline(candidate: str, pipelines, ctx, trust, pol, out: Path, repo: Path | None = None) -> dict:
+def _pipeline(candidate: str, pipelines, ctx, trust, pol, out: Path, repo: Path | None = None, builds: int = 2) -> dict:
     if not _CANDIDATE.match(candidate or ""):
         raise CandidateError("candidate id", "candidate_invalid")
     table = PIPELINES if pipelines is None else pipelines
@@ -178,7 +179,7 @@ def _pipeline(candidate: str, pipelines, ctx, trust, pol, out: Path, repo: Path 
         if pipe is not None:
             made = pipe(ctx, trust, pol, out / "work")
         elif pipelines is None and repo is not None:
-            made = spec_pipeline(repo)(ctx, trust, pol, out / "work", candidate=candidate)
+            made = spec_pipeline(repo, builds=builds)(ctx, trust, pol, out / "work", candidate=candidate)
         else:
             raise CandidateError(f"no pipeline registered for {candidate!r}", "pipeline_not_configured")
     except BP.PipelineError as e:
@@ -207,7 +208,7 @@ def build(repo: Path, env: dict, out: Path, *, candidate: str, pipelines: dict |
     artifact digest as job outputs and the exact approval comment the owner must give. Nothing executes."""
     ctx, trust, pol = setup(repo, env, work_root=str(out / "work"), runner=runner, **trust_kw)
     _require_modality(trust, "github-environment")
-    made = _pipeline(candidate, pipelines, ctx, trust, pol, out, repo)
+    made = _pipeline(candidate, pipelines, ctx, trust, pol, out, repo, builds=1)
     record = made["record"]
     image_id, digest = A.parse(record)["artifact"]["image_id"], artifact_sha256(record)
     comment = EA.required_comment(image_id, ctx["run_id"], ctx["run_attempt"])
@@ -226,6 +227,13 @@ def build(repo: Path, env: dict, out: Path, *, candidate: str, pipelines: dict |
     return outputs
 
 
+def _approvals(fetch_approvals, ctx) -> list:
+    try:
+        return fetch_approvals(ctx)
+    except (OSError, ValueError) as e:
+        raise CandidateError(f"approval listing unavailable: {e}", "approval_listing_unavailable") from None
+
+
 def run_approved(repo: Path, env: dict, out: Path, *, candidate: str, expected_image: str, expected_artifact: str,
                  fetch_approvals, clock, resolver, inspect=SG5.docker_inspect_id, docker=subprocess.run,
                  pipelines: dict | None = None, is_cancelled=cancelled, runner=subprocess.run, verifier_root: Path = REPO,
@@ -237,16 +245,22 @@ def run_approved(repo: Path, env: dict, out: Path, *, candidate: str, expected_i
         raise CandidateError("expected image ID or artifact digest missing or malformed", "build_outputs_invalid")
     ctx, trust, pol = setup(repo, env, work_root=str(out / "work"), runner=runner, **trust_kw)
     _require_modality(trust, "github-environment")
-    made = _pipeline(candidate, pipelines, ctx, trust, pol, out, repo)
+    # (a) early check: refuse an approval that does not name this image, run and attempt before spending a rebuild.
+    # It never replaces the final SG4 check below, which binds the approval to the artifact actually executed.
+    early = EA.check(_approvals(fetch_approvals, ctx), image_id=expected_image, context=ctx, approvers=list(trust.approvers),
+                     environment=trust.environment)
+    if early:
+        raise CandidateError(f"approval refused before the rebuild: {','.join(sorted({c for c, _ in early}))}", early[0][0])
+    if is_cancelled():
+        raise Cancelled()
+    # (b) the second independent build (another runner); compared with the build job's by image ID and artifact digest
+    made = _pipeline(candidate, pipelines, ctx, trust, pol, out, repo, builds=1)
     record = made["record"]
     if A.parse(record)["artifact"]["image_id"] != expected_image or artifact_sha256(record) != expected_artifact:
         raise CandidateError("the rebuild is not the artifact the build job produced", "rebuild_divergent")
     if is_cancelled():
         raise Cancelled()
-    try:
-        approvals = fetch_approvals(ctx)
-    except (OSError, ValueError) as e:
-        raise CandidateError(f"approval listing unavailable: {e}", "approval_listing_unavailable") from None
+    approvals = _approvals(fetch_approvals, ctx)  # read again: a rejection added during the rebuild still refuses
     res = SG5.check(made["entry_point"], reference=expected_image, pol=pol, inspect=inspect,
                     source=lambda _id: (record, None, made["evidence"]), resolver=resolver, trust=trust, clock=clock,
                     verifier_root=verifier_root, approval={"approvals": approvals, "context": ctx})

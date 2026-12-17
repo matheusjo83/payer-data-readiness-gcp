@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-17 (R1 DuckDB D, offline part 1).** The candidate run now refuses a wrong or reused approval
+before spending a rebuild, and builds once per job while still comparing the two jobs' builds. The DuckDB recipe
+is outlined; the exact source hashes still have to be recorded, which needs a download authorization. Nothing
+was built or run; no cost.
+
 **Update 2026-12-17 (R0, offline).** A generic, cloud-neutral pipeline can now build a candidate twice from the
 committed source, refuse it if the two builds differ, and run every gate stage before producing the record.
 No candidate is configured; nothing was built or run; no cost. ADR 0019 is approved conditionally.

@@ -1,5 +1,14 @@
 # Handoff
 
+## R1 DuckDB D, offline part 1 (2026-12-17)
+
+- PR #35 merged as `5065a0c`; `main` CI green.
+- Gate 1.8.0: (a) early approval check before the rebuild, final SG4 check unchanged and re-reads the history;
+  (b) one build per job in B2 (cross-job comparison), two in the signature path.
+- `lock_record.py`, `candidates/duckdb-d/sources.json`, `selfcheck.py`, doc 58.
+- Blocked on identities: recording the source hashes needs a download authorization (USD 0); base image digest
+  lookup read-only. Then Dockerfile, inventory, policy PR text.
+
 ## R0 (2026-12-17): generic candidate build pipeline, offline
 
 - PR #33 merged as `a6e2f33`; `main` CI green. ADR 0019 accepted conditionally (doc 57 §4 criteria).

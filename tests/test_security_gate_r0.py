@@ -167,6 +167,14 @@ class Pipeline(Base):
             self.assertIn(flag, a1)
         self.assertTrue(any("rewrite-timestamp=true" in x for x in a1))
 
+    def test_04b_builds_parameter(self):
+        _, tools = self.run_bp(builds=1)
+        self.assertEqual(tools.builds, 1)
+        with self.assertRaises(BP.PipelineError):
+            self.run_bp(builds=3)
+        with self.assertRaises(BP.PipelineError):
+            self.run_bp(builds=0)
+
     def test_04_two_different_builds_refused(self):
         with self.assertRaises(BP.PipelineError) as cm:
             self.run_bp(FakeTools(drift=True))
@@ -325,7 +333,7 @@ class DriverWithPipeline(Pipeline):
         made_tools = {"build": FakeTools(), "run": execute_tools or FakeTools()}
         mk = lambda phase: {"synthetic": lambda ctx, trust, pol, work: BP.run(  # noqa: E731
             spec(), ctx, trust, pol, work, repo=self.repo, now=F.NOW, tools=made_tools[phase],
-            verifier_sha256=self.trust["verifier_pin"]["sha256"])}
+            verifier_sha256=self.trust["verifier_pin"]["sha256"], builds=1)}
         with mock.patch.object(P, "load_from_commit", return_value=self.pol, create=True), \
                 mock.patch.object(CR, "load_policy", return_value=self.pol):
             o = CR.build(self.repo, genv, self.tmp() / "b", candidate="synthetic", pipelines=mk("build"), **kw)
@@ -349,7 +357,7 @@ class DriverWithPipeline(Pipeline):
     def test_02_non_reproducible_rebuild_refused(self):
         with self.assertRaises(CR.CandidateError) as cm:
             self.drive(lambda o: [entry(EA.required_comment(o["image_id"], 1001, 1))], execute_tools=FakeTools(drift=True))
-        self.assertEqual(cm.exception.code, "build_not_reproducible")
+        self.assertEqual(cm.exception.code, "rebuild_divergent")  # B2: the second independent build is the other job's
 
     def test_04_consistent_but_different_rebuild_refused_as_divergent(self):
         class Other(FakeTools):
@@ -359,15 +367,39 @@ class DriverWithPipeline(Pipeline):
                 self.calls.append(("build", tuple(argv)))
                 self.ids = F.oci_archive(Path(dest), [F.layer([("opt/lib/libsynth.so", "file", (ctx / "lib" / "libsynth.so").read_bytes()),
                                                                ("etc/other", "file", b"same in both builds of this job")])])
-        approvals = mock.Mock(side_effect=AssertionError("approvals read"))
         with self.assertRaises(CR.CandidateError) as cm:
-            self.drive(approvals, execute_tools=Other())
+            self.drive(lambda o: [entry(EA.required_comment(o["image_id"], 1001, 1))], execute_tools=Other())
         self.assertEqual(cm.exception.code, "rebuild_divergent")
 
-    def test_03_unbound_approval_never_runs(self):
+    def test_03_unbound_approval_refused_before_any_rebuild(self):
+        execute_tools = FakeTools()
         with self.assertRaises(CR.CandidateError) as cm:
-            self.drive(lambda o: [entry(EA.required_comment(o["image_id"], 1001, 2))])
-        self.assertEqual(cm.exception.code, "sg5_refused")
+            self.drive(lambda o: [entry(EA.required_comment(o["image_id"], 1001, 2))], execute_tools=execute_tools)
+        self.assertEqual(cm.exception.code, "approval_not_bound")
+        self.assertEqual(execute_tools.builds, 0)
+
+    def test_05_one_build_per_job_in_b2(self):
+        execute_tools = FakeTools()
+        o, res, d = self.drive(lambda o: [entry(EA.required_comment(o["image_id"], 1001, 1))], execute_tools=execute_tools)
+        self.assertEqual(execute_tools.builds, 1)
+        self.assertEqual(res["status"], "pass")
+
+    def test_06_driver_asks_one_build_per_b2_job_and_two_otherwise(self):
+        seen = []
+
+        def fake(repo, builds=2):
+            seen.append(builds)
+
+            def pipe(*a, **k):
+                raise BP.PipelineError("stop", "stop")
+            return pipe
+        with mock.patch.object(CR, "spec_pipeline", side_effect=fake):
+            for kw in ({"builds": 1}, {}):
+                with self.assertRaises(CR.CandidateError):
+                    CR._pipeline("synthetic", None, self.ctx, self.trust, self.pol, self.tmp(), self.repo, **kw)
+        self.assertEqual(seen, [1, 2])
+        src = Path(CR.__file__).read_text()
+        self.assertEqual(src.count("builds=1)"), 2)  # build() and run_approved(); prepare() keeps the default 2
 
 
 if __name__ == "__main__":
