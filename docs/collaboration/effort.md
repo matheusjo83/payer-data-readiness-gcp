@@ -18,6 +18,7 @@ Times are local (UTC-03:00).
 | 2026-12-16 | Claude Code (Opus 5.5) | PR #32 merge validation; A24A-SIGN.3-GH B2 offline (environment approval modality, driver build/run, template v2, ADR 0019) | about 23:37–23:55 | not recorded | test fixture for the anchor schema 1.1; template test matched a comment | — |
 | 2026-12-17 | Claude Code (Opus 5.5) | PR #33 merge validation (2026-12-16); R0 generic build pipeline offline (reusable across clouds), validation criteria (doc 57) | about 23:58 (2026-12-16)–00:10 | not recorded | scanner DB snapshot pinning required by the policy; SG1 float found and fixed | — |
 | 2026-12-17 | Claude Code (Opus 5.5) | PR #35 merge validation; R1 DuckDB D offline part 1: driver (a)/(b), lock recorder, sources list, selfcheck, doc 58 | about 00:22–00:31 | not recorded | test expectations changed by (a) and (b) | source identities need a download authorization |
+| 2026-12-17 | Claude Code (Opus 5.5) | PR #36 merge validation; R1 part 2: source recording (two rounds), manifests read, base digest lookup, Dockerfile, recipe, inventory generator, draft spec | about 00:33–00:47 | not recorded | curl origin moved to the official port source; source lists re-recorded | contract gap for source-built candidates |
 
 ## Execution times (measured by the tools)
 

@@ -1,0 +1,7 @@
+{
+  "name": "pdr-duckdb-d",
+  "version-string": "1.5.6",
+  "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489",
+  "dependencies": ["openssl", "curl", "libpq", "roaring"],
+  "overrides": [{"name": "openssl", "version": "3.6.5", "port-version": 2}]
+}

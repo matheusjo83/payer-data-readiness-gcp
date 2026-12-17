@@ -11,6 +11,9 @@ and committed by the owner: the hash is a trust-on-first-use record, authenticat
 the protected branch (sg0_acquire, `pinned_in_trusted_lock`). Running it downloads third-party files: it needs
 its own authorization; tests use a fake opener.
 
+Optional `published_sha256` / `published_sha512`: the hash an independent authority publishes (vcpkg port file,
+PyPI, the vcpkg tool metadata). A recorded hash that differs refuses the whole recording (`published_hash_mismatch`).
+
 `--expect`: an earlier lock; every entry must match it (a second, independent recording confirms the first).
 """
 
@@ -63,6 +66,10 @@ def record(sources: list[dict], tools: BP.Tools | None = None) -> list[dict]:
                     h512.update(chunk)
                     size += len(chunk)
             f.unlink()
+            for algo, got in (("sha256", h.hexdigest()), ("sha512", h512.hexdigest())):
+                want = s.get(f"published_{algo}")
+                if want is not None and want != got:
+                    raise ValueError(f"published_hash_mismatch: {s['name']} {algo}")
             out.append({**s, "sha256": h.hexdigest(), "sha512": h512.hexdigest(), "size": size,
                         "provenance": {"source": s["url"], "hash_source": "official-origin-https"}})
     return out

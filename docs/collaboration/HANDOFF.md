@@ -1,5 +1,12 @@
 # Handoff
 
+## R1 DuckDB D, offline part 2 (2026-12-17)
+
+- PR #36 merged as `e4f0afa`; `main` CI green.
+- 24 sources recorded twice (equal; published hashes matched); `candidates/duckdb-d/` recipe, lock, inventory
+  generator, draft spec; doc 58 §6.
+- Blocker: contract 1.2 cannot bind build inputs that are not image binaries; contract 1.3 proposed (owner).
+
 ## R1 DuckDB D, offline part 1 (2026-12-17)
 
 - PR #35 merged as `5065a0c`; `main` CI green.
