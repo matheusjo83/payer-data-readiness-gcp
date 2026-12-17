@@ -1,5 +1,11 @@
 # Project status
 
+**Update 2026-12-17 (contract 1.3, offline).** The approval contract now tells build inputs (such as source
+archives) apart from what ends up in the image, so a candidate compiled from source can be approved without
+weakening any check. For a library the vulnerability database cannot identify by name (CRoaring), a second
+advisory lookup is required, tied to the exact source commit and proven to work by a known-affected control;
+any doubt refuses. The same code serves the later Synthea and HAPI remediations. Nothing built or run. No cost.
+
 **Update 2026-12-17 (R1 part 2, offline).** Every DuckDB source and build tool is now identified by hash, recorded
 twice with identical results and matching the hashes their publishers list. The build recipe is written but not
 run. A gap in the security contract stops any source-built candidate from passing approval; a fix is proposed.

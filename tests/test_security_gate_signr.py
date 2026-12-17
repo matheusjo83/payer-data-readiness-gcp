@@ -209,7 +209,7 @@ class Layers(Bound):
     def sg3(self, layers, art=None, run=0):
         a = art or S.artifact()
         e = {"run": run, "identity": {"image_id": a["image_id"], "manifest_digest": a["manifest_digest"], "config_digest": a["config_digest"]},
-             "platform": {k: v for k, v in a["platform"].items() if v}}
+             "platform": {k: v for k, v in a["platform"].items() if v}, "binaries": dict(a["components"])}
         if layers is not ...:
             e["diff_ids"] = layers
         return e

@@ -20,8 +20,14 @@ from the working tree. It reuses the gate stages as they are; it adds only orche
 6. **Scans** with the digest-pinned tool image named by the policy (`guard.require_tool_image`, a grant of the
    trusted policy per action); conventional scan of the image archive, compiled scan of the inventory's
    CycloneDX. **SG1** on both.
-7. The record (`pdr.signed-authorization/1.2`, kind `execution`) binds the artifact, every stage result and the
+7. The record (`pdr.signed-authorization/1.3`, kind `execution`) binds the artifact, every stage result and the
    evidence. It is a candidate: SG4 still decides, through the anchor's modality.
+
+Spec 1.1 (contract 1.3, doc 59): an acquisition with `image_path: null` is a **build input** (SG0-verified, bound
+in `artifact.inputs`, not a component); `built` lists the image paths the build produces (hashed from the image
+after the reproducibility check, bound as components, inventoried by SG1); `inventory: {source: image, path}`
+reads the build-produced inventory from the image archive as data. Components with `cpe_status: inferred` get a
+supplementary advisory record (`supplementary.py`), only if the trusted policy lists the advisory source.
 
 Fail closed: any stage not passing, any missing or divergent value, any tool error raises `PipelineError`.
 The artifact identity (`candidate_run.artifact_sha256`) depends only on the built image and the SG0 components,
@@ -53,9 +59,11 @@ from tools.security.gate import sg1_inspect as SG1
 from tools.security.gate import sg2_build as SG2
 from tools.security.gate import sg3_image as SG3
 from tools.security.gate import strictjson as SJ
+from tools.security.gate import supplementary as SUP
 from tools.security.gate.contract import canonical
 
-SPEC_SCHEMA = "pdr.candidate-spec/1.0"
+SPEC_SCHEMA = "pdr.candidate-spec/1.1"
+OLD_SPEC_SCHEMA = "pdr.candidate-spec/1.0"
 SPEC_DIR = "security/candidates"
 VALIDITY_HOURS = 3
 MAX_FETCH_BYTES = 2 << 30
@@ -64,6 +72,8 @@ _ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 _REL = re.compile(r"^[A-Za-z0-9_.][A-Za-z0-9_./+-]{0,299}$")
 _IMAGE_NAME = re.compile(r"^[a-z0-9][a-z0-9._/-]{0,120}:[A-Za-z0-9._-]{1,64}$")
 SPEC_FIELDS = {"schema", "id", "purpose", "entry_point", "platform", "build", "acquisitions", "inventory", "triage"}
+SPEC_FIELDS_11 = SPEC_FIELDS | {"built"}
+INVENTORY_SOURCES = ("commit", "image")
 BUILD_FIELDS = {"image", "dockerfile", "context", "source_date_epoch"}
 ACQ_EXTRA = {"context_path", "image_path"}
 
@@ -86,8 +96,11 @@ def parse_spec(data: bytes, candidate: str) -> dict:
         s = SJ.loads(data, max_bytes=64 << 10)
     except SJ.StrictJSONError as e:
         raise PipelineError(f"spec: {e}", "spec_invalid") from None
-    if not isinstance(s, dict) or set(s) != SPEC_FIELDS or s["schema"] != SPEC_SCHEMA:
+    if not isinstance(s, dict) or not ((s.get("schema") == SPEC_SCHEMA and set(s) == SPEC_FIELDS_11) or
+                                       (s.get("schema") == OLD_SPEC_SCHEMA and set(s) == SPEC_FIELDS)):
         raise PipelineError("spec fields or schema", "spec_invalid")
+    if s["schema"] == OLD_SPEC_SCHEMA:  # 1.0: every acquisition is in the image; inventory committed; nothing built
+        s = dict(s, built=[], inventory={"source": "commit", "path": s["inventory"]})
     if s["id"] != candidate or not _ID.match(candidate):
         raise PipelineError("spec id must equal the candidate id", "spec_invalid")
     if not isinstance(s["purpose"], str) or not A._TEXT.match(s["purpose"]) or not A._NAME.match(str(s["entry_point"])):
@@ -107,15 +120,34 @@ def parse_spec(data: bytes, candidate: str) -> dict:
     acq = s["acquisitions"]
     if not isinstance(acq, list) or len(acq) > 50:
         raise PipelineError("acquisitions: at most 50", "spec_invalid")
-    seen = set()
+    seen, ctx_seen = set(), set()
     for a in acq:
         if not isinstance(a, dict) or not ACQ_EXTRA <= set(a):
             raise PipelineError("acquisition needs context_path and image_path", "spec_invalid")
         _rel(a["context_path"], "acquisitions[].context_path")
+        if a["context_path"] in ctx_seen:
+            raise PipelineError("acquisitions[].context_path: unique", "spec_invalid")
+        ctx_seen.add(a["context_path"])
+        if a["image_path"] is None:  # 1.3: a build input, not a component of the image
+            if s["schema"] == OLD_SPEC_SCHEMA:
+                raise PipelineError("acquisitions[].image_path: required in spec 1.0", "spec_invalid")
+            continue
         if not A._PATH.match(str(a["image_path"])) or a["image_path"] in seen:
             raise PipelineError("acquisitions[].image_path: unique image path without a leading slash", "spec_invalid")
         seen.add(a["image_path"])
-    _rel(s["inventory"], "inventory")
+    built = s["built"]
+    if not isinstance(built, list) or len(built) > 50 or built != sorted(set(built)) or \
+            not all(isinstance(x, str) and A._PATH.match(x) for x in built) or set(built) & seen:
+        raise PipelineError("built: sorted unique image paths, none of them an acquisition", "spec_invalid")
+    inv = s["inventory"]
+    if not isinstance(inv, dict) or set(inv) != {"source", "path"} or inv["source"] not in INVENTORY_SOURCES:
+        raise PipelineError("inventory: {source: commit|image, path}", "spec_invalid")
+    if inv["source"] == "commit":
+        _rel(inv["path"], "inventory.path")
+    elif not A._PATH.match(str(inv["path"])) or inv["path"] in built or inv["path"] in seen:
+        raise PipelineError("inventory.path: an image path that is not a component", "spec_invalid")
+    if built and inv["source"] != "image":
+        raise PipelineError("built components need the inventory the build produced (source: image)", "spec_invalid")
     if s["triage"] is not None:
         _rel(s["triage"], "triage")
     return s
@@ -232,6 +264,13 @@ class Tools:
         if r.returncode != 0:
             raise PipelineError("scanner database import failed", "db_unavailable")
 
+    def supplementary(self, key: str, source: dict, now: dt.datetime) -> bytes:
+        """Action `advisory-query` (network, data only): the supplementary record of `supplementary.scan`."""
+        try:
+            return SUP.scan(key, source, now=now, opener=self.opener)
+        except SUP.Inconclusive as e:
+            raise PipelineError(f"supplementary scan of {key}: {e}", "supplementary_inconclusive") from None
+
     def scan(self, tool: str, target: str, mount: Path, db: Path) -> bytes:
         """Actions `tool-execution` and `artifact-read`: no network, database and target read-only; the target is
         read as data, never executed."""
@@ -278,13 +317,17 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
         shutil.rmtree(work)
     (work / "acq").mkdir(parents=True)
     # SG0: fetch download-only, check against the lock of the trusted commit
-    components, sg0 = {}, []
+    components, inputs, sg0 = {}, {}, []
     for a in spec["acquisitions"]:
         entry = {k: v for k, v in a.items() if k not in ACQ_EXTRA}
-        f = work / "acq" / hashlib.sha256(a["image_path"].encode()).hexdigest()
+        f = work / "acq" / hashlib.sha256(a["context_path"].encode()).hexdigest()
         tools.fetch(str(entry.get("url", "")), f)
-        sg0.append(_stage(SG0.check(a["image_path"], entry=entry, file=f, pol=pol, lock_trusted=bool(pol.get("trusted")))))
-        components[a["image_path"]] = entry["sha256"]
+        sg0.append(_stage(SG0.check(a["image_path"] or a["context_path"], entry=entry, file=f, pol=pol,
+                                    lock_trusted=bool(pol.get("trusted")))))
+        if a["image_path"] is None:
+            inputs[a["context_path"]] = entry["sha256"]
+        else:
+            components[a["image_path"]] = entry["sha256"]
     # SG2 before any build
     dockerfile = git_bytes(repo, commit, b["dockerfile"], runner)
     try:
@@ -305,7 +348,7 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
             if dst.exists() or dst.is_symlink():
                 raise PipelineError(f"{a['context_path']} already in the committed context", "spec_invalid")
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(work / "acq" / hashlib.sha256(a["image_path"].encode()).hexdigest(), dst)
+            shutil.copyfile(work / "acq" / hashlib.sha256(a["context_path"].encode()).hexdigest(), dst)
         df = work / f"Dockerfile{n}"
         df.write_bytes(dockerfile)
         archives.append(work / f"image{n}.tar")
@@ -320,6 +363,26 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
         raise PipelineError("two builds of the same commit differ", "build_not_reproducible")
     image_id = tools.load(archives[0], b["image"])
     img = first[3]
+    # 1.3: built components are hashed from the image (the two builds already agree on every layer); the inventory
+    # the build produced is read from the image as data, never executed
+    inv = spec["inventory"]
+    inventory_raw = None
+    if spec["built"] or inv["source"] == "image":
+        want = set(spec["built"]) | ({inv["path"]} if inv["source"] == "image" else set())
+        try:
+            files = SG3.read_image(archives[0], p["limits"], watch={SG3._norm(x, p["limits"]) for x in want},
+                                   capture={SG3._norm(inv["path"], p["limits"])})["files"]
+        except (SG3.ArchiveError, tarfile.TarError, OSError, ValueError, KeyError) as e:
+            raise PipelineError(f"image archive: {e}", "archive_invalid") from None
+        for path in spec["built"]:
+            e = files.get(SG3._norm(path, p["limits"])) or {}
+            if e.get("type") not in ("file", "hardlink") or not e.get("sha256"):
+                raise PipelineError(f"built component {path} absent or not a regular file", "built_component_missing")
+            components[path] = e["sha256"]
+        if inv["source"] == "image":
+            inventory_raw = (files.get(SG3._norm(inv["path"], p["limits"])) or {}).get("data")
+            if inventory_raw is None:
+                raise PipelineError("the build produced no readable inventory", "inventory_missing")
     sg3 = _stage(SG3.check(b["image"], archive=archives[0], pol=pol, expected_image_id=image_id,
                            expected_binaries=components, platform={k: v for k, v in spec["platform"].items() if v}))
     # scans (pinned tool image, grants of the trusted policy) and SG1
@@ -335,7 +398,34 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
     allow("artifact-read")
     if len(pinned) != 1:
         raise PipelineError("exactly one scan grant with a pinned database snapshot", "tool_not_authorized")
-    inventory = SJ.loads(git_bytes(repo, commit, spec["inventory"], runner), max_bytes=4 << 20)
+    try:
+        inventory = SJ.loads(inventory_raw if inventory_raw is not None else git_bytes(repo, commit, inv["path"], runner),
+                             max_bytes=4 << 20)
+        SC.check_inventory(inventory)
+    except (SJ.StrictJSONError, ValueError) as e:
+        raise PipelineError(f"inventory: {e}", "inventory_invalid") from None
+    listed = {a["name"]: a.get("sha256") for a in inventory.get("artifacts", [])}
+    for path in spec["built"]:
+        if listed.get(path) != components[path]:
+            raise PipelineError(f"inventory does not describe the built component {path} with its hash", "inventory_mismatch")
+    # supplementary advisory queries (contract 1.3) for components whose scanner identity is only inferred
+    inferred = {f"{a['name']}::{c['name']}": c for a in inventory.get("artifacts", []) for c in a["components"]
+                if c.get("cpe_status") is not None}
+    supplementary: dict = {}
+    if inferred:
+        if SUP.ENDPOINT not in p.get("advisory_sources", []):
+            raise PipelineError("the trusted policy authorizes no supplementary advisory source", "supplementary_not_authorized")
+        fetched = {a["context_path"]: (a.get("url"), work / "acq" / hashlib.sha256(a["context_path"].encode()).hexdigest())
+                   for a in spec["acquisitions"] if a["image_path"] is None}
+        for key, c in sorted(inferred.items()):
+            src = c.get("source")
+            try:
+                SUP.validate_source(src)
+            except SUP.Inconclusive as e:
+                raise PipelineError(f"{key}: {e}", "supplementary_identity_unverified") from None
+            if src["input"] not in fetched or not SUP.identity_verified(src, str(fetched[src["input"]][0]), fetched[src["input"]][1]):
+                raise PipelineError(f"{key}: the declared commit is not the one the verified input records", "supplementary_identity_unverified")
+            supplementary[key] = tools.supplementary(key, src, now)
     triage = SJ.loads(git_bytes(repo, commit, spec["triage"], runner), max_bytes=4 << 20) if spec["triage"] else {}
     cdx = canonical(SC.cyclonedx(inventory))
     (work / "scan").mkdir()
@@ -362,27 +452,29 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
              "compiled": SG1.scan_record("compiled", comp, target_sha256=SG1.sbom_sha256(inventory), scanned_at=stamp)}
     sg1 = _stage(SG1.check(b["image"], inventory=inventory, scans=scans, results={"conventional": conv, "compiled": comp},
                            pol=pol, triage=triage, image_policy={}, conventional_target=config_hex,
-                           conventional_target_type="image_config", now=now))
+                           conventional_target_type="image_config", now=now, supplementary=supplementary))
     provenance = canonical({"schema": "pdr.candidate-provenance/1.0", "candidate": spec["id"], "commit": commit,
                             "repository": ctx["repository"], "spec_sha256": hashlib.sha256(canonical(spec)).hexdigest(),
                             "dockerfile_sha256": hashlib.sha256(dockerfile).hexdigest(),
                             "source_date_epoch": b["source_date_epoch"], "builds": builds,
                             "identity": {"config": first[0], "manifest": first[1], "layers": list(first[2])}})
     evidence = {"sbom": cdx, "conventional_scan": conv_raw, "compiled_scan": comp_raw, "provenance": provenance,
-                "stages": {"SG0": sg0, "SG1": [sg1], "SG2": [sg2], "SG3": [sg3]}}
+                "stages": {"SG0": sg0, "SG1": [sg1], "SG2": [sg2], "SG3": [sg3]},
+                "supplementary": [supplementary[k] for k in sorted(supplementary)]}
     h = lambda x: hashlib.sha256(x).hexdigest()  # noqa: E731
     st = (conv.get("descriptor") or {}).get("db", {}).get("status", {})
     stages_block = {k: ({"status": "pass", "results_sha256": sorted({h(x) for x in v})} if v else
                         {"status": "not_applicable", "justification": "no_gated_components"}) for k, v in evidence["stages"].items()}
+    supplementary_sha256 = sorted({h(x) for x in evidence["supplementary"]})
     ev_block = {"sbom_sha256": h(cdx), "conventional_scan_sha256": h(conv_raw), "compiled_scan_sha256": h(comp_raw),
-                "provenance_sha256": h(provenance),
+                "provenance_sha256": h(provenance), "supplementary_sha256": supplementary_sha256,
                 "scanners": {k: {"name": (x.get("descriptor") or {}).get("name"), "version": (x.get("descriptor") or {}).get("version")}
                              for k, x in (("conventional", conv), ("compiled", comp))},
                 "db": {"schema_version": st.get("schemaVersion"), "built": st.get("built"), "source": st.get("from")},
                 "stages": stages_block}
     artifact = {"image_id": image_id, "index_digest": img["identities"].get("top") if img["identities"].get("top") != img["manifest_digest"] else None,
                 "manifest_digest": img["manifest_digest"], "config_digest": img["identities"]["config"],
-                "platform": dict(spec["platform"]), "components": components,
+                "platform": dict(spec["platform"]), "components": components, "built": list(spec["built"]), "inputs": inputs,
                 "build": {"image": b["image"], "dockerfile_sha256": h(dockerfile)}}
     if getattr(trust, "modality", "sshsig") == "github-environment":
         principal = EA.PRINCIPAL

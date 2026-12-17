@@ -1280,3 +1280,17 @@ spec. Not built.
 doc 58 §6. Nothing relaxed.
 
 **Cost:** USD 0.00.
+
+## 2026-12-17 — Claude Code (Opus 5.5) — PR #37 merge validation; contract 1.3 (offline)
+
+- Session: about 01:04Z–01:30Z [M]. Branch `contract-1-3` from `main` `86931b9`.
+- Read-only: `gh pr view 37`, `gh run list` (main CI 49947132160 success; candidate workflow 0 runs); GitHub API
+  for the CRoaring tag `v5.2.3` (tag object `03ab3b9a…` → commit `f2b1a55b…`); OSV queries (package, commit and
+  vulnerability endpoints) to choose the control commit. No credential, no write.
+- Code: `authorization.py` (1.3), `supplementary.py` (new), `sg1_inspect.py`, `sg3_image.py` (bounded capture),
+  `sg4_approval.py`, `source.py`, `build_pipeline.py` (spec 1.1), gate 1.9.0; `candidates/duckdb-d/gen_inventory.py`,
+  `spec.draft.json`; tests (`test_contract_1_3.py` new; fixtures and expectations updated); doc 59; records.
+- Tests: 1406 OK (8 skipped, 1 expected failure); 12 mutations of the new checks caught; `check_repo`,
+  `check_provenance`, `check_workflows`, `exec_paths`, `protected_set` clean.
+- Not done (not authorized): Dockerfile reintegration, builds, policy change, environment, anchor, runs.
+

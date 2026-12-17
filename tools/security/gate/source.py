@@ -6,10 +6,12 @@ configuration and the policy, independently of the source. The source only has t
 
 Layout (fixed, nothing else allowed):
 
-    <root>/<auth-id>/record.json            canonical record (pdr.signed-authorization/1.1), at most 64 KiB
+    <root>/<auth-id>/record.json            canonical record (pdr.signed-authorization/1.3), at most 64 KiB
     <root>/<auth-id>/record.json.sig        SSHSIG, at most 16 KiB
     <root>/<auth-id>/evidence/{sbom,conventional_scan,compiled_scan,provenance}.json   at most 16 MiB each
     <root>/<auth-id>/stages/SG0..SG3/<sha256>.json   stage result records named by their hash (at most 64 per stage)
+    <root>/<auth-id>/supplementary/<sha256>.json     supplementary advisory records (contract 1.3), only when the
+                                                     record names any; named by their hash
 
 Rules: at most 256 bundles and 256 MiB in total; directory names must be the record ID; only regular files and
 directories, no symbolic link anywhere (read with `O_NOFOLLOW` through directory descriptors); every record in the
@@ -80,7 +82,9 @@ def _bundle(dfd: int, name: str, budget: list) -> dict:
         raise SourceError("source_malformed", f"{name}: unexpected entry")
     bfd = _sub(dfd, name)
     try:
-        if _listdir(bfd) != ["evidence", "record.json", "record.json.sig", "stages"]:
+        top = _listdir(bfd)
+        if top not in (["evidence", "record.json", "record.json.sig", "stages"],
+                       ["evidence", "record.json", "record.json.sig", "stages", "supplementary"]):
             raise SourceError("source_malformed", f"{name}: unexpected layout")
         rec = _file(bfd, "record.json", A.MAX_RECORD, budget)
         sig = _file(bfd, "record.json.sig", 16 * 1024, budget)
@@ -120,6 +124,20 @@ def _bundle(dfd: int, name: str, budget: list) -> dict:
         finally:
             os.close(sfd)
         evidence["stages"] = stages
+        evidence["supplementary"] = []
+        if "supplementary" in top:
+            ufd = _sub(bfd, "supplementary")
+            try:
+                files = _listdir(ufd)
+                if not files or len(files) > A.MAX_SUPPLEMENTARY or not all(_RESULT.match(f) for f in files):
+                    raise SourceError("source_malformed", f"{name}/supplementary: unexpected names")
+                for f in files:
+                    b = _file(ufd, f, MAX_EVIDENCE, budget)
+                    if hashlib.sha256(b).hexdigest() + ".json" != f:
+                        raise SourceError("source_malformed", f"{name}/supplementary/{f}: name is not its hash")
+                    evidence["supplementary"].append(b)
+            finally:
+                os.close(ufd)
         return {"record": rec, "signature": sig, "evidence": evidence, "parsed": parsed}
     finally:
         os.close(bfd)

@@ -1,7 +1,7 @@
 {
- "status": "DRAFT: not loadable by build_pipeline until contract 1.3 (doc 58 \u00a76); image_path null = build input, not an image binary",
+ "status": "DRAFT (spec 1.1, contract 1.3): not loadable until its Dockerfile, build authorization and policy return (owner); the built path is a hypothesis [H] until the first authorized build",
  "spec": {
-  "schema": "pdr.candidate-spec/1.0",
+  "schema": "pdr.candidate-spec/1.1",
   "id": "duckdb-d",
   "purpose": "R1 DuckDB 1.5.6 rebuilt with httpfs, postgres_scanner and ducklake statically linked (ADR 0018)",
   "entry_point": "candidates/duckdb-d/selfcheck.py",
@@ -452,7 +452,13 @@
     "image_path": null
    }
   ],
-  "inventory": "BUILD-OUTPUT:/opt/pdr-wheel/inventory.json",
+  "built": [
+   "usr/local/lib/python3.12/site-packages/_duckdb.cpython-312-x86_64-linux-gnu.so"
+  ],
+  "inventory": {
+   "source": "image",
+   "path": "opt/pdr-wheel/inventory.json"
+  },
   "triage": null
  },
  "held_out": {
