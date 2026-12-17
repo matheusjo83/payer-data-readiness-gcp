@@ -1263,3 +1263,20 @@ pinned to the ADR 0018 commits, in-container `selfcheck.py`, doc 58 with the rec
 policy proposal and the equivalence levels. No hash was typed or guessed.
 
 **Cost:** USD 0.00. Nothing downloaded, built, scanned or run.
+
+## 2026-12-17 — Claude Code (Opus 5.5), R1 DuckDB D offline (part 2)
+
+**PR #36:** merged by the owner as `e4f0afa` (00:32:03Z); tree equal to the head `c895229`; `main` CI run
+49942205084 green; gate 1.8.0.
+
+**Recording:** 24 sources from official origins, download-only, two independent rounds with equal SHA-256;
+published SHA-512 (vcpkg ports, tool metadata) and SHA-256 (PyPI) all matched. Nothing extracted or executed.
+Manifests read read-only at the pinned commits; base digests from a read-only registry lookup.
+
+**Recipe:** Dockerfile (static SG2: 0 block, 2 review), build script, manifests, inventory generator, lock, draft
+spec. Not built.
+
+**Found:** contract 1.2 and R0 cannot bind build inputs that are not image binaries; proposal for contract 1.3 in
+doc 58 §6. Nothing relaxed.
+
+**Cost:** USD 0.00.

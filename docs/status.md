@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-17 (R1 part 2, offline).** Every DuckDB source and build tool is now identified by hash, recorded
+twice with identical results and matching the hashes their publishers list. The build recipe is written but not
+run. A gap in the security contract stops any source-built candidate from passing approval; a fix is proposed.
+No cost.
+
 **Update 2026-12-17 (R1 DuckDB D, offline part 1).** The candidate run now refuses a wrong or reused approval
 before spending a rebuild, and builds once per job while still comparing the two jobs' builds. The DuckDB recipe
 is outlined; the exact source hashes still have to be recorded, which needs a download authorization. Nothing

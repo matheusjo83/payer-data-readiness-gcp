@@ -1,0 +1,71 @@
+"""R1: compiled-component inventory (`pdr.embedded-components/1.0`) of the built DuckDB module. pdr: security-relevant
+
+Runs in the build stage. Inputs: the built wheel (the artifact is its `_duckdb` extension module, hashed from the
+wheel's bytes, never imported) and the SPDX documents vcpkg writes per installed port. Every installed port becomes
+a component with the version vcpkg built and a CPE from the fixed table below; a port missing from the table keeps
+`cpe: null`, which SG1 refuses (an unidentified relevant component is never treated as clean). Build helper ports
+(vcpkg-*) are not linked and are skipped by name. DuckDB itself is listed with its pinned version.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+SCHEMA = "pdr.embedded-components/1.0"
+CPE = {  # vendor:product as the NVD dictionary names them; croaring has no dictionary entry (doc 58 §3)
+    "openssl": "openssl:openssl", "curl": "haxx:curl", "libpq": "postgresql:postgresql", "zlib": "zlib:zlib",
+    "lz4": "lz4_project:lz4", "roaring": "roaringbitmap:croaring",
+}
+NOT_LINKED_PREFIX = "vcpkg-"
+
+
+def module_from_wheel(wheel: Path) -> tuple[str, str]:
+    with zipfile.ZipFile(wheel) as z:
+        names = [n for n in z.namelist() if n.rsplit("/", 1)[-1].startswith("_duckdb") and n.endswith(".so")]
+        if len(names) != 1:
+            raise SystemExit(f"expected exactly one _duckdb module in the wheel, found {names}")
+        return names[0], hashlib.sha256(z.read(names[0])).hexdigest()
+
+
+def ports(share: Path) -> list[tuple[str, str]]:
+    out = []
+    for spdx in sorted(share.glob("*/vcpkg.spdx.json")):
+        doc = json.loads(spdx.read_bytes())
+        name = spdx.parent.name
+        if name.startswith(NOT_LINKED_PREFIX):
+            continue
+        pkg = next((p for p in doc.get("packages", []) if p.get("name") == name), None)
+        if pkg is None or not pkg.get("versionInfo"):
+            raise SystemExit(f"{name}: no version in its SPDX document")
+        out.append((name, str(pkg["versionInfo"]).split("#", 1)[0]))
+    return out
+
+
+def inventory(wheel: Path, share: Path) -> dict:
+    path, sha = module_from_wheel(wheel)
+    comps = [{"name": "duckdb", "version": "1.5.6", "cpe": "cpe:2.3:a:duckdb:duckdb:1.5.6:*:*:*:*:*:*:*",
+              "evidence": "pinned source 069cc9f9b5be802405797faecc284961b07c70ef"}]
+    for name, version in ports(share):
+        vp = CPE.get(name)
+        comps.append({"name": name, "version": version, "cpe": f"cpe:2.3:a:{vp}:{version}:*:*:*:*:*:*:*" if vp else None,
+                      "evidence": f"vcpkg SPDX share/{name}/vcpkg.spdx.json"})
+    return {"schema": SCHEMA, "artifacts": [{"name": path, "sha256": sha, "components": comps}]}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--wheel", required=True, type=Path)
+    ap.add_argument("--spdx", required=True, type=Path)
+    ap.add_argument("--out", required=True, type=Path)
+    a = ap.parse_args(argv)
+    a.out.write_text(json.dumps(inventory(a.wheel, a.spdx), indent=1, sort_keys=True) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

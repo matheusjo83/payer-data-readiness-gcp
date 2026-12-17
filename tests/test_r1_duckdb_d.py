@@ -46,7 +46,7 @@ class LockRecord(unittest.TestCase):
         for c in PINS:
             self.assertIn(c, urls)
         self.assertTrue(all(s["url"].startswith("https://") for s in srcs))
-        self.assertIn("https://curl.se/download/curl-8.24.0.tar.xz", urls)
+        self.assertIn("https://github.com/curl/curl/archive/curl-8_24_0.tar.gz", urls)  # the official vcpkg port source
         self.assertIn("postgresql-18.7.tar.bz2", urls)
 
     def test_02_records_hashes_never_typed(self):
@@ -164,3 +164,89 @@ class SelfCheck(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RecipePart2(unittest.TestCase):
+    """Static consistency of the R1 recipe: lock, requirements, asset map, draft spec, Dockerfile (nothing built)."""
+    D = ROOT / "candidates" / "duckdb-d"
+
+    def lock(self):
+        return {e["name"]: e for e in json.loads((self.D / "lock.json").read_bytes())}
+
+    def test_01_lock_covers_every_source_and_matches_published_hashes(self):
+        lock = self.lock()
+        srcs = LR.parse_sources(SOURCES.read_bytes())
+        self.assertEqual(set(lock), {s["name"] for s in srcs})
+        for s in srcs:
+            e = lock[s["name"]]
+            self.assertEqual(e["url"], s["url"])
+            self.assertEqual(e["provenance"]["hash_source"], "official-origin-https")
+            for algo in ("sha256", "sha512"):
+                if f"published_{algo}" in s:
+                    self.assertEqual(e[algo], s[f"published_{algo}"], s["name"])
+
+    def test_02_requirements_and_assets_derive_from_the_lock(self):
+        lock = self.lock()
+        req = [ln for ln in (self.D / "build-requirements.txt").read_text().splitlines() if ln and not ln.startswith("#")]
+        wheels = {k[6:]: e for k, e in lock.items() if e["type"] == "wheel"}
+        self.assertEqual(len(req), len(wheels))
+        for ln in req:
+            name, rest = ln.split("==", 1)
+            self.assertIn(f"--hash=sha256:{wheels[name]['sha256']}", rest)
+        assets = [ln.split() for ln in (self.D / "assets.txt").read_text().splitlines() if ln and not ln.startswith("#")]
+        self.assertEqual({n for n, _ in assets}, {"openssl", "zlib", "croaring", "lz4", "curl", "postgresql"})
+        for n, h in assets:
+            self.assertEqual(h, lock[n]["sha512"])
+
+    def test_03_draft_spec_matches_the_lock_and_is_not_loadable(self):
+        d = json.loads((self.D / "spec.draft.json").read_bytes())
+        self.assertTrue(d["status"].startswith("DRAFT"))
+        lock = self.lock()
+        for a in d["spec"]["acquisitions"]:
+            self.assertEqual(a["sha256"], lock[a["name"]]["sha256"])
+            self.assertIsNone(a["image_path"])
+        self.assertFalse((ROOT / BP.SPEC_DIR / "duckdb-d.json").exists())
+        with self.assertRaises(BP.PipelineError):
+            BP.parse_spec(json.dumps(d["spec"]).encode(), "duckdb-d")
+
+    def test_04_dockerfile_static_sg2_has_no_block(self):
+        from tools.security.gate import policy as P
+        from tools.security.gate import sg2_build
+        p = P.load_untrusted(ROOT / P.POLICY_PATH)["policy"]
+        a = sg2_build.analyse((self.D / "Dockerfile").read_text(), p)
+        self.assertEqual(a["block"], 0, a["findings"])
+        self.assertEqual(sorted(f["code"] for f in a["findings"]), ["indirect", "pip-hashed"])
+
+    def test_05_build_recipe_never_downloads_and_blocks_vcpkg_origins(self):
+        sh = (self.D / "build.sh").read_text()
+        code = "\n".join(ln for ln in sh.splitlines() if not ln.lstrip().startswith("#"))
+        for bad in ("curl ", "wget", "git clone", "http://", "https://", "--index-url", "allow_unsigned"):
+            self.assertNotIn(bad, code)
+        self.assertIn("x-block-origin", code)
+        self.assertIn("--no-index", code)
+        self.assertIn("--require-hashes", code)
+        self.assertIn("ENABLE_EXTENSION_AUTOINSTALL=OFF", code)
+
+    def test_06_inventory_generator(self):
+        spec = importlib.util.spec_from_file_location("gen_inventory", self.D / "gen_inventory.py")
+        gi = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gi)
+        import zipfile
+        d = Path(tempfile.mkdtemp(prefix="pdr-gi-"))
+        whl = d / "duckdb-1.5.6-cp312-cp312-linux_x86_64.whl"
+        with zipfile.ZipFile(whl, "w") as z:
+            z.writestr("_duckdb.cpython-312-x86_64-linux-gnu.so", b"module bytes")
+        share = d / "share"
+        for name, ver in (("openssl", "3.6.5#2"), ("roaring", "5.2.3"), ("vcpkg-cmake", "2024"), ("mystery", "1.0")):
+            (share / name).mkdir(parents=True)
+            (share / name / "vcpkg.spdx.json").write_text(json.dumps({"packages": [{"name": name, "versionInfo": ver}]}))
+        inv = gi.inventory(whl, share)
+        art = inv["artifacts"][0]
+        self.assertEqual(art["sha256"], hashlib.sha256(b"module bytes").hexdigest())
+        comps = {c["name"]: c for c in art["components"]}
+        self.assertNotIn("vcpkg-cmake", comps)
+        self.assertEqual(comps["openssl"]["version"], "3.6.5")
+        self.assertTrue(comps["openssl"]["cpe"].startswith("cpe:2.3:a:openssl:openssl:3.6.5"))
+        self.assertIsNone(comps["mystery"]["cpe"])  # unknown port: SG1 refuses it
+        from tools.security import scan_compare as SC
+        SC.check_inventory(inv)

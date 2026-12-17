@@ -1,7 +1,8 @@
 # 58. R1 DuckDB D (offline): driver adjustments, recipe, pending identities, equivalence
 
-Status: **offline, partial**, as authorized on 2026-12-17 (R1 offline with driver adjustments (a) and (b)).
-Nothing was downloaded, built, scanned or run. No environment, anchor or active policy changed. ADR 0018
+Status: **offline; part 2 recorded** (2026-12-17). Part 1: driver adjustments (a) and (b). Part 2, authorized the
+same day: download-only recording of the sources in two independent rounds, a read-only registry lookup, and the
+Dockerfile, inventory generator, locks and draft specification. Nothing was extracted, installed, compiled or run. No environment, anchor or active policy changed. ADR 0018
 (alternative D) and ADR 0019 (B2, accepted conditionally) apply.
 
 ## 1. Driver adjustments (gate 1.8.0)
@@ -71,3 +72,54 @@ DuckLake snapshot numbering in `selfcheck.py` (`version => 2`) is an assumption 
 - Remaining [E]: identity recording (about 30 min agent once authorized, plus two recordings); Dockerfile and
   inventory from the recorded identities (about 0.5–1 d); policy PR text; then the V1–V3 campaign of doc 57 §4.
 - Reuse: `lock_record.py`, the driver changes and the sources format are provider-neutral.
+
+## 6. Part 2 (2026-12-17): identities recorded, recipe written, contract gap
+
+**Recording [M].** `lock_record.py` fetched 24 sources from their official origins, hashed and deleted each, in two
+independent rounds (00:41 and 00:42Z): all 24 SHA-256 equal. Earlier rounds (00:34, 00:36, 00:38, 00:39Z) gave the
+same hashes for every unchanged entry. Each hash an independent authority publishes matched: the SHA-512 in the
+vcpkg port files (OpenSSL 3.6.5, zlib 1.3.2, CRoaring 5.2.3, lz4 1.10.0, curl 8.24.0), the vcpkg tool metadata,
+and PyPI's SHA-256 for the 10 build wheels. Download size about 260 MB; USD 0.
+
+| Change from part 1's list | Reason | Version changed? |
+|---|---|---|
+| vcpkg archive by commit `9eec002d…` (tag object `5d4a3dc9…` of release 2026.10.16) instead of the tag URL | pin by commit | no |
+| curl source from `github.com/curl/curl` (tag `curl-8_24_0`) instead of the curl.se tarball | the official vcpkg curl port 8.24.0 (commit `d1d642fb…`) is used **unchanged** as an overlay and expects that archive; its published SHA-512 matched | no (8.24.0) |
+| added: vcpkg tree at `d1d642fb…`, port sources of OpenSSL, zlib, CRoaring, lz4, the vcpkg tool, 10 build wheels | dependency closure read from the pinned manifests (httpfs: openssl, curl; postgres_scanner: libpq with lz4, openssl, zlib; ducklake: roaring) | no substitution of any ADR version |
+
+Versions chosen where the ADR leaves them open (owner review): build wheels at their current PyPI releases
+(scikit-build-core 1.2.0, pybind11 3.1.0, setuptools-scm 10.3.4, vcs-versioning 2.6.0, packaging 26.4,
+pathspec 1.1.1, setuptools 84.2.1, CMake 4.5.1, Ninja 1.13.2); vcpkg tool 2026-09-26 (named by the release).
+
+**Bases [M], read-only registry lookup.** Builder `python:3.12-bookworm@sha256:d1f53c76…` (compilers, make, perl
+from its buildpack base [H]); runtime `python:3.12-slim@sha256:5b5fe805…`, the same pin as the pipeline image.
+
+**Recipe** (`candidates/duckdb-d/`, not built):
+
+| File | Role |
+|---|---|
+| `lock.json` | the 24 SG0 lock entries (round 2), with SHA-256, SHA-512, size, provenance |
+| `Dockerfile` | build stage runs `build.sh`; runtime stage installs the built wheel with `--require-hashes`, non-root, `selfcheck.py` as command. Static SG2: 0 block, 2 review (`indirect` build script, `pip-hashed`) |
+| `build.sh` | offline: hash-locked build tools; sources unpacked from the verified archives; curl overlay unchanged; libpq overlay raised to 18.7 (two checked substitutions: version, SHA-512 from the lock); vcpkg asset cache keyed by SHA-512 with `x-block-origin`; prefix maps, fixed version; autoinstall and autoload off; wheel hash into the runtime requirement; inventory |
+| `vcpkg.json`, `extensions.cmake` | baseline `9eec002d…`, OpenSSL 3.6.5 override; the three extensions from local source directories |
+| `gen_inventory.py` | inventory from vcpkg SPDX plus the module's hash; a port without a CPE in the table keeps `cpe: null` (SG1 refuses) |
+| `build-requirements.txt`, `assets.txt` | derived from the lock (tested) |
+| `spec.draft.json` | the specification, **not loadable** (below) |
+
+Assumptions for the first build [H]: the DuckDB variables (`DUCKDB_EXTENSION_CONFIGS`, `OVERRIDE_GIT_DESCRIBE`)
+pass through duckdb-python's loader; the postgres_scanner libpq overlay patches apply to 18.7; the vcpkg curl port
+patch applies; CRoaring's CPE (`roaringbitmap:croaring`) is constructed (no dictionary entry): owner decision.
+
+**Contract gap (blocks a real run of any source-built candidate).** R0 and contract 1.2 assume the SG0
+acquisitions are binaries present in the image: their hashes are the record's `components`, which SG3 checks in
+the image, SG1 binds to the inventory, and SG4 requires every SG0 record to name. For R1 (and R2, R3) the
+acquisitions are build **inputs** absent from the image, the component is the built module (hash known only after
+the build) and the inventory is a build output. Under 1.2 SG4 would refuse the record (`stage_subject_mismatch`);
+declaring SG0 `not_applicable` would drop the input binding. Nothing was relaxed. Proposal for an owner decision:
+
+- contract 1.3: `artifact.inputs` (the SG0-verified acquisitions, bound by SG0 records) distinct from
+  `artifact.components` (binaries in the image, hashed by SG3, bound by SG1); SG4 checks each set against its
+  stage;
+- `build_pipeline`: acquisitions with `image_path: null` are inputs; the inventory may be read from a declared file
+  of the image archive, as data, and must name only binaries SG3 hashed;
+- the specification moves to `security/candidates/duckdb-d.json` after that change.
