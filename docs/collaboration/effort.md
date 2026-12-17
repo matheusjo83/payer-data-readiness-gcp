@@ -19,6 +19,7 @@ Times are local (UTC-03:00).
 | 2026-12-17 | Claude Code (Opus 5.5) | PR #33 merge validation (2026-12-16); R0 generic build pipeline offline (reusable across clouds), validation criteria (doc 57) | about 23:58 (2026-12-16)–00:10 | not recorded | scanner DB snapshot pinning required by the policy; SG1 float found and fixed | — |
 | 2026-12-17 | Claude Code (Opus 5.5) | PR #35 merge validation; R1 DuckDB D offline part 1: driver (a)/(b), lock recorder, sources list, selfcheck, doc 58 | about 00:22–00:31 | not recorded | test expectations changed by (a) and (b) | source identities need a download authorization |
 | 2026-12-17 | Claude Code (Opus 5.5) | PR #36 merge validation; R1 part 2: source recording (two rounds), manifests read, base digest lookup, Dockerfile, recipe, inventory generator, draft spec | about 00:33–00:47 | not recorded | curl origin moved to the official port source; source lists re-recorded | contract gap for source-built candidates |
+| 2026-12-17 | Claude Code (Opus 5.5) | PR #37 merge validation; contract 1.3: record fields, supplementary OSV query, SG1/SG3/SG4/source, pipeline spec 1.1, R1 inventory source, tests, doc 59 | about 01:04–01:30 | not recorded | gate 1.9.0; USD 0.00 | policy PR naming 1.3 pending (owner) |
 
 ## Execution times (measured by the tools)
 

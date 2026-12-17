@@ -205,9 +205,11 @@ class RecipePart2(unittest.TestCase):
         for a in d["spec"]["acquisitions"]:
             self.assertEqual(a["sha256"], lock[a["name"]]["sha256"])
             self.assertIsNone(a["image_path"])
+        # contract 1.3: the draft is a valid spec 1.1 (inputs, built module, inventory from the image), yet it stays
+        # unloadable: it is not committed where the pipeline reads specs and its Dockerfile is held out (doc 58 §7)
+        self.assertEqual(BP.parse_spec(json.dumps(d["spec"]).encode(), "duckdb-d")["built"], d["spec"]["built"])
         self.assertFalse((ROOT / BP.SPEC_DIR / "duckdb-d.json").exists())
-        with self.assertRaises(BP.PipelineError):
-            BP.parse_spec(json.dumps(d["spec"]).encode(), "duckdb-d")
+        self.assertFalse((ROOT / d["spec"]["build"]["dockerfile"]).exists())
 
     def test_04_held_out_dockerfile_is_traceable(self):
         """The Dockerfile is held out until its build authorization (owner, 2026-12-17); its identity is kept."""
@@ -251,5 +253,16 @@ class RecipePart2(unittest.TestCase):
         self.assertIsNone(comps["mystery"]["cpe"])  # unknown port: SG1 refuses it
         self.assertEqual(comps["roaring"]["cpe_status"], "inferred")
         self.assertNotIn("cpe_status", comps["openssl"])
+        # contract 1.3: the inferred component names its verified source and a positive control
+        from tools.security.gate import supplementary as SUP
+        src = SUP.validate_source(comps["roaring"]["source"])
+        lock = {e["name"]: e for e in json.loads((self.D / "lock.json").read_bytes())}
+        draft = json.loads((self.D / "spec.draft.json").read_bytes())["spec"]
+        acq = {a["context_path"]: a for a in draft["acquisitions"]}
+        self.assertIsNone(acq[src["input"]]["image_path"])  # a build input
+        self.assertTrue(acq[src["input"]]["url"].startswith(src["repo"] + "/archive/"))
+        self.assertEqual(acq[src["input"]]["sha256"], lock["croaring"]["sha256"])
+        self.assertEqual(gi.inventory(whl, share, gi.IMAGE_PREFIX)["artifacts"][0]["name"],
+                         gi.IMAGE_PREFIX + "_duckdb.cpython-312-x86_64-linux-gnu.so")
         from tools.security import scan_compare as SC
         SC.check_inventory(inv)

@@ -62,7 +62,7 @@ def _condition(code: str, r: dict, p: dict) -> bool:
     """Re-derive a `not_applicable` justification from the record and the trusted policy only."""
     a = r["artifact"]
     if code == "no_gated_components":
-        return a["components"] == {}
+        return not _sg0_subjects(a)
     if code == "prebuilt_image_pinned_in_policy":
         pinned = {x["digest"] for x in p.get("prebuilt_images", [])}
         return bool({a["manifest_digest"], a["index_digest"]} & pinned)
@@ -111,6 +111,8 @@ def _sg1_subject(ev: dict, r: dict, files: dict) -> list[str]:
         return ["conventional scan target type"]
     if conv.get("result_sha256") is None or conv.get("result_sha256") != _scan_hash(files, "conventional_scan"):
         return ["conventional scan result"]
+    if sub.get("supplementary") != r["evidence"]["supplementary_sha256"]:
+        return ["supplementary scans"]
     return []
 
 
@@ -127,6 +129,11 @@ def _sg2_subject(ev: dict, r: dict, p: dict) -> list[str]:
     return []
 
 
+def _sg0_subjects(a: dict) -> set:
+    """1.3: SG0 judges build inputs and acquired components; built components never come from SG0."""
+    return set(a["inputs"].values()) | {h for path, h in a["components"].items() if path not in a["built"]}
+
+
 def _stage_subject(stage: str, res: dict, r: dict, files: dict, p: dict) -> list[str]:
     a, ev = r["artifact"], res.get("evidence") or {}
     if stage == "SG3":
@@ -139,9 +146,11 @@ def _stage_subject(stage: str, res: dict, r: dict, files: dict, p: dict) -> list
             return ["platform"]
         if not _layers_ok(ev.get("diff_ids"), p):
             return ["layers"]
+        if ev.get("binaries") != a["components"]:
+            return ["components (SG3 must have hashed exactly the authorized components)"]
         return []
     if stage == "SG0":
-        return [] if ev.get("sha256") in set(a["components"].values()) else ["component"]
+        return [] if ev.get("sha256") in _sg0_subjects(a) else ["input or acquired component"]
     if stage == "SG1":
         return _sg1_subject(ev, r, files)
     if stage == "SG2":
@@ -191,8 +200,10 @@ def stages(r: dict, supplied: dict | None, pol: dict, files: dict | None = None)
                 rs.append(reason("stage_subject_mismatch", f"{st}: {bad[0]}"))
             if st == "SG0":
                 covered.add((res.get("evidence") or {}).get("sha256"))
-    if r["evidence"]["stages"]["SG0"]["status"] == "pass" and set(r["artifact"]["components"].values()) - covered:
-        rs.append(reason("stage_coverage_incomplete", "SG0: a gated component has no acquisition record"))
+    if r["evidence"]["stages"]["SG0"]["status"] == "pass" and _sg0_subjects(r["artifact"]) - covered:
+        rs.append(reason("stage_coverage_incomplete", "SG0: a build input or acquired component has no acquisition record"))
+    if r["artifact"]["built"] and r["evidence"]["stages"]["SG2"]["status"] != "pass":
+        rs.append(reason("stage_coverage_incomplete", "SG2: built components need the record of their authorized build"))
     return rs
 
 
@@ -205,6 +216,9 @@ def _evidence(r: dict, evidence: dict, pol: dict) -> list[dict]:
             rs.append(reason("evidence_missing", name))
         elif _h(data) != ev[field]:
             rs.append(reason("evidence_mismatch", name))
+    sup = (evidence or {}).get("supplementary", [])
+    if not isinstance(sup, list) or sorted(_h(b) for b in sup) != ev["supplementary_sha256"]:
+        rs.append(reason("evidence_mismatch", "supplementary"))
     if rs:
         return rs
     p = pol["policy"]
@@ -249,6 +263,9 @@ def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, s
     p = pol["policy"]
     if not p["approval"].get("enabled"):
         rs.append(reason("approvals_disabled"))
+    elif p["approval"].get("contract") != A.CONTRACT:
+        # the trusted policy names the one contract it approves; a policy written for 1.2 approves nothing under 1.3
+        rs.append(reason("contract_not_in_policy", f"policy names {p['approval'].get('contract')!r}, verifier is {A.CONTRACT}"))
     if rs:
         return result("SG4", subject, reasons=rs, policy=p)
     env_mode = getattr(trust, "modality", "sshsig") == "github-environment"

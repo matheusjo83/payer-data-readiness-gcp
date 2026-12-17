@@ -79,8 +79,13 @@ def _remove_tree(fs: dict, path: str) -> None:
         del fs[k]
 
 
-def apply_layer(fs: dict, layer: bytes, index: int, limits: dict, watch: set | None, counters: dict) -> str:
-    """Replay one uncompressed layer onto `fs`; returns the layer's diff_id (sha256 of the tar bytes)."""
+MAX_CAPTURE = 4 << 20
+
+
+def apply_layer(fs: dict, layer: bytes, index: int, limits: dict, watch: set | None, counters: dict,
+                capture: set | None = None) -> str:
+    """Replay one uncompressed layer onto `fs`; returns the layer's diff_id (sha256 of the tar bytes). Paths in
+    `capture` (data files such as a build-produced inventory, at most 4 MiB) also keep their bytes under `data`."""
     diff_id = "sha256:" + hashlib.sha256(layer).hexdigest()
     with tarfile.open(fileobj=io.BytesIO(layer), mode="r:") as t:
         members = []
@@ -116,6 +121,8 @@ def apply_layer(fs: dict, layer: bytes, index: int, limits: dict, watch: set | N
                 if tgt not in fs:
                     raise ArchiveError("hard link to an absent entry")
                 entry.update(type="hardlink", target=tgt, sha256=fs[tgt].get("sha256"))
+                if "data" in fs[tgt] and capture and path in capture:
+                    entry["data"] = fs[tgt]["data"]
             elif m.isdir():
                 entry.update(type="dir")
             elif m.isfile():
@@ -125,7 +132,10 @@ def apply_layer(fs: dict, layer: bytes, index: int, limits: dict, watch: set | N
                     raise ArchiveError("archive larger than the policy limit")
                 if (watch is None or path in watch) and m.size <= limits["max_file_bytes_hashed"]:
                     f = t.extractfile(m)
-                    entry["sha256"] = hashlib.sha256(f.read() if f else b"").hexdigest()
+                    data = f.read() if f else b""
+                    entry["sha256"] = hashlib.sha256(data).hexdigest()
+                    if capture and path in capture and m.size <= MAX_CAPTURE:
+                        entry["data"] = data
             else:
                 raise ArchiveError("unsupported member type")
             if path in fs and fs[path].get("type") == "dir" and entry["type"] != "dir":
@@ -170,7 +180,8 @@ def _walk_index(outer: tarfile.TarFile, names: set, top: dict, limits: dict, pla
     return json.loads(_blob(outer, _by_digest(node["digest"]), limits)), chain
 
 
-def read_image(archive: Path, limits: dict, watch: set | None = None, platform: dict | None = None) -> dict:
+def read_image(archive: Path, limits: dict, watch: set | None = None, platform: dict | None = None,
+               capture: set | None = None) -> dict:
     """Identity chain: index.json entry -> (image index ->) manifest -> config -> layers, every blob checked
     against its digest. `identities` lists each content address; Docker reports as image ID the top digest
     with the containerd image store, the config digest with the classic store; both bind the layers."""
@@ -205,7 +216,7 @@ def read_image(archive: Path, limits: dict, watch: set | None = None, platform: 
         identities["config"] = "sha256:" + hashlib.sha256(cfg_bytes).hexdigest()
         fs: dict = {}
         counters = {"members": 0, "bytes": 0}
-        diff_ids = [apply_layer(fs, _layer_stream(_blob(outer, ln, limits)).getvalue(), i, limits, watch, counters)
+        diff_ids = [apply_layer(fs, _layer_stream(_blob(outer, ln, limits)).getvalue(), i, limits, watch, counters, capture)
                     for i, ln in enumerate(layers)]
     expected = (cfg.get("rootfs") or {}).get("diff_ids") or []
     return {"image_id": identities["config"], "identities": identities, "manifest_digest": identities.get("manifest"),

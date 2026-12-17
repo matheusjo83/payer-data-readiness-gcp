@@ -30,6 +30,7 @@ import hashlib
 import json
 
 from tools.security import scan_compare as SC
+from tools.security.gate import supplementary as SUP
 from tools.security.gate import metrics as M
 from tools.security.gate.contract import canonical, fail_closed, reason, result
 
@@ -51,6 +52,9 @@ def classify_inventory(inv: dict) -> dict:
             key = f"{a['name']}::{c['name']}"
             has_v, has_c = bool(c.get("version")), bool(c.get("cpe"))
             cls = "identified" if has_v and has_c else ("partial" if has_v or has_c else "unknown")
+            if cls == "identified" and c.get("cpe_status") is not None:
+                # 1.3: an inferred CPE is a query key, not an identity; only a supplementary record upgrades it (check()).
+                cls = "partial"
             out[cls].append({"component": key, "relevant": c.get("relevant", True)})
     return out
 
@@ -86,12 +90,31 @@ def check_scan(kind: str, rec: dict | None, data: dict | None, *, expected_targe
 @fail_closed("SG1")
 def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dict, triage: dict, image_policy: dict,
           conventional_target: str, conventional_target_type: str | None = None, baseline: dict | None = None,
-          vendor: dict | None = None, now: dt.datetime | None = None) -> dict:
+          vendor: dict | None = None, now: dt.datetime | None = None, supplementary: dict | None = None) -> dict:
+    """`supplementary` (contract 1.3): {"<artifact>::<component>": record bytes} from `supplementary.scan` for the
+    components whose CPE is only inferred; every record must belong to such a component."""
     p = pol["policy"]
     now = now or dt.datetime.now(dt.UTC)
     SC.check_inventory(inventory)
     rs: list[dict] = []
     inv = classify_inventory(inventory)
+    supplementary = supplementary or {}
+    inferred = {f"{a['name']}::{c['name']}": c for a in inventory.get("artifacts", []) for c in a.get("components", [])
+                if c.get("cpe_status") is not None}
+    for key in sorted(set(supplementary) - set(inferred)):
+        rs.append(reason("supplementary_unexpected", key))
+    for key, comp in sorted(inferred.items()):
+        if comp.get("cpe_status") != "inferred":
+            rs.append(reason("component_unidentified", f"{key}: cpe_status {comp.get('cpe_status')!r}"))
+            continue
+        ok, found = SUP.evaluate(supplementary.get(key), component_key=key, src=comp.get("source"), p=p, now=now, triage=triage)
+        rs += [reason(code, detail) for code, detail in found]
+        moved = [x for x in inv["partial"] if x["component"] == key]
+        inv["partial"] = [x for x in inv["partial"] if x["component"] != key]
+        if ok:
+            inv["identified"] += moved
+        else:  # never waived by `relevant: false`: an inventory cannot exempt its own inferred identity
+            inv["partial"] += [dict(x, relevant=True) for x in moved]
     for c in inv["unknown"] + inv["partial"]:
         if c["relevant"]:
             rs.append(reason("component_unidentified", c["component"]))
@@ -128,13 +151,13 @@ def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dic
           "scans": {k: {"scanner": (v or {}).get("scanner"), "db": (v or {}).get("db"), "scanned_at": (v or {}).get("scanned_at")}
                     for k, v in scans.items()},
           "subject": subject_binding(inventory, scans, compiled_target=cdx_sha, conventional_target=conventional_target,
-                                     conventional_target_type=conventional_target_type)}
+                                     conventional_target_type=conventional_target_type, supplementary=supplementary)}
     limits = ["CPE and package matching on declared versions; applicability not assessed; a missing finding is not proof of absence"]
     return result("SG1", subject, reasons=rs, evidence=ev, policy=p, limits=limits)
 
 
 def subject_binding(inventory: dict, scans: dict, *, compiled_target: str, conventional_target: str,
-                    conventional_target_type: str | None) -> dict:
+                    conventional_target_type: str | None, supplementary: dict | None = None) -> dict:
     """What this SG1 result is about (R1); SG4 compares it with the signed authorization."""
     arts = [a.get("sha256") for a in inventory.get("artifacts", [])]
     ok = all(isinstance(h, str) and len(h) == 64 and all(c in "0123456789abcdef" for c in h) for h in arts)
@@ -142,7 +165,8 @@ def subject_binding(inventory: dict, scans: dict, *, compiled_target: str, conve
             "scans": {"compiled": {"target": {"type": "compiled_sbom", "sha256": compiled_target},
                                    "result_sha256": (scans.get("compiled") or {}).get("result_sha256")},
                       "conventional": {"target": {"type": conventional_target_type, "sha256": conventional_target},
-                                       "result_sha256": (scans.get("conventional") or {}).get("result_sha256")}}}
+                                       "result_sha256": (scans.get("conventional") or {}).get("result_sha256")}},
+            "supplementary": sorted(SUP.sha256(b) for b in (supplementary or {}).values())}
 
 
 def scan_record(kind: str, data: dict, *, target_sha256: str, scanned_at: str, exit_code: int = 0) -> dict:

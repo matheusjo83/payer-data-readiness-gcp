@@ -48,7 +48,7 @@ def spec(**changes) -> dict:
                            "sha256": PAYLOAD_SHA, "size": len(PAYLOAD), "license": "synthetic",
                            "provenance": {"source": URL, "hash_source": "official-origin-https"},
                            "context_path": "lib/libsynth.so", "image_path": "opt/lib/libsynth.so"}],
-         "inventory": "candidates/synthetic/inventory.json", "triage": None}
+         "inventory": {"source": "commit", "path": "candidates/synthetic/inventory.json"}, "built": [], "triage": None}
     s.update(changes)
     return s
 
@@ -262,7 +262,7 @@ class Pipeline(Base):
         bad = [spec(id="other"), spec(extra=1), spec(schema="x"), spec(triage="../t.json"),
                spec(platform={"os": "windows", "architecture": "amd64", "variant": None}),
                spec(build=dict(spec()["build"], source_date_epoch="0")), spec(build=dict(spec()["build"], image="Bad Name")),
-               spec(build=dict(spec()["build"], context="/abs")), spec(inventory="a/../../b")]
+               spec(build=dict(spec()["build"], context="/abs")), spec(inventory={"source": "commit", "path": "a/../../b"})]
         for s in bad:
             with self.subTest(str(s)[:60]), self.assertRaises(BP.PipelineError):
                 BP.parse_spec(json.dumps(s).encode(), "synthetic")

@@ -1,5 +1,14 @@
 # Handoff
 
+## Contract 1.3 (2026-12-17), offline
+
+- PR #37 merged as `86931b9` (tree equal to head `d58d6b1`); `main` CI 49947132160 green.
+- Gate 1.9.0: `artifact.inputs`, `artifact.built`, `evidence.supplementary_sha256`; spec 1.1 (inputs, built,
+  inventory from the image); `supplementary.py` (OSV by commit, positive control, identity from the verified
+  archive); SG4 compares the policy's contract. Doc 59; `tests/test_contract_1_3.py`.
+- Committed policy names 1.2: approves nothing until the owner's policy PR (1.3, `advisory_sources`, types, build
+  authorization, grants). Dockerfile still held out (doc 58 §7).
+
 ## R1 DuckDB D, offline part 2 (2026-12-17)
 
 - PR #36 merged as `e4f0afa`; `main` CI green.

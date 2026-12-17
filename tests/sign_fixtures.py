@@ -95,7 +95,8 @@ def sg1_evidence(art: dict, files: dict, *, conventional_target=None) -> dict:
             "subject": {"artifacts_sha256": sorted(set(art["components"].values())),
                         "scans": {"compiled": {"target": {"type": "compiled_sbom", "sha256": COMPILED_SBOM},
                                                "result_sha256": result_hash(files["compiled_scan"])},
-                                  "conventional": {"target": target, "result_sha256": result_hash(files["conventional_scan"])}}}}
+                                  "conventional": {"target": target, "result_sha256": result_hash(files["conventional_scan"])}},
+                        "supplementary": sorted(hashlib.sha256(b).hexdigest() for b in files.get("supplementary", []))}}
 
 
 def sg2_evidence(build: dict | None) -> dict:
@@ -113,7 +114,7 @@ def stage_results(pol: dict, art: dict | None = None, files: dict | None = None)
     a = art or artifact()
     files = files or scan_files()
     sg3 = {"identity": {"image_id": a["image_id"], "manifest_digest": a["manifest_digest"], "config_digest": a["config_digest"]},
-           "platform": {k: v for k, v in a["platform"].items() if v}, "diff_ids": LAYERS}
+           "platform": {k: v for k, v in a["platform"].items() if v}, "diff_ids": LAYERS, "binaries": dict(a["components"])}
     return {"SG0": [stage_result("SG0", pol, evidence={"sha256": h}) for h in sorted(set(a["components"].values()))],
             "SG1": [stage_result("SG1", pol, evidence=sg1_evidence(a, files))],
             "SG2": [stage_result("SG2", pol, evidence=sg2_evidence(a.get("build")))],
@@ -138,7 +139,7 @@ def evidence_block(ev: dict, stages_override: dict | None = None) -> dict:
     st = scan["descriptor"]["db"]["status"]
     h = lambda b: hashlib.sha256(b).hexdigest()  # noqa: E731
     return {"sbom_sha256": h(ev["sbom"]), "conventional_scan_sha256": h(ev["conventional_scan"]), "compiled_scan_sha256": h(ev["compiled_scan"]),
-            "provenance_sha256": h(ev["provenance"]),
+            "provenance_sha256": h(ev["provenance"]), "supplementary_sha256": [],
             "scanners": {"conventional": {"name": "grype", "version": "0.122.1"}, "compiled": {"name": "grype", "version": "0.122.1"}},
             "db": {"schema_version": st["schemaVersion"], "built": st["built"], "source": st["from"]},
             "stages": stage_block(ev["stages"], stages_override)}
@@ -147,13 +148,14 @@ def evidence_block(ev: dict, stages_override: dict | None = None) -> dict:
 def artifact(image_id=ID, manifest=MANIFEST, arch="amd64", build=BUILD) -> dict:
     return {"image_id": image_id, "index_digest": image_id, "manifest_digest": manifest, "config_digest": CONFIG,
             "platform": {"os": "linux", "architecture": arch, "variant": None}, "components": {"usr/bin/app": "e" * 64},
-            "build": dict(build) if build else None}
+            "built": [], "inputs": {}, "build": dict(build) if build else None}
 
 
 def enabled_policy(**changes) -> dict:
     """The committed policy with approvals enabled, as a trusted policy would look after SIGN.3 (tests only)."""
     p = F.policy()
     p["policy"]["approval"]["enabled"] = True
+    p["policy"]["approval"]["contract"] = A.CONTRACT  # the committed policy still names 1.2 until its own PR (doc 59)
     p["policy"]["build_authorizations"] = [dict(BUILD, reviewed=[])]
     for k, v in changes.items():
         p["policy"][k] = v
@@ -182,7 +184,7 @@ def trust_dict(keys: Keys, pol: dict, *, signer="owner", principal=OWNER, revoke
             "revoked": {"authorizations": sorted(revoked_auth), "signer_keys": sorted(revoked_keys), "images": sorted(revoked_images)},
             "policy_pin": {"sha256": pol["sha256"], "valid_until": C.fmt_utc(pin_until)},
             "superseded_policies": sorted(superseded_policies),
-            "verifier_pin": {"sha256": verifier or V.bundle_sha256(), "version": "1.8.0"}, "superseded_verifiers": [],
+            "verifier_pin": {"sha256": verifier or V.bundle_sha256(), "version": "1.9.0"}, "superseded_verifiers": [],
             "interpreter": {"path": INTERPRETER, "sha256": interpreter or INTERPRETER_SHA},
             "ssh_keygen": {"path": T.SYSTEM_SSH_KEYGEN, "sha256": ssh_sha or SSH_KEYGEN_SHA, "version": "10.2"},
             "work_root": str(keys.work)}
