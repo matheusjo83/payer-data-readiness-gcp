@@ -261,13 +261,14 @@ class DriverB2(Base):
         for flag in ("--pull=never", "--network=none", "--read-only", "--cap-drop=ALL"):
             self.assertIn(flag, argv)
 
-    def test_03_divergent_rebuild_refused_before_any_approval_read(self):
+    def test_03_divergent_rebuild_refused_after_a_valid_early_check(self):
         o = self.build()[0]
         self.art = S.artifact(manifest="sha256:" + "9" * 64)
-        fetch = mock.Mock(side_effect=AssertionError("approvals read"))
+        fetch = mock.Mock(return_value=[entry(ok_comment())])
         with self.assertRaises(CR.CandidateError) as cm:
             self.run_([], expected=o, fetch=fetch)
         self.assertEqual(cm.exception.code, "rebuild_divergent")
+        self.assertEqual(fetch.call_count, 1)
 
     def test_04_malformed_build_outputs_refused(self):
         for exp in ({"image_id": "", "artifact_sha256": "a" * 64}, {"image_id": S.ID, "artifact_sha256": "x"},
@@ -276,17 +277,40 @@ class DriverB2(Base):
                 self.run_([], expected=exp)
             self.assertEqual(cm.exception.code, "build_outputs_invalid")
 
-    def test_05_missing_unbound_or_reused_approval_never_runs(self):
-        for approvals in ([], [entry(ok_comment(attempt=2))], [entry(ok_comment(), state="rejected")]):
-            with self.subTest(str(approvals)[:50]):
-                with self.assertRaises(CR.CandidateError) as cm:
-                    self.run_(approvals)
-                self.assertEqual(cm.exception.code, "sg5_refused")
-                shutil.rmtree(self.out, ignore_errors=True)
+    def test_05_missing_unbound_or_reused_approval_refused_before_the_rebuild(self):
         o = self.build()[0]
-        shutil.rmtree(self.out / "r", ignore_errors=True)
-        with self.assertRaises(CR.CandidateError):
-            self.run_([entry(ok_comment(attempt=1))], expected=o, env=dict(self.genv, GITHUB_RUN_ATTEMPT="2"))
+        cases = [([], {}, "approval_not_bound"), ([entry(ok_comment(attempt=2))], {}, "approval_not_bound"),
+                 ([entry(ok_comment()), entry("no", state="rejected")], {}, "approval_rejected"),
+                 ([entry(ok_comment(attempt=1))], {"GITHUB_RUN_ATTEMPT": "2"}, "approval_not_bound"),
+                 ([entry(ok_comment(run_id=999))], {}, "approval_not_bound")]
+        for n, (approvals, extra, code) in enumerate(cases):
+            with self.subTest(n):
+                pipe = mock.Mock(side_effect=AssertionError("rebuilt"))
+                d = Docker()
+                with self.assertRaises(CR.CandidateError) as cm:
+                    CR.run_approved(self.repo, dict(self.genv, **extra), self.tmp() / "r", candidate="synthetic",
+                                    expected_image=o["image_id"], expected_artifact=o["artifact_sha256"],
+                                    fetch_approvals=lambda ctx, a=approvals: a, clock=C.FixedClock(F.NOW),
+                                    resolver=lambda *a: {}, inspect=lambda ref: S.ID, docker=d,
+                                    pipelines={"synthetic": pipe}, **self.kw)
+                self.assertEqual(cm.exception.code, code)
+                pipe.assert_not_called()
+                self.assertEqual(d.calls, [])
+
+    def test_05b_final_check_still_binds_the_executed_artifact(self):
+        """The early check passes; a rejection recorded during the rebuild still refuses in the final SG4 check."""
+        reads = iter([[entry(ok_comment())], [entry(ok_comment()), entry("stop", state="rejected")]])
+        with self.assertRaises(CR.CandidateError) as cm:
+            self.run_([], fetch=lambda ctx: next(reads))
+        self.assertEqual(cm.exception.code, "sg5_refused")
+
+    def test_05c_early_pass_without_final_pass_never_runs(self):
+        """SG4 is still decided on the rebuilt record: a record for another principal fails after a good early check."""
+        self.pipes = {"synthetic": lambda ctx, trust, pol, work: {
+            "record": S.record(self.pol, self.ev, principal=S.OWNER, art=self.art), "evidence": self.ev, "entry_point": "t"}}
+        with self.assertRaises(CR.CandidateError) as cm:
+            self.run_([entry(ok_comment())])
+        self.assertEqual(cm.exception.code, "sg5_refused")
 
     def test_06_approval_listing_unavailable_fails_closed(self):
         with self.assertRaises(CR.CandidateError) as cm:

@@ -1,0 +1,13 @@
+{
+ "schema": "pdr.lock-sources/1.0",
+ "sources": [
+  {"name": "duckdb-python", "type": "source-archive", "role": "python-package-source", "version": "v1.5.6 (802a345bb627435d2a05d63cb74454fa98b60b5e)", "platform": "source", "license": "MIT", "url": "https://github.com/duckdb/duckdb-python/archive/802a345bb627435d2a05d63cb74454fa98b60b5e.tar.gz"},
+  {"name": "duckdb", "type": "source-archive", "role": "engine-source (submodule)", "version": "v1.5.6 (069cc9f9b5be802405797faecc284961b07c70ef)", "platform": "source", "license": "MIT", "url": "https://github.com/duckdb/duckdb/archive/069cc9f9b5be802405797faecc284961b07c70ef.tar.gz"},
+  {"name": "duckdb-httpfs", "type": "source-archive", "role": "extension-source", "version": "4bc690dba4496c765777a0269d48fdbaff7cdc11", "platform": "source", "license": "MIT", "url": "https://github.com/duckdb/duckdb-httpfs/archive/4bc690dba4496c765777a0269d48fdbaff7cdc11.tar.gz"},
+  {"name": "duckdb-postgres", "type": "source-archive", "role": "extension-source", "version": "318dabb2474fc3789b0199301a2e661e19c1b4fc", "platform": "source", "license": "MIT", "url": "https://github.com/duckdb/duckdb-postgres/archive/318dabb2474fc3789b0199301a2e661e19c1b4fc.tar.gz"},
+  {"name": "ducklake", "type": "source-archive", "role": "extension-source", "version": "ac7595b0a1305bea3d4cfaca763b0ce964c763a2", "platform": "source", "license": "MIT", "url": "https://github.com/duckdb/ducklake/archive/ac7595b0a1305bea3d4cfaca763b0ce964c763a2.tar.gz"},
+  {"name": "vcpkg", "type": "source-archive", "role": "port-tree (release 2026.10.16; commit to be confirmed at recording)", "version": "2026.10.16", "platform": "source", "license": "MIT", "url": "https://github.com/microsoft/vcpkg/archive/refs/tags/2026.10.16.tar.gz"},
+  {"name": "curl", "type": "source-archive", "role": "overlay-port-source", "version": "8.24.0", "platform": "source", "license": "curl", "url": "https://curl.se/download/curl-8.24.0.tar.xz"},
+  {"name": "postgresql", "type": "source-archive", "role": "overlay-port-source (libpq)", "version": "18.7", "platform": "source", "license": "PostgreSQL", "url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2"}
+ ]
+}

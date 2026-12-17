@@ -1248,3 +1248,18 @@ Doc 57 lists the steps and the objective criteria V1-V3 for the first real valid
 is per implementation.
 
 **Cost:** USD 0.00. Nothing fetched, built, scanned or run.
+
+## 2026-12-17 — Claude Code (Opus 5.5), R1 DuckDB D offline (part 1)
+
+**PR #35:** merged by the owner as `5065a0c` (00:21:24Z); tree equal to the head `e03e9c4`; `main` CI run
+49940520242 green.
+
+**Driver (gate 1.8.0):** early approval check before the rebuild (the final SG4 check re-reads the history and
+binds the executed artifact); one build per B2 job with the cross-job cryptographic comparison kept; two builds on
+the signature path. Mutations of the early check and of the second read are caught.
+
+**R1:** `lock_record.py` (download-only recorder, SHA-256 and SHA-512, second recording must match), sources list
+pinned to the ADR 0018 commits, in-container `selfcheck.py`, doc 58 with the recipe, the missing identities, the
+policy proposal and the equivalence levels. No hash was typed or guessed.
+
+**Cost:** USD 0.00. Nothing downloaded, built, scanned or run.

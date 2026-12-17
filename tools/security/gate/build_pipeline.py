@@ -264,8 +264,14 @@ def _tool(pol: dict, role: str) -> str:
 
 
 def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now: dt.datetime, tools: Tools | None = None,
-        verifier_sha256: str | None = None, runner=subprocess.run) -> dict:
-    """The pipeline contract of `candidate_run`: {"record", "evidence", "entry_point"}."""
+        verifier_sha256: str | None = None, runner=subprocess.run, builds: int = 2) -> dict:
+    """The pipeline contract of `candidate_run`: {"record", "evidence", "entry_point"}.
+
+    `builds`: 2 compares two builds on this runner; 1 only for B2, where the two independent builds are the `build`
+    job's and the `execute` job's (other runners), compared by `candidate_run.run_approved` through the image ID and
+    the artifact digest (which binds config, manifest and therefore every layer)."""
+    if builds not in (1, 2):
+        raise PipelineError("builds: 1 (B2, compared across jobs) or 2", "spec_invalid")
     tools = tools or Tools()
     commit, b, p = ctx["commit"], spec["build"], pol["policy"]
     if work.exists():
@@ -289,7 +295,7 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
         raise PipelineError("Dockerfile is not UTF-8", "spec_invalid") from None
     # two builds from fresh copies of the committed context
     archives = []
-    for n in (1, 2):
+    for n in range(1, builds + 1):
         ctxdir = work / f"context{n}"
         ctxdir.mkdir()
         tools.git_archive(repo, commit, b["context"], ctxdir)
@@ -306,10 +312,11 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
         tools.build(build_argv(image=b["image"], dockerfile=df, context=root, platform=spec["platform"],
                                epoch=b["source_date_epoch"], dest=archives[-1]), b["source_date_epoch"])
     try:
-        first, second = (_identity(x, p["limits"]) for x in archives)
+        ids = [_identity(x, p["limits"]) for x in archives]
     except (SG3.ArchiveError, tarfile.TarError, OSError, ValueError, KeyError) as e:
         raise PipelineError(f"image archive: {e}", "archive_invalid") from None
-    if first[:3] != second[:3]:
+    first = ids[0]
+    if any(x[:3] != first[:3] for x in ids[1:]):
         raise PipelineError("two builds of the same commit differ", "build_not_reproducible")
     image_id = tools.load(archives[0], b["image"])
     img = first[3]
@@ -359,7 +366,7 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
     provenance = canonical({"schema": "pdr.candidate-provenance/1.0", "candidate": spec["id"], "commit": commit,
                             "repository": ctx["repository"], "spec_sha256": hashlib.sha256(canonical(spec)).hexdigest(),
                             "dockerfile_sha256": hashlib.sha256(dockerfile).hexdigest(),
-                            "source_date_epoch": b["source_date_epoch"], "builds": 2,
+                            "source_date_epoch": b["source_date_epoch"], "builds": builds,
                             "identity": {"config": first[0], "manifest": first[1], "layers": list(first[2])}})
     evidence = {"sbom": cdx, "conventional_scan": conv_raw, "compiled_scan": comp_raw, "provenance": provenance,
                 "stages": {"SG0": sg0, "SG1": [sg1], "SG2": [sg2], "SG3": [sg3]}}
