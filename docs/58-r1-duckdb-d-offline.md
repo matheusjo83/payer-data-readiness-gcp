@@ -123,3 +123,37 @@ declaring SG0 `not_applicable` would drop the input binding. Nothing was relaxed
 - `build_pipeline`: acquisitions with `image_path: null` are inputs; the inventory may be read from a declared file
   of the image archive, as data, and must name only binaries SG3 hashed;
 - the specification moves to `security/candidates/duckdb-d.json` after that change.
+
+## 7. Owner decisions of 2026-12-17 (after PR #37 opened)
+
+**Dockerfile held out.** The `images` check refused PR #37 (`build_not_authorized`: a new Dockerfile without a
+build authorization in the trusted policy), as designed. With the owner's authorization the file was removed from
+the PR, not renamed or disguised. Identity kept for reintegration with its build authorization:
+
+| Property | Value |
+|---|---|
+| Path | `candidates/duckdb-d/Dockerfile` |
+| SHA-256 | `a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba` (1179 bytes) |
+| git blob | `bf633de7305ec4a9b642505469ea1d36f0c2bf60` |
+| Commit holding it | `89e6ee025b3a46a86dfb096462de122e4b2f2841` (PR #37 history) |
+| Static SG2 | 0 block; review `indirect` (line 9), `pip-hashed` (line 14) |
+
+**Approved:** vcpkg pinned by commit; curl from its official repository (the unchanged vcpkg port's source).
+
+**Build wheels (reviewed, kept as locked).** Upstream pins no build versions (isolated builds resolve the latest
+allowed); its constraints are scikit-build-core ≥ 0.11.4, pybind11[global] ≥ 2.6.0, setuptools_scm ≥ 8.0, CMake ≥
+3.29, Ninja ≥ 1.10. Compared with the versions current at the 1.5.6 release (2026-09-27) [M, PyPI upload dates]:
+6 of 10 are identical (pybind11 3.1.0, pybind11-global 3.1.0, setuptools-scm 10.3.4, pathspec 1.1.1, Ninja
+1.13.2); newer here: scikit-build-core 1.2.0 (1.1.0), vcs-versioning 2.6.0 (2.5.0), packaging 26.4 (26.3),
+setuptools 84.2.1 (84.0.0), CMake 4.5.1 (4.4.3). OSV query [M]: 0 advisories for each locked version; setuptools
+84.0.0 had one (`GHSA-xmj3-9gf7-h52w`), fixed in the locked 84.2.1. They run only in the build stage and are not in
+the runtime image; their effect on the binary is covered by the two-build comparison.
+
+**CRoaring CPE: inferred, not confirmed.** No NVD dictionary entry exists; `cpe:2.3:a:roaringbitmap:croaring` is a
+query key. The inventory marks it `cpe_status: "inferred"`. Limitation: CPE matching can only find advisories
+filed under that key, and doc 51 §9 found 0 NVD entries and 0 repository advisories, so a clean scan of this
+component proves little. Coverage plan, implemented with contract 1.3 (separate PR, approved): SG1 treats an
+inferred CPE as **partially identified** (blocking) unless the scan record carries a supplementary advisory query
+for that component (OSV by repository and version), whose result is bound like the other scans.
+
+**Contract 1.3 approved** (separate PR after #37): inputs and final components distinct, no gate coverage reduced.

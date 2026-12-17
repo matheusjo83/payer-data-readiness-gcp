@@ -209,13 +209,14 @@ class RecipePart2(unittest.TestCase):
         with self.assertRaises(BP.PipelineError):
             BP.parse_spec(json.dumps(d["spec"]).encode(), "duckdb-d")
 
-    def test_04_dockerfile_static_sg2_has_no_block(self):
-        from tools.security.gate import policy as P
-        from tools.security.gate import sg2_build
-        p = P.load_untrusted(ROOT / P.POLICY_PATH)["policy"]
-        a = sg2_build.analyse((self.D / "Dockerfile").read_text(), p)
-        self.assertEqual(a["block"], 0, a["findings"])
-        self.assertEqual(sorted(f["code"] for f in a["findings"]), ["indirect", "pip-hashed"])
+    def test_04_held_out_dockerfile_is_traceable(self):
+        """The Dockerfile is held out until its build authorization (owner, 2026-12-17); its identity is kept."""
+        self.assertFalse((self.D / "Dockerfile").exists())
+        held = json.loads((self.D / "spec.draft.json").read_bytes())["held_out"]
+        self.assertEqual(held["sha256"], "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba")
+        doc = (ROOT / "docs" / "58-r1-duckdb-d-offline.md").read_text()
+        for v in (held["sha256"], held["git_blob"], held["commit"]):
+            self.assertIn(v, doc)
 
     def test_05_build_recipe_never_downloads_and_blocks_vcpkg_origins(self):
         sh = (self.D / "build.sh").read_text()
@@ -248,5 +249,7 @@ class RecipePart2(unittest.TestCase):
         self.assertEqual(comps["openssl"]["version"], "3.6.5")
         self.assertTrue(comps["openssl"]["cpe"].startswith("cpe:2.3:a:openssl:openssl:3.6.5"))
         self.assertIsNone(comps["mystery"]["cpe"])  # unknown port: SG1 refuses it
+        self.assertEqual(comps["roaring"]["cpe_status"], "inferred")
+        self.assertNotIn("cpe_status", comps["openssl"])
         from tools.security import scan_compare as SC
         SC.check_inventory(inv)

@@ -454,5 +454,13 @@
   ],
   "inventory": "BUILD-OUTPUT:/opt/pdr-wheel/inventory.json",
   "triage": null
+ },
+ "held_out": {
+  "file": "candidates/duckdb-d/Dockerfile",
+  "sha256": "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba",
+  "size": 1179,
+  "git_blob": "bf633de7305ec4a9b642505469ea1d36f0c2bf60",
+  "commit": "89e6ee025b3a46a86dfb096462de122e4b2f2841",
+  "reason": "held out of PR #37 (images check: no build authorization in the trusted policy); reintegrated with its build authorization (owner, 2026-12-17)"
  }
 }

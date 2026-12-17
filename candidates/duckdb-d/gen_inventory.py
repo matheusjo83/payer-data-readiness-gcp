@@ -17,10 +17,11 @@ import zipfile
 from pathlib import Path
 
 SCHEMA = "pdr.embedded-components/1.0"
-CPE = {  # vendor:product as the NVD dictionary names them; croaring has no dictionary entry (doc 58 §3)
+CPE = {  # vendor:product as the NVD dictionary names them
     "openssl": "openssl:openssl", "curl": "haxx:curl", "libpq": "postgresql:postgresql", "zlib": "zlib:zlib",
     "lz4": "lz4_project:lz4", "roaring": "roaringbitmap:croaring",
 }
+INFERRED = {"roaring"}  # no NVD dictionary entry: the CPE is a query key, not a confirmed identity (doc 58 §7)
 NOT_LINKED_PREFIX = "vcpkg-"
 
 
@@ -52,8 +53,12 @@ def inventory(wheel: Path, share: Path) -> dict:
               "evidence": "pinned source 069cc9f9b5be802405797faecc284961b07c70ef"}]
     for name, version in ports(share):
         vp = CPE.get(name)
-        comps.append({"name": name, "version": version, "cpe": f"cpe:2.3:a:{vp}:{version}:*:*:*:*:*:*:*" if vp else None,
-                      "evidence": f"vcpkg SPDX share/{name}/vcpkg.spdx.json"})
+        c = {"name": name, "version": version, "cpe": f"cpe:2.3:a:{vp}:{version}:*:*:*:*:*:*:*" if vp else None,
+             "evidence": f"vcpkg SPDX share/{name}/vcpkg.spdx.json"}
+        if name in INFERRED:
+            c["cpe_status"] = "inferred"
+            c["evidence"] += "; CPE inferred (no dictionary entry), not a confirmed identity"
+        comps.append(c)
     return {"schema": SCHEMA, "artifacts": [{"name": path, "sha256": sha, "components": comps}]}
 
 
