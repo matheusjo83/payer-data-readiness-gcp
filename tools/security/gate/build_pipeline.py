@@ -1,0 +1,397 @@
+"""R0: generic, provider-neutral candidate build pipeline (SG0-SG3, two reproducible builds, record). pdr: security-relevant
+
+Called by `candidate_run` (`build`, `run`, `prepare`) for a candidate that has a committed specification
+`security/candidates/<id>.json` (`pdr.candidate-spec/1.0`), read from the git object of the run's commit, never
+from the working tree. It reuses the gate stages as they are; it adds only orchestration:
+
+1. **Context from git**: `git archive <commit> <context>` into a fresh directory (no untracked file, no local
+   modification, fixed modes); the Dockerfile and inventory are read from the same commit.
+2. **SG0**: each acquisition (an SG0 lock entry plus `context_path` and `image_path`) is fetched download-only
+   over HTTPS into the work area, checked by SG0 with the lock read from the trusted commit, then copied into the
+   build context. Nothing fetched is executed.
+3. **SG2** before any build (`guard.require_build`): the trusted policy must authorize this image name and the
+   exact Dockerfile SHA-256.
+4. **Two builds**, each from a fresh copy of the context, with the same deterministic arguments
+   (`SOURCE_DATE_EPOCH` from the specification, `rewrite-timestamp`, no cache, no provenance or SBOM attestation,
+   `--network=none` for build steps, one platform). Both archives are read by SG3's reader; the config digest,
+   manifest digest and layer digests must be equal, or the candidate is refused (`build_not_reproducible`).
+5. **SG3** on the first archive after loading it; the image ID Docker reports must be one of its verified
+   content addresses.
+6. **Scans** with the digest-pinned tool image named by the policy (`guard.require_tool_image`, a grant of the
+   trusted policy per action); conventional scan of the image archive, compiled scan of the inventory's
+   CycloneDX. **SG1** on both.
+7. The record (`pdr.signed-authorization/1.2`, kind `execution`) binds the artifact, every stage result and the
+   evidence. It is a candidate: SG4 still decides, through the anchor's modality.
+
+Fail closed: any stage not passing, any missing or divergent value, any tool error raises `PipelineError`.
+The artifact identity (`candidate_run.artifact_sha256`) depends only on the built image and the SG0 components,
+so a rebuild on another runner has the same identity when, and only when, the build is reproducible (B2).
+
+Reuse: no provider name, credential or endpoint; AWS and Azure use the same module with their own specs.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import io
+import json
+import re
+import shutil
+import subprocess
+import tarfile
+import urllib.request
+from pathlib import Path
+
+from tools.security import scan_compare as SC
+from tools.security.gate import authorization as A
+from tools.security.gate import clock as C
+from tools.security.gate import env_approval as EA
+from tools.security.gate import guard as G
+from tools.security.gate import sg0_acquire as SG0
+from tools.security.gate import sg1_inspect as SG1
+from tools.security.gate import sg2_build as SG2
+from tools.security.gate import sg3_image as SG3
+from tools.security.gate import strictjson as SJ
+from tools.security.gate.contract import canonical
+
+SPEC_SCHEMA = "pdr.candidate-spec/1.0"
+SPEC_DIR = "security/candidates"
+VALIDITY_HOURS = 3
+MAX_FETCH_BYTES = 2 << 30
+DB_LISTING = "https://grype.anchore.io/databases/v6/latest.json"  # format checked on the first real run (doc 57)
+_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+_REL = re.compile(r"^[A-Za-z0-9_.][A-Za-z0-9_./+-]{0,299}$")
+_IMAGE_NAME = re.compile(r"^[a-z0-9][a-z0-9._/-]{0,120}:[A-Za-z0-9._-]{1,64}$")
+SPEC_FIELDS = {"schema", "id", "purpose", "entry_point", "platform", "build", "acquisitions", "inventory", "triage"}
+BUILD_FIELDS = {"image", "dockerfile", "context", "source_date_epoch"}
+ACQ_EXTRA = {"context_path", "image_path"}
+
+
+class PipelineError(RuntimeError):
+    def __init__(self, message: str, code: str):
+        super().__init__(message)
+        self.code = code
+
+
+# ---------------------------------------------------------------------------------------------- specification
+def _rel(v, where: str) -> str:
+    if not isinstance(v, str) or not _REL.match(v) or ".." in v.split("/") or v.startswith("/"):
+        raise PipelineError(f"{where}: relative path without '..'", "spec_invalid")
+    return v
+
+
+def parse_spec(data: bytes, candidate: str) -> dict:
+    try:
+        s = SJ.loads(data, max_bytes=64 << 10)
+    except SJ.StrictJSONError as e:
+        raise PipelineError(f"spec: {e}", "spec_invalid") from None
+    if not isinstance(s, dict) or set(s) != SPEC_FIELDS or s["schema"] != SPEC_SCHEMA:
+        raise PipelineError("spec fields or schema", "spec_invalid")
+    if s["id"] != candidate or not _ID.match(candidate):
+        raise PipelineError("spec id must equal the candidate id", "spec_invalid")
+    if not isinstance(s["purpose"], str) or not A._TEXT.match(s["purpose"]) or not A._NAME.match(str(s["entry_point"])):
+        raise PipelineError("purpose or entry point", "spec_invalid")
+    p = s["platform"]
+    if not isinstance(p, dict) or set(p) != {"os", "architecture", "variant"} or p["os"] != "linux" or \
+            p["architecture"] not in ("amd64", "arm64") or p["variant"] is not None:
+        raise PipelineError("platform: linux/amd64 or linux/arm64", "spec_invalid")
+    b = s["build"]
+    if not isinstance(b, dict) or set(b) != BUILD_FIELDS or not _IMAGE_NAME.match(str(b["image"])):
+        raise PipelineError("build fields or image name", "spec_invalid")
+    _rel(b["dockerfile"], "build.dockerfile")
+    _rel(b["context"], "build.context")
+    e = b["source_date_epoch"]
+    if not isinstance(e, int) or isinstance(e, bool) or not 315532800 <= e < 4102444800:
+        raise PipelineError("build.source_date_epoch: a fixed UNIX time (1980..2100)", "spec_invalid")
+    acq = s["acquisitions"]
+    if not isinstance(acq, list) or len(acq) > 50:
+        raise PipelineError("acquisitions: at most 50", "spec_invalid")
+    seen = set()
+    for a in acq:
+        if not isinstance(a, dict) or not ACQ_EXTRA <= set(a):
+            raise PipelineError("acquisition needs context_path and image_path", "spec_invalid")
+        _rel(a["context_path"], "acquisitions[].context_path")
+        if not A._PATH.match(str(a["image_path"])) or a["image_path"] in seen:
+            raise PipelineError("acquisitions[].image_path: unique image path without a leading slash", "spec_invalid")
+        seen.add(a["image_path"])
+    _rel(s["inventory"], "inventory")
+    if s["triage"] is not None:
+        _rel(s["triage"], "triage")
+    return s
+
+
+MAX_BLOB = 16 << 20
+
+
+def _git(repo: Path, *args: str, runner=subprocess.run) -> bytes:
+    r = runner(["git", "-C", str(repo), *args], capture_output=True, timeout=60)
+    if r.returncode != 0:
+        raise PipelineError(f"git {args[0]} failed", "source_unreadable")
+    return r.stdout
+
+
+def git_bytes(repo: Path, commit: str, path: str, runner=subprocess.run) -> bytes:
+    """A committed regular file of the run's commit (mode 100644, bounded), never the working tree."""
+    out = _git(repo, "ls-tree", commit, "--", path, runner=runner).decode()
+    meta, _, name = out.strip().partition("\t")
+    if not meta or name != path:
+        raise PipelineError(f"{path}: not in the commit", "source_unreadable")
+    mode, typ, oid = meta.split()
+    if typ != "blob" or mode != "100644":
+        raise PipelineError(f"{path}: not a regular file", "source_unreadable")
+    if int(_git(repo, "cat-file", "-s", oid, runner=runner).decode().strip()) > MAX_BLOB:
+        raise PipelineError(f"{path}: too large", "source_unreadable")
+    return _git(repo, "cat-file", "blob", oid, runner=runner)
+
+
+def load_spec(repo: Path, commit: str, candidate: str, runner=subprocess.run) -> dict:
+    if not _ID.match(candidate or ""):
+        raise PipelineError("candidate id", "candidate_invalid")
+    try:
+        data = git_bytes(repo, commit, f"{SPEC_DIR}/{candidate}.json", runner)
+    except PipelineError as e:
+        raise PipelineError(f"no committed specification for {candidate!r}: {e}", "pipeline_not_configured") from None
+    return parse_spec(data, candidate)
+
+
+# ---------------------------------------------------------------------------------------------- tools (injectable)
+def build_argv(*, image: str, dockerfile: Path, context: Path, platform: dict, epoch: int, dest: Path) -> list[str]:
+    """One deterministic build: the same argv for every build of the same spec, except `dest`."""
+    return ["docker", "buildx", "build", "--no-cache", "--pull=false", "--network=none", "--provenance=false",
+            "--sbom=false", f"--platform={platform['os']}/{platform['architecture']}",
+            f"--build-arg=SOURCE_DATE_EPOCH={epoch}", f"--tag={image}",
+            f"--output=type=docker,dest={dest},rewrite-timestamp=true",
+            f"--file={dockerfile}", str(context)]
+
+
+class Tools:
+    """Real adapters. Tests replace each method; none is called before the stage that allows it passed."""
+
+    def __init__(self, runner=subprocess.run, opener=urllib.request.urlopen):
+        self.runner, self.opener = runner, opener
+
+    def git_archive(self, repo: Path, commit: str, path: str, dest: Path) -> None:
+        r = self.runner(["git", "-C", str(repo), "archive", "--format=tar", commit, "--", path],
+                        capture_output=True, timeout=300)
+        if r.returncode != 0:
+            raise PipelineError("git archive failed", "context_unavailable")
+        with tarfile.open(fileobj=io.BytesIO(r.stdout), mode="r:") as t:
+            t.extractall(dest, filter="data")
+
+    def fetch(self, url: str, dest: Path) -> None:
+        if not url.startswith("https://"):
+            raise PipelineError("only HTTPS downloads", "origin_not_authorized")
+        with self.opener(urllib.request.Request(url, headers={"User-Agent": "pdr-security-gate"}), timeout=300) as r:
+            if not str(r.geturl()).startswith("https://"):
+                raise PipelineError("redirect away from HTTPS", "origin_not_authorized")
+            n = 0
+            with open(dest, "xb") as f:
+                while chunk := r.read(1 << 20):
+                    n += len(chunk)
+                    if n > MAX_FETCH_BYTES:
+                        raise PipelineError("download too large", "artifact_too_large")
+                    f.write(chunk)
+
+    def build(self, argv: list[str], epoch: int) -> None:
+        r = self.runner(argv, capture_output=True, timeout=7200, env={"SOURCE_DATE_EPOCH": str(epoch), "PATH": "/usr/bin:/bin",
+                                                                       "DOCKER_BUILDKIT": "1", "HOME": "/nonexistent"})
+        if r.returncode != 0:
+            raise PipelineError("build failed", "build_failed")
+
+    def load(self, archive: Path, image: str) -> str:
+        r = self.runner(["docker", "load", "--input", str(archive)], capture_output=True, timeout=1800)
+        if r.returncode != 0:
+            raise PipelineError("docker load failed", "load_failed")
+        r = self.runner(["docker", "image", "inspect", "--format", "{{.Id}}", image], capture_output=True, timeout=60)
+        out = r.stdout.decode("ascii", "replace").strip() if r.returncode == 0 else ""
+        if not re.match(r"^sha256:[0-9a-f]{64}$", out):
+            raise PipelineError("loaded image has no ID", "load_failed")
+        return out
+
+    _BASE = ["docker", "run", "--rm", "--pull=never", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+             "--tmpfs=/tmp"]
+
+    def db_fetch(self, dest: Path) -> Path:
+        """Action `db-update` (network): the scanner database archive the listing names, over HTTPS. The caller
+        accepts it only if its SHA-256 is the snapshot the policy's grant pins."""
+        with self.opener(urllib.request.Request(DB_LISTING, headers={"User-Agent": "pdr-security-gate"}), timeout=60) as r:
+            listing = SJ.loads(r.read(1 << 16), max_bytes=1 << 16)
+        path = listing.get("path") if isinstance(listing, dict) else None
+        if not isinstance(path, str) or not re.match(r"^[A-Za-z0-9._-]{1,200}$", path):
+            raise PipelineError("database listing", "db_unavailable")
+        out = dest / path
+        self.fetch(DB_LISTING.rsplit("/", 1)[0] + "/" + path, out)
+        return out
+
+    def db_import(self, tool: str, archive: Path, db: Path) -> None:
+        """Import the verified archive into the database directory, without network."""
+        r = self.runner([*self._BASE, "--network=none", f"--volume={archive.parent}:/in:ro", f"--volume={db}:/db",
+                         "--env=GRYPE_DB_CACHE_DIR=/db", tool, "db", "import", f"/in/{archive.name}"],
+                        capture_output=True, timeout=1800)
+        if r.returncode != 0:
+            raise PipelineError("scanner database import failed", "db_unavailable")
+
+    def scan(self, tool: str, target: str, mount: Path, db: Path) -> bytes:
+        """Actions `tool-execution` and `artifact-read`: no network, database and target read-only; the target is
+        read as data, never executed."""
+        r = self.runner([*self._BASE, "--network=none", f"--volume={mount}:/in:ro", f"--volume={db}:/db:ro",
+                         "--env=GRYPE_DB_CACHE_DIR=/db", "--env=GRYPE_DB_AUTO_UPDATE=false", tool, target, "--output=json"],
+                        capture_output=True, timeout=3600)
+        if r.returncode != 0:
+            raise PipelineError("scanner failed", "scan_failed")
+        return r.stdout
+
+
+# ---------------------------------------------------------------------------------------------- pipeline
+def _stage(res: dict) -> bytes:
+    if res.get("status") != "pass":
+        codes = ",".join(sorted({r.get("code", "?") for r in res.get("reasons", [])}))
+        raise PipelineError(f"{res.get('stage')} refused: {codes}", "stage_refused")
+    return canonical(res)
+
+
+def _identity(archive: Path, limits: dict) -> tuple:
+    img = SG3.read_image(archive, limits)
+    return img["identities"].get("config"), img["manifest_digest"], tuple(img["diff_ids"]), img
+
+
+def _tool(pol: dict, role: str) -> str:
+    refs = [t["reference"] for t in pol["policy"]["tool_authorizations"] if t["role"] == role]
+    if len(refs) != 1:
+        raise PipelineError(f"exactly one pinned {role} tool", "tool_not_pinned")
+    return refs[0]
+
+
+def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now: dt.datetime, tools: Tools | None = None,
+        verifier_sha256: str | None = None, runner=subprocess.run) -> dict:
+    """The pipeline contract of `candidate_run`: {"record", "evidence", "entry_point"}."""
+    tools = tools or Tools()
+    commit, b, p = ctx["commit"], spec["build"], pol["policy"]
+    if work.exists():
+        shutil.rmtree(work)
+    (work / "acq").mkdir(parents=True)
+    # SG0: fetch download-only, check against the lock of the trusted commit
+    components, sg0 = {}, []
+    for a in spec["acquisitions"]:
+        entry = {k: v for k, v in a.items() if k not in ACQ_EXTRA}
+        f = work / "acq" / hashlib.sha256(a["image_path"].encode()).hexdigest()
+        tools.fetch(str(entry.get("url", "")), f)
+        sg0.append(_stage(SG0.check(a["image_path"], entry=entry, file=f, pol=pol, lock_trusted=bool(pol.get("trusted")))))
+        components[a["image_path"]] = entry["sha256"]
+    # SG2 before any build
+    dockerfile = git_bytes(repo, commit, b["dockerfile"], runner)
+    try:
+        sg2 = canonical(G.require_build(b["image"], dockerfile.decode("utf-8"), pol=pol))
+    except G.GateBlocked as e:
+        raise PipelineError(f"SG2 refused: {e}", "stage_refused") from None
+    except UnicodeDecodeError:
+        raise PipelineError("Dockerfile is not UTF-8", "spec_invalid") from None
+    # two builds from fresh copies of the committed context
+    archives = []
+    for n in (1, 2):
+        ctxdir = work / f"context{n}"
+        ctxdir.mkdir()
+        tools.git_archive(repo, commit, b["context"], ctxdir)
+        root = ctxdir / b["context"]
+        for a in spec["acquisitions"]:
+            dst = root / a["context_path"]
+            if dst.exists() or dst.is_symlink():
+                raise PipelineError(f"{a['context_path']} already in the committed context", "spec_invalid")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(work / "acq" / hashlib.sha256(a["image_path"].encode()).hexdigest(), dst)
+        df = work / f"Dockerfile{n}"
+        df.write_bytes(dockerfile)
+        archives.append(work / f"image{n}.tar")
+        tools.build(build_argv(image=b["image"], dockerfile=df, context=root, platform=spec["platform"],
+                               epoch=b["source_date_epoch"], dest=archives[-1]), b["source_date_epoch"])
+    try:
+        first, second = (_identity(x, p["limits"]) for x in archives)
+    except (SG3.ArchiveError, tarfile.TarError, OSError, ValueError, KeyError) as e:
+        raise PipelineError(f"image archive: {e}", "archive_invalid") from None
+    if first[:3] != second[:3]:
+        raise PipelineError("two builds of the same commit differ", "build_not_reproducible")
+    image_id = tools.load(archives[0], b["image"])
+    img = first[3]
+    sg3 = _stage(SG3.check(b["image"], archive=archives[0], pol=pol, expected_image_id=image_id,
+                           expected_binaries=components, platform={k: v for k, v in spec["platform"].items() if v}))
+    # scans (pinned tool image, grants of the trusted policy) and SG1
+    tool = _tool(pol, "vulnerability-scan")
+    pinned = [g["db"] for g in p.get("tool_grants", []) if g["reference"] == tool and g["action"] == "tool-execution"]
+
+    def allow(action: str, db: dict | None = None) -> None:
+        try:
+            G.require_tool_image(tool, action, pol=pol, trust_loader=lambda: trust, clock=C.FixedClock(now), db=db)
+        except G.GateBlocked as e:
+            raise PipelineError(f"scanner not authorized: {e}", "tool_not_authorized") from None
+    allow("db-update")
+    allow("artifact-read")
+    if len(pinned) != 1:
+        raise PipelineError("exactly one scan grant with a pinned database snapshot", "tool_not_authorized")
+    inventory = SJ.loads(git_bytes(repo, commit, spec["inventory"], runner), max_bytes=4 << 20)
+    triage = SJ.loads(git_bytes(repo, commit, spec["triage"], runner), max_bytes=4 << 20) if spec["triage"] else {}
+    cdx = canonical(SC.cyclonedx(inventory))
+    (work / "scan").mkdir()
+    (work / "db").mkdir()
+    (work / "dbarchive").mkdir()
+    (work / "scan" / "compiled.cdx.json").write_bytes(cdx)
+    shutil.copyfile(archives[0], work / "scan" / "image.tar")
+    db_archive = tools.db_fetch(work / "dbarchive")
+    allow("tool-execution", {"sha256": SG0.sha256_file(db_archive, MAX_FETCH_BYTES)[0], "built": pinned[0]["built"]})
+    tools.db_import(tool, db_archive, work / "db")
+    conv_raw = tools.scan(tool, "docker-archive:/in/image.tar", work / "scan", work / "db")
+    comp_raw = tools.scan(tool, "sbom:/in/compiled.cdx.json", work / "scan", work / "db")
+    try:
+        conv, comp = json.loads(conv_raw), json.loads(comp_raw)
+    except ValueError:
+        raise PipelineError("scanner output is not JSON", "scan_failed") from None
+    for x in (conv, comp):
+        built = (((x.get("descriptor") or {}).get("db") or {}).get("status") or {}).get("built")
+        if built != pinned[0]["built"]:
+            raise PipelineError("the scan did not use the pinned database snapshot", "db_mismatch")
+    stamp = A.fmt_utc(now)
+    config_hex = img["identities"]["config"].split(":", 1)[1]
+    scans = {"conventional": SG1.scan_record("conventional", conv, target_sha256=config_hex, scanned_at=stamp),
+             "compiled": SG1.scan_record("compiled", comp, target_sha256=SG1.sbom_sha256(inventory), scanned_at=stamp)}
+    sg1 = _stage(SG1.check(b["image"], inventory=inventory, scans=scans, results={"conventional": conv, "compiled": comp},
+                           pol=pol, triage=triage, image_policy={}, conventional_target=config_hex,
+                           conventional_target_type="image_config", now=now))
+    provenance = canonical({"schema": "pdr.candidate-provenance/1.0", "candidate": spec["id"], "commit": commit,
+                            "repository": ctx["repository"], "spec_sha256": hashlib.sha256(canonical(spec)).hexdigest(),
+                            "dockerfile_sha256": hashlib.sha256(dockerfile).hexdigest(),
+                            "source_date_epoch": b["source_date_epoch"], "builds": 2,
+                            "identity": {"config": first[0], "manifest": first[1], "layers": list(first[2])}})
+    evidence = {"sbom": cdx, "conventional_scan": conv_raw, "compiled_scan": comp_raw, "provenance": provenance,
+                "stages": {"SG0": sg0, "SG1": [sg1], "SG2": [sg2], "SG3": [sg3]}}
+    h = lambda x: hashlib.sha256(x).hexdigest()  # noqa: E731
+    st = (conv.get("descriptor") or {}).get("db", {}).get("status", {})
+    stages_block = {k: ({"status": "pass", "results_sha256": sorted({h(x) for x in v})} if v else
+                        {"status": "not_applicable", "justification": "no_gated_components"}) for k, v in evidence["stages"].items()}
+    ev_block = {"sbom_sha256": h(cdx), "conventional_scan_sha256": h(conv_raw), "compiled_scan_sha256": h(comp_raw),
+                "provenance_sha256": h(provenance),
+                "scanners": {k: {"name": (x.get("descriptor") or {}).get("name"), "version": (x.get("descriptor") or {}).get("version")}
+                             for k, x in (("conventional", conv), ("compiled", comp))},
+                "db": {"schema_version": st.get("schemaVersion"), "built": st.get("built"), "source": st.get("from")},
+                "stages": stages_block}
+    artifact = {"image_id": image_id, "index_digest": img["identities"].get("top") if img["identities"].get("top") != img["manifest_digest"] else None,
+                "manifest_digest": img["manifest_digest"], "config_digest": img["identities"]["config"],
+                "platform": dict(spec["platform"]), "components": components,
+                "build": {"image": b["image"], "dockerfile_sha256": h(dockerfile)}}
+    if getattr(trust, "modality", "sshsig") == "github-environment":
+        principal = EA.PRINCIPAL
+    else:
+        principals = sorted({s["principal"] for s in trust["signers"]})
+        if len(principals) != 1:
+            raise PipelineError("the anchor must name exactly one signer principal", "principal_ambiguous")
+        principal = principals[0]
+    if verifier_sha256 is None:
+        from tools.security.gate import verifier as V
+        verifier_sha256 = V.bundle_sha256()
+    try:
+        record = A.candidate(kind="execution", purpose=spec["purpose"], entry_points=[spec["entry_point"]], artifact=artifact,
+                             evidence=ev_block, policy={"version": p["version"], "sha256": pol["sha256"]},
+                             verifier_sha256=verifier_sha256, principal=principal, issued_at=now,
+                             expires_at=now + dt.timedelta(hours=VALIDITY_HOURS))
+    except A.AuthorizationError as e:
+        raise PipelineError(f"record: {e}", "record_invalid") from None
+    return {"record": record, "evidence": evidence, "entry_point": spec["entry_point"]}

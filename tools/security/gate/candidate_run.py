@@ -39,6 +39,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from tools.security.gate import authorization as A  # noqa: E402
+from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import clock as C  # noqa: E402
 from tools.security.gate import env_approval as EA  # noqa: E402
 from tools.security.gate import policy as P  # noqa: E402
@@ -139,7 +140,7 @@ def prepare(repo: Path, env: dict, out: Path, *, candidate: str, now: dt.datetim
         raise CandidateError("candidate id", "candidate_invalid")
     ctx, trust, pol = setup(repo, env, work_root=str(out / "work"), runner=runner, **trust_kw)
     _require_modality(trust, "sshsig")
-    made = _pipeline(candidate, pipelines, ctx, trust, pol, out)
+    made = _pipeline(candidate, pipelines, ctx, trust, pol, out, repo)
     record = made["record"]
     envelope = RB.envelope(ctx, record, policy_sha256=pol["sha256"], now=now, hours=VALIDITY_HOURS)
     e = RB.parse(envelope)
@@ -160,13 +161,28 @@ def _require_modality(trust: T.Trust, modality: str) -> None:
         raise CandidateError(f"the anchor's modality is not {modality}", "modality_mismatch")
 
 
-def _pipeline(candidate: str, pipelines, ctx, trust, pol, out: Path) -> dict:
+def spec_pipeline(repo: Path, runner=subprocess.run, tools=None):
+    """R0: the generic pipeline of a candidate with a committed specification (build_pipeline)."""
+    def pipe(ctx, trust, pol, work, *, candidate):
+        spec = BP.load_spec(repo, ctx["commit"], candidate, runner)
+        return BP.run(spec, ctx, trust, pol, work, repo=repo, now=C.read(C.SystemClock()), tools=tools, runner=runner)
+    return pipe
+
+
+def _pipeline(candidate: str, pipelines, ctx, trust, pol, out: Path, repo: Path | None = None) -> dict:
     if not _CANDIDATE.match(candidate or ""):
         raise CandidateError("candidate id", "candidate_invalid")
-    pipe = (PIPELINES if pipelines is None else pipelines).get(candidate)
-    if pipe is None:
-        raise CandidateError(f"no pipeline registered for {candidate!r}", "pipeline_not_configured")
-    made = pipe(ctx, trust, pol, out / "work")
+    table = PIPELINES if pipelines is None else pipelines
+    pipe = table.get(candidate)
+    try:
+        if pipe is not None:
+            made = pipe(ctx, trust, pol, out / "work")
+        elif pipelines is None and repo is not None:
+            made = spec_pipeline(repo)(ctx, trust, pol, out / "work", candidate=candidate)
+        else:
+            raise CandidateError(f"no pipeline registered for {candidate!r}", "pipeline_not_configured")
+    except BP.PipelineError as e:
+        raise CandidateError(f"pipeline: {e}", e.code) from None
     try:
         A.parse(made["record"])
     except (A.AuthorizationError, KeyError, TypeError) as e:
@@ -191,7 +207,7 @@ def build(repo: Path, env: dict, out: Path, *, candidate: str, pipelines: dict |
     artifact digest as job outputs and the exact approval comment the owner must give. Nothing executes."""
     ctx, trust, pol = setup(repo, env, work_root=str(out / "work"), runner=runner, **trust_kw)
     _require_modality(trust, "github-environment")
-    made = _pipeline(candidate, pipelines, ctx, trust, pol, out)
+    made = _pipeline(candidate, pipelines, ctx, trust, pol, out, repo)
     record = made["record"]
     image_id, digest = A.parse(record)["artifact"]["image_id"], artifact_sha256(record)
     comment = EA.required_comment(image_id, ctx["run_id"], ctx["run_attempt"])
@@ -221,7 +237,7 @@ def run_approved(repo: Path, env: dict, out: Path, *, candidate: str, expected_i
         raise CandidateError("expected image ID or artifact digest missing or malformed", "build_outputs_invalid")
     ctx, trust, pol = setup(repo, env, work_root=str(out / "work"), runner=runner, **trust_kw)
     _require_modality(trust, "github-environment")
-    made = _pipeline(candidate, pipelines, ctx, trust, pol, out)
+    made = _pipeline(candidate, pipelines, ctx, trust, pol, out, repo)
     record = made["record"]
     if A.parse(record)["artifact"]["image_id"] != expected_image or artifact_sha256(record) != expected_artifact:
         raise CandidateError("the rebuild is not the artifact the build job produced", "rebuild_divergent")

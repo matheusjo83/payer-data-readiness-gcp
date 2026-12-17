@@ -1,7 +1,8 @@
 # ADR 0019: Candidate execution approved through GitHub environments bound to the exact image (B2); replaces D6
 
-Status: **Proposed** (owner choice of alternative B, B2 preferred, in the brief of 2026-12-16; acceptance of this
-text, of the limited D5 acceptance in §4, and the controls' real validation are owner decisions still pending).
+Status: **Accepted conditionally** (owner, 2026-12-16, after PR #33): effective only after the operational
+validation of the pending requirements (doc 57 §4), including the limited D5 acceptance in §4, for the experiment
+only. Owner choice of alternative B, B2 preferred, in the brief of 2026-12-16.
 It authorizes **no** environment creation, workflow installation, approval enablement, candidate run or cloud
 operation. Source: D6 reassessment (2026-12-16) and doc 56 §11.
 
