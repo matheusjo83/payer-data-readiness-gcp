@@ -1230,3 +1230,21 @@ protected set clean.
 **Reusable across clouds:** the approval check, the modality and the workflow shape are GitHub-native.
 
 **Cost:** USD 0.00. Nothing installed, created, enabled or run.
+
+## 2026-12-17 — Claude Code (Opus 5.5), R0 generic build pipeline (offline)
+
+**PR #33:** merged by the owner as `a6e2f33` (23:57:00Z); tree equal to the authorized head `cdb567b`; `main` CI
+run 49936538020 green; active workflow still v1; no candidate run. ADR 0019 accepted conditionally.
+
+**R0 (gate 1.7.0):** `build_pipeline.py` reuses SG0-SG3, the guard and the record contract; two deterministic builds
+from `git archive` of the commit must be identical; the scanner database must be the snapshot the grant pins.
+Doc 57 lists the steps and the objective criteria V1-V3 for the first real validation.
+
+**Found and fixed:** SG1 results carried a float, so SG4 could never bind a real SG1 record; now an integer.
+
+**Checks:** full suite, repo, provenance, workflows, exec paths, protected set (see the PR).
+
+**Reusable across clouds:** the whole module and the specification format; only `security/candidates/` content
+is per implementation.
+
+**Cost:** USD 0.00. Nothing fetched, built, scanned or run.

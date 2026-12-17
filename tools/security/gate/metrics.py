@@ -60,7 +60,7 @@ def summarize(inventory: dict, findings: list[dict], *, new: list[dict] | None =
         "components": {"inventoried": len(comps), "relevant": len(relevant), "identified": len(identified),
                        "unidentified": len(relevant) - len(identified)},
         "scanner_coverage": {"identified_relevant_submitted": len(identified), "relevant": len(relevant),
-                             "ratio": round(len(identified) / len(relevant), 4) if relevant else None,
+                             "ratio_basis_points": len(identified) * 10000 // len(relevant) if relevant else None,
                              "note": "coverage of what was submitted to the scanner; not proof of absence of other components"},
         "severity_by_source": {f"{s}|{b}": n for (s, b), n in sorted(sources.items(), key=lambda x: (str(x[0][0]), str(x[0][1])))},
         "kev": sorted({f["id"] for f in findings if f.get("kev")}),

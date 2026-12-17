@@ -1,5 +1,14 @@
 # Handoff
 
+## R0 (2026-12-17): generic candidate build pipeline, offline
+
+- PR #33 merged as `a6e2f33`; `main` CI green. ADR 0019 accepted conditionally (doc 57 §4 criteria).
+- `build_pipeline.py` (gate 1.7.0): spec from the commit, SG0, SG2 before builds, two deterministic builds
+  compared, SG3, pinned scanner with grants and a pinned DB snapshot, SG1, record. Doc 57.
+- SG1 metrics ratio is now an integer (strict JSON stage records).
+- Next: owner installs template v2 and creates `gcp-candidate-build` after R0 merge; then R1 (DuckDB spec) brief;
+  first real validation (V1-V3) needs its own authorization.
+
 ## A24A-SIGN.3-GH B2 (2026-12-16): environment approval bound to the image, offline
 
 - PR #32 merged as `9cf52d6`; `main` CI green.

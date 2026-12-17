@@ -56,7 +56,7 @@ class ContractAndPolicy(unittest.TestCase):
         self.assertTrue(pol["policy"]["version"])
         from tools.security.gate import authorization as A
         self.assertEqual(A.CONTRACT, "pdr.signed-authorization/1.2")
-        self.assertEqual(IMPLEMENTATION_VERSION, "1.6.0")
+        self.assertEqual(IMPLEMENTATION_VERSION, "1.7.0")
 
     def test_result_shape_and_fail_closed(self):
         @contract.fail_closed("SGX")
@@ -189,7 +189,7 @@ class Metrics(unittest.TestCase):
         inv = F.inventory(F.art("a", ("liba", "1", True), ("libx", None, False), ("liby", "2", False)))
         m = metrics.summarize(inv, [])
         self.assertEqual(m["components"]["unidentified"], 2)
-        self.assertEqual(m["scanner_coverage"]["ratio"], round(1 / 3, 4))
+        self.assertEqual(m["scanner_coverage"]["ratio_basis_points"], 3333)  # integer: stage records are strict JSON (no float)
         self.assertIn("not proof", m["scanner_coverage"]["note"])
 
 

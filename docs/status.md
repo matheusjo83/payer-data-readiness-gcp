@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-17 (R0, offline).** A generic, cloud-neutral pipeline can now build a candidate twice from the
+committed source, refuse it if the two builds differ, and run every gate stage before producing the record.
+No candidate is configured; nothing was built or run; no cost. ADR 0019 is approved conditionally.
+
 **Update 2026-12-16 (A24A-SIGN.3-GH B2, offline).** Instead of a hardware key, the owner approves a candidate run
 in a GitHub environment with a comment naming the exact image, run and attempt; the second job rebuilds the
 image and refuses unless it is identical. Proposed in ADR 0019; not installed or enabled; nothing ran; no cost.
