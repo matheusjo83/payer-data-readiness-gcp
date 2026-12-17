@@ -328,3 +328,13 @@ SIGN.3-GH activation (2026-12-16; agent wall-clock [M]):
 - **PR #31 merge validation, records and remediation sequencing proposal:** about 8 min.
 - **Owner:** installation through the web interface; elapsed time not measured.
 - **Cloud cost:** USD 0.00.
+
+R0 reuse for AWS and Azure (2026-12-17, agent wall-clock [M]: about 23:58 (2026-12-16)–00:10Z, inside the R0
+session row). Reusable without change, as provider-neutral code: `tools/security/gate/build_pipeline.py` (spec
+format `pdr.candidate-spec/1.0`, deterministic build arguments, two-build comparison, SG0-SG3 orchestration,
+scanner with pinned DB snapshot), `env_approval.py`, the anchor modality `github-environment`, the driver
+subcommands `build`/`run`, the template v2 shape and rules C1-C9, and their tests (`test_security_gate_r0.py`,
+`test_security_gate_b2.py`). Per implementation: the `security/candidates/` specifications, the anchor file and
+path, the environment names, the policy entries (build authorizations, origins, scanner grants). Estimated
+adaptation per cloud [E]: about 1-2 h agent (names, anchor, specs reuse) plus the owner's environment setup; not
+measured until an adoption brief exists.
