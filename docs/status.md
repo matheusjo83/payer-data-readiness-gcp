@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-21 (policy 1.3.0, offline).** The security policy now accepts the new approval format, allows the
+extra vulnerability lookup, and authorizes building exactly one recipe: the DuckDB rebuild, by its file hash.
+Approvals stay off and no scan or run is allowed, so nothing can execute yet. A new check forbids pipelines that
+run on a timer; none existed. No cost.
+
 **Update 2026-12-17 (contract 1.3, offline).** The approval contract now tells build inputs (such as source
 archives) apart from what ends up in the image, so a candidate compiled from source can be approved without
 weakening any check. For a library the vulnerability database cannot identify by name (CRoaring), a second

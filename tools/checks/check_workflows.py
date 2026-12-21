@@ -9,7 +9,8 @@ Active workflows (`.github/workflows/`), which run on GitHub today:
   W1  no `id-token` permission anywhere, no Google authentication, no terraform plan/apply/
       destroy/import, no gcloud: CI is offline;
   W2  top-level `permissions` is exactly `contents: read`;
-  W3  no `pull_request_target`, no `workflow_run`, no secrets referenced.
+  W3  no `pull_request_target`, no `workflow_run`, no secrets referenced;
+  W4  no `schedule` trigger: no pipeline runs on a timer (owner decision 2026-12-21).
 
 Infrastructure templates (`infra/github/workflow-templates/`), inactive until a gate copies them:
   T1  triggered only by `workflow_dispatch` (infrastructure never runs automatically);
@@ -119,6 +120,8 @@ def check_active(path: str, text: str, doc: dict) -> list[str]:
             out.append(f"{path}: W3 trigger {bad}")
     if "secrets." in code:
         out.append(f"{path}: W3 secrets referenced")
+    if "schedule" in t:
+        out.append(f"{path}: W4 trigger schedule (no pipeline runs on a timer)")
     return out
 
 

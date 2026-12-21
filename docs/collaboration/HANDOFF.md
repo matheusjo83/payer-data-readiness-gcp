@@ -1,5 +1,14 @@
 # Handoff
 
+## Policy 1.3.0 and no schedules (2026-12-21), offline
+
+- PR #38 merged as `c486e01` (tree equal to head `49a9f86`); `main` CI 49951143356 green.
+- Policy 1.3.0: contract 1.3, `advisory_sources` (OSV), types `source-archive` and `native-tool` (narrow origins),
+  one build authorization (R1 Dockerfile `a5fd7341`). Approvals disabled; no grants. Doc 60;
+  `tests/test_policy_1_3.py`.
+- `check_workflows` W4: no `schedule` trigger in active workflows (owner, 2026-12-21). None existed.
+- Next: Dockerfile-only PR after merge (judged by policy 1.3.0); grants go into a run-authorization PR.
+
 ## Contract 1.3 (2026-12-17), offline
 
 - PR #37 merged as `86931b9` (tree equal to head `d58d6b1`); `main` CI 49947132160 green.

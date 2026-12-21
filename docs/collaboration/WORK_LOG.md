@@ -1294,3 +1294,17 @@ doc 58 §6. Nothing relaxed.
   `check_provenance`, `check_workflows`, `exec_paths`, `protected_set` clean.
 - Not done (not authorized): Dockerfile reintegration, builds, policy change, environment, anchor, runs.
 
+## 2026-12-21 — Claude Code (Opus 5.5) — PR #38 merge validation; policy 1.3.0; no-schedule rule (offline)
+
+- Branch `policy-1-3` from `main` `c486e01`. Owner authorization 2026-12-21 (doc 05, "Policy 1.3.0").
+- Read-only: `gh pr view 38`, `gh run list` (main CI 49951143356 success), `gh workflow list`, GitHub API runs with
+  event `schedule` (0); `git log -S schedule: -- .github` (none). No credential, no write outside the branch.
+- Changes: `tools/security/gate/policy.json` 1.3.0; `tools/checks/check_workflows.py` W4; tests
+  (`test_policy_1_3.py` new; `test_check_workflows.py`; committed-state expectations in `test_security_gate.py`,
+  `test_security_gate_sign2.py`, `test_security_gate_signing.py`; `test_contract_1_3.py` fixture drops the endpoint
+  for its no-source case); doc 60; records.
+- Checked: held Dockerfile SHA-256 equal in commit `89e6ee02` and the cached copy; static SG2 with the new policy
+  (simulated trusted) passes; all 24 lock entries pass SG0 type and origin checks.
+- Deviation: scanner grants left out (24 h validity, DB snapshot pin; doc 60 §1).
+- Cost: USD 0.00.
+
