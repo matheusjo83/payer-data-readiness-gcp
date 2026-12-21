@@ -1,5 +1,21 @@
 # Handoff
 
+## Pinned scanner database snapshot (2026-12-21), offline
+
+- PR #45 merged as `fff1f3c` (policy 1.4.0, anchor 2). PR #46 merged as `6af27f6` (probe Dockerfile
+  `02e2da8d…`).
+- Branch `db-fetch-pinned-snapshot`:
+  - `build_pipeline.db_fetch` takes the locator path, uses `DB_BASE` only, refuses redirects, has a size bound
+    and returns `db_unavailable` on error;
+  - `load_db_locator` reads `security/vulnerability-db.json`, which is added in PR C;
+  - freshness and grant window are checked five times with the real clock (`candidate_run` passes the system
+    clock);
+  - tests `test_db_pinned_snapshot.py`; doc 65.
+- Pending:
+  - HEAD 2 of `vulnerability-db_v6.1.11_2026-12-21T00:21:05Z_1797834386.tar.zst` after about 2026-12-22 06:30Z,
+    when the owner resumes (no schedule);
+  - then PR C (doc 65 §4).
+
 ## PR A: policy 1.4.0, anchor sequence 2 (2026-12-21), offline
 
 - PR #44 merged as `d715a0c` (phase 0; `main` CI 50923226231 green).

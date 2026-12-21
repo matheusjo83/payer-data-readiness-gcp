@@ -1377,3 +1377,24 @@ doc 58 §6. Nothing relaxed.
 - Mutants: 11 of 11 caught (purpose ignored, pipeline default purpose, unknown purpose, purpose swapped in the
   policy, extra pull, grant added, approvals on, anchor not superseding, anchor on the old pin, probe hash).
 - Cost: USD 0.00.
+
+## 2026-12-21 — Claude Code (Opus 5.5) — PR #45/#46 validations; pinned scanner database snapshot (offline)
+
+- PR #45 merged by the owner as `fff1f3c` (tree equal to head `b493e39`; `main` CI 50925293833 green; anchor
+  history [1, 2]).
+- PR #46 (branch `probe-dockerfile`): the probe Dockerfile, equal to the doc 63 block, the test constant and the
+  held-out copy; `images` `candidate_recipe_static`. Merged as `6af27f6` (tree equal to head `f1ba308`).
+- Two read-only requests, with a generic user agent and no redirect followed:
+  - listing `latest.json`: 251 bytes;
+  - HEAD of the current archive: no body; 244751804 bytes.
+- Documentary research:
+  - publisher cron `0 6 * * *`;
+  - no v6 listing of older archives; retention not documented.
+- Branch `db-fetch-pinned-snapshot` from `6af27f6`:
+  - `build_pipeline` (locator, no-redirect fetch, hash and grant match, freshness at five points);
+  - `candidate_run` passes the system clock;
+  - fixtures commit a locator; R0 test 07b expects `db_mismatch`, now checked first;
+  - new tests; doc 65; records.
+- Tests: 1513 OK (8 skipped, 1 expected failure).
+- Mutants: 18 of 18 caught.
+- Cost: USD 0.00.

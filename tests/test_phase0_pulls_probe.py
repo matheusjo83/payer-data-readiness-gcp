@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import gate_fixtures as F  # noqa: E402
 import sign_fixtures as S  # noqa: E402
 from test_security_gate_b2 import entry, env_anchor  # noqa: E402
-from test_security_gate_r0 import DB_ARCHIVE, DB_SHA  # noqa: E402
+from test_security_gate_r0 import DB_ARCHIVE, DB_SHA, db_locator  # noqa: E402
 from test_security_gate_sign3gh import Base, context, git  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import clock as C  # noqa: E402
@@ -192,8 +192,8 @@ class ProbeTools(BP.Tools):
         self.calls.append(("load", image))
         return self.ids["top"]
 
-    def db_fetch(self, dest):
-        self.calls.append(("db-fetch",))
+    def db_fetch(self, dest, path):
+        self.calls.append(("db-fetch", path))
         out = Path(dest) / "db.tar.zst"
         out.write_bytes(DB_ARCHIVE)
         return out
@@ -215,7 +215,7 @@ class ProbePipeline(Base):
         files = {"candidates/probe-b2/Dockerfile": PROBE_DOCKERFILE,
                  "candidates/probe-b2/probe.py": (PROBE / "probe.py").read_bytes(),
                  "candidates/probe-b2/inventory.json": (PROBE / "inventory.json").read_bytes(),
-                 f"{BP.SPEC_DIR}/probe-b2.json": (SPECS / "probe-b2.json").read_bytes()}
+                 f"{BP.SPEC_DIR}/probe-b2.json": (SPECS / "probe-b2.json").read_bytes(), BP.DB_LOCATOR: db_locator()}
         for name, data in files.items():
             f = self.repo / name
             f.parent.mkdir(parents=True, exist_ok=True)

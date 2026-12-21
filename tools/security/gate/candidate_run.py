@@ -166,7 +166,7 @@ def spec_pipeline(repo: Path, runner=subprocess.run, tools=None, builds: int = 2
     def pipe(ctx, trust, pol, work, *, candidate):
         spec = BP.load_spec(repo, ctx["commit"], candidate, runner)
         return BP.run(spec, ctx, trust, pol, work, repo=repo, now=C.read(C.SystemClock()), tools=tools, runner=runner,
-                      builds=builds)
+                      builds=builds, clock=C.SystemClock())  # database freshness re-read at each use (doc 65)
     return pipe
 
 
