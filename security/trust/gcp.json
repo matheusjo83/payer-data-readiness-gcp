@@ -1,0 +1,18 @@
+{
+  "schema": "pdr.security-gate-runner-trust/1.1",
+  "identity": "trust-pdr-gcp-runner",
+  "version": "1.0.0",
+  "sequence": 1,
+  "issued_at": "2026-12-21T22:55:00Z",
+  "enabled": true,
+  "modality": "github-environment",
+  "environment": "gcp-candidate",
+  "approvers": [{"login": "matheusjo83", "id": 139911423}],
+  "signers": [],
+  "revoked": {"authorizations": [], "signer_keys": [], "images": []},
+  "policy_pin": {"sha256": "f18f1eba07b037667a5113f87c739a8ea2f08a21d10d4339a664548dfe05d28e", "valid_until": "2027-01-31T00:00:00Z"},
+  "superseded_policies": [],
+  "verifier_pin": {"sha256": "cb00427fb8d35acc09a28193d7547a559c3d3e0ee48d467926dfa832f4229deb", "version": "1.9.0"},
+  "superseded_verifiers": [],
+  "runner": {"os": "ubuntu-24.04", "ssh_min_version": "8.9"}
+}

@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-21 (trust anchor, offline).** The second approval environment exists, the two-step candidate
+workflow is installed, and the trust file that names who may approve a run is now proposed for `main`. Nothing can
+run yet: approvals stay off and the scanner has no permission. The next policy change must also update this trust
+file. No cost.
+
 **Update 2026-12-21 (images check, offline).** The image check could not accept a candidate's build recipe even
 when the policy authorizes it exactly, because it only knew the project's own images. It now checks such a recipe
 statically against its single authorization, and never builds it. The DuckDB recipe PR waits for this change.

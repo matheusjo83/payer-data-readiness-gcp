@@ -1,5 +1,17 @@
 # Handoff
 
+## Trust anchor, B2 (2026-12-21), offline
+
+- PR #41 merged as `367ca3b`; PR #40 merged as `8d89cb1` (R1 Dockerfile on `main`); PR #42 (owner, template v2
+  byte-identical, one-off bot approval, no precedent) merged as `cfadea9`; `main` CI green each time.
+- Environment `gcp-candidate-build` created by the owner and checked read-only; `gcp-candidate` unchanged.
+- Branch `anchor-gcp-seq1`: `security/trust/gcp.json` (modality `github-environment`, sequence 1, policy pin
+  `f18f1eba…`, verifier pin `cb00427f…`), `tests/test_trust_anchor_gcp.py`, doc 62, records.
+- Approvals disabled, no grants: every run still refuses. The next policy change must move the anchor to sequence
+  2 in the same PR (doc 62 §3).
+- Next (owner-gated): run-authorization PR (scanner grants with a DB snapshot under 24 h, approvals, anchor
+  sequence 2), then the V1–V3 campaign.
+
 ## images check for candidate Dockerfiles (2026-12-21), offline
 
 - PR #39 merged as `87c1b55` (tree equal to head `9c1f00f`); `main` CI 50895461874 green; policy 1.3.0 trusted.

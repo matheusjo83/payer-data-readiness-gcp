@@ -1321,3 +1321,18 @@ doc 58 §6. Nothing relaxed.
 - Tests: 1433 OK (8 skipped, 1 expected failure); `check_repo`, `check_provenance`, `check_workflows`,
   `exec_paths` clean. Cost: USD 0.00.
 
+
+## 2026-12-21 — Claude Code (Opus 5.5) — PR #41/#40/#42 validations; environments; trust anchor (offline)
+
+- PR #41 merged by the owner as `367ca3b` (tree equal to head `0d3ab4d`; `main` CI 50899440717 green). PR #40
+  updated by merging `main` (`60fec17`, no force), merged as `8d89cb1` (tree equal to head; `main` CI 50901068220
+  green; Dockerfile blob `bf633de7`, SHA-256 `a5fd7341…`).
+- Read-only API: environment `gcp-candidate-build` (required reviewer `matheusjo83`/139911423, prevent self-review,
+  no admin bypass, `main` only, no secrets or variables); `gcp-candidate` unchanged since 2026-12-16; repository
+  0 secrets, 0 variables, 0 deployments; ruleset active; 0 scheduled and 0 `candidate` runs.
+- Template v2 install simulated in the scratchpad (`check_workflows` 0 findings, 1433 tests OK) before the owner's
+  PR #42; PR #42 checked (one file, byte-identical, SHA-256 `409858be…`, blob `f723e114…`, C8 green); bot review
+  6449922287 on head `fe226b1` under a one-off owner authorization; merged as `cfadea9`; `main` CI 50918217928 green.
+- Branch `anchor-gcp-seq1` from `cfadea9`: anchor, 17 tests, 11 mutants (one missed at first: deletion re-added
+  with the same sequence was refused by the sequence rule; test strengthened), doc 62, records.
+- Cost: USD 0.00.
