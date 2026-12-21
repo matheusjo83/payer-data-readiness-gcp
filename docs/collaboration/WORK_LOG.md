@@ -1316,7 +1316,8 @@ doc 58 §6. Nothing relaxed.
   blob, mode); `tests/test_r1_duckdb_d.py` checks identity instead of absence; static SG2 with the trusted policy
   passes. `images` failed: candidate Dockerfiles had no path (doc 61 §1).
 - Branch `images-candidate-static` from `87c1b55`: `ci_images.py` (state `candidate_recipe_static`), 20 tests,
-  10 mutants all caught (backup in the scratchpad, restored and compared), doc 61, records.
+  10 mutants all caught (backup in the scratchpad, restored and compared), doc 61, records; the new test file is
+  declared `test-double` in `exec_paths.json` (first CI run: tripwire on its docker-string fixture).
 - Tests: 1433 OK (8 skipped, 1 expected failure); `check_repo`, `check_provenance`, `check_workflows`,
   `exec_paths` clean. Cost: USD 0.00.
 
