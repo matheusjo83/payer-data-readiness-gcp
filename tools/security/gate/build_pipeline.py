@@ -26,7 +26,12 @@ from the working tree. It reuses the gate stages as they are; it adds only orche
    content addresses.
 6. **Scans** with the digest-pinned tool image named by the policy (`guard.require_tool_image`, a grant of the
    trusted policy per action); conventional scan of the image archive, compiled scan of the inventory's
-   CycloneDX. **SG1** on both.
+   CycloneDX. **SG1** on both. The database is the **pinned snapshot** (doc 65): the committed locator
+   `security/vulnerability-db.json` names its archive, SHA-256 and build time, which must equal the
+   `tool-execution` grant's `db`; the archive is fetched from `DB_BASE` only, over HTTPS, with no redirect, and must
+   have that SHA-256. The snapshot age (at most `max_age_hours_at_execution`) and the grant validity are checked
+   before the builds, before the download, before the import and before each scan, with the real clock. Any
+   absence, divergence or expiry refuses; there is no fallback to another snapshot.
 7. The record (`pdr.signed-authorization/1.3`, kind `execution`) binds the artifact, every stage result and the
    evidence. It is a candidate: SG4 still decides, through the anchor's modality.
 
@@ -74,7 +79,11 @@ OLD_SPEC_SCHEMA = "pdr.candidate-spec/1.0"
 SPEC_DIR = "security/candidates"
 VALIDITY_HOURS = 3
 MAX_FETCH_BYTES = 2 << 30
-DB_LISTING = "https://grype.anchore.io/databases/v6/latest.json"  # format checked on the first real run (doc 57)
+# Pinned scanner database snapshot (doc 65): the archive named by the committed locator, never the listing's "latest"
+DB_BASE = "https://grype.anchore.io/databases/v6/"
+DB_LOCATOR = "security/vulnerability-db.json"
+DB_LOCATOR_SCHEMA = "pdr.vulnerability-db-locator/1.0"
+_DB_PATH = re.compile(r"^vulnerability-db_(v6\.[0-9]{1,3}\.[0-9]{1,3})_[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z_[0-9]{1,12}\.tar\.zst$")
 _ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 _REL = re.compile(r"^[A-Za-z0-9_.][A-Za-z0-9_./+-]{0,299}$")
 _IMAGE_NAME = re.compile(r"^[a-z0-9][a-z0-9._/-]{0,120}:[A-Za-z0-9._-]{1,64}$")
@@ -194,6 +203,30 @@ def load_spec(repo: Path, commit: str, candidate: str, runner=subprocess.run) ->
     return parse_spec(data, candidate)
 
 
+def load_db_locator(repo: Path, commit: str, runner=subprocess.run) -> dict:
+    """The pinned snapshot's locator, from the git object of the run's commit (doc 65). It only locates: the policy's
+    `tool-execution` grant remains the authorization, and the locator must name exactly its snapshot."""
+    try:
+        data = git_bytes(repo, commit, DB_LOCATOR, runner)
+    except PipelineError:
+        raise PipelineError("no committed database locator", "db_locator_missing") from None
+    try:
+        loc = SJ.loads(data, max_bytes=4096)
+    except SJ.StrictJSONError as e:
+        raise PipelineError(f"database locator: {e}", "db_locator_invalid") from None
+    if not isinstance(loc, dict) or set(loc) != {"schema", "path", "sha256", "built", "schema_version"} or \
+            loc["schema"] != DB_LOCATOR_SCHEMA:
+        raise PipelineError("database locator fields", "db_locator_invalid")
+    m = _DB_PATH.match(str(loc["path"]))
+    if not m or loc["schema_version"] != m.group(1) or not re.match(r"^[0-9a-f]{64}$", str(loc["sha256"])):
+        raise PipelineError("database locator values", "db_locator_invalid")
+    try:
+        C.parse_utc(loc["built"])
+    except (C.ClockError, ValueError, TypeError):
+        raise PipelineError("database locator built time", "db_locator_invalid") from None
+    return loc
+
+
 # ---------------------------------------------------------------------------------------------- tools (injectable)
 def build_argv(*, image: str, dockerfile: Path, context: Path, platform: dict, epoch: int, dest: Path) -> list[str]:
     """One deterministic build: the same argv for every build of the same spec, except `dest`."""
@@ -204,11 +237,19 @@ def build_argv(*, image: str, dockerfile: Path, context: Path, platform: dict, e
             f"--file={dockerfile}", str(context)]
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """The pinned database comes from `DB_BASE` itself: any redirect is refused before it is followed."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise PipelineError(f"redirect {code} refused for the pinned database", "origin_not_authorized")
+
+
 class Tools:
     """Real adapters. Tests replace each method; none is called before the stage that allows it passed."""
 
-    def __init__(self, runner=subprocess.run, opener=urllib.request.urlopen):
+    def __init__(self, runner=subprocess.run, opener=urllib.request.urlopen, db_opener=None):
         self.runner, self.opener = runner, opener
+        self.db_opener = db_opener or urllib.request.build_opener(_NoRedirect()).open
 
     def git_archive(self, repo: Path, commit: str, path: str, dest: Path) -> None:
         r = self.runner(["git", "-C", str(repo), "archive", "--format=tar", commit, "--", path],
@@ -276,16 +317,29 @@ class Tools:
     _BASE = ["docker", "run", "--rm", "--pull=never", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
              "--tmpfs=/tmp"]
 
-    def db_fetch(self, dest: Path) -> Path:
-        """Action `db-update` (network): the scanner database archive the listing names, over HTTPS. The caller
-        accepts it only if its SHA-256 is the snapshot the policy's grant pins."""
-        with self.opener(urllib.request.Request(DB_LISTING, headers={"User-Agent": "pdr-security-gate"}), timeout=60) as r:
-            listing = SJ.loads(r.read(1 << 16), max_bytes=1 << 16)
-        path = listing.get("path") if isinstance(listing, dict) else None
-        if not isinstance(path, str) or not re.match(r"^[A-Za-z0-9._-]{1,200}$", path):
-            raise PipelineError("database listing", "db_unavailable")
+    def db_fetch(self, dest: Path, path: str) -> Path:
+        """Action `db-update` (network): the pinned snapshot's own archive, `DB_BASE` + `path`, over HTTPS, with no
+        redirect and a size bound. Unavailable, redirected or oversized: refused, never replaced by another snapshot.
+        The caller accepts the file only if its SHA-256 is the pinned one."""
+        if not isinstance(path, str) or not _DB_PATH.match(path):
+            raise PipelineError("database archive name", "db_locator_invalid")
+        url = DB_BASE + path
         out = dest / path
-        self.fetch(DB_LISTING.rsplit("/", 1)[0] + "/" + path, out)
+        try:
+            with self.db_opener(urllib.request.Request(url, headers={"User-Agent": "pdr-security-gate"}), timeout=300) as r:
+                if str(r.geturl()) != url:
+                    raise PipelineError("the database was served from another address", "origin_not_authorized")
+                n = 0
+                with open(out, "xb") as f:
+                    while chunk := r.read(1 << 20):
+                        n += len(chunk)
+                        if n > MAX_FETCH_BYTES:
+                            raise PipelineError("database archive too large", "artifact_too_large")
+                        f.write(chunk)
+        except PipelineError:
+            raise
+        except (OSError, ValueError) as e:  # urllib.error.URLError and HTTPError are OSError
+            raise PipelineError(f"pinned database unavailable: {type(e).__name__}", "db_unavailable") from None
         return out
 
     def db_import(self, tool: str, archive: Path, db: Path) -> None:
@@ -335,12 +389,14 @@ def _tool(pol: dict, role: str) -> str:
 
 
 def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now: dt.datetime, tools: Tools | None = None,
-        verifier_sha256: str | None = None, runner=subprocess.run, builds: int = 2) -> dict:
+        verifier_sha256: str | None = None, runner=subprocess.run, builds: int = 2, clock=None) -> dict:
     """The pipeline contract of `candidate_run`: {"record", "evidence", "entry_point"}.
 
     `builds`: 2 compares two builds on this runner; 1 only for B2, where the two independent builds are the `build`
     job's and the `execute` job's (other runners), compared by `candidate_run.run_approved` through the image ID and
-    the artifact digest (which binds config, manifest and therefore every layer)."""
+    the artifact digest (which binds config, manifest and therefore every layer).
+
+    `clock`: the real clock for the database freshness checks during the run (doc 65); default: `now`, fixed."""
     if builds not in (1, 2):
         raise PipelineError("builds: 1 (B2, compared across jobs) or 2", "spec_invalid")
     tools = tools or Tools()
@@ -381,6 +437,21 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
         allow(action)
     if len(pinned) != 1:
         raise PipelineError("exactly one scan grant with a pinned database snapshot", "tool_not_authorized")
+    # pinned snapshot: the committed locator names exactly the grant's snapshot, still fresh (doc 65)
+    locator = load_db_locator(repo, commit, runner)
+    if (locator["sha256"], locator["built"]) != (pinned[0]["sha256"], pinned[0]["built"]):
+        raise PipelineError("the database locator does not name the granted snapshot", "db_locator_mismatch")
+    scan_grant = next(g for g in p["tool_grants"] if g["reference"] == tool and g["action"] == "tool-execution")
+    clock = clock or C.FixedClock(now)
+    max_age = dt.timedelta(hours=p["vulnerability_db"]["max_age_hours_at_execution"])
+
+    def fresh(step: str) -> None:
+        t = C.read(clock)
+        if not C.parse_utc(scan_grant["valid_from"]) <= t < C.parse_utc(scan_grant["valid_until"]):
+            raise PipelineError(f"scan grant not valid at {step}", "tool_grant_expired")
+        if not dt.timedelta(0) <= t - C.parse_utc(locator["built"]) <= max_age:
+            raise PipelineError(f"database snapshot older than {max_age} at {step}", "db_expired")
+    fresh("start")
     # explicit pulls by digest: the Dockerfile's external images (trusted pull_authorizations) and the scanner
     try:
         bases = SG2.external_images(dockerfile.decode("utf-8"))
@@ -481,10 +552,17 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
     (work / "dbarchive").mkdir()
     (work / "scan" / "compiled.cdx.json").write_bytes(cdx)
     shutil.copyfile(archives[0], work / "scan" / "image.tar")
-    db_archive = tools.db_fetch(work / "dbarchive")
-    allow("tool-execution", {"sha256": SG0.sha256_file(db_archive, MAX_FETCH_BYTES)[0], "built": pinned[0]["built"]})
+    fresh("download")
+    db_archive = tools.db_fetch(work / "dbarchive", locator["path"])
+    got = SG0.sha256_file(db_archive, MAX_FETCH_BYTES)[0]
+    if got != locator["sha256"]:
+        raise PipelineError("the downloaded database is not the pinned snapshot", "db_mismatch")
+    allow("tool-execution", {"sha256": got, "built": pinned[0]["built"]})
+    fresh("import")
     tools.db_import(tool, db_archive, work / "db")
+    fresh("conventional scan")
     conv_raw = tools.scan(tool, "docker-archive:/in/image.tar", work / "scan", work / "db")
+    fresh("compiled scan")
     comp_raw = tools.scan(tool, "sbom:/in/compiled.cdx.json", work / "scan", work / "db")
     try:
         conv, comp = json.loads(conv_raw), json.loads(comp_raw)

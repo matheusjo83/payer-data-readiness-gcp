@@ -1,5 +1,11 @@
 # Project status
 
+**Update 2026-12-21 (pinned scanner database, offline).** The synthetic candidate's recipe is on `main`. The
+vulnerability scan will now use one exact, pre-approved database file, fetched only from its official address. It
+is checked by hash and date and refused if older than 24 hours at any point. A newer database no longer cuts a
+campaign short, provided old files stay online, which is still being checked. Nothing was downloaded, built or run.
+No cost.
+
 **Update 2026-12-21 (policy 1.4.0, offline).** The security policy now names the synthetic test candidate's recipe
 and the two exact base images a candidate build may fetch, and the trust file follows it. These are declarations
 only: approvals are off and no scanner permission exists, so nothing can be fetched, built or run. No cost.

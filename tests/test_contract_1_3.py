@@ -23,7 +23,7 @@ import gate_fixtures as F  # noqa: E402
 import sign_fixtures as S  # noqa: E402
 from test_security_gate_b2 import entry, env_anchor  # noqa: E402
 from test_security_gate_sign3gh import Base, context, git  # noqa: E402
-from test_security_gate_r0 import EPOCH, IMAGE, FakeTools, Pipeline, r0_policy  # noqa: E402
+from test_security_gate_r0 import EPOCH, IMAGE, FakeTools, Pipeline, db_locator, r0_policy  # noqa: E402
 from tools.security.gate import authorization as A  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import clock as C  # noqa: E402
@@ -286,7 +286,7 @@ class Base13(Base):
         super().setUp()
         self.pol = policy13(self.ADVISORY)
         Pipeline.commit_files(self, {"candidates/synthetic/Dockerfile": DOCKERFILE13,
-                                     f"{BP.SPEC_DIR}/synthetic.json": json.dumps(spec13()).encode()})
+                                     f"{BP.SPEC_DIR}/synthetic.json": json.dumps(spec13()).encode(), BP.DB_LOCATOR: db_locator()})
         self.commit_anchor(env_anchor(self.keys, self.pol))
         self.ctx = context(git(self.repo, "rev-parse", "HEAD"))
         self.trust = self.load()

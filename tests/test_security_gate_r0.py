@@ -37,6 +37,17 @@ URL = "https://downloads.example.invalid/libsynth.so"
 EPOCH = 1765843200
 DB_ARCHIVE = b"synthetic scanner database archive"
 DB_SHA = hashlib.sha256(DB_ARCHIVE).hexdigest()
+DB_PATH = "vulnerability-db_v6.1.10_2026-12-14T00:00:00Z_1.tar.zst"
+
+
+def db_locator(**changes) -> bytes:
+    """The committed locator of the pinned snapshot (doc 65): the grant's sha256 and built, the archive's name."""
+    d = {"schema": BP.DB_LOCATOR_SCHEMA, "path": DB_PATH, "sha256": DB_SHA, "built": F.DB["status"]["built"],
+         "schema_version": "v6.1.10"}
+    d.update(changes)
+    return json.dumps(d).encode()
+
+
 BASE = "scratch@sha256:" + "0" * 64  # the fixture's digest-pinned base: pulled like any external image (doc 63)
 
 
@@ -105,8 +116,8 @@ class FakeTools(BP.Tools):
         self.calls.append(("load", image))
         return self.ids[self.load_id]
 
-    def db_fetch(self, dest):
-        self.calls.append(("db-fetch", None))
+    def db_fetch(self, dest, path):
+        self.calls.append(("db-fetch", path))
         out = Path(dest) / "db.tar.zst"
         out.write_bytes(getattr(self, "db_bytes", DB_ARCHIVE))
         return out
@@ -125,7 +136,7 @@ class Pipeline(Base):
         self.pol = r0_policy()
         self.files = {"candidates/synthetic/Dockerfile": DOCKERFILE, "candidates/synthetic/inventory.json": json.dumps(inventory()).encode(),
                       "candidates/synthetic/README": b"synthetic build context\n",
-                      f"{BP.SPEC_DIR}/synthetic.json": json.dumps(spec()).encode()}
+                      f"{BP.SPEC_DIR}/synthetic.json": json.dumps(spec()).encode(), BP.DB_LOCATOR: db_locator()}
         self.commit_files(self.files)
         self.commit_anchor(env_anchor(self.keys, self.pol))
         self.ctx = context(git(self.repo, "rev-parse", "HEAD"))
@@ -221,7 +232,7 @@ class Pipeline(Base):
         tools.db_bytes = b"another database"
         with self.assertRaises(BP.PipelineError) as cm:
             self.run_bp(tools)
-        self.assertEqual(cm.exception.code, "tool_not_authorized")
+        self.assertEqual(cm.exception.code, "db_mismatch")  # doc 65: checked against the locator before the guard
         self.assertNotIn("db-import", [c[0] for c in tools.calls])
         db = copy.deepcopy(F.DB)
         db["status"]["built"] = "2026-12-14T08:00:00Z"
