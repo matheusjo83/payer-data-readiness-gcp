@@ -1,5 +1,15 @@
 # Handoff
 
+## images check for candidate Dockerfiles (2026-12-21), offline
+
+- PR #39 merged as `87c1b55` (tree equal to head `9c1f00f`); `main` CI 50895461874 green; policy 1.3.0 trusted.
+- PR #40 (`r1-dockerfile`, Dockerfile `a5fd7341` identity verified) blocked by `images` (`build_not_authorized`);
+  kept open, unchanged.
+- `ci_images.py`: state `candidate_recipe_static` for `candidates/<id>/Dockerfile` (one exact trusted authorization,
+  image `pdr-candidate/<id>:<tag>`, SG2); never `build_authorized`; workflow unchanged. Doc 61;
+  `tests/test_ci_images_candidates.py`.
+- Next: after merge, validate; merge `main` into PR #40 and re-run its checks; owner merges.
+
 ## Policy 1.3.0 and no schedules (2026-12-21), offline
 
 - PR #38 merged as `c486e01` (tree equal to head `49a9f86`); `main` CI 49951143356 green.

@@ -1308,3 +1308,16 @@ doc 58 §6. Nothing relaxed.
 - Deviation: scanner grants left out (24 h validity, DB snapshot pin; doc 60 §1).
 - Cost: USD 0.00.
 
+## 2026-12-21 — Claude Code (Opus 5.5) — PR #39 validation; PR #40; images corrective (offline)
+
+- PR #39 merged by the owner as `87c1b55` (20:47:09Z); tree equal to head; `main` CI 50895461874 green;
+  `load_trusted` gives policy 1.3.0 `f18f1eba…`; 0 runs with event `schedule`; `check_workflows` 0 findings.
+- PR #40 (branch `r1-dockerfile`): Dockerfile from commit `89e6ee02`, equal to the cached copy (SHA-256, size,
+  blob, mode); `tests/test_r1_duckdb_d.py` checks identity instead of absence; static SG2 with the trusted policy
+  passes. `images` failed: candidate Dockerfiles had no path (doc 61 §1).
+- Branch `images-candidate-static` from `87c1b55`: `ci_images.py` (state `candidate_recipe_static`), 20 tests,
+  10 mutants all caught (backup in the scratchpad, restored and compared), doc 61, records; the new test file is
+  declared `test-double` in `exec_paths.json` (first CI run: tripwire on its docker-string fixture).
+- Tests: 1433 OK (8 skipped, 1 expected failure); `check_repo`, `check_provenance`, `check_workflows`,
+  `exec_paths` clean. Cost: USD 0.00.
+
