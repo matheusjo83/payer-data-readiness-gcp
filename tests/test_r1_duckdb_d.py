@@ -206,16 +206,22 @@ class RecipePart2(unittest.TestCase):
             self.assertEqual(a["sha256"], lock[a["name"]]["sha256"])
             self.assertIsNone(a["image_path"])
         # contract 1.3: the draft is a valid spec 1.1 (inputs, built module, inventory from the image), yet it stays
-        # unloadable: it is not committed where the pipeline reads specs and its Dockerfile is held out (doc 58 §7)
+        # unloadable: it is not committed where the pipeline reads specs (doc 58 §7); its Dockerfile is back (doc 60)
         self.assertEqual(BP.parse_spec(json.dumps(d["spec"]).encode(), "duckdb-d")["built"], d["spec"]["built"])
         self.assertFalse((ROOT / BP.SPEC_DIR / "duckdb-d.json").exists())
-        self.assertFalse((ROOT / d["spec"]["build"]["dockerfile"]).exists())
+        self.assertTrue((ROOT / d["spec"]["build"]["dockerfile"]).is_file())
 
     def test_04_held_out_dockerfile_is_traceable(self):
-        """The Dockerfile is held out until its build authorization (owner, 2026-12-17); its identity is kept."""
-        self.assertFalse((self.D / "Dockerfile").exists())
+        """Held out of PR #37, reintegrated after policy 1.3.0 authorized its build (owner, 2026-12-21): the committed
+        file is byte-identical to the recorded identity and to the policy's build authorization."""
         held = json.loads((self.D / "spec.draft.json").read_bytes())["held_out"]
         self.assertEqual(held["sha256"], "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba")
+        data = (self.D / "Dockerfile").read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), held["sha256"])
+        self.assertEqual(len(data), held["size"])
+        self.assertEqual(hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest(), held["git_blob"])
+        pol = json.loads((ROOT / "tools" / "security" / "gate" / "policy.json").read_bytes())
+        self.assertIn(held["sha256"], [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
         doc = (ROOT / "docs" / "58-r1-duckdb-d-offline.md").read_text()
         for v in (held["sha256"], held["git_blob"], held["commit"]):
             self.assertIn(v, doc)
