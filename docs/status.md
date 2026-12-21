@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-21 (images check, offline).** The image check could not accept a candidate's build recipe even
+when the policy authorizes it exactly, because it only knew the project's own images. It now checks such a recipe
+statically against its single authorization, and never builds it. The DuckDB recipe PR waits for this change.
+No cost.
+
 **Update 2026-12-21 (policy 1.3.0, offline).** The security policy now accepts the new approval format, allows the
 extra vulnerability lookup, and authorizes building exactly one recipe: the DuckDB rebuild, by its file hash.
 Approvals stay off and no scan or run is allowed, so nothing can execute yet. A new check forbids pipelines that
