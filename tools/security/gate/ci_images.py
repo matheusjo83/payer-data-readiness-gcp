@@ -13,6 +13,8 @@ States (the check's colour follows `conclusion`; a green check is never an image
 | build_not_authorized           | failure    | image content changed (or a manual run) without a trusted authorization   |
 | build_blocked                  | failure    | authorized, but SG2 found a blocking construct                            |
 | build_authorized               | (pending)  | the build steps may run; the final state comes from `after-scan`          |
+| candidate_recipe_static        | success    | only candidate Dockerfiles changed as image content; each matches exactly |
+|                                |            | one trusted build authorization and passes SG2; static only, nothing built |
 | scan_incomplete                | failure    | an image has no scan or no SBOM                                           |
 | scan_failed                    | failure    | scanner failure: a scan result cannot be read or the summary is missing   |
 | scan_rejected                  | failure    | scans complete and readable, the policy rejects them (Critical or KEV)    |
@@ -23,12 +25,23 @@ Trust: the policy comes from the pull request **base** commit (HEAD^1); when the
 gate yet (bootstrap), the pull request's policy is used restrict-only (it can never authorize). The base
 classifier copy is also run and its verdict united with this one (it can only add relevance). Fail
 closed: no merge commit, a git error or an empty change list gives build_not_authorized.
+
+Candidate recipes (doc 61): a `candidates/<id>/Dockerfile` is built only by the candidate pipeline
+(`build_pipeline.py`, behind its own environment approvals), never by this workflow. When it is the only
+image content changed, the check is static: the file at the merge commit must be a regular blob whose
+SHA-256 matches exactly one `build_authorizations` entry of the trusted (base) policy, whose image is
+`pdr-candidate/<id>:<tag>`, and SG2 must pass with that authorization. Deletion, a symlink, zero or several
+matching entries, another candidate's image or any SG2 reason fails. The state is never `build_authorized`,
+so no workflow step builds or scans. Any other image content in the same pull request keeps the project-image
+path unchanged, and the candidate files are still judged.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -46,10 +59,12 @@ from tools.workflows import image_inputs as CLS  # noqa: E402
 
 CONCLUSION = {"not_applicable": "success", "static_evaluation_completed": "success", "static_evaluation_failed": "failure",
               "build_not_authorized": "failure", "build_blocked": "failure", "build_authorized": "pending",
+              "candidate_recipe_static": "success",
               "scan_incomplete": "failure", "scan_failed": "failure", "scan_rejected": "failure", "artifact_not_approved": "failure", "artifact_approved": "success"}
 DOCKERFILES = ("runtime/images/api/Dockerfile", "runtime/images/generator/Dockerfile", "runtime/images/hapi-derived/Dockerfile",
                "runtime/images/pipeline/Dockerfile", "tools/equivalence/reference.Dockerfile")
 RANK = {"other": 0, "security": 1, "image_content": 2}
+CANDIDATE_DOCKERFILE = re.compile(r"^candidates/([a-z0-9][a-z0-9._-]{0,63})/Dockerfile$")
 
 
 def git(*a: str) -> subprocess.CompletedProcess:
@@ -112,6 +127,52 @@ def dockerfile_report(pol: dict) -> dict:
     return out
 
 
+def candidate_recipes(paths: list[str], head: str, pol: dict) -> tuple[str | None, list[dict]]:
+    """Static judgement of candidate Dockerfiles: (failure state or None, per-file results). Never builds."""
+    out, worst = [], None
+    for path in sorted(paths):
+        cid = CANDIDATE_DOCKERFILE.match(path).group(1)
+        res: dict = {"path": path, "reasons": []}
+        out.append(res)
+        tree = git("ls-tree", head, "--", path).stdout.decode().split()
+        if not tree:
+            res["reasons"].append("deleted_or_absent: a candidate Dockerfile removal is not judged statically")
+        elif tree[0] != "100644" or tree[1] != "blob":
+            res["reasons"].append(f"not_a_regular_file: mode {tree[0]}")
+        if res["reasons"]:
+            worst = "build_not_authorized"
+            continue
+        blob = git("cat-file", "blob", f"{head}:{path}")
+        if blob.returncode != 0:
+            res["reasons"].append("unreadable")
+            worst = "build_not_authorized"
+            continue
+        sha = hashlib.sha256(blob.stdout).hexdigest()
+        res["sha256"] = sha
+        if not pol.get("trusted"):
+            res["reasons"].append("policy_not_trusted")
+            worst = "build_not_authorized"
+            continue
+        hits = [a for a in pol["policy"]["build_authorizations"] if a.get("dockerfile_sha256") == sha]
+        if len(hits) != 1:
+            res["reasons"].append(f"build_authorizations_matching_sha256={len(hits)} (exactly one required)")
+            worst = "build_not_authorized"
+            continue
+        image = str(hits[0].get("image"))
+        res["image"] = image
+        if not re.fullmatch(rf"pdr-candidate/{re.escape(cid)}:[A-Za-z0-9._-]+", image):
+            res["reasons"].append(f"authorization_for_another_image: {image}")
+            worst = "build_not_authorized"
+            continue
+        r = sg2_build.check(path, image=image, dockerfile=blob.stdout.decode("utf-8"), pol=pol)
+        codes = sorted({x["code"] for x in r["reasons"]})
+        if codes:
+            res["reasons"] += codes
+            if worst != "build_not_authorized":
+                worst = "build_not_authorized" if "build_not_authorized" in codes else "build_blocked"
+    return worst, out
+
+
 def decide(event: str, base: str, head: str) -> dict:
     rec: dict = {"event": event, "evaluated": [], "not_evaluated": ["no image was built, scanned, executed or approved by this decision"]}
     if event != "pull_request":
@@ -134,6 +195,20 @@ def decide(event: str, base: str, head: str) -> dict:
         return {**rec, "state": "not_applicable", "reason": "no changed path is an image input or security-relevant"}
     rec["dockerfiles"] = dockerfile_report(pol)
     rec["evaluated"] += ["change classification", "static Dockerfile analysis (SG2, report only)"]
+    cand = [p for p, c in cats.items() if c == "image_content" and CANDIDATE_DOCKERFILE.match(p)]
+    if cand:
+        cworst, rec["candidate_recipes"] = candidate_recipes(cand, head, pol)
+        rec["evaluated"].append("candidate Dockerfiles: exact trusted build authorization and SG2 (static, never built here)")
+        if cworst:
+            return {**rec, "state": cworst, "reason": "a candidate Dockerfile is not exactly authorized by the trusted policy or fails SG2"}
+        if not any(c == "image_content" for p, c in cats.items() if p not in cand):
+            errs = static_checks()
+            rec["evaluated"] += ["policy schema of this change", "execution-path inventory tripwire"]
+            if errs:
+                rec["static_errors"] = errs[:50]
+                return {**rec, "state": "static_evaluation_failed", "reason": f"{len(errs)} static finding(s)"}
+            return {**rec, "state": "candidate_recipe_static",
+                    "reason": "only candidate Dockerfiles changed as image content; each exactly authorized; static only, nothing built"}
     if worst == "image_content":
         results = [sg2_build.check(f, image=f, dockerfile=(REPO / f).read_text(), pol=pol) for f in DOCKERFILES if (REPO / f).is_file()]
         codes = sorted({r["code"] for x in results for r in x["reasons"]})
