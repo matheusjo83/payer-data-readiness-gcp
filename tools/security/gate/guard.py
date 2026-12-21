@@ -129,9 +129,14 @@ def require_tool_image(reference: str, action: str, *, purpose: str = "image-sca
     return reference
 
 
-def require_pull(reference: str, *, pol: dict | None = None) -> str:
-    """Pull of an analyzed image (not a tool): only an exact digest-pinned reference listed in the trusted
-    policy's `pull_authorizations` (empty). A pull is not an execution authorization."""
+PULL_PURPOSES = ("analyzed-image", "candidate-base")
+
+
+def require_pull(reference: str, *, pol: dict | None = None, purpose: str = "analyzed-image") -> str:
+    """Pull of an image that is not a tool: only an exact digest-pinned reference listed in the trusted policy's
+    `pull_authorizations` **for this purpose** (`analyzed-image`: the images workflow; `candidate-base`: an external
+    image of a candidate Dockerfile, pulled by `build_pipeline` before its build). A pull is not an execution
+    authorization."""
     po = _policy(pol)
     rs = []
     if not po.get("trusted"):
@@ -139,13 +144,18 @@ def require_pull(reference: str, *, pol: dict | None = None) -> str:
     if "@sha256:" not in reference:
         rs.append(reason("pull_not_digest_pinned"))
     entries = po["policy"].get("pull_authorizations", [])
+    # policy 1.4.0 (doc 64): each entry names its purpose, so a base authorized for a candidate build is not an
+    # analyzed image the images workflow may pull, and the reverse
+    if purpose not in PULL_PURPOSES:
+        rs.append(reason("pull_purpose_unknown"))
     pin = re.compile(r"^[a-z0-9][a-z0-9._/-]{0,200}(:[A-Za-z0-9._-]{1,128})?@sha256:[0-9a-f]{64}$")
-    if not isinstance(entries, list) or not all(isinstance(a, dict) and set(a) == {"reference", "reason"} and pin.match(str(a["reference"]))
+    if not isinstance(entries, list) or not all(isinstance(a, dict) and set(a) == {"reference", "purpose", "reason"} and pin.match(str(a["reference"]))
+                                                 and a["purpose"] in PULL_PURPOSES
                                                  and isinstance(a["reason"], str) and a["reason"].strip() for a in entries) \
             or len({a["reference"] for a in entries}) != len(entries):
         # phase 0 (doc 63): unique digest-pinned references, each with a reason; anything else authorizes nothing
         rs.append(reason("pull_authorizations_invalid"))
-    elif reference not in {a["reference"] for a in entries}:
+    elif (reference, purpose) not in {(a["reference"], a["purpose"]) for a in entries}:
         rs.append(reason("pull_not_authorized"))
     require_pass(result("SG5", "pull", reasons=rs, policy=po["policy"]))
     return reference

@@ -1357,3 +1357,23 @@ doc 58 §6. Nothing relaxed.
 - Mutants: 14, 13 caught; the one missed is equivalent (the guard refuses either way). Sources were restored and
   compared.
 - Cost: USD 0.00.
+
+## 2026-12-21 — Claude Code (Opus 5.5) — PR #44 validation; PR A: policy 1.4.0, anchor sequence 2 (offline)
+
+- PR #44 merged by the owner as `d715a0c` (23:16:17Z; tree equal to head `11a5999`); `main` CI 50923226231 green.
+  Specs `duckdb-d` and `probe-b2` load from `main`; the probe Dockerfile is absent; the anchor (sequence 1) and the
+  verifier pin are unchanged; environments unchanged; 0 scheduled and 0 `candidate` runs.
+- Code reading: `tools/images/build_and_scan.py` pulls `python-base` (the same reference as the candidates' runtime
+  base) through `guard.require_pull`, so pull authorizations now carry a purpose (`candidate-base`,
+  `analyzed-image`).
+- Branch `policy-1-4-0-anchor-seq2` from `d715a0c`:
+  - policy 1.4.0 `37a3632a…`; anchor sequence 2 superseding `f18f1eba…`;
+  - guard purpose; pipeline asks `candidate-base`;
+  - tests: new `test_policy_1_4.py`; fixtures (`purpose`); committed-state expectations in `test_policy_1_3`,
+    `test_security_gate`, `test_security_gate_sign2`, `test_security_gate_signing`, `test_phase0_pulls_probe`;
+    `test_trust_anchor_gcp` replays the history 1 → 2;
+  - doc 64; records.
+- Tests: 1477 OK (8 skipped, 1 expected failure).
+- Mutants: 11 of 11 caught (purpose ignored, pipeline default purpose, unknown purpose, purpose swapped in the
+  policy, extra pull, grant added, approvals on, anchor not superseding, anchor on the old pin, probe hash).
+- Cost: USD 0.00.

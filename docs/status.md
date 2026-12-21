@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-21 (policy 1.4.0, offline).** The security policy now names the synthetic test candidate's recipe
+and the two exact base images a candidate build may fetch, and the trust file follows it. These are declarations
+only: approvals are off and no scanner permission exists, so nothing can be fetched, built or run. No cost.
+
 **Update 2026-12-21 (phase 0, offline).** Every image a candidate build needs is now fetched explicitly, by its
 exact digest, and only when the policy allows it; the build itself can no longer download anything. The DuckDB
 recipe has its final specification, and a tiny synthetic candidate exists to test the approval steps in minutes

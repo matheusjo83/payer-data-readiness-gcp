@@ -14,7 +14,7 @@ from the working tree. It reuses the gate stages as they are; it adds only orche
    snapshot) are checked here too, so a missing grant refuses before hours of building (phase 0, doc 63).
 3a. **Explicit pulls by digest** (phase 0, doc 63): every external image of the Dockerfile
    (`sg2_build.external_images`: bases and `--from` sources, all digest-pinned) must be listed in the trusted
-   policy's `pull_authorizations` (`guard.require_pull`), and the scanner image needs its `pull` grant
+   policy's `pull_authorizations` with purpose `candidate-base` (`guard.require_pull`), and the scanner image needs its `pull` grant
    (`guard.require_tool_image`). Each is pulled anonymously (no registry credential), for the spec's or the tool's
    platform, and accepted only when Docker reports the same repository digest. The build then runs with
    `--pull=false` on images already present: it has nothing left to fetch.
@@ -388,7 +388,7 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
         raise PipelineError(f"external image: {e}", "stage_refused") from None
     for ref in bases:
         try:
-            G.require_pull(ref, pol=pol)
+            G.require_pull(ref, pol=pol, purpose="candidate-base")
         except G.GateBlocked as e:
             raise PipelineError(f"pull of {ref} not authorized: {e}", "pull_not_authorized") from None
     target = f"{spec['platform']['os']}/{spec['platform']['architecture']}"

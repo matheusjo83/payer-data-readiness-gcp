@@ -1,4 +1,5 @@
-"""The committed runner trust anchor `security/trust/gcp.json` (ADR 0019, modality `github-environment`, sequence 1).
+"""The committed runner trust anchor `security/trust/gcp.json` (ADR 0019, modality `github-environment`; sequence 2
+since policy 1.4.0, doc 64).
 
 Checks the committed bytes against the code that reads them on the runner: schema, modality, environment, approver,
 policy pin (canonical digest of the committed policy), verifier pin (bundle digest and version) and runner
@@ -34,7 +35,8 @@ from tools.security.gate import verifier as V  # noqa: E402
 ANCHOR = ROOT / RT.ANCHOR
 POLICY = ROOT / "tools" / "security" / "gate" / "policy.json"
 OWNER = {"login": "matheusjo83", "id": 139911423}
-POLICY_1_3_0 = "f18f1eba07b037667a5113f87c739a8ea2f08a21d10d4339a664548dfe05d28e"
+POLICY_1_3_0 = "f18f1eba07b037667a5113f87c739a8ea2f08a21d10d4339a664548dfe05d28e"  # pinned by sequence 1, superseded
+POLICY_1_4_0 = "37a3632a87fdf09daa002dfa7ee8da59bd4e80ae180eb16c4739414ef1c81d14"
 VERIFIER_1_9_0 = "cb00427fb8d35acc09a28193d7547a559c3d3e0ee48d467926dfa832f4229deb"
 RAW = ANCHOR.read_bytes()
 
@@ -45,6 +47,11 @@ def _cfg() -> dict:
 
 def _bytes(cfg: dict) -> bytes:
     return (json.dumps(cfg, indent=2) + "\n").encode()
+
+
+# sequence 1 as merged in PR #43 (f96e748): the history the runner reads before the committed sequence 2
+SEQ1 = _bytes(dict(_cfg(), version="1.0.0", sequence=1, issued_at="2026-12-21T22:55:00Z", superseded_policies=[],
+                   policy_pin={"sha256": POLICY_1_3_0, "valid_until": "2027-01-31T00:00:00Z"}))
 
 
 class CommittedAnchor(unittest.TestCase):
@@ -60,7 +67,7 @@ class CommittedAnchor(unittest.TestCase):
         cfg = RT.parse(RAW)
         self.assertEqual(cfg["schema"], RT.SCHEMA)
         self.assertEqual(cfg["identity"], "trust-pdr-gcp-runner")
-        self.assertEqual((cfg["version"], cfg["sequence"], cfg["enabled"]), ("1.0.0", 1, True))
+        self.assertEqual((cfg["version"], cfg["sequence"], cfg["enabled"]), ("1.1.0", 2, True))
         self.assertEqual(cfg["modality"], "github-environment")
         self.assertEqual(cfg["environment"], EA.ENVIRONMENT)
         self.assertEqual(cfg["approvers"], [OWNER])
@@ -68,16 +75,17 @@ class CommittedAnchor(unittest.TestCase):
         self.assertEqual(cfg["revoked"], {"authorizations": [], "signer_keys": [], "images": []})
         self.assertEqual(cfg["runner"], {"os": "ubuntu-24.04", "ssh_min_version": "8.9"})
         self.assertLessEqual(C.parse_utc(cfg["issued_at"]), C.parse_utc("2026-12-22T00:00:00Z"))
+        self.assertGreater(C.parse_utc(cfg["issued_at"]), C.parse_utc(json.loads(SEQ1)["issued_at"]))
 
     def test_03_policy_pin_is_the_committed_policy(self):
         pin = _cfg()["policy_pin"]
         digest = P.digest(json.loads(POLICY.read_bytes()))
-        self.assertEqual(pin["sha256"], POLICY_1_3_0)
+        self.assertEqual(pin["sha256"], POLICY_1_4_0)
         self.assertEqual(digest, pin["sha256"],
                          "the policy changed: move the anchor to the next sequence and supersede the old pin")
-        self.assertEqual(json.loads(POLICY.read_bytes())["version"], "1.3.0")
+        self.assertEqual(json.loads(POLICY.read_bytes())["version"], "1.4.0")
         self.assertEqual(pin["valid_until"], "2027-01-31T00:00:00Z")
-        self.assertEqual(_cfg()["superseded_policies"], [])
+        self.assertEqual(_cfg()["superseded_policies"], [POLICY_1_3_0])  # sequence 1's pin, never valid again
 
     def test_04_verifier_pin_is_this_code(self):
         pin = _cfg()["verifier_pin"]
@@ -91,6 +99,7 @@ class CommittedAnchor(unittest.TestCase):
         # the anchor alone enables nothing: the committed policy still refuses every approval
         self.assertFalse(json.loads(POLICY.read_bytes())["approval"]["enabled"])
         self.assertEqual(json.loads(POLICY.read_bytes())["tool_grants"], [])
+        self.assertEqual(json.loads(POLICY.read_bytes())["prebuilt_images"], [])
 
     def test_06_history_on_this_checkout(self):
         committed = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "HEAD", "--", RT.ANCHOR],
@@ -104,7 +113,11 @@ class CommittedAnchor(unittest.TestCase):
             self.assertEqual(cm.exception.code, "trust_history_incomplete")
             return
         seen = RT.history_check(ROOT, head)
-        self.assertEqual(seen[-1][1], _cfg()["sequence"])
+        committed = json.loads(subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{RT.ANCHOR}"],
+                                              capture_output=True, check=True).stdout)
+        self.assertEqual([s for _, s in seen], list(range(1, committed["sequence"] + 1)))  # 1, then 2 since doc 64
+        if committed == _cfg():
+            self.assertEqual(seen[-1][1], 2)
 
 
 class RealAnchorOnRunner(unittest.TestCase):
@@ -114,6 +127,7 @@ class RealAnchorOnRunner(unittest.TestCase):
         self.repo = Path(tempfile.mkdtemp(prefix="pdr-anchor-gcp-"))
         self.addCleanup(shutil.rmtree, self.repo, True)
         git(self.repo, "init", "-q", "-b", "main")
+        self.commit(SEQ1)
         self.commit(RAW)
 
     def commit(self, data: bytes | None) -> str:
@@ -143,37 +157,35 @@ class RealAnchorOnRunner(unittest.TestCase):
         t = self.load()
         self.assertTrue(t.rollback_checked)
         self.assertEqual((t.modality, t.environment, t.approvers), ("github-environment", "gcp-candidate", (OWNER,)))
-        self.assertEqual(t["policy_pin"]["sha256"], POLICY_1_3_0)
+        self.assertEqual(t["policy_pin"]["sha256"], POLICY_1_4_0)
+        self.assertEqual(t["superseded_policies"], [POLICY_1_3_0])
 
     def test_02_next_sequence_accepted(self):
         cfg = _cfg()
-        cfg.update(sequence=2, superseded_policies=[POLICY_1_3_0],
+        cfg.update(sequence=3, superseded_policies=sorted([POLICY_1_3_0, POLICY_1_4_0]),  # the trust code wants them sorted
                    policy_pin={"sha256": "a" * 64, "valid_until": "2027-01-31T00:00:00Z"})
         self.commit(_bytes(cfg))
-        self.assertEqual(self.load()["sequence"], 2)
+        self.assertEqual(self.load()["sequence"], 3)
 
     def test_03_same_or_older_sequence_refused(self):
         cfg = _cfg()
-        cfg["issued_at"] = "2026-12-21T23:00:00Z"  # other content, same sequence 1
+        cfg["issued_at"] = "2026-12-21T23:59:00Z"  # other content, same sequence 2
         self.commit(_bytes(cfg))
         self.assertEqual(self.code(), "trust_rollback")
 
     def test_04_revert_to_sequence_1_refused(self):
-        cfg = _cfg()
-        cfg["sequence"] = 2
-        self.commit(_bytes(cfg))
-        self.commit(RAW)
+        self.commit(SEQ1)  # back to the pin of policy 1.3.0
         self.assertEqual(self.code(), "trust_rollback")
 
     def test_05_deletion_refused(self):
         self.commit(None)
         self.assertEqual(self.code(), "trust_root_not_configured")
-        self.commit(_bytes(dict(_cfg(), sequence=2)))  # re-added, even with a higher sequence
+        self.commit(_bytes(dict(_cfg(), sequence=3)))  # re-added, even with a higher sequence
         self.assertEqual(self.code(), "trust_rollback")
 
     def test_06_identity_change_refused(self):
         cfg = _cfg()
-        cfg.update(identity="trust-other", sequence=2)
+        cfg.update(identity="trust-other", sequence=3)
         self.commit(_bytes(cfg))
         self.assertEqual(self.code(), "trust_rollback")
 
@@ -185,13 +197,13 @@ class RealAnchorOnRunner(unittest.TestCase):
 
     def test_08_second_modality_refused(self):
         cfg = _cfg()
-        cfg.update(sequence=2, signers=[{"principal": "owner@example.org", "public_key": "x", "valid_after":
+        cfg.update(sequence=3, signers=[{"principal": "owner@example.org", "public_key": "x", "valid_after":
                                          "2026-12-21T00:00:00Z", "valid_before": "2027-01-31T00:00:00Z"}])
         self.commit(_bytes(cfg))
         self.assertEqual(self.code(), "modality_mismatch")
 
     def test_09_shallow_clone_refused(self):
-        self.commit(_bytes(dict(_cfg(), sequence=2)))
+        self.commit(_bytes(dict(_cfg(), sequence=3)))
         shallow = Path(tempfile.mkdtemp(prefix="pdr-anchor-shallow-"))
         self.addCleanup(shutil.rmtree, shallow, True)
         subprocess.run(["git", "clone", "-q", "--depth", "1", f"file://{self.repo}", str(shallow / "c")],
@@ -199,7 +211,7 @@ class RealAnchorOnRunner(unittest.TestCase):
         self.assertEqual(self.code(shallow / "c"), "trust_history_incomplete")
 
     def test_10_disabled_anchor_refused(self):
-        self.commit(_bytes(dict(_cfg(), sequence=2, enabled=False)))
+        self.commit(_bytes(dict(_cfg(), sequence=3, enabled=False)))
         self.assertEqual(self.code(), "trust_config_disabled")
 
     def test_11_policy_pin_expires(self):
