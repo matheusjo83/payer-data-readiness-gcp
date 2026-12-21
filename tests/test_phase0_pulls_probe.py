@@ -313,7 +313,19 @@ class CommittedFiles(unittest.TestCase):
                                              "components": []}])
         self.assertEqual(hashlib.sha256(PROBE_DOCKERFILE).hexdigest(), PROBE_DOCKERFILE_SHA256)
         self.assertEqual(hashlib.sha1(b"blob %d\0" % len(PROBE_DOCKERFILE) + PROBE_DOCKERFILE).hexdigest(), PROBE_DOCKERFILE_BLOB)
-        self.assertFalse((PROBE / "Dockerfile").exists())  # held out until its build authorization is trusted
+        # held out until policy 1.4.0 authorized its build (doc 64), then committed alone (PR B): the file is the
+        # recorded identity, byte for byte, as a regular non-executable blob
+        df = PROBE / "Dockerfile"
+        self.assertTrue(df.is_file() and not df.is_symlink())
+        self.assertEqual(df.read_bytes(), PROBE_DOCKERFILE)
+        self.assertEqual(hashlib.sha256(df.read_bytes()).hexdigest(), PROBE_DOCKERFILE_SHA256)
+        self.assertEqual(len(df.read_bytes()), 390)
+        tree = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-s", "--", "candidates/probe-b2/Dockerfile"],
+                              capture_output=True, text=True, check=True).stdout.split()
+        if tree:  # tracked: mode and blob as recorded
+            self.assertEqual(tree[:2], ["100644", PROBE_DOCKERFILE_BLOB])
+        pol = json.loads((ROOT / P.POLICY_PATH).read_text())
+        self.assertIn(PROBE_DOCKERFILE_SHA256, [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
         doc = (ROOT / "docs" / "63-phase0-pulls-probe-r1-spec.md").read_text()
         self.assertIn(PROBE_DOCKERFILE.decode(), doc)
         for v in (PROBE_DOCKERFILE_SHA256, PROBE_DOCKERFILE_BLOB):
