@@ -463,7 +463,7 @@ class ContractUnits(Base):
     def test_committed_state(self):
         p = P.load_untrusted(ROOT / P.POLICY_PATH)["policy"]
         self.assertFalse(p["approval"]["enabled"])
-        self.assertEqual(p["build_authorizations"], [])
+        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba")])  # doc 60
         self.assertEqual(p["host_load_approved"], [])
         self.assertEqual(p["pull_authorizations"], [])
         self.assertTrue(all(t["actions"] == [] for t in p["tool_authorizations"]))

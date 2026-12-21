@@ -274,6 +274,8 @@ def policy13(advisory=True) -> dict:
     p["artifact_types"]["native-library"]["origins"] = [REPO + "/archive/"]
     if advisory:
         p["advisory_sources"] = [SUP.ENDPOINT]
+    else:
+        p.pop("advisory_sources", None)  # the committed policy 1.3.0 lists the endpoint (doc 60)
     return dict(pol, policy=p, sha256=digest(p))
 
 

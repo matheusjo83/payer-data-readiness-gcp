@@ -700,10 +700,11 @@ class Integration(Source):
         committed = P.load_untrusted(ROOT / P.POLICY_PATH)
         p = committed["policy"]
         self.assertFalse(p["approval"]["enabled"])
-        self.assertEqual((p["tool_grants"], p["prebuilt_images"], p["build_authorizations"], p["pull_authorizations"]), ([], [], [], []))
-        # contract 1.3 (doc 59): the committed policy still names 1.2 until the owner's policy PR; SG4 then refuses
-        # every record (contract_not_in_policy) even after approvals are enabled
-        self.assertIn(p["approval"]["contract"], A.OLD_CONTRACTS)
+        self.assertEqual((p["tool_grants"], p["prebuilt_images"], p["pull_authorizations"]), ([], [], []))
+        # policy 1.3.0 (doc 60): names contract 1.3 and authorizes one build (R1) only; no tool grant, so no scan, and
+        # approvals disabled, so no execution
+        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba")])
+        self.assertEqual(p["approval"]["contract"], A.CONTRACT)
         with self.assertRaises(GateBlocked) as cm:
             guard.require_image("synthetic/app:1", "t")
         self.assertEqual(codes(cm.exception.result), {"trust_root_not_configured"})
