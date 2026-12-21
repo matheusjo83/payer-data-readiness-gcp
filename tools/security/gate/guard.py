@@ -19,6 +19,7 @@ clone (`trust.load_production`, docs 46 and 48) and decided by the protected ver
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -137,7 +138,14 @@ def require_pull(reference: str, *, pol: dict | None = None) -> str:
         rs.append(reason("policy_not_trusted"))
     if "@sha256:" not in reference:
         rs.append(reason("pull_not_digest_pinned"))
-    if reference not in {a.get("reference") for a in po["policy"].get("pull_authorizations", [])}:
+    entries = po["policy"].get("pull_authorizations", [])
+    pin = re.compile(r"^[a-z0-9][a-z0-9._/-]{0,200}(:[A-Za-z0-9._-]{1,128})?@sha256:[0-9a-f]{64}$")
+    if not isinstance(entries, list) or not all(isinstance(a, dict) and set(a) == {"reference", "reason"} and pin.match(str(a["reference"]))
+                                                 and isinstance(a["reason"], str) and a["reason"].strip() for a in entries) \
+            or len({a["reference"] for a in entries}) != len(entries):
+        # phase 0 (doc 63): unique digest-pinned references, each with a reason; anything else authorizes nothing
+        rs.append(reason("pull_authorizations_invalid"))
+    elif reference not in {a["reference"] for a in entries}:
         rs.append(reason("pull_not_authorized"))
     require_pass(result("SG5", "pull", reasons=rs, policy=po["policy"]))
     return reference

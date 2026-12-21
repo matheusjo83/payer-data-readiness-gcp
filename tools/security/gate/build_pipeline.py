@@ -10,7 +10,14 @@ from the working tree. It reuses the gate stages as they are; it adds only orche
    over HTTPS into the work area, checked by SG0 with the lock read from the trusted commit, then copied into the
    build context. Nothing fetched is executed.
 3. **SG2** before any build (`guard.require_build`): the trusted policy must authorize this image name and the
-   exact Dockerfile SHA-256.
+   exact Dockerfile SHA-256. The scanner's grants (`pull`, `db-update`, `artifact-read`, one pinned database
+   snapshot) are checked here too, so a missing grant refuses before hours of building (phase 0, doc 63).
+3a. **Explicit pulls by digest** (phase 0, doc 63): every external image of the Dockerfile
+   (`sg2_build.external_images`: bases and `--from` sources, all digest-pinned) must be listed in the trusted
+   policy's `pull_authorizations` (`guard.require_pull`), and the scanner image needs its `pull` grant
+   (`guard.require_tool_image`). Each is pulled anonymously (no registry credential), for the spec's or the tool's
+   platform, and accepted only when Docker reports the same repository digest. The build then runs with
+   `--pull=false` on images already present: it has nothing left to fetch.
 4. **Two builds**, each from a fresh copy of the context, with the same deterministic arguments
    (`SOURCE_DATE_EPOCH` from the specification, `rewrite-timestamp`, no cache, no provenance or SBOM attestation,
    `--network=none` for build steps, one platform). Both archives are read by SG3's reader; the config digest,
@@ -241,6 +248,31 @@ class Tools:
             raise PipelineError("loaded image has no ID", "load_failed")
         return out
 
+    def pull(self, reference: str, platform: str) -> None:
+        """Actions `pull` (scanner, grant) and SG5 `pull` (bases, `pull_authorizations`): one digest-pinned image,
+        anonymously (no Docker configuration, so no registry credential), then the repository digest Docker
+        records must be the pinned one."""
+        digest = reference.split("@", 1)[1] if "@sha256:" in reference else None
+        if not digest or not re.match(r"^sha256:[0-9a-f]{64}$", digest):
+            raise PipelineError("pull reference not pinned by digest", "pull_not_authorized")
+        env = {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "DOCKER_CONFIG": "/nonexistent"}
+        r = self.runner(["docker", "pull", "--quiet", f"--platform={platform}", reference], capture_output=True,
+                        timeout=1800, env=env)
+        if r.returncode != 0:
+            raise PipelineError(f"pull of {reference} failed", "pull_failed")
+        r = self.runner(["docker", "image", "inspect", "--format", "{{json .RepoDigests}}", reference],
+                        capture_output=True, timeout=60, env=env)
+        try:
+            seen = json.loads(r.stdout) if r.returncode == 0 else None
+        except ValueError:
+            seen = None
+        name = reference.split("@", 1)[0]
+        if ":" in name.rsplit("/", 1)[-1]:  # drop the tag: Docker records repository@digest
+            name = name.rsplit(":", 1)[0]
+        if not isinstance(seen, list) or not any(isinstance(d, str) and d.endswith("@" + digest) and
+                                                 d.rsplit("@", 1)[0].endswith(name) for d in seen):
+            raise PipelineError(f"pulled image {reference} has not the pinned digest", "pull_unverified")
+
     _BASE = ["docker", "run", "--rm", "--pull=never", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
              "--tmpfs=/tmp"]
 
@@ -336,6 +368,34 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
         raise PipelineError(f"SG2 refused: {e}", "stage_refused") from None
     except UnicodeDecodeError:
         raise PipelineError("Dockerfile is not UTF-8", "spec_invalid") from None
+    # scanner grants checked before any build (fail fast); `tool-execution` is checked again with the real snapshot
+    tool = _tool(pol, "vulnerability-scan")
+    pinned = [g["db"] for g in p.get("tool_grants", []) if g["reference"] == tool and g["action"] == "tool-execution"]
+
+    def allow(action: str, db: dict | None = None) -> None:
+        try:
+            G.require_tool_image(tool, action, pol=pol, trust_loader=lambda: trust, clock=C.FixedClock(now), db=db)
+        except G.GateBlocked as e:
+            raise PipelineError(f"scanner not authorized: {e}", "tool_not_authorized") from None
+    for action in ("pull", "db-update", "artifact-read"):
+        allow(action)
+    if len(pinned) != 1:
+        raise PipelineError("exactly one scan grant with a pinned database snapshot", "tool_not_authorized")
+    # explicit pulls by digest: the Dockerfile's external images (trusted pull_authorizations) and the scanner
+    try:
+        bases = SG2.external_images(dockerfile.decode("utf-8"))
+    except ValueError as e:
+        raise PipelineError(f"external image: {e}", "stage_refused") from None
+    for ref in bases:
+        try:
+            G.require_pull(ref, pol=pol)
+        except G.GateBlocked as e:
+            raise PipelineError(f"pull of {ref} not authorized: {e}", "pull_not_authorized") from None
+    target = f"{spec['platform']['os']}/{spec['platform']['architecture']}"
+    for ref in bases:
+        tools.pull(ref, target)
+    tool_platform = next(t["platform"] for t in p["tool_authorizations"] if t["reference"] == tool)
+    tools.pull(tool, tool_platform)
     # two builds from fresh copies of the committed context
     archives = []
     for n in range(1, builds + 1):
@@ -385,19 +445,7 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
                 raise PipelineError("the build produced no readable inventory", "inventory_missing")
     sg3 = _stage(SG3.check(b["image"], archive=archives[0], pol=pol, expected_image_id=image_id,
                            expected_binaries=components, platform={k: v for k, v in spec["platform"].items() if v}))
-    # scans (pinned tool image, grants of the trusted policy) and SG1
-    tool = _tool(pol, "vulnerability-scan")
-    pinned = [g["db"] for g in p.get("tool_grants", []) if g["reference"] == tool and g["action"] == "tool-execution"]
-
-    def allow(action: str, db: dict | None = None) -> None:
-        try:
-            G.require_tool_image(tool, action, pol=pol, trust_loader=lambda: trust, clock=C.FixedClock(now), db=db)
-        except G.GateBlocked as e:
-            raise PipelineError(f"scanner not authorized: {e}", "tool_not_authorized") from None
-    allow("db-update")
-    allow("artifact-read")
-    if len(pinned) != 1:
-        raise PipelineError("exactly one scan grant with a pinned database snapshot", "tool_not_authorized")
+    # scans (pinned tool image, already pulled; grants of the trusted policy) and SG1
     try:
         inventory = SJ.loads(inventory_raw if inventory_raw is not None else git_bytes(repo, commit, inv["path"], runner),
                              max_bytes=4 << 20)
@@ -456,7 +504,7 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
     provenance = canonical({"schema": "pdr.candidate-provenance/1.0", "candidate": spec["id"], "commit": commit,
                             "repository": ctx["repository"], "spec_sha256": hashlib.sha256(canonical(spec)).hexdigest(),
                             "dockerfile_sha256": hashlib.sha256(dockerfile).hexdigest(),
-                            "source_date_epoch": b["source_date_epoch"], "builds": builds,
+                            "source_date_epoch": b["source_date_epoch"], "builds": builds, "pulled": bases + [tool],
                             "identity": {"config": first[0], "manifest": first[1], "layers": list(first[2])}})
     evidence = {"sbom": cdx, "conventional_scan": conv_raw, "compiled_scan": comp_raw, "provenance": provenance,
                 "stages": {"SG0": sg0, "SG1": [sg1], "SG2": [sg2], "SG3": [sg3]},

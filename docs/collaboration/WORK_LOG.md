@@ -1336,3 +1336,24 @@ doc 58 §6. Nothing relaxed.
 - Branch `anchor-gcp-seq1` from `cfadea9`: anchor, 17 tests, 11 mutants (one missed at first: deletion re-added
   with the same sequence was refused by the sequence rule; test strengthened), doc 62, records.
 - Cost: USD 0.00.
+
+## 2026-12-21 — Claude Code (Opus 5.5) — PR #43 validation; campaign brief; phase 0 (offline)
+
+- PR #43 merged by the owner as `f96e748` (tree equal to head `9ee98c4`); anchor history sequence 1 on `main`; pins
+  equal to the policy and verifier; `main` CI 50919975537 green; environments unchanged; 0 scheduled and 0
+  `candidate` runs.
+- Code reading for the brief:
+  - the scanner image was never pulled (`--pull=never`);
+  - the Dockerfile bases were fetched implicitly by the build;
+  - the R1 spec was still a draft.
+- Branch `phase0-pulls-spec-probe` from `f96e748`:
+  - code: `build_pipeline` (grants checked first, pulls, `Tools.pull`), `sg2_build.external_images`, the
+    `guard.require_pull` entry shape;
+  - specs `duckdb-d` (acquisitions equal to the lock entries without `role`) and `probe-b2`;
+  - probe files; doc 63; tests; records.
+- A first version validated `pull_authorizations` in `policy.py`. That changed the verifier bundle digest, so the
+  anchor test failed on the verifier pin. The check was moved to the guard and `policy.py` restored byte for byte.
+- Tests: 1469 OK (9 skipped, 1 expected failure).
+- Mutants: 14, 13 caught; the one missed is equivalent (the guard refuses either way). Sources were restored and
+  compared.
+- Cost: USD 0.00.

@@ -1,5 +1,20 @@
 # Handoff
 
+## Phase 0: pulls, probe, R1 spec (2026-12-21), offline
+
+- PR #43 merged as `f96e748` (anchor sequence 1 on `main`; `main` CI green).
+- Branch `phase0-pulls-spec-probe` from `f96e748`:
+  - `build_pipeline` checks the scanner grants before any build, then pulls by digest:
+    - the Dockerfile's external images, each in `pull_authorizations`;
+    - the scanner image, under its `pull` grant.
+  - Pulls are anonymous and digest-verified. `sg2_build.external_images` lists the images; `guard.require_pull`
+    checks entry shape.
+  - Specs `security/candidates/duckdb-d.json` (from the lock) and `probe-b2.json`.
+  - Probe files committed; the probe Dockerfile (`02e2da8d…`) is held out (doc 63 §3).
+- The verifier bundle is unchanged: the policy validator was left alone on purpose, so the anchor pins still hold.
+- Next (owner-gated): PR A (policy 1.4.0: probe build authorization, pull authorizations; anchor sequence 2),
+  PR B (probe Dockerfile), PR C (grants, approvals; anchor sequence 3) just before the window (doc 63 §5–6).
+
 ## Trust anchor, B2 (2026-12-21), offline
 
 - PR #41 merged as `367ca3b`; PR #40 merged as `8d89cb1` (R1 Dockerfile on `main`); PR #42 (owner, template v2

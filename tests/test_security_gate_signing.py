@@ -468,7 +468,7 @@ class ContractUnits(Base):
         self.assertEqual(p["pull_authorizations"], [])
         self.assertTrue(all(t["actions"] == [] for t in p["tool_authorizations"]))
         files = sorted(str(f.relative_to(ROOT)) for f in (ROOT / "security").glob("**/*") if f.is_file()) if (ROOT / "security").exists() else []
-        self.assertEqual(files, ["security/trust/gcp.json"])  # only the runner anchor (doc 62); no signer or key material
+        self.assertEqual(files, ["security/candidates/duckdb-d.json", "security/candidates/probe-b2.json", "security/trust/gcp.json"])  # anchor (doc 62) and candidate specs (doc 63); no signer or key material
         tracked = __import__("subprocess").run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True).stdout.split()
         for t in tracked:
             if t.endswith((".pem", ".key")) or Path(t).name.startswith("id_") or Path(t).name == "allowed_signers":

@@ -1,0 +1,10 @@
+{
+  "artifacts": [
+    {
+      "components": [],
+      "name": "opt/probe/probe.py",
+      "sha256": "cb25785c9c05e507002c0956ce61e120018edac281355fb00526dbedb6768d69"
+    }
+  ],
+  "schema": "pdr.embedded-components/1.0"
+}

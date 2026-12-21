@@ -21,6 +21,7 @@ Times are local (UTC-03:00).
 | 2026-12-17 | Claude Code (Opus 5.5) | PR #36 merge validation; R1 part 2: source recording (two rounds), manifests read, base digest lookup, Dockerfile, recipe, inventory generator, draft spec | about 00:33–00:47 | not recorded | curl origin moved to the official port source; source lists re-recorded | contract gap for source-built candidates |
 | 2026-12-17 | Claude Code (Opus 5.5) | PR #37 merge validation; contract 1.3: record fields, supplementary OSV query, SG1/SG3/SG4/source, pipeline spec 1.1, R1 inventory source, tests, doc 59 | about 01:04–01:30 | not recorded | gate 1.9.0; USD 0.00 | policy PR naming 1.3 pending (owner) |
 | 2026-12-21 | Claude Code (Opus 5.5) | PR #40 merge validation; environment check; v2 install simulation and PR #42 checks; one-off bot approval; PR #42 merge validation; anchor brief; anchor PR | per turn [M]: about 3, 6, 5, 3 and 8 min, then about 15 min for the anchor PR (from 22:51Z) | not recorded | deletion test strengthened after a missed mutant | — |
+| 2026-12-21 | Claude Code (Opus 5.5) | PR #43 merge validation; campaign brief; phase 0 offline (pulls by digest, R1 spec, probe, doc 63) | per turn [M]: about 12 min (validation and brief), then about 45 min for phase 0 (from about 23:05Z) | not recorded | policy validator change reverted (verifier bundle pin); R1 spec `published_by` restored from the lock | — |
 
 ## Execution times (measured by the tools)
 

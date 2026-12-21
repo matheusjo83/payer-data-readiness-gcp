@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-21 (phase 0, offline).** Every image a candidate build needs is now fetched explicitly, by its
+exact digest, and only when the policy allows it; the build itself can no longer download anything. The DuckDB
+recipe has its final specification, and a tiny synthetic candidate exists to test the approval steps in minutes
+instead of hours. Nothing was pulled, built or run. No cost.
+
 **Update 2026-12-21 (trust anchor, offline).** The second approval environment exists, the two-step candidate
 workflow is installed, and the trust file that names who may approve a run is now proposed for `main`. Nothing can
 run yet: approvals stay off and the scanner has no permission. The next policy change must also update this trust

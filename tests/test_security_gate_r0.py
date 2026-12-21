@@ -37,6 +37,7 @@ URL = "https://downloads.example.invalid/libsynth.so"
 EPOCH = 1765843200
 DB_ARCHIVE = b"synthetic scanner database archive"
 DB_SHA = hashlib.sha256(DB_ARCHIVE).hexdigest()
+BASE = "scratch@sha256:" + "0" * 64  # the fixture's digest-pinned base: pulled like any external image (doc 63)
 
 
 def spec(**changes) -> dict:
@@ -67,7 +68,8 @@ def r0_policy() -> dict:
     p["build_authorizations"] = [{"image": IMAGE, "dockerfile_sha256": hashlib.sha256(DOCKERFILE).hexdigest(), "reviewed": [],
                                   "reason": "R0 synthetic test"}]
     tool = next(t["reference"] for t in p["tool_authorizations"] if t["role"] == "vulnerability-scan")
-    p["tool_grants"] = [S.grant(tool, "db-update"), S.grant(tool, "artifact-read"),
+    p["pull_authorizations"] = [{"reference": BASE, "reason": "R0 synthetic base"}]
+    p["tool_grants"] = [S.grant(tool, "pull"), S.grant(tool, "db-update"), S.grant(tool, "artifact-read"),
                         S.grant(tool, "tool-execution", db={"sha256": DB_SHA, "built": F.DB["status"]["built"]})]
     P.validate(copy.deepcopy(p))
     return dict(base, policy=p, sha256=digest(p))
@@ -84,6 +86,9 @@ class FakeTools(BP.Tools):
     def fetch(self, url, dest):
         self.calls.append(("fetch", url))
         Path(dest).write_bytes(PAYLOAD)
+
+    def pull(self, reference, platform):
+        self.calls.append(("pull", reference))
 
     def build(self, argv, epoch):
         self.calls.append(("build", tuple(argv)))
@@ -155,7 +160,9 @@ class Pipeline(Base):
     def test_02_order_fetch_then_builds_then_load_then_scans(self):
         _, tools = self.run_bp()
         kinds = [c[0] for c in tools.calls]
-        self.assertEqual(kinds, ["fetch", "build", "build", "load", "db-fetch", "db-import", "scan", "scan"])
+        self.assertEqual(kinds, ["fetch", "pull", "pull", "build", "build", "load", "db-fetch", "db-import", "scan", "scan"])
+        self.assertEqual([c[1] for c in tools.calls if c[0] == "pull"],
+                         [BASE, next(t["reference"] for t in self.pol["policy"]["tool_authorizations"] if t["role"] == "vulnerability-scan")])
 
     def test_03_deterministic_build_arguments(self):
         _, tools = self.run_bp()
