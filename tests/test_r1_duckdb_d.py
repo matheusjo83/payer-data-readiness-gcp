@@ -198,23 +198,21 @@ class RecipePart2(unittest.TestCase):
         for n, h in assets:
             self.assertEqual(h, lock[n]["sha512"])
 
-    def test_03_draft_spec_matches_the_lock_and_is_not_loadable(self):
-        d = json.loads((self.D / "spec.draft.json").read_bytes())
-        self.assertTrue(d["status"].startswith("DRAFT"))
+    def test_03_spec_matches_the_lock_and_is_where_the_pipeline_reads_it(self):
+        # phase 0 (doc 63 §2): the draft became the definitive spec 1.1, its acquisitions the lock's entries
+        spec = BP.parse_spec((ROOT / BP.SPEC_DIR / "duckdb-d.json").read_bytes(), "duckdb-d")
         lock = self.lock()
-        for a in d["spec"]["acquisitions"]:
+        for a in spec["acquisitions"]:
             self.assertEqual(a["sha256"], lock[a["name"]]["sha256"])
             self.assertIsNone(a["image_path"])
-        # contract 1.3: the draft is a valid spec 1.1 (inputs, built module, inventory from the image), yet it stays
-        # unloadable: it is not committed where the pipeline reads specs (doc 58 §7); its Dockerfile is back (doc 60)
-        self.assertEqual(BP.parse_spec(json.dumps(d["spec"]).encode(), "duckdb-d")["built"], d["spec"]["built"])
-        self.assertFalse((ROOT / BP.SPEC_DIR / "duckdb-d.json").exists())
-        self.assertTrue((ROOT / d["spec"]["build"]["dockerfile"]).is_file())
+        self.assertFalse((self.D / "spec.draft.json").exists())
+        self.assertTrue((ROOT / spec["build"]["dockerfile"]).is_file())
 
     def test_04_held_out_dockerfile_is_traceable(self):
         """Held out of PR #37, reintegrated after policy 1.3.0 authorized its build (owner, 2026-12-21): the committed
         file is byte-identical to the recorded identity and to the policy's build authorization."""
-        held = json.loads((self.D / "spec.draft.json").read_bytes())["held_out"]
+        held = {"sha256": "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba", "size": 1179,
+                "git_blob": "bf633de7305ec4a9b642505469ea1d36f0c2bf60", "commit": "89e6ee025b3a46a86dfb096462de122e4b2f2841"}
         self.assertEqual(held["sha256"], "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba")
         data = (self.D / "Dockerfile").read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), held["sha256"])
@@ -263,7 +261,7 @@ class RecipePart2(unittest.TestCase):
         from tools.security.gate import supplementary as SUP
         src = SUP.validate_source(comps["roaring"]["source"])
         lock = {e["name"]: e for e in json.loads((self.D / "lock.json").read_bytes())}
-        draft = json.loads((self.D / "spec.draft.json").read_bytes())["spec"]
+        draft = json.loads((ROOT / BP.SPEC_DIR / "duckdb-d.json").read_bytes())
         acq = {a["context_path"]: a for a in draft["acquisitions"]}
         self.assertIsNone(acq[src["input"]]["image_path"])  # a build input
         self.assertTrue(acq[src["input"]]["url"].startswith(src["repo"] + "/archive/"))

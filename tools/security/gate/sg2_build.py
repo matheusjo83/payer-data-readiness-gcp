@@ -72,6 +72,47 @@ def instructions(text: str) -> list[dict]:
     return out
 
 
+_FROM_FLAG = re.compile(r"(?:^|,)from=([^,\s]+)")
+
+
+def external_images(dockerfile: str) -> list[str]:
+    """Every image the build would fetch from a registry (phase 0, doc 63): `FROM` bases that are not an earlier
+    stage, and `COPY --from=` or `RUN --mount=...,from=` sources that are not a stage name or index. Each must be
+    pinned by digest and free of build arguments; `scratch` fetches nothing. The pipeline pulls exactly these, each
+    authorized by the trusted policy, before a build that may then not fetch anything (`--pull=false`).
+    Raises ValueError on an unpinned or variable reference."""
+    stages, refs = [], set()
+
+    def external(ref: str, line: int) -> None:
+        if ref.lower() in stages or ref.isdigit() or ref == "scratch":
+            return
+        if "$" in ref or not _DIGEST_FROM.search(ref):
+            raise ValueError(f"line {line}: image {ref!r} is not pinned by digest")
+        refs.add(ref)
+
+    for ins in instructions(dockerfile):
+        op, args, line = ins["op"], ins["args"], ins["line"]
+        tokens = args.split()
+        if op == "FROM":
+            ref = next((t for t in tokens if not t.startswith("--")), "")
+            if not ref:
+                raise ValueError(f"line {line}: FROM without an image")
+            external(ref, line)
+            m = re.search(r"\bAS\s+(\S+)", args, re.I)
+            if m:
+                stages.append(m.group(1).lower())
+        elif op in ("COPY", "ADD", "RUN"):
+            for t in tokens:
+                if not t.startswith("--"):
+                    break
+                if t.startswith("--from="):
+                    external(t.split("=", 1)[1], line)
+                elif t.startswith("--mount="):
+                    for m in _FROM_FLAG.finditer(t[len("--mount="):]):
+                        external(m.group(1), line)
+    return sorted(refs)
+
+
 def classify_run(args: str, gated_names: list[str]) -> tuple[str, list[str]]:
     kinds = []
     if _DUCKDB.search(args) or any(g and g in args for g in gated_names):

@@ -1,0 +1,26 @@
+{
+  "schema": "pdr.candidate-spec/1.1",
+  "id": "probe-b2",
+  "purpose": "B2 validation probe for V1 and V2: synthetic, no third-party payload",
+  "entry_point": "candidates/probe-b2/probe.py",
+  "platform": {
+    "os": "linux",
+    "architecture": "amd64",
+    "variant": null
+  },
+  "build": {
+    "image": "pdr-candidate/probe-b2:1",
+    "dockerfile": "candidates/probe-b2/Dockerfile",
+    "context": "candidates/probe-b2",
+    "source_date_epoch": 1765843200
+  },
+  "acquisitions": [],
+  "built": [
+    "opt/probe/probe.py"
+  ],
+  "inventory": {
+    "source": "image",
+    "path": "opt/probe/inventory.json"
+  },
+  "triage": null
+}
