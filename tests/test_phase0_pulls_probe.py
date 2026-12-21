@@ -124,26 +124,34 @@ class PullAdapter(unittest.TestCase):
 class PullAuthorizationsShape(unittest.TestCase):
     """Checked by the guard (not the policy validator, which is part of the verifier bundle the anchor pins)."""
 
-    def require(self, entries):
+    def require(self, entries, purpose="candidate-base"):
         from tools.security.gate import guard as G
         raw = json.loads((ROOT / P.POLICY_PATH).read_text())
         pol = {"policy": P.validate(dict(raw, pull_authorizations=entries)), "trusted": True}
-        return G.require_pull(RUNTIME_BASE, pol=pol)
+        return G.require_pull(RUNTIME_BASE, pol=pol, purpose=purpose)
 
-    def codes(self, entries):
+    def codes(self, entries, purpose="candidate-base"):
         from tools.security.gate import contract
         with self.assertRaises(contract.GateBlocked) as cm:
-            self.require(entries)
+            self.require(entries, purpose)
         return {r["code"] for r in cm.exception.result["reasons"]}
 
     def test_shape(self):
-        good = {"reference": RUNTIME_BASE, "reason": "probe and R1 runtime base"}
+        good = {"reference": RUNTIME_BASE, "purpose": "candidate-base", "reason": "probe and R1 runtime base"}
         self.assertEqual(self.require([good]), RUNTIME_BASE)
         self.assertEqual(self.codes([]), {"pull_not_authorized"})
-        self.assertEqual(self.codes([{"reference": BUILD_BASE, "reason": "other"}]), {"pull_not_authorized"})
-        for bad in ([{"reference": "python:3.12-slim", "reason": "x"}, good], [{"reference": RUNTIME_BASE}],
-                    [{"reference": RUNTIME_BASE, "reason": " "}], [good, good], [dict(good, extra=1)]):
+        self.assertEqual(self.codes([dict(good, reference=BUILD_BASE)]), {"pull_not_authorized"})
+        for bad in ([dict(good, reference="python:3.12-slim"), dict(good, reference=BUILD_BASE)], [{"reference": RUNTIME_BASE, "reason": "x"}],
+                    [dict(good, reason=" ")], [good, good], [dict(good, extra=1)], [dict(good, purpose="anything")]):
             self.assertEqual(self.codes(bad), {"pull_authorizations_invalid"}, bad)
+
+    def test_purpose_does_not_carry_over(self):
+        # policy 1.4.0 (doc 64): a candidate base is not an analyzed image the images workflow may pull, and the reverse
+        cand = {"reference": RUNTIME_BASE, "purpose": "candidate-base", "reason": "base"}
+        self.assertEqual(self.codes([cand], "analyzed-image"), {"pull_not_authorized"})
+        self.assertEqual(self.codes([dict(cand, purpose="analyzed-image")], "candidate-base"), {"pull_not_authorized"})
+        self.assertEqual(self.require([dict(cand, purpose="analyzed-image")], "analyzed-image"), RUNTIME_BASE)
+        self.assertIn("pull_purpose_unknown", self.codes([cand], "other"))
 
 
 # ------------------------------------------------------------------------------------------- probe through the pipeline
@@ -153,7 +161,7 @@ def probe_policy(*, pull_authorized=True, grants=("pull", "db-update", "artifact
     p = copy.deepcopy(base["policy"])
     p["build_authorizations"] = [{"image": "pdr-candidate/probe-b2:1", "dockerfile_sha256": PROBE_DOCKERFILE_SHA256,
                                   "reviewed": [], "reason": "B2 validation probe"}]
-    p["pull_authorizations"] = [{"reference": RUNTIME_BASE, "reason": "probe runtime base"}] if pull_authorized else []
+    p["pull_authorizations"] = [{"reference": RUNTIME_BASE, "purpose": "candidate-base", "reason": "probe runtime base"}] if pull_authorized else []
     tool = next(t["reference"] for t in p["tool_authorizations"] if t["role"] == "vulnerability-scan")
     p["tool_grants"] = [S.grant(tool, g, db={"sha256": DB_SHA, "built": F.DB["status"]["built"]} if g == "tool-execution" else None)
                         for g in grants]
@@ -314,10 +322,16 @@ class CommittedFiles(unittest.TestCase):
         self.assertEqual((sg2["block"], sg2["review"]), (0, 0))
 
     def test_02_probe_has_no_privileged_path(self):
-        # the probe is an ordinary candidate: no gate module names it
+        # the probe is an ordinary candidate: no gate module names it; the policy names it only in a build
+        # authorization of the same shape as R1's (policy 1.4.0, doc 64)
         for f in (ROOT / "tools" / "security" / "gate").glob("*.py"):
             self.assertNotIn("probe-b2", f.read_text(), f.name)
-        self.assertNotIn("probe", json.dumps(json.loads((ROOT / P.POLICY_PATH).read_text())))
+        pol = json.loads((ROOT / P.POLICY_PATH).read_text())
+        rest = dict(pol, build_authorizations=[b for b in pol["build_authorizations"] if "probe" not in json.dumps(b)])
+        self.assertNotIn("probe-b2", json.dumps(rest))
+        mine = [b for b in pol["build_authorizations"] if b["image"] == "pdr-candidate/probe-b2:1"]
+        self.assertEqual(len(mine), 1)
+        self.assertEqual(set(mine[0]), set(pol["build_authorizations"][0]))
 
     def test_03_r1_spec_bound_to_the_recorded_artifacts(self):
         s = BP.parse_spec((SPECS / "duckdb-d.json").read_bytes(), "duckdb-d")
@@ -344,9 +358,11 @@ class CommittedFiles(unittest.TestCase):
             self.assertEqual(BP.load_spec(ROOT, head, c)["id"], c)
 
     def test_05_active_policy_still_grants_nothing(self):
+        # 1.4.0 adds declarative pull authorizations (candidate bases only) but no grant: nothing can be pulled or run
         pol = json.loads((ROOT / P.POLICY_PATH).read_text())
         self.assertFalse(pol["approval"]["enabled"])
-        self.assertEqual((pol["tool_grants"], pol["pull_authorizations"]), ([], []))
+        self.assertEqual(pol["tool_grants"], [])
+        self.assertEqual({a["purpose"] for a in pol["pull_authorizations"]}, {"candidate-base"})
 
 
 if __name__ == "__main__":

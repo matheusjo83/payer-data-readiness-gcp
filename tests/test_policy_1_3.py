@@ -31,14 +31,15 @@ class Policy13(unittest.TestCase):
         self.p = self.pol["policy"]
 
     def test_01_contract_and_advisory_source(self):
-        self.assertEqual(self.p["version"], "1.3.0")
+        self.assertIn(self.p["version"], ("1.3.0", "1.4.0"))  # 1.4.0 (doc 64) keeps every 1.3.0 entry
         self.assertEqual(self.p["approval"]["contract"], A.CONTRACT)
         self.assertEqual(self.p["advisory_sources"], [SUP.ENDPOINT])
 
     def test_02_nothing_can_run(self):
         self.assertFalse(self.p["approval"]["enabled"])
-        self.assertEqual((self.p["tool_grants"], self.p["prebuilt_images"], self.p["pull_authorizations"], self.p["host_load_approved"]),
-                         ([], [], [], []))
+        self.assertEqual((self.p["tool_grants"], self.p["prebuilt_images"], self.p["host_load_approved"]), ([], [], []))
+        # 1.4.0: pull authorizations are declarative candidate bases only (doc 64); without grants nothing is pulled
+        self.assertEqual({a["purpose"] for a in self.p["pull_authorizations"]} - {"candidate-base"}, set())
         self.assertTrue(all(t["actions"] == [] for t in self.p["tool_authorizations"]))
 
     def test_03_every_r1_lock_entry_has_an_authorized_type_and_origin(self):
@@ -65,7 +66,7 @@ class Policy13(unittest.TestCase):
                 self.assertIn("origin_not_authorized", {x["code"] for x in r["reasons"]})
 
     def test_06_build_authorization_binds_one_dockerfile(self):
-        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in self.p["build_authorizations"]], [(R1_IMAGE, R1_DOCKERFILE)])
+        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in self.p["build_authorizations"]][0], (R1_IMAGE, R1_DOCKERFILE))
         pol = committed(trusted=True)
         df = "FROM scratch\n"
         r = SG2.check("t", image=R1_IMAGE, dockerfile=df, pol=pol)

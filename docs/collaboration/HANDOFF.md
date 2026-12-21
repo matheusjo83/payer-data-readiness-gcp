@@ -1,5 +1,18 @@
 # Handoff
 
+## PR A: policy 1.4.0, anchor sequence 2 (2026-12-21), offline
+
+- PR #44 merged as `d715a0c` (phase 0; `main` CI 50923226231 green).
+- Branch `policy-1-4-0-anchor-seq2`:
+  - policy 1.4.0 (`37a3632a…`): probe build authorization; two `candidate-base` pull authorizations;
+  - anchor sequence 2;
+  - `guard.require_pull` gains a `purpose` (the images workflow's path is not widened);
+  - tests `test_policy_1_4.py`, plus updated committed-state expectations; doc 64.
+- Next (owner-gated):
+  - PR B: the probe Dockerfile only;
+  - optional `db_fetch` by pinned path (doc 64 §3);
+  - PR C: grants, approvals and anchor 3, just before the window.
+
 ## Phase 0: pulls, probe, R1 spec (2026-12-21), offline
 
 - PR #43 merged as `f96e748` (anchor sequence 1 on `main`; `main` CI green).

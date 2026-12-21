@@ -1,7 +1,7 @@
 {
  "schema": "pdr.security-gate-policy/1.0",
- "version": "1.3.0",
- "about": "Preventive security gate policy (A-24a-R3, A24A-SIGN.1, A24A-SIGN.2; docs 45, 46 and 48). Trusted only as read from the protected branch (origin/main locally, the pull request base in CI); a pull request cannot change the policy that judges it. Thresholds preserved from tools/images/policy.json (block Critical, no exception) and tools/images/triage.json (every new High evaluated). Changing this file never makes an artifact pass by itself: approvals are disabled. Signed authorizations are verified only by the protected verifier against a trust configuration and rollback state outside the clone (docs 46 and 48); none is configured. Fields added in 1.2.0 (stage_requirements, prebuilt_images, tool_grants) are additive: absent, they grant nothing. 1.3.0 (owner, 2026-12-21; doc 60): approvals name contract pdr.signed-authorization/1.3 (doc 59); the OSV query endpoint is the single advisory source for the supplementary query; source-archive and native-tool types restricted to the exact origins of the R1 lock; one build authorization for the R1 DuckDB D Dockerfile (by SHA-256, its two review findings acknowledged). Approvals stay disabled; no tool grant, prebuilt image or pull authorization: nothing can run from this policy.",
+ "version": "1.4.0",
+ "about": "Preventive security gate policy (A-24a-R3, A24A-SIGN.1, A24A-SIGN.2; docs 45, 46 and 48). Trusted only as read from the protected branch (origin/main locally, the pull request base in CI); a pull request cannot change the policy that judges it. Thresholds preserved from tools/images/policy.json (block Critical, no exception) and tools/images/triage.json (every new High evaluated). Changing this file never makes an artifact pass by itself: approvals are disabled. Signed authorizations are verified only by the protected verifier against a trust configuration and rollback state outside the clone (docs 46 and 48); none is configured. Fields added in 1.2.0 (stage_requirements, prebuilt_images, tool_grants) are additive: absent, they grant nothing. 1.3.0 (owner, 2026-12-21; doc 60): approvals name contract pdr.signed-authorization/1.3 (doc 59); the OSV query endpoint is the single advisory source for the supplementary query; source-archive and native-tool types restricted to the exact origins of the R1 lock; one build authorization for the R1 DuckDB D Dockerfile (by SHA-256, its two review findings acknowledged). Approvals stay disabled; no tool grant, prebuilt image or pull authorization: nothing can run from this policy. 1.4.0 (owner, 2026-12-21; doc 64): one build authorization for the B2 validation probe Dockerfile (by SHA-256, no review finding); pull authorizations, by digest and with purpose candidate-base only, for the two external images of the authorized candidate Dockerfiles (the R1 build and runtime bases; the probe shares the runtime base). Declarative: approvals stay disabled and there is no tool grant, so nothing can be pulled, built, scanned or run from this policy.",
  "severity": {
   "block": [
    "Critical"
@@ -220,6 +220,12 @@
     }
    ],
    "reason": "R1 DuckDB D (ADR 0018, docs 58-60): build stage runs build.sh offline from SG0-verified inputs; runtime installs the built wheel with --require-hashes. Authorizes the build only, never an execution"
+  },
+  {
+   "image": "pdr-candidate/probe-b2:1",
+   "dockerfile_sha256": "02e2da8db74f8789a0fd3d691fd6e71158d91eff854e5476c8bbca4c01425c81",
+   "reviewed": [],
+   "reason": "B2 validation probe (doc 63 \u00a73): synthetic, no third-party payload, no build step. Authorizes the build only, never an execution"
   }
  ],
  "host_load_approved": [],
@@ -235,7 +241,18 @@
   "authorizations": [],
   "images": []
  },
- "pull_authorizations": [],
+ "pull_authorizations": [
+  {
+   "reference": "python:3.12-bookworm@sha256:d1f53c761efb83cc3c238a8ee02e85384c7482f2b282fcbc817e5a38e3d55cd7",
+   "purpose": "candidate-base",
+   "reason": "R1 build-stage base (candidates/duckdb-d/Dockerfile line 5); pulled before the build, which then fetches nothing"
+  },
+  {
+   "reference": "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+   "purpose": "candidate-base",
+   "reason": "R1 and probe runtime base; pulled before the build, which then fetches nothing"
+  }
+ ],
  "tool_actions": {
   "static-inspection": "no container, no network: never needs a tool authorization",
   "pull": "download of the pinned tool image (network)",

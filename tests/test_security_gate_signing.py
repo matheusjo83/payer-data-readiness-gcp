@@ -463,9 +463,9 @@ class ContractUnits(Base):
     def test_committed_state(self):
         p = P.load_untrusted(ROOT / P.POLICY_PATH)["policy"]
         self.assertFalse(p["approval"]["enabled"])
-        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba")])  # doc 60
+        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"), ("pdr-candidate/probe-b2:1", "02e2da8db74f8789a0fd3d691fd6e71158d91eff854e5476c8bbca4c01425c81")])  # docs 60, 64
         self.assertEqual(p["host_load_approved"], [])
-        self.assertEqual(p["pull_authorizations"], [])
+        self.assertEqual({a["purpose"] for a in p["pull_authorizations"]}, {"candidate-base"})  # 1.4.0 (doc 64)
         self.assertTrue(all(t["actions"] == [] for t in p["tool_authorizations"]))
         files = sorted(str(f.relative_to(ROOT)) for f in (ROOT / "security").glob("**/*") if f.is_file()) if (ROOT / "security").exists() else []
         self.assertEqual(files, ["security/candidates/duckdb-d.json", "security/candidates/probe-b2.json", "security/trust/gcp.json"])  # anchor (doc 62) and candidate specs (doc 63); no signer or key material

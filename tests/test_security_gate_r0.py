@@ -68,7 +68,7 @@ def r0_policy() -> dict:
     p["build_authorizations"] = [{"image": IMAGE, "dockerfile_sha256": hashlib.sha256(DOCKERFILE).hexdigest(), "reviewed": [],
                                   "reason": "R0 synthetic test"}]
     tool = next(t["reference"] for t in p["tool_authorizations"] if t["role"] == "vulnerability-scan")
-    p["pull_authorizations"] = [{"reference": BASE, "reason": "R0 synthetic base"}]
+    p["pull_authorizations"] = [{"reference": BASE, "purpose": "candidate-base", "reason": "R0 synthetic base"}]
     p["tool_grants"] = [S.grant(tool, "pull"), S.grant(tool, "db-update"), S.grant(tool, "artifact-read"),
                         S.grant(tool, "tool-execution", db={"sha256": DB_SHA, "built": F.DB["status"]["built"]})]
     P.validate(copy.deepcopy(p))
