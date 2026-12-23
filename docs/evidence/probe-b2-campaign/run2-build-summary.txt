@@ -1,0 +1,23 @@
+Signed-bytes SHA-256: 2e0326dfa17e77e4e2478fdd9ba984fcaa8c541fbcba31e4e1d132420f6249b8
+Authorization: auth-12799015e55bf3298e12471ce7e441a5  kind: EXECUTION  (does not authorize: budget, campaign, cloud, iam)
+Purpose: B2 validation probe for V1 and V2: synthetic, no third-party payload
+Entry points: candidates/probe-b2/probe.py  reusable: True  max uses: None
+Image ID: sha256:2cc7e751676ad0adbe78a85a06cdad3c474b4b6457dc9c863d7bef2a95de3369
+Index: None  Manifest: sha256:2cc7e751676ad0adbe78a85a06cdad3c474b4b6457dc9c863d7bef2a95de3369  Config: sha256:089f6841d443aa1ad4e2c3a95d17357b50b02c745d95b47ad9e5cc0590181afb
+Platform: linux/amd64  Components: 1 (1 built)  Build inputs: 0
+Build: pdr-candidate/probe-b2:1 Dockerfile 6af6e1df7c01078850e34a8e02b76dadda6e6f571d029897ac226b4dc52c7506
+SBOM: 80a6e6d5263161b7fc68f16a7ae2246e70ff913c76c5ca234d5fd53ea38fc578
+Scans: conventional ac992a649e58d171c2415ec45768d1da1402bac5a8b4022f82ce044bc0b194df (grype 0.122.1); compiled c7c2ffdfeb7809a435ebda9d6229c16cb2882e71098adfc1090903a73895dc67 (grype 0.122.1)
+Vulnerability DB: v6.1.11 built 2026-12-23T06:20:21Z from manual import
+Supplementary advisory scans: 0
+Provenance: c0fa0031604595eca7d7903600b4cffcb9ec5b9c80a69e86f0ab24a16454def8
+Stage records: SG0 not_applicable (no_gated_components); SG1 pass f3ea0747970e; SG2 pass e808011417fd; SG3 pass d5c85ebcbaee
+Policy: 1.5.3 bb566e9fe57b5f5a82f10f0f4265b2e69fc88dba910decde63e2bfd6a8f9a8ad  Verifier: 7951e120ef5426bb95cfa5e7a589b8bbf25aea76a93b2d52ad4697fbe276827d
+Signer: environment-approval@github-environment  Namespace: pdr-security-gate-authorization@v1
+Valid: 2026-12-23T15:41:18Z .. 2026-12-23T18:41:18Z (UTC; also bounded by DB age, policy pin and signer validity)
+Limits: one kind, the entry points above, this exact image ID, manifest and platform; reusable only inside the window; never cloud, budget, IAM or campaign; never a tool or another image; void if revoked
+--- Environment approval (ADR 0019; not equivalent to a hardware-key signature) ---
+Artifact SHA-256: 136ca465b0bf337874fbdb5b437a7f66f3c00d4a62d069db638a40f9fb3be81d
+Approve the environment gcp-candidate only after reviewing this evidence, with the comment:
+  approve sha256:2cc7e751676ad0adbe78a85a06cdad3c474b4b6457dc9c863d7bef2a95de3369 run 51371076332 attempt 1
+If the run is re-attempted, the attempt number changes and a new approval with the new number is required.

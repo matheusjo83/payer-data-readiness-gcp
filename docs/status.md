@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-23 (test campaign finished).** The test image was built three times with the same result and ran once, isolated, only
+with the owner's exact approval. Approvals with a wrong, old or reused comment were refused. One planned check did not pass, because
+GitHub does not list earlier approvals after a repeated attempt. A proposed change closes the test period. The main experiment image stays
+blocked ([doc 78](78-policy-1-5-4-window-b-closed.md)).
+
 **Update 2026-12-23 (second test period, ready to be opened).** A proposed policy opens a new limited period, until 2026-12-24 at
 06:20Z (03:20 in Brasília), to build and check the test image. It starts nothing: each run and each step still needs the owner's
 approval, and only the exact reviewed version of the code may be used. Two security improvements were recorded as conditions

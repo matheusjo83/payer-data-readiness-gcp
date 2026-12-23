@@ -1,14 +1,13 @@
 """Policy 1.5.3 (doc 77): policy 1.5.2 plus run window B, for the B2 probe, and the identity of the modules that produce the
 evidence of its campaign (SG3 included), which the anchor does not pin.
 
+Closed by policy 1.5.4 (doc 78): these tests run on 1.5.3 rebuilt from the committed policy and checked by its digest.
 Clocks are fixed, so the result does not depend on the day. Offline: no Docker, no registry, no network, no database.
 """
 
 from __future__ import annotations
 
-import ast
 import datetime as dt
-import hashlib
 import json
 import re
 import sys
@@ -23,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import gate_fixtures as F  # noqa: E402
 from test_phase0_pulls_probe import ProbePipeline, ProbeTools  # noqa: E402
 from test_policy_1_4 import ADDED_1_5_3, SCANNER, SNAPSHOT, raw_1_5_2  # noqa: E402
+from test_policy_1_4 import raw_1_5_3 as raw  # noqa: E402
 from test_policy_1_5 import BASE  # noqa: E402
 from test_policy_1_5_2 import POLICY_1_5_2  # noqa: E402
 from test_probe_high_triage import COLLECTED, EVIDENCE, KNOWN, TRIAGE  # noqa: E402
@@ -30,9 +30,7 @@ from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import clock as C  # noqa: E402
 from tools.security.gate import guard as G  # noqa: E402
 from tools.security.gate import policy as P  # noqa: E402
-from tools.security.gate import sg3_image as SG3  # noqa: E402
 from tools.security.gate import unknown_severity as US  # noqa: E402
-from tools.security.gate import verifier as V  # noqa: E402
 from tools.security.gate.contract import GateBlocked  # noqa: E402
 
 POLICY_1_5_3 = "bb566e9fe57b5f5a82f10f0f4265b2e69fc88dba910decde63e2bfd6a8f9a8ad"
@@ -42,26 +40,6 @@ ACTIONS = ("pull", "db-update", "artifact-read", "tool-execution")
 PINNED = {"policy_pin": {"sha256": POLICY_1_5_3}}
 
 DOC = ROOT / "docs" / "77-policy-1-5-3-run-window-b.md"
-
-
-def raw() -> dict:
-    return json.loads((ROOT / P.POLICY_PATH).read_text())
-
-
-def outside_the_verifier() -> set:
-    """Every repository module `candidate_run.py` imports, directly or not, that the anchor's verifier pin does not cover."""
-    seen, todo = set(), ["tools/security/gate/candidate_run.py"]
-    while todo:
-        f = todo.pop()
-        if f in seen:
-            continue
-        seen.add(f)
-        for n in ast.walk(ast.parse((ROOT / f).read_text())):
-            names = [a.name for a in n.names] if isinstance(n, ast.Import) else \
-                [n.module, *(f"{n.module}.{a.name}" for a in n.names)] if isinstance(n, ast.ImportFrom) and n.module else []
-            todo += [p for m in names if m.split(".")[0] == "tools"
-                     for p in (m.replace(".", "/") + ".py", m.replace(".", "/") + "/__init__.py") if (ROOT / p).is_file()]
-    return seen - set(V.BUNDLE_FILES)
 
 
 def trusted() -> dict:
@@ -121,13 +99,11 @@ class Policy153(unittest.TestCase):
         """The window does not clear R1: SG1 refuses its base's High findings, none of which is evaluated (docs 69, 73)."""
         self.assertIsNone(json.loads((ROOT / BP.SPEC_DIR / "duckdb-d.json").read_text())["triage"])
 
-    def test_08_campaign_modules_are_the_reviewed_ones(self):
-        """Doc 77 section 3: a change in any of them while this window is open fails here, and needs a new review."""
+    def test_08_campaign_modules_as_reviewed(self):
+        """Doc 77 section 3 is now a record of the campaign's commit: later changes to those modules do not alter it."""
         listed = dict(re.findall(r"^\| `(tools/[a-z0-9_/]+\.py)` \| `([0-9a-f]{64})` \|$", DOC.read_text(), re.M))
-        self.assertEqual(set(listed), outside_the_verifier())
-        for f, h in listed.items():
-            self.assertEqual(hashlib.sha256((ROOT / f).read_bytes()).hexdigest(), h, f)
-        self.assertEqual(listed["tools/security/gate/sg3_image.py"], SG3.MODULE_SHA256)
+        self.assertEqual(len(listed), 13)
+        self.assertEqual(listed["tools/security/gate/sg3_image.py"], "39a058b72802da2b4ac99ab8ac94c9086162cb40cc0251cbb10cb9389f6936d5")
 
 
 class ProbeWithCommittedPolicy(ProbePipeline):

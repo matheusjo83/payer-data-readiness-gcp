@@ -1515,3 +1515,10 @@ doc 58 §6. Nothing relaxed.
 - Snapshot, records, advisories, base signature and environments confirmed from metadata. The campaign is bound to the reviewed
   commit; 13 modules outside the verifier pin listed by hash. Doc 77.
 - Backlog GATE-PIN and CI-CRYPTO recorded as conditions of R1. No merge, download, build, scan, dispatch, rerun or GCP call.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — probe campaign and closing of window B
+
+- PR #59 validated (merge `f0a2ed4`). Two dispatches and three re-runs of the `execute` job, each authorized: runs 51365456453 and
+  51371076332. V1.1 to V1.5, V2.1, V2.2 and V2.4 passed; V2.3 not passed. The probe ran once, after an identical rebuild.
+- Policy 1.5.4 and anchor sequence 10: approvals disabled, four grants removed. Evidence, limits and costs in doc 78. 15 of 15 mutants
+  detected. No merge, gate change or GCP call.
