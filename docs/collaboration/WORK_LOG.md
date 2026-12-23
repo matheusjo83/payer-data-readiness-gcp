@@ -1591,3 +1591,8 @@ doc 58 §6. Nothing relaxed.
 
 - PR #70 validated (merge `f2cef71`; `main` CI 51425418904 green). Doc 92, 10 new tests, 31 of 31 deliberate defects caught.
 - Network: official database list and archive (downloaded, checked, deleted), CVE, NVD, CISA KEV and OSV records, GitHub's artifact action. No scan, build, container, dispatch or GCP call; verifier, workflows, recipe and triage unchanged.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — campaign of probe version 2, stopped, and window C closed (policy 1.5.6, anchor sequence 16)
+
+- PR #71 validated (merge `66df435`; `main` CI 51435669914 green). One dispatch, two approvals by the owner, one execution. Stopped at IS.7, inconclusive: a defect of the probe, reproduced outside any container. No re-run, no deletion.
+- Doc 93, evidence published, 10 new tests. No GCP call; verifier, workflows, recipe, probe and triage unchanged.

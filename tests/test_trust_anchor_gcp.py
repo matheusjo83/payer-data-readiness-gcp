@@ -1,4 +1,4 @@
-"""The committed runner trust anchor `security/trust/gcp.json` (ADR 0019, modality `github-environment`; sequence 15
+"""The committed runner trust anchor `security/trust/gcp.json` (ADR 0019, modality `github-environment`; sequence 16
 since verifier 1.14.0, doc 90).
 
 Checks the committed bytes against the code that reads them on the runner: schema, modality, environment, approver,
@@ -45,7 +45,8 @@ POLICY_1_5_1 = "4543ea88c7a722a49e2a928209755776c5ff9181dac857d89b2e556c74205658
 POLICY_1_5_2 = "27fde8116ea330758c9b1dbd8e4dc84249e94b3bf4b841574e176976fedac2af"  # pinned by sequence 8, superseded
 POLICY_1_5_3 = "bb566e9fe57b5f5a82f10f0f4265b2e69fc88dba910decde63e2bfd6a8f9a8ad"  # pinned by sequence 9, superseded: the closed run window B
 POLICY_1_5_4 = "ca8f4ebdf8fa994f43b8b87b97800a48f6dea82b1b1faa3732598192a6d82da4"  # pinned by sequences 10 to 14, superseded
-POLICY_1_5_5 = "1588a7c3602dfc8e04eb57d7a322bfc10de5922abadd88284097e0b46b8edfa9"  # run window C, pinned here
+POLICY_1_5_5 = "1588a7c3602dfc8e04eb57d7a322bfc10de5922abadd88284097e0b46b8edfa9"  # pinned by sequence 15, superseded: the closed run window C
+POLICY_1_5_6 = "3a33f731247c17d062a8359ecd70fca37c85e960bfed128c7720570dfe5e563b"
 VERIFIER_1_9_0 = "cb00427fb8d35acc09a28193d7547a559c3d3e0ee48d467926dfa832f4229deb"  # pinned by sequences 1 to 4, superseded
 VERIFIER_1_10_0 = "7951e120ef5426bb95cfa5e7a589b8bbf25aea76a93b2d52ad4697fbe276827d"  # pinned by sequences 5 to 10, superseded
 VERIFIER_1_11_0 = "b7443a037acb5e96b13076edfd5868c4057557f08a3c5da3ff98dc1e26df8129"  # pinned by sequence 11, superseded
@@ -124,6 +125,10 @@ SEQ13 = _bytes(dict(_cfg(), **WITH_1_5_4, version="1.12.0", sequence=13, issued_
                     superseded_verifiers=[VERIFIER_1_10_0, VERIFIER_1_12_0, VERIFIER_1_11_0, VERIFIER_1_9_0]))
 # sequence 14 as merged in PR #69 (98005bc): container output, swap and layer lists, verifier 1.14.0, still in force
 SEQ14 = _bytes(dict(_cfg(), **WITH_1_5_4, version="1.13.0", sequence=14, issued_at="2026-12-23T19:28:00Z"))
+# sequence 15 as merged in PR #71 (66df435): run window C
+SEQ15 = _bytes(dict(_cfg(), version="1.14.0", sequence=15, issued_at="2026-12-23T20:12:00Z",
+                    policy_pin={"sha256": POLICY_1_5_5, "valid_until": "2027-01-31T00:00:00Z"},
+                    superseded_policies=sorted([*WITH_1_5_4["superseded_policies"], POLICY_1_5_4])))
 
 
 class CommittedAnchor(unittest.TestCase):
@@ -139,7 +144,7 @@ class CommittedAnchor(unittest.TestCase):
         cfg = RT.parse(RAW)
         self.assertEqual(cfg["schema"], RT.SCHEMA)
         self.assertEqual(cfg["identity"], "trust-pdr-gcp-runner")
-        self.assertEqual((cfg["version"], cfg["sequence"], cfg["enabled"]), ("1.14.0", 15, True))
+        self.assertEqual((cfg["version"], cfg["sequence"], cfg["enabled"]), ("1.15.0", 16, True))
         self.assertEqual(cfg["modality"], "github-environment")
         self.assertEqual(cfg["environment"], EA.ENVIRONMENT)
         self.assertEqual(cfg["approvers"], [OWNER])
@@ -147,17 +152,17 @@ class CommittedAnchor(unittest.TestCase):
         self.assertEqual(cfg["revoked"], {"authorizations": [], "signer_keys": [], "images": []})
         self.assertEqual(cfg["runner"], {"os": "ubuntu-24.04", "ssh_min_version": "8.9"})
         self.assertLessEqual(C.parse_utc(cfg["issued_at"]), C.parse_utc("2026-12-24T06:20:21Z"))
-        self.assertGreater(C.parse_utc(cfg["issued_at"]), C.parse_utc(json.loads(SEQ14)["issued_at"]))
+        self.assertGreater(C.parse_utc(cfg["issued_at"]), C.parse_utc(json.loads(SEQ15)["issued_at"]))
 
     def test_03_policy_pin_is_the_committed_policy(self):
         pin = _cfg()["policy_pin"]
         digest = P.digest(json.loads(POLICY.read_bytes()))
-        self.assertEqual(pin["sha256"], POLICY_1_5_5)
+        self.assertEqual(pin["sha256"], POLICY_1_5_6)
         self.assertEqual(digest, pin["sha256"],
                          "the policy changed: move the anchor to the next sequence and supersede the old pin")
-        self.assertEqual(json.loads(POLICY.read_bytes())["version"], "1.5.5")
+        self.assertEqual(json.loads(POLICY.read_bytes())["version"], "1.5.6")
         self.assertEqual(pin["valid_until"], "2027-01-31T00:00:00Z")
-        self.assertEqual(_cfg()["superseded_policies"], sorted([POLICY_1_3_0, POLICY_1_4_0, POLICY_1_4_1, POLICY_1_4_2, POLICY_1_5_0, POLICY_1_5_1, POLICY_1_5_2, POLICY_1_5_3, POLICY_1_5_4]))  # earlier pins, never valid again
+        self.assertEqual(_cfg()["superseded_policies"], sorted([POLICY_1_3_0, POLICY_1_4_0, POLICY_1_4_1, POLICY_1_4_2, POLICY_1_5_0, POLICY_1_5_1, POLICY_1_5_2, POLICY_1_5_3, POLICY_1_5_4, POLICY_1_5_5]))  # earlier pins, never valid again
 
     def test_04_verifier_pin_is_this_code(self):
         pin = _cfg()["verifier_pin"]
@@ -168,8 +173,8 @@ class CommittedAnchor(unittest.TestCase):
         self.assertEqual(_cfg()["superseded_verifiers"],
                          [VERIFIER_1_10_0, VERIFIER_1_12_0, VERIFIER_1_11_0, VERIFIER_1_9_0, VERIFIER_1_13_0])  # never valid again
 
-    def test_05_the_pinned_policy_is_a_run_window(self):
-        self.assertEqual(F.committed_state(P.validate(json.loads(POLICY.read_bytes()))), "run-window")  # doc 92
+    def test_05_the_pinned_policy_is_inert(self):
+        self.assertEqual(F.committed_state(P.validate(json.loads(POLICY.read_bytes()))), "inert")  # doc 93
 
     def test_06_history_on_this_checkout(self):
         committed = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "HEAD", "--", RT.ANCHOR],
@@ -185,9 +190,9 @@ class CommittedAnchor(unittest.TestCase):
         seen = RT.history_check(ROOT, head)
         committed = json.loads(subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{RT.ANCHOR}"],
                                               capture_output=True, check=True).stdout)
-        self.assertEqual([s for _, s in seen], list(range(1, committed["sequence"] + 1)))  # 1, 2 (doc 64), 3 (doc 66), 4 (doc 70), 5 (doc 71), 6 (doc 72), 7 (doc 74), 8 (doc 75), 9 (doc 77), 10 (doc 78), 11 (doc 80), 12 (doc 86), 13 (doc 87), 14 (doc 90), 15 (doc 92)
+        self.assertEqual([s for _, s in seen], list(range(1, committed["sequence"] + 1)))  # 1, 2 (doc 64), 3 (doc 66), 4 (doc 70), 5 (doc 71), 6 (doc 72), 7 (doc 74), 8 (doc 75), 9 (doc 77), 10 (doc 78), 11 (doc 80), 12 (doc 86), 13 (doc 87), 14 (doc 90), 15 (doc 92), 16 (doc 93)
         if committed == _cfg():
-            self.assertEqual(seen[-1][1], 15)
+            self.assertEqual(seen[-1][1], 16)
 
 
 class RealAnchorOnRunner(unittest.TestCase):
@@ -211,6 +216,7 @@ class RealAnchorOnRunner(unittest.TestCase):
         self.commit(SEQ12)
         self.commit(SEQ13)
         self.commit(SEQ14)
+        self.commit(SEQ15)
         self.commit(RAW)
 
     def commit(self, data: bytes | None) -> str:
@@ -240,36 +246,36 @@ class RealAnchorOnRunner(unittest.TestCase):
         t = self.load()
         self.assertTrue(t.rollback_checked)
         self.assertEqual((t.modality, t.environment, t.approvers), ("github-environment", "gcp-candidate", (OWNER,)))
-        self.assertEqual(t["policy_pin"]["sha256"], POLICY_1_5_5)
-        self.assertEqual(t["superseded_policies"], sorted([POLICY_1_3_0, POLICY_1_4_0, POLICY_1_4_1, POLICY_1_4_2, POLICY_1_5_0, POLICY_1_5_1, POLICY_1_5_2, POLICY_1_5_3, POLICY_1_5_4]))
+        self.assertEqual(t["policy_pin"]["sha256"], POLICY_1_5_6)
+        self.assertEqual(t["superseded_policies"], sorted([POLICY_1_3_0, POLICY_1_4_0, POLICY_1_4_1, POLICY_1_4_2, POLICY_1_5_0, POLICY_1_5_1, POLICY_1_5_2, POLICY_1_5_3, POLICY_1_5_4, POLICY_1_5_5]))
 
     def test_02_next_sequence_accepted(self):
         cfg = _cfg()
-        cfg.update(sequence=16, superseded_policies=sorted([POLICY_1_3_0, POLICY_1_4_0, POLICY_1_4_1, POLICY_1_4_2, POLICY_1_5_0, POLICY_1_5_1, POLICY_1_5_2, POLICY_1_5_3, POLICY_1_5_4, POLICY_1_5_5]),  # the trust code wants them sorted
+        cfg.update(sequence=17, superseded_policies=sorted([POLICY_1_3_0, POLICY_1_4_0, POLICY_1_4_1, POLICY_1_4_2, POLICY_1_5_0, POLICY_1_5_1, POLICY_1_5_2, POLICY_1_5_3, POLICY_1_5_4, POLICY_1_5_5, POLICY_1_5_6]),  # the trust code wants them sorted
                    policy_pin={"sha256": "a" * 64, "valid_until": "2027-01-31T00:00:00Z"})
         self.commit(_bytes(cfg))
-        self.assertEqual(self.load()["sequence"], 16)
+        self.assertEqual(self.load()["sequence"], 17)
 
     def test_03_same_or_older_sequence_refused(self):
         cfg = _cfg()
-        cfg["issued_at"] = "2026-12-23T23:59:00Z"  # other content, same sequence 15
+        cfg["issued_at"] = "2026-12-23T23:59:00Z"  # other content, same sequence 16
         self.commit(_bytes(cfg))
         self.assertEqual(self.code(), "trust_rollback")
 
     def test_04_revert_to_an_earlier_sequence_refused(self):
-        for old in (SEQ14, SEQ13, SEQ12, SEQ11, SEQ10, SEQ9, SEQ8, SEQ7, SEQ6, SEQ5, SEQ4, SEQ3, SEQ2, SEQ1):  # back to policy 1.5.4, verifier 1.13.0, 1.12.0, 1.11.0, 1.10.0 (no GATE-PIN), run window B (1.5.3), the closed window (1.5.2), run window A (1.5.1), policy 1.5.0, 1.4.2, verifier 1.9.0, the run window (1.4.1), 1.4.0 or 1.3.0
+        for old in (SEQ15, SEQ14, SEQ13, SEQ12, SEQ11, SEQ10, SEQ9, SEQ8, SEQ7, SEQ6, SEQ5, SEQ4, SEQ3, SEQ2, SEQ1):  # back to run window C, policy 1.5.4, verifier 1.13.0, 1.12.0, 1.11.0, 1.10.0 (no GATE-PIN), run window B (1.5.3), the closed window (1.5.2), run window A (1.5.1), policy 1.5.0, 1.4.2, verifier 1.9.0, the run window (1.4.1), 1.4.0 or 1.3.0
             self.commit(old)
             self.assertEqual(self.code(), "trust_rollback")
 
     def test_05_deletion_refused(self):
         self.commit(None)
         self.assertEqual(self.code(), "trust_root_not_configured")
-        self.commit(_bytes(dict(_cfg(), sequence=16)))  # re-added, even with a higher sequence
+        self.commit(_bytes(dict(_cfg(), sequence=17)))  # re-added, even with a higher sequence
         self.assertEqual(self.code(), "trust_rollback")
 
     def test_06_identity_change_refused(self):
         cfg = _cfg()
-        cfg.update(identity="trust-other", sequence=16)
+        cfg.update(identity="trust-other", sequence=17)
         self.commit(_bytes(cfg))
         self.assertEqual(self.code(), "trust_rollback")
 
@@ -281,13 +287,13 @@ class RealAnchorOnRunner(unittest.TestCase):
 
     def test_08_second_modality_refused(self):
         cfg = _cfg()
-        cfg.update(sequence=16, signers=[{"principal": "owner@example.org", "public_key": "x", "valid_after":
+        cfg.update(sequence=17, signers=[{"principal": "owner@example.org", "public_key": "x", "valid_after":
                                          "2026-12-21T00:00:00Z", "valid_before": "2027-01-31T00:00:00Z"}])
         self.commit(_bytes(cfg))
         self.assertEqual(self.code(), "modality_mismatch")
 
     def test_09_shallow_clone_refused(self):
-        self.commit(_bytes(dict(_cfg(), sequence=16)))
+        self.commit(_bytes(dict(_cfg(), sequence=17)))
         shallow = Path(tempfile.mkdtemp(prefix="pdr-anchor-shallow-"))
         self.addCleanup(shutil.rmtree, shallow, True)
         subprocess.run(["git", "clone", "-q", "--depth", "1", f"file://{self.repo}", str(shallow / "c")],
@@ -295,7 +301,7 @@ class RealAnchorOnRunner(unittest.TestCase):
         self.assertEqual(self.code(shallow / "c"), "trust_history_incomplete")
 
     def test_10_disabled_anchor_refused(self):
-        self.commit(_bytes(dict(_cfg(), sequence=16, enabled=False)))
+        self.commit(_bytes(dict(_cfg(), sequence=17, enabled=False)))
         self.assertEqual(self.code(), "trust_config_disabled")
 
     def test_11_policy_pin_expires(self):

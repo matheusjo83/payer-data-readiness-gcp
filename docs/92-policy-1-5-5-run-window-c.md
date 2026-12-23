@@ -1,6 +1,6 @@
 # 92. Policy 1.5.5 and anchor sequence 15: run window C for probe version 2
 
-Status: **draft PR; the window opens only with the owner's merge**. Preparation authorized by the owner on 2026-12-23 (doc 05, "Run window C"), from `main` `f2cef71`. The merge, the dispatch and each step of the campaign
+Status: **merged in PR #71 as `66df435`; the campaign stopped after attempt 1 and the window is closed by [doc 93](93-policy-1-5-6-window-c-closed.md)**. Kept as written. Preparation authorized by the owner on 2026-12-23 (doc 05, "Run window C"), from `main` `f2cef71`. The merge, the dispatch and each step of the campaign
 need their own authorization. Nothing was built, scanned, dispatched or run, and nothing is scheduled. **R1 stays blocked.** N3 and N10 stay in the backlog, before R1.
 
 Labels: [M] measured or read; [E] estimate; [H] hypothesis.
