@@ -1606,3 +1606,8 @@ doc 58 §6. Nothing relaxed.
 
 - PR #73 validated (merge `2d5066a`; `main` CI 51441102859 green). Official database downloaded and verified: the same snapshot, copy deleted. Official records read again; triage reasons checked against probe version 3.
 - Doc 95, 14 new tests. No GCP call, dispatch, build or container; verifier, workflows, recipe, triage and locator unchanged.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — campaign of probe version 3 passed, window D closed (policy 1.5.8, anchor sequence 18)
+
+- PR #74 validated (merge `070a449`; `main` CI 51442647013 green). One dispatch, two re-runs, four approvals by the owner. All criteria met; attempt 2 refused as planned. One artifact deleted from GitHub, as authorized, after two verified copies.
+- Doc 96, evidence published, 12 new tests, metric recalculated. No GCP call; verifier, workflows, recipe, probe and triage unchanged.

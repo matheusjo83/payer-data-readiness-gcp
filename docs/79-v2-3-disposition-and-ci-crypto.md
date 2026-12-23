@@ -32,7 +32,7 @@ Two consequences, for whoever runs the next campaign:
 |---|---|---|
 | V2.5 | Earlier approvals, listed or omitted by the API | In an authorized run with a re-run: (a) the raw listing is saved before the re-run, before the new approval and after it; (b) an earlier comment typed again is refused; (c) execution is released only by an entry naming the current image, run and attempt |
 
-- **Status: pending**, also after the campaign of doc 93, which stopped before the re-runs. It does not replace V2.3 and is not applied to past runs.
+- **Status: passed on 2026-12-23, case *omitted*** ([doc 96](96-policy-1-5-8-window-d-closed.md) §3). The campaign of doc 93 had stopped before the re-runs. It does not replace V2.3 and is not applied to past runs.
 - No dedicated dispatch. It is assessed in the next run that has a re-run authorized for another reason.
 - The result must say which case was seen, *listed* or *omitted*. The other stays offline evidence. Offline tests never make V2.5 pass.
 

@@ -1,8 +1,14 @@
 # Handoff
 
+## Campaign of probe version 3 passed, window D closed: policy 1.5.8, anchor sequence 18 (2026-12-23)
+
+- PR #74 merged as `070a449`; run 51445449879, three attempts: GP.1 to GP.4, IS.1 to IS.11 and V2.5 (case omitted) passed. Never re-run it. One artifact deleted, with record.
+- Branch `probe-window-d-closed`, draft PR, doc 96. **Merge soon: until then the window is open to 2026-12-24T06:20Z**, though nothing starts by itself.
+- Global progress about 45%. Next (owner-gated): merge; N3 and N10, before R1. R1 blocked. V2.3 not passed.
+
 ## Run window D for probe version 3: policy 1.5.7, anchor sequence 17 (2026-12-23)
 
-- PR #73 merged as `2d5066a`, `main` CI 51441102859 green. Branch `probe-window-d`, draft PR, doc 95. **The window opens with the owner's merge** and ends at 2026-12-24T06:20Z; last job start 02:20Z; never renewed.
+- PR #73 merged as `2d5066a`, `main` CI 51441102859 green. Branch `probe-window-d`, doc 95, merged in PR #74. The window opened with the merge and ends at 2026-12-24T06:20Z; last job start 02:20Z; never renewed.
 - Then, each authorized: one dispatch, two re-runs, deletion of attempt 1's evidence file after it is saved; closing PR with anchor 18. Nothing of version 2 counts.
 - If it expires unmerged: close the PR without merge. N3 and N10 before R1. R1 blocked.
 

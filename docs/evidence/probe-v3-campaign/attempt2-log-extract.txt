@@ -1,0 +1,2 @@
+gate: 15 pinned files as the anchor requires
+refused: approval_not_bound: approval refused before the rebuild: approval_not_bound

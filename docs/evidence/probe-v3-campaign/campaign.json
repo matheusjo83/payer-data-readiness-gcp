@@ -1,0 +1,180 @@
+{
+ "note": "Selected fields of the GitHub API answers. The three artifacts were downloaded and their SHA-256 equals the digest GitHub shows. The evidence file of attempt 1 was deleted from GitHub afterwards, as authorized (deletion.json). The whole logs and answers are kept in two local copies.",
+ "commit": "070a44923fa65ddbf6af73ab2d6e1f3d87107fff",
+ "image_id": "sha256:68982d5bed5fd5bcef77ef35c26a86e3548c76e54df3a4588cb7adb5b82623fc",
+ "run_id": 51445449879,
+ "dispatched_at": "2026-12-23T21:45:21Z",
+ "rerun_requested_at": {
+  "2": "2026-12-23T21:52:14Z",
+  "3": "2026-12-23T21:55:53Z"
+ },
+ "jobs": {
+  "build": {
+   "conclusion": "success",
+   "started_at": "2026-12-23T21:47:38Z",
+   "completed_at": "2026-12-23T21:49:20Z"
+  },
+  "execute attempt 1": {
+   "conclusion": "success",
+   "started_at": "2026-12-23T21:50:00Z",
+   "completed_at": "2026-12-23T21:51:41Z"
+  },
+  "execute attempt 2": {
+   "conclusion": "failure",
+   "started_at": "2026-12-23T21:55:00Z",
+   "completed_at": "2026-12-23T21:55:12Z"
+  },
+  "execute attempt 3": {
+   "conclusion": "success",
+   "started_at": "2026-12-23T21:56:41Z",
+   "completed_at": "2026-12-23T21:57:52Z"
+  }
+ },
+ "artifacts": [
+  {
+   "id": 17710288282,
+   "name": "candidate-build-review",
+   "bytes": 2902,
+   "digest": "sha256:3fb07e971140934c69b677ae338f7f7d731a06a5a21274afd84bf6c79077b882",
+   "created_at": "2026-12-23T21:49:16Z",
+   "expires_at": "2026-12-30T21:49:15Z"
+  },
+  {
+   "id": 17710681564,
+   "name": "candidate-run-evidence",
+   "bytes": 3487,
+   "digest": "sha256:934aca55f42d2e3b771dbb7772ede7098752670c9db13cd857724d01b23b27e8",
+   "created_at": "2026-12-23T21:51:39Z",
+   "expires_at": "2026-12-30T21:51:38Z"
+  },
+  {
+   "id": 17711940206,
+   "name": "candidate-run-evidence",
+   "bytes": 3490,
+   "digest": "sha256:41e6d7ed01a2f2bd5cd71179aa17f7da782194430a06e6602bf7741ab136f7e0",
+   "created_at": "2026-12-23T21:57:50Z",
+   "expires_at": "2026-12-30T21:57:49Z"
+  }
+ ],
+ "listings": {
+  "attempt 1, before the build approval": [],
+  "attempt 1, after the build": [
+   {
+    "state": "approved",
+    "user": {
+     "login": "matheusjo83",
+     "id": 139911423
+    },
+    "environments": [
+     {
+      "name": "gcp-candidate-build"
+     }
+    ],
+    "comment": "build probe-b2 run 51445449879 attempt 1"
+   }
+  ],
+  "attempt 1, after the execution": [
+   {
+    "state": "approved",
+    "user": {
+     "login": "matheusjo83",
+     "id": 139911423
+    },
+    "environments": [
+     {
+      "name": "gcp-candidate"
+     }
+    ],
+    "comment": "approve sha256:68982d5bed5fd5bcef77ef35c26a86e3548c76e54df3a4588cb7adb5b82623fc run 51445449879 attempt 1"
+   },
+   {
+    "state": "approved",
+    "user": {
+     "login": "matheusjo83",
+     "id": 139911423
+    },
+    "environments": [
+     {
+      "name": "gcp-candidate-build"
+     }
+    ],
+    "comment": "build probe-b2 run 51445449879 attempt 1"
+   }
+  ],
+  "before the re-run of attempt 2": [
+   {
+    "state": "approved",
+    "user": {
+     "login": "matheusjo83",
+     "id": 139911423
+    },
+    "environments": [
+     {
+      "name": "gcp-candidate"
+     }
+    ],
+    "comment": "approve sha256:68982d5bed5fd5bcef77ef35c26a86e3548c76e54df3a4588cb7adb5b82623fc run 51445449879 attempt 1"
+   },
+   {
+    "state": "approved",
+    "user": {
+     "login": "matheusjo83",
+     "id": 139911423
+    },
+    "environments": [
+     {
+      "name": "gcp-candidate-build"
+     }
+    ],
+    "comment": "build probe-b2 run 51445449879 attempt 1"
+   }
+  ],
+  "attempt 2, before the approval": [],
+  "attempt 2, after the refusal": [
+   {
+    "state": "approved",
+    "user": {
+     "login": "matheusjo83",
+     "id": 139911423
+    },
+    "environments": [
+     {
+      "name": "gcp-candidate"
+     }
+    ],
+    "comment": "approve sha256:68982d5bed5fd5bcef77ef35c26a86e3548c76e54df3a4588cb7adb5b82623fc run 51445449879 attempt 1"
+   }
+  ],
+  "before the re-run of attempt 3": [
+   {
+    "state": "approved",
+    "user": {
+     "login": "matheusjo83",
+     "id": 139911423
+    },
+    "environments": [
+     {
+      "name": "gcp-candidate"
+     }
+    ],
+    "comment": "approve sha256:68982d5bed5fd5bcef77ef35c26a86e3548c76e54df3a4588cb7adb5b82623fc run 51445449879 attempt 1"
+   }
+  ],
+  "attempt 3, before the approval": [],
+  "attempt 3, after the execution": [
+   {
+    "state": "approved",
+    "user": {
+     "login": "matheusjo83",
+     "id": 139911423
+    },
+    "environments": [
+     {
+      "name": "gcp-candidate"
+     }
+    ],
+    "comment": "approve sha256:68982d5bed5fd5bcef77ef35c26a86e3548c76e54df3a4588cb7adb5b82623fc run 51445449879 attempt 3"
+   }
+  ]
+ }
+}
