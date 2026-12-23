@@ -1,5 +1,14 @@
 # Handoff
 
+## Probe recipe and triage on the new base (2026-12-23), offline
+
+- PR #54 merged as `cab065e`; policy 1.5.0 and anchor sequence 6 in effect, inert.
+- Branch `probe-chainguard-recipe-triage`, draft PR: Dockerfile `6af6e1df…`, triage of 7 CVEs, CVE Program and NVD records,
+  `tools/security/verify_image_signature.py` with its public documents; doc 73.
+- **The records expire at 2026-12-30T14:16:37Z**, rebuild included. A new High, Unknown or Critical finding blocks.
+- Next (owner-gated): merge; window PR (policy, anchor sequence 7), first viable window until 2026-12-24T02:20Z for the last
+  start, with the committed database snapshot; then dispatch for V1 and V2. R1 stays blocked.
+
 ## New probe base: policy 1.5.0, anchor sequence 6 (2026-12-23), offline
 
 - PR #53 merged as `8088d0e`; `main` CI 51347696252 green; gate 1.10.0 in effect.

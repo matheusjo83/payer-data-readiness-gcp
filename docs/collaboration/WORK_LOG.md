@@ -1481,3 +1481,11 @@ doc 58 §6. Nothing relaxed.
 - First CI run red: the new test names a `docker pull` argv and was not in the execution-path inventory. Classified as a
   test double; the local suite had run before the file was tracked, so the tripwire could not see it.
 - 10 new tests and a mutation run. No image, build, scan, dispatch or GCP call; Dockerfile and triage left to the next PR.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — probe recipe, signature and triage (offline)
+
+- PR #54 validated (merge `cab065e`, tree equal to the reviewed head).
+- Dockerfile of `probe-b2` replaced by the authorized one. Base availability, signature and attestations verified from
+  public metadata. Triage: 4 High and 3 Unknown, none Critical or exploited. Doc 73.
+- Corrected on the way: CVE-2026-5435 (glibc, High) had been dropped by an incomplete NVD query; the full lists were read.
+- Policy, anchor, verifier, gates and workflows unchanged. No image layer, build, scan, dispatch or GCP call.

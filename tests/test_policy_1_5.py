@@ -1,7 +1,7 @@
 """Policy 1.5.0 (doc 72): the new base of the B2 probe. Its build authorization names the proposed Dockerfile, one more
 candidate base may be pulled by digest, and nothing else changes: approvals disabled, no tool grant.
 
-The Dockerfile is quoted here and in doc 72 so that its hash can be checked; the file itself is not in `candidates/` yet.
+The Dockerfile is quoted here and in doc 72 so that its hash can be checked; the file was committed by the next change (doc 73).
 Offline: no Docker, no registry, no network.
 """
 
@@ -118,15 +118,14 @@ class Policy15(unittest.TestCase):
         BP.Tools(runner=runner).pull(BASE, "linux/amd64")
         self.assertEqual(calls[0], ["docker", "pull", "--quiet", "--platform=linux/amd64", BASE])
 
-    def test_06_the_dockerfile_is_not_in_this_change(self):
-        """Holds until the recipe's own pull request, which replaces this check."""
-        for f in (ROOT / "candidates").glob("*/Dockerfile"):
-            self.assertNotEqual(hashlib.sha256(f.read_bytes()).hexdigest(), DOCKERFILE_SHA256)
-        self.assertFalse((ROOT / "security/candidates/evidence").exists())
+    def test_06_the_committed_recipes_are_exactly_the_authorized_ones(self):
+        got = {hashlib.sha256(f.read_bytes()).hexdigest() for f in (ROOT / "candidates").glob("*/Dockerfile")}
+        self.assertEqual(got, {b["dockerfile_sha256"] for b in raw()["build_authorizations"]})
+        self.assertEqual((ROOT / "candidates/probe-b2/Dockerfile").read_text(), DOCKERFILE)
 
 
 class NextRecipe(ProbePipeline):
-    """The proposed recipe committed to a synthetic repository, judged by this policy."""
+    """The recipe committed to a synthetic repository, judged by this policy."""
 
     def recipe(self) -> None:
         (self.repo / "candidates/probe-b2/Dockerfile").write_text(DOCKERFILE)

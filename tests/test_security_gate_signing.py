@@ -9,6 +9,7 @@ copy."""
 import datetime as dt
 import json
 import os
+import re
 import stat
 import sys
 import tempfile
@@ -470,7 +471,11 @@ class ContractUnits(Base):
         self.assertEqual({a["purpose"] for a in p["pull_authorizations"]}, {"candidate-base"})  # 1.4.0 (doc 64)
         self.assertTrue(all(t["actions"] == [] for t in p["tool_authorizations"]))
         files = sorted(str(f.relative_to(ROOT)) for f in (ROOT / "security").glob("**/*") if f.is_file()) if (ROOT / "security").exists() else []
-        self.assertEqual(files, ["security/candidates/duckdb-d.json", "security/candidates/probe-b2.json", "security/candidates/probe-b2.triage.json", "security/trust/gcp.json", "security/vulnerability-db.json"])  # anchor (doc 62), candidate specs (doc 63), probe triage (doc 69), database locator (doc 66); no signer or key material
+        # doc 73: public vulnerability records of the probe's triage, data only
+        records = [f for f in files if re.fullmatch(r"security/candidates/evidence/probe-b2/CVE-[0-9-]+\.(cve|nvd)\.json", f)]
+        self.assertEqual(len(records), 6)
+        files = [f for f in files if f not in records]
+        self.assertEqual(files, ["security/candidates/duckdb-d.json", "security/candidates/probe-b2.json", "security/candidates/probe-b2.triage.json", "security/trust/gcp.json", "security/vulnerability-db.json"])  # anchor (doc 62), candidate specs (doc 63), probe triage (docs 69, 73), database locator (doc 66); no signer or key material
         tracked = __import__("subprocess").run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True).stdout.split()
         for t in tracked:
             if t.endswith((".pem", ".key")) or Path(t).name.startswith("id_") or Path(t).name == "allowed_signers":

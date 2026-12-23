@@ -47,6 +47,8 @@ PROBE_DOCKERFILE = (
     b'CMD ["python3", "-I", "/opt/probe/probe.py"]\n')
 PROBE_DOCKERFILE_SHA256 = "02e2da8db74f8789a0fd3d691fd6e71158d91eff854e5476c8bbca4c01425c81"
 PROBE_DOCKERFILE_BLOB = "0303c42cce39e0bc4328afdebbfc0747d21e3985"
+COMMITTED_DOCKERFILE_SHA256 = "6af6e1df7c01078850e34a8e02b76dadda6e6f571d029897ac226b4dc52c7506"
+COMMITTED_DOCKERFILE_BLOB = "0166becb6951627987515403b36fe5ce667956a0"
 R1_DOCKERFILE_SHA256 = "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"
 
 
@@ -220,6 +222,7 @@ class ProbePipeline(Base):
                  "candidates/probe-b2/inventory.json": (PROBE / "inventory.json").read_bytes(),
                  f"{BP.SPEC_DIR}/probe-b2.json": (SPECS / "probe-b2.json").read_bytes(), BP.DB_LOCATOR: db_locator(),
                  f"{BP.SPEC_DIR}/probe-b2.triage.json": (SPECS / "probe-b2.triage.json").read_bytes()}
+        files |= {str(f.relative_to(ROOT)): f.read_bytes() for f in (SPECS / "evidence" / "probe-b2").glob("*.json")}
         for name, data in files.items():
             f = self.repo / name
             f.parent.mkdir(parents=True, exist_ok=True)
@@ -321,15 +324,16 @@ class CommittedFiles(unittest.TestCase):
         # recorded identity, byte for byte, as a regular non-executable blob
         df = PROBE / "Dockerfile"
         self.assertTrue(df.is_file() and not df.is_symlink())
-        self.assertEqual(df.read_bytes(), PROBE_DOCKERFILE)
-        self.assertEqual(hashlib.sha256(df.read_bytes()).hexdigest(), PROBE_DOCKERFILE_SHA256)
-        self.assertEqual(len(df.read_bytes()), 390)
+        # replaced by the recipe on the new base (docs 72 and 73); the first one stays as this module's fixture
+        self.assertEqual(hashlib.sha256(df.read_bytes()).hexdigest(), COMMITTED_DOCKERFILE_SHA256)
+        self.assertEqual(len(df.read_bytes()), 222)
         tree = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-s", "--", "candidates/probe-b2/Dockerfile"],
                               capture_output=True, text=True, check=True).stdout.split()
         if tree:  # tracked: mode and blob as recorded
-            self.assertEqual(tree[:2], ["100644", PROBE_DOCKERFILE_BLOB])
+            self.assertEqual(tree[:2], ["100644", COMMITTED_DOCKERFILE_BLOB])
         pol = json.loads((ROOT / P.POLICY_PATH).read_text())
-        # policy 1.5.0 (doc 72) authorizes the next recipe only: the committed one, on the blocked base, no longer builds
+        # policy 1.5.0 (doc 72) authorizes the committed recipe and no longer the first one, on the blocked base
+        self.assertIn(COMMITTED_DOCKERFILE_SHA256, [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
         self.assertNotIn(PROBE_DOCKERFILE_SHA256, [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
         doc = (ROOT / "docs" / "63-phase0-pulls-probe-r1-spec.md").read_text()
         self.assertIn(PROBE_DOCKERFILE.decode(), doc)
