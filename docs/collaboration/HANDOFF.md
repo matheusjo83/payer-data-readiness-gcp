@@ -1,5 +1,12 @@
 # Handoff
 
+## R1 preparation (2026-12-23), documentation only
+
+- PR #62 merged as `3de9c7d` (tree equal to head `77753df`); `main` CI 51402609545 green, 1,737 tests, 4 of 4 cryptographic tests.
+- Branch `r1-prep-doc`, draft PR, doc 81. Ten problems of the R1 recipe with a proposed solution each; nothing implemented.
+- The two that were not known before: OpenSSL 3.6 is out of support, so a clean scan would mislead; SG1 refuses without naming the findings.
+- Next (owner-gated): merge and decisions D1 to D5 (doc 81 §11). Then one PR for gate and policy, then the recipe. R1 stays blocked.
+
 ## GATE-PIN: verifier 1.11.0, anchor sequence 11 (2026-12-23), offline
 
 - PR #61 merged as `421bfb7` (tree equal to head `882bfca`); `main` CI 51396725484 green, 4 of 4 cryptographic tests.

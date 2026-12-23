@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-23 (preparation of the main experiment image).** The protection of the security checks is in place. A review on paper found ten
+problems in the recipe of the main image, among them an old base and a library that no longer receives fixes. A proposed document has a solution
+for each and the order of the next steps. Nothing was built or changed, and the image stays blocked ([doc 81](81-r1-preparation.md)).
+
 **Update 2026-12-23 (protection of the security checks themselves).** A proposed change makes every run first confirm that the code of the
 security checks, and the file that starts them, are exactly the approved ones, before anything is downloaded or built. The owner has
 already changed the one file that only the owner can change. The main experiment image stays blocked ([doc 80](80-gate-pin.md)).
