@@ -90,6 +90,8 @@ costs nothing and proves nothing about a family.
 - Docker on `ubuntu-24.04` runners supports `--output type=docker,dest=…,rewrite-timestamp=true` with the default
   builder, and the archive carries an OCI `index.json` (so a manifest digest exists). If not, the record is
   invalid and the run refuses; the alternative (a `docker-container` builder) is a separate decision.
+  **Update 2026-12-23 (doc 67):** by its source, the runner's default setup does not support it; it needs the
+  containerd image store, now turned on by the pipeline. The first real build with it is still pending.
 - The scanner database listing format (`DB_LISTING`) and `grype db import` behave as assumed.
 - The approvals listing fields are as documented.
 

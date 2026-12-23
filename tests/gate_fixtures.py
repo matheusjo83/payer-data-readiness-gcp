@@ -207,3 +207,42 @@ def oci_archive(path: Path, layers: list[bytes], *, user="10001", tamper_layer=F
         add("manifest.json", json.dumps([{"Config": "blobs/sha256/" + cd.split(":")[1], "RepoTags": ["synthetic/x:1"],
                                           "Layers": ["blobs/sha256/" + d.split(":")[1] for d in lds]}]).encode())
     return {"top": top, "manifest": md, "config": cd}
+
+
+def docker_exporter_archive(path: Path, layers: list[bytes], *, user="10001", name="docker.io/pdr-candidate/x:1") -> dict:
+    """The archive `buildx --output=type=docker,dest=` writes for one platform with the containerd image store (doc 67;
+    BuildKit v0.20.2 `exporter/oci`, containerd v2.0.4 `archive/exporter.go`): Docker media types, gzip layers, and
+    index.json naming the manifest directly, with no image index. The daemon's image ID is the manifest digest."""
+    import gzip
+    blobs: dict[str, bytes] = {}
+
+    def put(data: bytes) -> str:
+        d = "sha256:" + hashlib.sha256(data).hexdigest()
+        blobs[d] = data
+        return d
+    lds = [put(gzip.compress(x, mtime=0)) for x in layers]
+    cfg = json.dumps({"architecture": "amd64", "os": "linux", "config": {"User": user}, "rootfs": {
+        "type": "layers", "diff_ids": ["sha256:" + hashlib.sha256(x).hexdigest() for x in layers]}}, sort_keys=True).encode()
+    cd = put(cfg)
+    mt = "application/vnd.docker.distribution.manifest.v2+json"
+    man = json.dumps({"schemaVersion": 2, "mediaType": mt,
+                      "config": {"mediaType": "application/vnd.docker.container.image.v1+json", "digest": cd, "size": len(cfg)},
+                      "layers": [{"mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip", "digest": d, "size": len(blobs[d])}
+                                 for d in lds]}).encode()
+    md = put(man)
+    p = lambda d: "blobs/sha256/" + d.split(":")[1]  # noqa: E731
+    with tarfile.open(path, "w") as t:
+        for d in ("blobs/", "blobs/sha256/"):
+            ti = tarfile.TarInfo(d)
+            ti.type = tarfile.DIRTYPE
+            t.addfile(ti)
+        docs = {p(d): x for d, x in blobs.items()}
+        docs["oci-layout"] = b'{"imageLayoutVersion":"1.0.0"}'
+        docs["index.json"] = json.dumps({"schemaVersion": 2, "manifests": [{"mediaType": mt, "digest": md, "size": len(man), "annotations": {
+            "io.containerd.image.name": name, "org.opencontainers.image.ref.name": name.rsplit(":", 1)[1]}}]}).encode()
+        docs["manifest.json"] = json.dumps([{"Config": p(cd), "RepoTags": [name.removeprefix("docker.io/")], "Layers": [p(d) for d in lds]}]).encode()
+        for n, x in docs.items():
+            ti = tarfile.TarInfo(n)
+            ti.size = len(x)
+            t.addfile(ti, io.BytesIO(x))
+    return {"top": md, "manifest": md, "config": cd, "diff_ids": ["sha256:" + hashlib.sha256(x).hexdigest() for x in layers]}

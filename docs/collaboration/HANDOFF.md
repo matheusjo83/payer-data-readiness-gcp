@@ -1,5 +1,13 @@
 # Handoff
 
+## Docker build fix after probe attempt 1 (2026-12-23), offline
+
+- PR #48 merged as `61aa517`; `main` CI 51333119849 green; policy 1.4.1 active until 2026-12-24T06:20:21Z.
+- Run 51333499319 attempt 1 (`probe-b2`): `build_failed`, nothing executed, V1/V2 not validated (doc 67 §1). Do not rerun it.
+- Branch `fix-candidate-docker-build`, draft PR: private buildx configuration, containerd image store on the hosted
+  runner, sanitized Docker errors; tests `test_candidate_docker_adapter.py`; doc 67.
+- Next (owner-gated): merge by about 20:00Z, then a new `probe-b2` dispatch; R1 and PR D stay separate.
+
 ## PR C: policy 1.4.1, database locator, anchor sequence 3 (2026-12-23)
 
 - PR #47 merged as `e7828b4`; `main` CI 50928347109 green. HEAD 2: retention holds for the snapshot observed (doc 65 §1).

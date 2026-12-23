@@ -177,6 +177,9 @@ class ProbeTools(BP.Tools):
     def fetch(self, url, dest):  # the probe has no acquisition
         raise AssertionError("no fetch expected")
 
+    def containerd_store(self):  # the host's Docker is never touched by a test (test_candidate_docker_adapter)
+        pass
+
     def pull(self, reference, platform):
         self.calls.append(("pull", reference, platform))
 

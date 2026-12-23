@@ -18,6 +18,9 @@ from the working tree. It reuses the gate stages as they are; it adds only orche
    (`guard.require_tool_image`). Each is pulled anonymously (no registry credential), for the spec's or the tool's
    platform, and accepted only when Docker reports the same repository digest. The build then runs with
    `--pull=false` on images already present: it has nothing left to fetch.
+3b. **Containerd image store** (doc 67), before the pulls: the `docker` driver writes an image archive only with it.
+   Turned on only on a disposable GitHub-hosted runner, then verified in the daemon and in the builder; anything
+   else refuses. The host is never changed elsewhere.
 4. **Two builds**, each from a fresh copy of the context, with the same deterministic arguments
    (`SOURCE_DATE_EPOCH` from the specification, `rewrite-timestamp`, no cache, no provenance or SBOM attestation,
    `--network=none` for build steps, one platform). Both archives are read by SG3's reader; the config digest,
@@ -54,13 +57,17 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
 import tarfile
+import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
+from tools.security import evidence_sanitizer as ES
 from tools.security import scan_compare as SC
 from tools.security.gate import authorization as A
 from tools.security.gate import clock as C
@@ -237,6 +244,41 @@ def build_argv(*, image: str, dockerfile: Path, context: Path, platform: dict, e
             f"--file={dockerfile}", str(context)]
 
 
+# Docker error text (doc 67). The run log is public: sanitized, one line, bounded; withheld if anything is left.
+MAX_ERROR_READ, MAX_ERROR_CHARS = 1 << 16, 1500
+_ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+_URL_PRIVATE = re.compile(r"(?i)(https?://)(?:[^\s/@\"']+@)?([^\s\"'?#<>]+)(\?(?:<redacted-query>|[^\s\"'<>]*))?")
+_AUTH_VALUE = re.compile(r"(?i)(\"?(?:x-registry-auth|authorization|auth|identitytoken|registrytoken|password|secret|token)\"?\s*[:=]\s*)"
+                         r"(?:(?:basic|bearer)\s+)?\"?[^\s\",}]+\"?")
+_SECRET_NAME = re.compile(r"(?i)token|secret|password|credential|private_key")
+
+
+def error_text(stderr, env: dict | None = None) -> str:
+    """The end of a tool's stderr, safe for a public log: known secrets of the environment, credentials, URL user
+    information and queries, and identifiers are replaced; control characters and line breaks are removed."""
+    raw = stderr if isinstance(stderr, (bytes, bytearray)) else str(stderr or "").encode()
+    cut = len(raw) > MAX_ERROR_READ
+    lines = _ANSI.sub("", bytes(raw[-MAX_ERROR_READ:]).decode("utf-8", "replace")).replace("\r", "\n").split("\n")
+    if cut:
+        lines = lines[1:]  # its beginning is lost, so a credential in it might not be recognised
+    try:
+        san = ES.EvidenceSanitizer([v for k, v in (os.environ if env is None else env).items() if _SECRET_NAME.search(k)])
+        s = san.text("\n".join(lines))
+        s = _URL_PRIVATE.sub(lambda m: m.group(1) + m.group(2) + ("?<redacted-query>" if m.group(3) else ""), s)
+        s = _AUTH_VALUE.sub(r"\1<redacted-credential>", s)
+        left = san.findings_text(s)
+    except (ES.SanitizationError, ValueError, RecursionError):
+        left, s = ["not sanitized"], ""
+    if left:
+        return "error text withheld by the sanitizer"
+    s = " | ".join(x for x in (" ".join("".join(c if " " <= c <= "~" else " " for c in ln).split()) for ln in s.split("\n")) if x)
+    return (s if len(s) <= MAX_ERROR_CHARS else "..." + s[-MAX_ERROR_CHARS:]) or "no error text"
+
+
+CONTAINERD_DRIVER_TYPE = "io.containerd.snapshotter.v1"  # `docker info` DriverStatus with the containerd image store
+SNAPSHOTTER_LABEL = "org.mobyproject.buildkit.worker.snapshotter"  # what buildx reads to allow type=docker,dest=
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """The pinned database comes from `DB_BASE` itself: any redirect is refused before it is followed."""
 
@@ -247,8 +289,10 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 class Tools:
     """Real adapters. Tests replace each method; none is called before the stage that allows it passed."""
 
-    def __init__(self, runner=subprocess.run, opener=urllib.request.urlopen, db_opener=None):
+    def __init__(self, runner=subprocess.run, opener=urllib.request.urlopen, db_opener=None, *, env=None, sleep=time.sleep,
+                 daemon_config: Path = Path("/etc/docker/daemon.json")):
         self.runner, self.opener = runner, opener
+        self.env, self.sleep, self.daemon_config = os.environ if env is None else env, sleep, daemon_config
         self.db_opener = db_opener or urllib.request.build_opener(_NoRedirect()).open
 
     def git_archive(self, repo: Path, commit: str, path: str, dest: Path) -> None:
@@ -273,16 +317,71 @@ class Tools:
                         raise PipelineError("download too large", "artifact_too_large")
                     f.write(chunk)
 
+    def _failed(self, what: str, code: str, r) -> PipelineError:
+        return PipelineError(f"{what}: {error_text(r.stderr, self.env)}", code)
+
+    def _buildx(self, argv: list[str], extra: dict, timeout: int):
+        """buildx must write its state (doc 67): a private, empty, temporary configuration directory per call, removed
+        afterwards. No Docker configuration of the host is read, so no registry credential is available."""
+        with tempfile.TemporaryDirectory(prefix="pdr-docker-config-") as d:  # mode 0700
+            env = {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "DOCKER_CONFIG": d, "BUILDX_CONFIG": f"{d}/buildx", **extra}
+            return self.runner(argv, capture_output=True, timeout=timeout, env=env)
+
     def build(self, argv: list[str], epoch: int) -> None:
-        r = self.runner(argv, capture_output=True, timeout=7200, env={"SOURCE_DATE_EPOCH": str(epoch), "PATH": "/usr/bin:/bin",
-                                                                       "DOCKER_BUILDKIT": "1", "HOME": "/nonexistent"})
+        r = self._buildx(argv, {"SOURCE_DATE_EPOCH": str(epoch), "DOCKER_BUILDKIT": "1"}, 7200)
         if r.returncode != 0:
-            raise PipelineError("build failed", "build_failed")
+            raise self._failed("build failed", "build_failed", r)
+
+    def _containerd_active(self) -> bool:
+        r = self.runner(["docker", "info", "--format", "{{json .DriverStatus}}"], capture_output=True, timeout=60,
+                        env={"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "DOCKER_CONFIG": "/nonexistent"})
+        try:
+            status = json.loads(r.stdout) if r.returncode == 0 else None
+        except ValueError:
+            status = None
+        return isinstance(status, list) and ["driver-type", CONTAINERD_DRIVER_TYPE] in status
+
+    def containerd_store(self) -> None:
+        """The containerd image store, required by `--output=type=docker,dest=` with the `docker` driver (doc 67).
+        Already active: nothing changes. Otherwise it is turned on only on a GitHub-hosted (disposable) runner, keeping
+        the daemon's other settings. Then both the daemon and the builder must report it, or the run refuses."""
+        if not self._containerd_active():
+            if self.env.get("GITHUB_ACTIONS") != "true" or self.env.get("RUNNER_ENVIRONMENT") != "github-hosted":
+                raise PipelineError("the containerd image store is off and this is not a disposable GitHub-hosted runner",
+                                    "containerd_store_unavailable")
+            try:
+                cfg = SJ.loads(self.daemon_config.read_bytes(), max_bytes=1 << 16) if self.daemon_config.exists() else {}
+            except (OSError, SJ.StrictJSONError) as e:
+                raise PipelineError(f"Docker daemon configuration unreadable: {type(e).__name__}", "containerd_store_unavailable") from None
+            if not isinstance(cfg, dict) or not isinstance(cfg.get("features", {}), dict):
+                raise PipelineError("Docker daemon configuration is not an object", "containerd_store_unavailable")
+            cfg["features"] = {**cfg.get("features", {}), "containerd-snapshotter": True}
+            with tempfile.TemporaryDirectory(prefix="pdr-daemon-") as d:
+                new = Path(d) / "daemon.json"
+                new.write_text(json.dumps(cfg, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+                for argv in (["/usr/bin/install", "-D", "-m", "0644", str(new), str(self.daemon_config)],
+                             ["/usr/bin/systemctl", "restart", "docker.service"]):
+                    r = self.runner(["/usr/bin/sudo", "-n", *argv], capture_output=True, timeout=180, env={"PATH": "/usr/bin:/bin"})
+                    if r.returncode != 0:
+                        raise self._failed("containerd image store not activated", "containerd_store_unavailable", r)
+            for _ in range(15):
+                if self._containerd_active():
+                    break
+                self.sleep(2)
+            else:
+                raise PipelineError("the Docker daemon does not report the containerd image store", "containerd_store_unavailable")
+        r = self._buildx(["docker", "buildx", "inspect", "default"], {}, 120)
+        if r.returncode != 0:
+            raise self._failed("builder inspection failed", "exporter_unsupported", r)
+        out = bytes(r.stdout or b"").decode("utf-8", "replace")
+        if not re.search(r"(?m)^Driver:\s+docker\s*$", out) or not re.search(rf"(?m)^\s*{re.escape(SNAPSHOTTER_LABEL)}:\s+\S+\s*$", out):
+            raise PipelineError("the default builder cannot write an image archive (docker driver without the containerd snapshotter)",
+                                "exporter_unsupported")
 
     def load(self, archive: Path, image: str) -> str:
         r = self.runner(["docker", "load", "--input", str(archive)], capture_output=True, timeout=1800)
         if r.returncode != 0:
-            raise PipelineError("docker load failed", "load_failed")
+            raise self._failed("docker load failed", "load_failed", r)
         r = self.runner(["docker", "image", "inspect", "--format", "{{.Id}}", image], capture_output=True, timeout=60)
         out = r.stdout.decode("ascii", "replace").strip() if r.returncode == 0 else ""
         if not re.match(r"^sha256:[0-9a-f]{64}$", out):
@@ -300,7 +399,7 @@ class Tools:
         r = self.runner(["docker", "pull", "--quiet", f"--platform={platform}", reference], capture_output=True,
                         timeout=1800, env=env)
         if r.returncode != 0:
-            raise PipelineError(f"pull of {reference} failed", "pull_failed")
+            raise self._failed(f"pull of {reference} failed", "pull_failed", r)
         r = self.runner(["docker", "image", "inspect", "--format", "{{json .RepoDigests}}", reference],
                         capture_output=True, timeout=60, env=env)
         try:
@@ -348,7 +447,7 @@ class Tools:
                          "--env=GRYPE_DB_CACHE_DIR=/db", tool, "db", "import", f"/in/{archive.name}"],
                         capture_output=True, timeout=1800)
         if r.returncode != 0:
-            raise PipelineError("scanner database import failed", "db_unavailable")
+            raise self._failed("scanner database import failed", "db_unavailable", r)
 
     def supplementary(self, key: str, source: dict, now: dt.datetime) -> bytes:
         """Action `advisory-query` (network, data only): the supplementary record of `supplementary.scan`."""
@@ -364,7 +463,7 @@ class Tools:
                          "--env=GRYPE_DB_CACHE_DIR=/db", "--env=GRYPE_DB_AUTO_UPDATE=false", tool, target, "--output=json"],
                         capture_output=True, timeout=3600)
         if r.returncode != 0:
-            raise PipelineError("scanner failed", "scan_failed")
+            raise self._failed("scanner failed", "scan_failed", r)
         return r.stdout
 
 
@@ -463,6 +562,7 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
         except G.GateBlocked as e:
             raise PipelineError(f"pull of {ref} not authorized: {e}", "pull_not_authorized") from None
     target = f"{spec['platform']['os']}/{spec['platform']['architecture']}"
+    tools.containerd_store()  # before the pulls: images pulled into another store are not visible in this one (doc 67)
     for ref in bases:
         tools.pull(ref, target)
     tool_platform = next(t["platform"] for t in p["tool_authorizations"] if t["reference"] == tool)
