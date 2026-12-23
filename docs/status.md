@@ -1,5 +1,11 @@
 # Project status
 
+**Update 2026-12-23 (first probe run failed, fix proposed).** The owner opened the run window and the first test run
+stopped while building the synthetic image. Nothing was executed, and the approval checks it was meant to test are
+still untested. The build tool had no place to write its settings, and the runner's Docker needs a storage option that
+is off by default. A fix for both, which also reports the reason for a failure without exposing secrets, awaits the
+owner's review. No cost.
+
 **Update 2026-12-23 (run window prepared).** A proposed policy change would open one time-limited window for the first
 real test runs: it switches approvals on and lets one pinned scanner work with one exact vulnerability database, until
 2026-12-24 06:20 UTC. After that everything is refused again without any action. It takes effect only if the owner

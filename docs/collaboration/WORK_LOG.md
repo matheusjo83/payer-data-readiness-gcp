@@ -1417,3 +1417,17 @@ doc 58 §6. Nothing relaxed.
 - Mutants: 19 of 19 caught.
 - Not done: merge, dispatch, pull, build, scan, database download.
 - Cost: USD 0.00.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — PR #48 validation; probe attempt 1; Docker build fix (offline)
+
+- PR #48 merged by the owner as `61aa517` (12:32:50Z; tree equal to head `2f99465`); `main` CI 51333119849 green; pins,
+  locator, anchor history [1, 2, 3] and environments checked. An earlier check at 12:31Z found the PR still open, so
+  nothing was dispatched then.
+- One dispatch of `probe-b2` at 12:34:51Z: run 51333499319, attempt 1. Approval 1 by the owner; `build_failed` at
+  12:37:43Z; `execute` skipped. No retry. V1/V2 not validated.
+- Diagnosis from the public source of the runner's Docker, buildx, BuildKit and containerd versions (doc 67 §2).
+- Branch `fix-candidate-docker-build` from `61aa517`: `build_pipeline.py`; `exec_paths.json`; fixtures; new
+  `test_candidate_docker_adapter.py`; docs 57 and 67; records. Verifier bundle, policy, anchor and workflows unchanged.
+- Tests: 1541 OK (8 skipped, 1 expected failure).
+- Mutants: 21; 20 caught at first, the last after a stronger assertion.
+- Cost: USD 0.00.

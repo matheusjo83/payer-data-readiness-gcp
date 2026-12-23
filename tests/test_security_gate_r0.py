@@ -98,6 +98,9 @@ class FakeTools(BP.Tools):
         self.calls.append(("fetch", url))
         Path(dest).write_bytes(PAYLOAD)
 
+    def containerd_store(self):  # the host's Docker is never touched by a test (test_candidate_docker_adapter)
+        pass
+
     def pull(self, reference, platform):
         self.calls.append(("pull", reference))
 

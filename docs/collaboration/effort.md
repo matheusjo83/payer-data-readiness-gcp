@@ -25,6 +25,7 @@ Times are local (UTC-03:00).
 | 2026-12-21 | Claude Code (Opus 5.5) | PR #44 merge validation; PR A (policy 1.4.0, anchor sequence 2, purpose-scoped pulls, doc 64) | 23:16:43–23:26Z for validation through the PR (shell and commit timestamps [M]) | not recorded | pull authorization purpose added after reading the images workflow path; history test adjusted for the uncommitted anchor | — |
 | 2026-12-21 | Claude Code (Opus 5.5) | PR #45 validation and PR B (#46); PR #46 validation; snapshot record, HEAD 1, research, pinned `db_fetch` PR (doc 65) | 23:28–23:33Z (PR B) and 23:33:33Z–23:44Z (snapshot work), shell and commit timestamps [M] | not recorded | grant start in the expiry tests; driver clock added after review of the production path | HEAD 2 waits for the next publication |
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #47 validation; window check; PR C (policy 1.4.1, locator, anchor sequence 3, doc 66) | 12:20–12:26Z, up to the commit (shell timestamps [M]) | not recorded | committed-state tests moved to one shared invariant | merge and dispatch wait for the owner |
+| 2026-12-23 | Claude Code (Opus 5.6) | PR #48 validation, probe dispatch, attempt 1 analysis; Docker build fix (doc 67) | 12:33–12:35Z (validation and dispatch) and 12:40–12:44Z (fix, up to the commit), shell timestamps [M] | not recorded | build adapter never exercised against a real Docker before | merge and a new dispatch wait for the owner |
 
 ## Execution times (measured by the tools)
 
