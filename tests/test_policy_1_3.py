@@ -33,7 +33,7 @@ class Policy13(unittest.TestCase):
         self.p = self.pol["policy"]
 
     def test_01_contract_and_advisory_source(self):
-        self.assertIn(self.p["version"], ("1.3.0", "1.4.0", "1.4.1", "1.4.2", "1.5.0", "1.5.1", "1.5.2", "1.5.3", "1.5.4"))  # later ones (docs 64, 66, 70, 72, 74, 75, 77, 78) keep every 1.3.0 entry
+        self.assertIn(self.p["version"], ("1.3.0", "1.4.0", "1.4.1", "1.4.2", "1.5.0", "1.5.1", "1.5.2", "1.5.3", "1.5.4", "1.5.5"))  # later ones (docs 64, 66, 70, 72, 74, 75, 77, 78) keep every 1.3.0 entry; 1.5.5 (doc 92) leaves R1's out during its window
         self.assertEqual(self.p["approval"]["contract"], A.CONTRACT)
         self.assertEqual(self.p["advisory_sources"], [SUP.ENDPOINT])
 
@@ -67,7 +67,7 @@ class Policy13(unittest.TestCase):
                 self.assertIn("origin_not_authorized", {x["code"] for x in r["reasons"]})
 
     def test_06_build_authorization_binds_one_dockerfile(self):
-        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in self.p["build_authorizations"]][0], (R1_IMAGE, R1_DOCKERFILE))
+        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in F.raw_1_5_4()["build_authorizations"]][0], (R1_IMAGE, R1_DOCKERFILE))
         pol = committed(trusted=True)
         df = "FROM scratch\n"
         r = SG2.check("t", image=R1_IMAGE, dockerfile=df, pol=pol)

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
+import gate_fixtures as F  # noqa: E402
 from test_phase0_pulls_probe import PROBE_DOCKERFILE, PROBE_DOCKERFILE_SHA256, ProbePipeline, ProbeTools  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import guard as G  # noqa: E402
@@ -47,9 +48,9 @@ SNAPSHOT = {"sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7
 
 
 def raw_1_5_3() -> dict:
-    """Policy 1.5.3 (doc 77), the closed run window B: the committed 1.5.4 with the approvals and the four grants put back.
+    """Policy 1.5.3 (doc 77), the closed run window B: 1.5.4 with the approvals and the four grants put back.
     `test_policy_1_5_3` checks the digest."""
-    p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    p = F.raw_1_5_4()
     if p["version"] == "1.5.4":
         p["version"], p["about"] = "1.5.3", p["about"][:p["about"].index(ADDED_1_5_4)]
         p["approval"]["enabled"] = True

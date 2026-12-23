@@ -364,7 +364,7 @@ class CommittedFiles(unittest.TestCase):
             self.assertIsNone(a["image_path"])
             self.assertTrue(a["context_path"].startswith("inputs/"))
         self.assertEqual(hashlib.sha256((ROOT / s["build"]["dockerfile"]).read_bytes()).hexdigest(), R1_DOCKERFILE_SHA256)
-        pol = json.loads((ROOT / P.POLICY_PATH).read_text())
+        pol = F.raw_1_5_4()  # absent during run window C (doc 92)
         self.assertIn({"image": s["build"]["image"], "dockerfile_sha256": R1_DOCKERFILE_SHA256},
                       [{k: b[k] for k in ("image", "dockerfile_sha256")} for b in pol["build_authorizations"]])
         self.assertFalse((R1 / "spec.draft.json").exists())

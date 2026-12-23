@@ -1,6 +1,7 @@
 """Policy 1.5.4 (doc 78): run window B of 1.5.3 closed. Approvals disabled, no tool grant, everything else unchanged; and the
 published evidence of the probe campaign.
 
+Superseded by policy 1.5.5 (doc 92): these tests run on 1.5.4 rebuilt from the committed policy and checked by its digest.
 Offline: no Docker, no registry, no network, no database.
 """
 
@@ -33,8 +34,7 @@ EVIDENCE = ROOT / "docs/evidence/probe-b2-campaign"
 INSIDE = C.parse_utc("2026-12-23T18:00:00Z")  # in the window 1.5.3 had opened
 
 
-def raw() -> dict:
-    return json.loads((ROOT / P.POLICY_PATH).read_text())
+raw = F.raw_1_5_4
 
 
 def trusted() -> dict:

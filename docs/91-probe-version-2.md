@@ -1,6 +1,6 @@
 # 91. Probe version 2, its outside checker, proxies and the slow sanitizer
 
-Status: **draft PR, implemented offline**. Authorized by the owner on 2026-12-23 (doc 05, "Probe version 2"), from `main` `98005bc`. Resolves N8 of [doc 88](88-image-and-isolation-review.md) with the criteria of
+Status: **implemented offline, merged in PR #70 as `f2cef71`**. Authorized by the owner on 2026-12-23 (doc 05, "Probe version 2"), from `main` `98005bc`. Resolves N8 of [doc 88](88-image-and-isolation-review.md) with the criteria of
 [doc 89](89-probe-isolation-criteria.md). **The window is not opened here.** The gate, the policy, the anchor, the workflows and the Dockerfile are unchanged. **Rule A stays in force. R1 stays blocked by N3.**
 
 Labels: [M] measured or read in code; [E] estimate; [H] hypothesis.

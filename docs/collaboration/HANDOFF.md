@@ -1,5 +1,14 @@
 # Handoff
 
+## Run window C for probe version 2: policy 1.5.5, anchor sequence 15 (2026-12-23), prepared only
+
+- PR #70 merged as `f2cef71` (tree equal to head `335b7e2`); `main` CI 51425418904 green.
+- Branch `probe-window-c`, draft PR, doc 92. **The window opens with the merge**; grants end 2026-12-24T06:20Z, last job start 02:20Z. No renewal: if it expires, a new authorization.
+- Same snapshot as windows A and B: it is still the newest one published. A later one will need more triage entries (doc 92 §7).
+- R1's build and pull entries are absent from 1.5.5; the closing policy puts them back (`gate_fixtures.R1_BUILDS`, `R1_PULLS`).
+- **To decide with the dispatch:** deletion of attempt 1's published evidence, after it is saved, so that attempt 3 can publish (doc 92 §5).
+- Next (owner-gated): merge; dispatch naming the merge commit; four approvals; closing PR (anchor 16). R1 stays blocked.
+
 ## Probe version 2 and outside checker (2026-12-23), offline, anchor unchanged
 
 - PR #69 merged as `98005bc` (tree equal to head `0826f2a`); `main` CI 51421949005 green, 1,838 tests.
