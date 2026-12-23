@@ -60,6 +60,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import tarfile
 import tempfile
@@ -290,9 +291,10 @@ class Tools:
     """Real adapters. Tests replace each method; none is called before the stage that allows it passed."""
 
     def __init__(self, runner=subprocess.run, opener=urllib.request.urlopen, db_opener=None, *, env=None, sleep=time.sleep,
-                 daemon_config: Path = Path("/etc/docker/daemon.json")):
+                 daemon_config: Path = Path("/etc/docker/daemon.json"), user: tuple[int, int] | None = None):
         self.runner, self.opener = runner, opener
         self.env, self.sleep, self.daemon_config = os.environ if env is None else env, sleep, daemon_config
+        self.user = user or (os.geteuid(), os.getegid())  # of the scanner containers (doc 68)
         self.db_opener = db_opener or urllib.request.build_opener(_NoRedirect()).open
 
     def git_archive(self, repo: Path, commit: str, path: str, dest: Path) -> None:
@@ -414,7 +416,24 @@ class Tools:
             raise PipelineError(f"pulled image {reference} has not the pinned digest", "pull_unverified")
 
     _BASE = ["docker", "run", "--rm", "--pull=never", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
-             "--tmpfs=/tmp"]
+             "--network=none"]
+
+    def _scanner(self, read: Path, db: Path, tool: str, args: list[str], *, db_writable: bool, timeout: int):
+        """One scanner container (doc 68). It runs as this process's own unprivileged user: with every capability
+        dropped, the image's root cannot write a directory of another user, and the scanner keeps its database in a
+        0700 directory, so import and scans need the same user. Writable: only a private /tmp and, for the import, the
+        database directory. No update check, no network."""
+        uid, gid = self.user
+        if uid == 0:
+            raise PipelineError("the scanner never runs as root", "scanner_user_privileged")
+        for d in (read, db):  # a missing bind source would be created by Docker as root; a shared one could be altered
+            st = os.lstat(d) if os.path.lexists(d) else None
+            if st is None or not stat.S_ISDIR(st.st_mode) or st.st_uid != uid or stat.S_IMODE(st.st_mode) != 0o700:
+                raise PipelineError(f"{d.name}: not a private directory of this user", "scanner_workspace_invalid")
+        return self.runner([*self._BASE, f"--user={uid}:{gid}", f"--tmpfs=/tmp:noexec,nosuid,nodev,mode=0700,uid={uid},gid={gid}",
+                            f"--volume={read}:/in:ro", f"--volume={db}:/db" + ("" if db_writable else ":ro"),
+                            "--env=HOME=/tmp", "--env=GRYPE_DB_CACHE_DIR=/db", "--env=GRYPE_DB_AUTO_UPDATE=false",
+                            "--env=GRYPE_CHECK_FOR_APP_UPDATE=false", tool, *args], capture_output=True, timeout=timeout)
 
     def db_fetch(self, dest: Path, path: str) -> Path:
         """Action `db-update` (network): the pinned snapshot's own archive, `DB_BASE` + `path`, over HTTPS, with no
@@ -443,9 +462,7 @@ class Tools:
 
     def db_import(self, tool: str, archive: Path, db: Path) -> None:
         """Import the verified archive into the database directory, without network."""
-        r = self.runner([*self._BASE, "--network=none", f"--volume={archive.parent}:/in:ro", f"--volume={db}:/db",
-                         "--env=GRYPE_DB_CACHE_DIR=/db", tool, "db", "import", f"/in/{archive.name}"],
-                        capture_output=True, timeout=1800)
+        r = self._scanner(archive.parent, db, tool, ["db", "import", f"/in/{archive.name}"], db_writable=True, timeout=1800)
         if r.returncode != 0:
             raise self._failed("scanner database import failed", "db_unavailable", r)
 
@@ -459,9 +476,7 @@ class Tools:
     def scan(self, tool: str, target: str, mount: Path, db: Path) -> bytes:
         """Actions `tool-execution` and `artifact-read`: no network, database and target read-only; the target is
         read as data, never executed."""
-        r = self.runner([*self._BASE, "--network=none", f"--volume={mount}:/in:ro", f"--volume={db}:/db:ro",
-                         "--env=GRYPE_DB_CACHE_DIR=/db", "--env=GRYPE_DB_AUTO_UPDATE=false", tool, target, "--output=json"],
-                        capture_output=True, timeout=3600)
+        r = self._scanner(mount, db, tool, [target, "--output=json"], db_writable=False, timeout=3600)
         if r.returncode != 0:
             raise self._failed("scanner failed", "scan_failed", r)
         return r.stdout
@@ -470,8 +485,9 @@ class Tools:
 # ---------------------------------------------------------------------------------------------- pipeline
 def _stage(res: dict) -> bytes:
     if res.get("status") != "pass":
-        codes = ",".join(sorted({r.get("code", "?") for r in res.get("reasons", [])}))
-        raise PipelineError(f"{res.get('stage')} refused: {codes}", "stage_refused")
+        # the detail says how much was found (doc 68): without it a refusal in a run cannot be acted on
+        why = "\n".join(sorted({": ".join(x for x in (str(r.get("code", "?")), str(r.get("detail") or "")) if x) for r in res.get("reasons", [])}))
+        raise PipelineError(f"{res.get('stage')} refused: {error_text(why)}", "stage_refused")
     return canonical(res)
 
 
@@ -647,9 +663,9 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
             supplementary[key] = tools.supplementary(key, src, now)
     triage = SJ.loads(git_bytes(repo, commit, spec["triage"], runner), max_bytes=4 << 20) if spec["triage"] else {}
     cdx = canonical(SC.cyclonedx(inventory))
-    (work / "scan").mkdir()
-    (work / "db").mkdir()
-    (work / "dbarchive").mkdir()
+    for d in ("scan", "db", "dbarchive"):  # mounted in the scanner's container: private to this user (doc 68)
+        (work / d).mkdir()
+        (work / d).chmod(0o700)  # exact, whatever the umask
     (work / "scan" / "compiled.cdx.json").write_bytes(cdx)
     shutil.copyfile(archives[0], work / "scan" / "image.tar")
     fresh("download")
