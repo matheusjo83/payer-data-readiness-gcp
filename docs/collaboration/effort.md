@@ -41,6 +41,8 @@ Times are local (UTC-03:00).
 | 2026-12-23 | Claude Code (Opus 5.6) | closing of window B (doc 78) | 15:45–15:47Z (up to the commit), shell timestamps [M] | not recorded | none | merge and the decision on V2.3 wait for the owner |
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #60 validation and V2.3 analysis; V2.3 disposition and CI-CRYPTO (doc 79) | 15:51–15:53Z (analysis) and 15:54–15:57Z (up to the commit), shell timestamps [M] | not recorded | none | merge and GATE-PIN wait for the owner |
 | 2026-12-23 | Claude Code (Opus 5.6) | CI-CRYPTO: three checks of the workflow and evidence record (doc 79) | 17:21–17:23Z, 17:27–17:29Z and from 17:32Z, shell timestamps [M] | not recorded | none | merge and GATE-PIN wait for the owner |
+| 2026-12-23 | Claude Code (Opus 5.6) | PR #61 validation; GATE-PIN offline (doc 80) | 17:39Z to 17:50Z (up to the commit), shell timestamps [M] | not recorded | none | the workflow change waits for the owner |
+| 2026-12-23 | Claude Code (Opus 5.6) | GATE-PIN: check of the installed workflow, adversarial review, fix and evidence (doc 80) | 17:58Z to 18:03Z (up to the commit), shell timestamps [M] | not recorded | none | merge waits for the owner |
 
 ## Execution times (measured by the tools)
 

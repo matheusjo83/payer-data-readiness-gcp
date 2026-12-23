@@ -364,11 +364,20 @@ class WorkflowV2(unittest.TestCase):
             "C3": t.replace("      actions: read\n", "      actions: write\n", 1),
             "C3 ": t.replace("    permissions:\n      contents: read\n    outputs:", "    permissions:\n      contents: read\n      actions: read\n    outputs:", 1),
             "C4": t.replace("cancel-in-progress: false", "cancel-in-progress: true", 1),
-            "C5": t.replace("      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - name: Rebuild",
-                            "      - uses: actions/download-artifact@0000000000000000000000000000000000000000\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - name: Rebuild", 1),
+            "C5": t.replace("      - name: Rebuild", "      - uses: actions/download-artifact@0000000000000000000000000000000000000000\n      - name: Rebuild", 1),
             "C6": t.replace('run --candidate "$CANDIDATE"', 'run --candidate "${{ inputs.candidate }}"', 1),
             "C6 ": t.replace('candidate_run.py build --candidate', 'candidate_run.py run --candidate', 1),
-            "C7": t.replace("      - name: Cleanup (work files)\n        if: always()\n", "      - name: Cleanup (work files)\n", 1),
+            "C7": t.replace("      - name: Cleanup (work files)\n        if: always() && steps.pin.outcome == 'success'\n", "      - name: Cleanup (work files)\n", 1),
+            "C7 ": t.replace("always() && steps.pin.outcome == 'success'", "always()", 1),  # would run unverified code after a refusal
+            "C10": t.replace("tools/security/gate/producers.py\n", "tools/security/gate/producers.py || true\n", 1),
+            "C10 ": t.replace('raise SystemExit("refused: verifier_divergent")', "pass", 1),
+            "C10  ": t.replace("        id: pin\n", "        id: pin\n        continue-on-error: true\n", 1),
+            "C10   ": t.replace("        id: pin\n", "        id: pin\n        if: false\n", 1),
+            "C10    ": t.replace("    timeout-minutes: 240\n", "    timeout-minutes: 240\n    env:\n      BASH_ENV: x\n", 1),
+            "C10     ": t.replace("permissions:\n  contents: read\n", "permissions:\n  contents: read\ndefaults:\n  run:\n    shell: sh {0}\n", 1),
+            "C10      ": t.replace("      - name: Verify the gate", "      - name: Cleanup\n        run: /usr/bin/python3 -I tools/security/gate/candidate_run.py cleanup --out x\n      - name: Verify the gate", 1),
+            "C10        ": t.replace("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/upload-artifact@" + "0" * 40, 1),
+            "C10       ": t[:t.rindex("      - name: Verify the gate")] + t[t.index("      - name: Rebuild"):],
             "C9": t.replace("EXPECTED_IMAGE_ID: ${{ needs.build.outputs.image_id }}", "EXPECTED_IMAGE_ID: ${{ inputs.candidate }}", 1),
         }
         for rule, text in cases.items():

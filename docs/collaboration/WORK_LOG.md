@@ -1532,3 +1532,11 @@ doc 58 §6. Nothing relaxed.
 - The owner added the steps to `ci.yml` (`4600fcb`, `b39eef9`, `3ac4a68`; the first two left trailing spaces and `python` red). Final hash as
   prepared; run 51395381959 green, 4 of 4 tests. Recorded: limits of the lock and of the PyPI/OSV query, and the probable origin of the
   owner's gh login on the workstation, now removed.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — GATE-PIN
+
+- PR #61 validated (merge `421bfb7`; `main` CI 51396725484 green, 4 of 4 cryptographic tests).
+- GATE-PIN offline: verifier 1.11.0, anchor sequence 11, rule C10. The chain starts in the workflow, because the driver and the reader of the anchor are
+  among the modules to protect. Workflow change left to the owner. Doc 80. No merge, dispatch, grant or GCP call.
+- The owner installed the workflow (`4314c07`, byte-identical; CI 51400590443 green). Review: a linked manifest hid an altered driver; fixed, with tests.
+  Both jobs simulated step by step: after a refusal no repository code runs, cleanup included.

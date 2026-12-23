@@ -12,6 +12,7 @@ Checks, all fail closed (every reason is reported):
 - signer known, key not revoked, inside its validity window; SSHSIG valid (pinned ssh-keygen, `trust.py`);
 - authorization, image and signer-key revocations from the trust configuration and the policy;
 - verifier identity (bundle hash of the running code) = record = the single verifier pin;
+- on a runner, the modules that produced the evidence and the workflow are the ones that bundle pins (`producers.py`, doc 80);
 - evidence files equal to their signed hashes; scans re-evaluated (Critical, KEV): a signature never overrides
   the policy;
 - **stages (B1)**: for each of SG0-SG3 the record says `pass` with result hashes, or `not_applicable` with a
@@ -34,10 +35,12 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+from pathlib import Path
 
 from tools.security import scan_compare as SC
 from tools.security.gate import authorization as A
 from tools.security.gate import env_approval as EA
+from tools.security.gate import producers as PR
 from tools.security.gate import run_binding as RB
 from tools.security.gate import clock as C
 from tools.security.gate import strictjson as SJ
@@ -47,6 +50,7 @@ from tools.security.gate.contract import fail_closed, reason, result
 EVIDENCE = {"sbom": "sbom_sha256", "conventional_scan": "conventional_scan_sha256", "compiled_scan": "compiled_scan_sha256",
             "provenance": "provenance_sha256"}
 MAX_EVIDENCE = 16 << 20
+PRODUCER_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _h(b: bytes) -> str:
@@ -328,6 +332,8 @@ def verify(subject: str, *, kind: str, entry_point: str, record: bytes | None, s
     vsha = verifier_identity(verifier_root)
     if r["verifier"]["sha256"] != vsha or vsha != cfg["verifier_pin"]["sha256"]:
         rs.append(reason("verifier_divergent"))
+    if trust.mode == "runner":  # elsewhere the installed verifier has no producers beside it (doc 80, limits)
+        rs += [reason(c, n) for c, n in PR.check(verifier_root or PRODUCER_ROOT)]
     if run is not None:
         for code, detail in RB.check(run.get("envelope") or b"", record, run.get("context") or {}, policy_sha256=pol["sha256"],
                                      now=now, expected_nonce=run.get("nonce") or ""):
