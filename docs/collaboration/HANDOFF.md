@@ -1,5 +1,12 @@
 # Handoff
 
+## D8 to D10 recorded and sequence of independent work (2026-12-23), documentation only
+
+- PR #65 merged as `96dd66d` (tree equal to head `f1531c7`); `main` CI 51411982764 green, 1,737 tests, 4 of 4 cryptographic tests.
+- Branch `d8-d10-records`, draft PR: ADR 0020 **accepted in concept, not in force** (rule A applies); doc 85 with the sequence.
+- The gate PR of doc 81 §10 is split: only the SG1 diagnostic and the temporary area now; the inventory rule waits for rule B (doc 85 §3).
+- Next (owner-gated): merge; authorization of the generic gate PR; the owner's reading of Cloud Billing Reports. R1 stays blocked.
+
 ## DuckDB options, draft ADR 0020 and alert (2026-12-23), documentation only
 
 - PR #64 merged as `419c9d7` (tree equal to head `0449dce`); `main` CI 51409980005 green, 1,737 tests, 4 of 4 cryptographic tests.

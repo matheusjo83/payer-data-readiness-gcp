@@ -4,6 +4,9 @@ Status: **draft PR, documentation only**. Authorized by the owner on 2026-12-23 
 Public metadata, official pages and file hashes only; no component source was downloaded and nothing was run or built. The recipe, policy 1.5.4, anchor
 sequence 11, verifier 1.11.0, the workflows and the absence of grants are unchanged. **R1 stays suspended.**
 
+**Update 2026-12-23:** merged as `96dd66d` (PR #65). **D8** approved as strategic direction only, without changes in the original project; baseline v3.10.0 is kept. **D9:** ADR 0020
+accepted in concept, without operational effect. **D10:** the owner takes the alert to the other projects. See [doc 85](85-independent-gcp-sequence.md).
+
 Labels: [M] read or measured; [E] estimate; [H] hypothesis. "Baseline" is the original project at v3.10.0, pinned in `upstream.lock`.
 
 ## 1. Summary
