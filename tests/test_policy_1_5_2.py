@@ -1,5 +1,7 @@
 """Policy 1.5.2 (doc 75): run window A of 1.5.1 closed. Approvals disabled, no tool grant, everything else unchanged.
 
+Superseded by policy 1.5.3 (doc 77): these tests run on 1.5.2 rebuilt from the committed policy and checked by its digest.
+
 Offline: no Docker, no registry, no network, no database.
 """
 
@@ -19,6 +21,7 @@ import gate_fixtures as F  # noqa: E402
 from test_phase0_pulls_probe import ProbePipeline, ProbeTools  # noqa: E402
 from test_policy_1_4 import ADDED_1_5_2, SCANNER, SNAPSHOT  # noqa: E402
 from test_policy_1_4 import raw_1_5_0  # noqa: E402
+from test_policy_1_4 import raw_1_5_2 as raw  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import clock as C  # noqa: E402
 from tools.security.gate import env_approval as EA  # noqa: E402
@@ -28,10 +31,6 @@ from tools.security.gate.contract import GateBlocked  # noqa: E402
 
 POLICY_1_5_2 = "27fde8116ea330758c9b1dbd8e4dc84249e94b3bf4b841574e176976fedac2af"
 INSIDE = C.parse_utc("2026-12-23T18:00:00Z")  # in the window 1.5.1 had opened
-
-
-def raw() -> dict:
-    return json.loads((ROOT / P.POLICY_PATH).read_text())
 
 
 def trusted() -> dict:

@@ -1508,3 +1508,10 @@ doc 58 §6. Nothing relaxed.
 - SG3 accepts exactly five character devices of apko; everything else is refused, now with path and values. 37 new tests,
   30 of 30 mutants detected. Review of the other steps against the base's format. Doc 76.
 - Policy, anchor, verifier and workflows unchanged. No merge, download, build, scan, dispatch, rerun or GCP call.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — run window B for the probe
+
+- PR #58 validated (merge `4a44788`). Policy 1.5.3 and anchor sequence 9: window for `probe-b2` until 2026-12-24T06:20:00Z.
+- Snapshot, records, advisories, base signature and environments confirmed from metadata. The campaign is bound to the reviewed
+  commit; 13 modules outside the verifier pin listed by hash. Doc 77.
+- Backlog GATE-PIN and CI-CRYPTO recorded as conditions of R1. No merge, download, build, scan, dispatch, rerun or GCP call.

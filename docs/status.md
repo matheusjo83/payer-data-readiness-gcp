@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-23 (second test period, ready to be opened).** A proposed policy opens a new limited period, until 2026-12-24 at
+06:20Z (03:20 in Brasília), to build and check the test image. It starts nothing: each run and each step still needs the owner's
+approval, and only the exact reviewed version of the code may be used. Two security improvements were recorded as conditions
+for the later main experiment image ([doc 77](77-policy-1-5-3-run-window-b.md)).
+
 **Update 2026-12-23 (cause of the refusal handled).** The test period was closed. The refused files are most likely five standard
 system files that the supplier's tool puts in every image. A proposed change accepts exactly those five and still refuses any
 other. The remaining checks were reviewed against the new image format, and no other predictable obstacle was found. Nothing was
