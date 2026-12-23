@@ -56,7 +56,7 @@ class ContractAndPolicy(unittest.TestCase):
         self.assertTrue(pol["policy"]["version"])
         from tools.security.gate import authorization as A
         self.assertEqual(A.CONTRACT, "pdr.signed-authorization/1.3")
-        self.assertEqual(IMPLEMENTATION_VERSION, "1.13.0")
+        self.assertEqual(IMPLEMENTATION_VERSION, "1.14.0")
 
     def test_result_shape_and_fail_closed(self):
         @contract.fail_closed("SGX")

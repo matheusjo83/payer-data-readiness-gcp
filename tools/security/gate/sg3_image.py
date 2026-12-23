@@ -29,6 +29,9 @@ from the image to be understood (`UID` or `UID:GID`, plain decimal). A name is r
 whatever the image's own `/etc/passwd` says. A declared volume is refused: Docker would mount a writable folder there even with
 `--read-only`. Docker reads the config with Go, which ignores letter case in keys and lets the last repeated key win, so a second
 spelling of the keys read here is refused instead of being read differently from Docker.
+
+Layer lists (1.14.0, doc 90): the same rule covers index, manifest, `manifest.json` and the `rootfs` of the config. A document must
+be a manifest or an index, never both; it must be of the type its descriptor announces; a name may appear only once in the archive.
 """
 
 from __future__ import annotations
@@ -203,6 +206,75 @@ def _by_digest(digest: str) -> str:
 
 
 _INDEX_TYPES = ("application/vnd.oci.image.index.v1+json", "application/vnd.docker.distribution.manifest.list.v2+json")
+_MANIFEST_TYPES = ("application/vnd.oci.image.manifest.v1+json", "application/vnd.docker.distribution.manifest.v2+json")
+_LAYER_TYPES = ("application/vnd.oci.image.layer.v1.tar", "application/vnd.oci.image.layer.v1.tar+gzip",
+                "application/vnd.docker.image.rootfs.diff.tar", "application/vnd.docker.image.rootfs.diff.tar.gzip")
+_OCI_KEYS = {k.casefold(): k for k in ("schemaVersion", "mediaType", "artifactType", "config", "layers", "fsLayers", "manifests", "subject",
+                                       "digest", "size", "urls", "data", "platform", "os", "architecture", "variant", "annotations")}
+_LEGACY_KEYS = {k.casefold(): k for k in ("Config", "Layers", "RepoTags", "Parent", "LayerSources")}
+
+
+class _Object(dict):
+    """A JSON object that remembers its keys as written, repeated ones included."""
+    def __init__(self, pairs):
+        super().__init__(pairs)
+        self.written = [k for k, _ in pairs]
+
+
+def _json(data: bytes):
+    try:
+        return json.loads(data.decode("utf-8"), object_pairs_hook=_Object)
+    except RecursionError:
+        raise ArchiveError("document nested too deep") from None
+
+
+def _document(data: bytes, keys: dict):
+    """An index or manifest in which no reader can find a second value: no key repeated, in any letter case, and the known ones only
+    in their own spelling. Annotations are free text and are not read here."""
+    doc = _json(data)
+    todo = [doc]
+    while todo:
+        o = todo.pop()
+        if isinstance(o, list):
+            todo += o
+        elif isinstance(o, _Object):
+            folded = [k.casefold() for k in o.written]
+            if len(set(folded)) != len(folded) or any(keys.get(f, k) != k for f, k in zip(folded, o.written, strict=True)):
+                raise ArchiveError("ambiguous document: key repeated or in another spelling")
+            todo += [v for k, v in o.items() if k != "annotations"]
+    return doc
+
+
+def _is(doc, kind: str, announced: str | None) -> dict:
+    """`doc` as a manifest or an index, refused when it also carries the parts of the other (as containerd does, CVE-2021-41190)."""
+    own, foreign, types = {"manifest": (("config", "layers"), ("manifests", "fsLayers"), _MANIFEST_TYPES),
+                           "index": (("manifests",), ("config", "layers", "fsLayers"), _INDEX_TYPES)}[kind]
+    if not isinstance(doc, dict) or any(k not in doc for k in own) or any(k in doc for k in foreign):
+        raise ArchiveError(f"not only an {kind}" if kind == "index" else f"not only a {kind}")
+    if doc.get("mediaType", types[0]) not in types or announced not in (None, *types) or (announced and doc.get("mediaType", announced) != announced):
+        raise ArchiveError(f"{kind} of another type than announced")
+    if not isinstance(doc[own[-1]], list) or not all(isinstance(x, dict) for x in doc[own[-1]]):
+        raise ArchiveError(f"{kind} without a list of descriptors")
+    return doc
+
+
+def _legacy(outer: tarfile.TarFile, limits: dict) -> tuple[str, list[str]]:
+    """The config and the layers of the one image `manifest.json` describes."""
+    doc = _document(_open_blob(outer, "manifest.json", limits), _LEGACY_KEYS)
+    if not isinstance(doc, list) or len(doc) != 1 or not isinstance(doc[0], dict):
+        raise ArchiveError("archive must contain exactly one image")
+    cfg, layers = doc[0].get("Config"), doc[0].get("Layers")
+    if not isinstance(cfg, str) or not isinstance(layers, list) or not layers or not all(isinstance(x, str) for x in layers):
+        raise ArchiveError("manifest.json without a config or a list of layers")
+    return cfg, layers
+
+
+def _unique_names(outer: tarfile.TarFile, limits: dict) -> set:
+    """Two entries of one name are two documents: one reader takes the first and another the last."""
+    names = [(m.name, _norm(m.name, limits)) for m in outer.getmembers() if not m.isdir()]
+    if len({n for _, n in names}) != len(names) or any(a != n for a, n in names):
+        raise ArchiveError("archive entry repeated or with an unusual name")
+    return {n for _, n in names}
 
 
 def _walk_index(outer: tarfile.TarFile, names: set, top: dict, limits: dict, platform: dict | None) -> tuple[dict, list[str]]:
@@ -212,15 +284,18 @@ def _walk_index(outer: tarfile.TarFile, names: set, top: dict, limits: dict, pla
         depth += 1
         if depth > 4:
             raise ArchiveError("index nesting too deep")
-        idx = json.loads(_blob(outer, _by_digest(node["digest"]), limits))
+        idx = _is(_document(_blob(outer, _by_digest(node["digest"]), limits), _OCI_KEYS), "index", node["mediaType"])
         want = platform or {"os": "linux", "architecture": "amd64"}
-        cands = [m for m in idx.get("manifests", []) if _by_digest(m["digest"]) in names
+        cands = [m for m in idx["manifests"] if _by_digest(m["digest"]) in names
                  and all((m.get("platform") or {}).get(k) == v for k, v in want.items())]
         if len(cands) != 1:
             raise ArchiveError("index does not resolve to exactly one local manifest for the platform")
         node = cands[0]
         chain.append(node["digest"])
-    return json.loads(_blob(outer, _by_digest(node["digest"]), limits)), chain
+    man = _is(_document(_blob(outer, _by_digest(node["digest"]), limits), _OCI_KEYS), "manifest", node.get("mediaType"))
+    if not man["layers"] or any(x.get("mediaType") not in _LAYER_TYPES for x in man["layers"]):
+        raise ArchiveError("manifest without layers, or with one of an unknown type")
+    return man, chain
 
 
 def read_image(archive: Path, limits: dict, watch: set | None = None, platform: dict | None = None,
@@ -229,27 +304,20 @@ def read_image(archive: Path, limits: dict, watch: set | None = None, platform: 
     against its digest. `identities` lists each content address; Docker reports as image ID the top digest
     with the containerd image store, the config digest with the classic store; both bind the layers."""
     with tarfile.open(archive, mode="r:") as outer:
-        names = set(outer.getnames())
-        for n in names:
-            _norm(n, limits)
+        names = _unique_names(outer, limits)
         identities: dict = {}
         if "index.json" in names:
-            idx = json.loads(_open_blob(outer, "index.json", limits))
-            if len(idx.get("manifests", [])) != 1:
+            idx = _is(_document(_open_blob(outer, "index.json", limits), _OCI_KEYS), "index", None)
+            if len(idx["manifests"]) != 1:
                 raise ArchiveError("archive must contain exactly one image")
             man, chain = _walk_index(outer, names, idx["manifests"][0], limits, platform)
             identities.update(top=chain[0], manifest=chain[-1], chain=chain)
             cfg_name = _by_digest(man["config"]["digest"])
             layers = [_by_digest(x["digest"]) for x in man["layers"]]
-            if "manifest.json" in names:
-                legacy = json.loads(_open_blob(outer, "manifest.json", limits))
-                if len(legacy) != 1 or legacy[0]["Config"] != cfg_name or legacy[0]["Layers"] != layers:
-                    raise ArchiveError("manifest.json and index.json disagree")
+            if "manifest.json" in names and _legacy(outer, limits) != (cfg_name, layers):
+                raise ArchiveError("manifest.json and index.json disagree")
         elif "manifest.json" in names:
-            man = json.loads(_open_blob(outer, "manifest.json", limits))
-            if not isinstance(man, list) or len(man) != 1:
-                raise ArchiveError("archive must contain exactly one image")
-            cfg_name, layers = man[0]["Config"], man[0]["Layers"]
+            cfg_name, layers = _legacy(outer, limits)
         else:
             raise ArchiveError("not an image archive")
         if len(layers) > limits["max_layers"]:
@@ -273,13 +341,6 @@ _USER = re.compile(rf"({_ID})(?::({_ID}))?")
 MAX_ID = (1 << 31) - 1  # Docker's own limit (moby/sys/user)
 
 
-class _Object(dict):
-    """A JSON object that remembers its keys as written, repeated ones included."""
-    def __init__(self, pairs):
-        super().__init__(pairs)
-        self.written = [k for k, _ in pairs]
-
-
 def _only(obj, keys: tuple, where: str) -> None:
     """Each of `keys` at most once and in no other spelling that Go would take for it."""
     if not isinstance(obj, _Object):
@@ -290,9 +351,11 @@ def _only(obj, keys: tuple, where: str) -> None:
 
 
 def parse_config(data: bytes) -> dict:
-    """The image config, refused when Docker could read another user or other volumes in the same bytes."""
-    cfg = json.loads(data.decode("utf-8"), object_pairs_hook=_Object)
-    _only(cfg, ("config",), "image config")
+    """The image config, refused when Docker could read another user, volume, platform or layer list in the same bytes."""
+    cfg = _json(data)
+    _only(cfg, ("config", "rootfs", "architecture", "os", "variant"), "image config")
+    if cfg.get("rootfs") is not None:
+        _only(cfg["rootfs"], ("type", "diff_ids"), "rootfs")
     if cfg.get("config") is not None:
         _only(cfg["config"], ("User", "Volumes"), "container config")
     return cfg
