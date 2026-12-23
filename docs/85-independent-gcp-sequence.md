@@ -6,7 +6,7 @@ Policy 1.5.4, anchor sequence 11, verifier 1.11.0, the recipe, the workflows and
 
 **Update 2026-12-23:** merged as `882d61c` (PR #66). Step 1 implemented offline in [doc 86](86-sg1-refusal-list-and-tmpfs.md) (PR #67, `b5979c4`).
 The SG3 correction of [doc 87](87-sg3-user-and-volumes.md) comes between steps 1 and 2 and uses anchor 13 (PR #68, `670cfca`).
-[Doc 90](90-container-output-swap-and-layers.md) uses anchor 14, so steps 2 and 4 become 15 and 16. Step 3 also checks [doc 89](89-probe-isolation-criteria.md).
+[Doc 90](90-container-output-swap-and-layers.md) uses anchor 14, so steps 2 and 4 become 15 and 16. Step 3 also checks [doc 89](89-probe-isolation-criteria.md), with the probe of [doc 91](91-probe-version-2.md), which uses no anchor.
 
 Labels: [M] read or measured; [E] estimate; [H] hypothesis.
 

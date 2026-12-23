@@ -42,7 +42,7 @@ first run with the new gate. N2 and N3 can follow before R1. The alternative, al
 | N2 | Ambiguous layer lists | **Resolved offline** (doc 90) | — |
 | N6 | Swap | **Resolved offline** (doc 90) | operational evidence: IS.9 |
 | N7 | Exact command | **Resolved offline** (doc 90) | operational evidence: IS.10 |
-| **N8** | The probe accepts any error as proof | **Blocks the probe** | version 2 of the probe, with doc 89, in the window PR |
+| **N8** | The probe accepts any error as proof | **Resolved offline** ([doc 91](91-probe-version-2.md)) | operational evidence: the run of the probe |
 | **N3** | Health check, variables, entry point and stop signal not shown to who approves | **Blocks R1** | does not block the probe: its base was read and has none that matters (doc 90 §4). R1's image will have other content |
 | N4 | Group zero accepted by SG3 | Future improvement | no effect: `--user` fixes the group |
 | N5 | `/dev/shm` and `/dev/mqueue` are writable | Future improvement | memory only, nothing executes there; IS.7 checks it |
@@ -51,5 +51,5 @@ Two more points were found while implementing. Not implemented:
 
 | # | Finding | Class |
 |---|---|---|
-| **N9** | Docker's client on the machine can have proxy settings, which it adds to the container as variables **without showing them in the command** [H]. The recorded command would be exact, but not the whole environment | Checked in the probe (IS.11); correction only if something appears |
-| **N10** | The slowness of the sanitizer (doc 90 §2) also exists where the gate shows errors of its own tools: 32,000 characters in one line took more than 15 seconds [M]. That text comes from pinned tools, not from the container | Future improvement; the job's time limit applies |
+| **N9** | Docker's client on the machine can have proxy settings, which it adds to the container as variables **without showing them in the command** [H]. The recorded command would be exact, but not the whole environment | Checked in the probe (IS.11); correction only if something appears. **Cause confirmed in Docker's source** (doc 91 §3) |
+| **N10** | The slowness of the sanitizer (doc 90 §2) also exists where the gate shows errors of its own tools: 32,000 characters in one line took more than 15 seconds [M]. That text comes from pinned tools, not from the container | Future improvement; the job's time limit applies. **Assessed in doc 91 §4**: no effect on decisions or limits; the text can also come from the recipe's build steps; recommended with N3, before R1 |

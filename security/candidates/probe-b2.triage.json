@@ -11,7 +11,7 @@
     "libexpat1"
    ],
    "severity": "High in the CVE record and the vendor feed (CVSS 4.0 vector); not Critical, not reported as exploited",
-   "justification": "Quadratic CPU use in defineAttribute() when an XML document repeats attribute declarations in its internal DTD. It needs a hostile document to be parsed. The probe takes no input and does not import pyexpat or any xml module, so no XML is parsed.",
+   "justification": "Quadratic CPU use in defineAttribute() when an XML document repeats attribute declarations in its internal DTD. It needs a hostile document to be parsed. The probe takes no input from outside and does not import pyexpat or any xml module, so no XML is parsed.",
    "fix": "none published by the vendor for 2.11.0-r0 on 2026-12-23 (pending upstream fix)",
    "r1_reuse": "none: another base and other code",
    "evidence": [
@@ -25,7 +25,7 @@
     "libexpat1"
    ],
    "severity": "High in the CVE record and the vendor feed (CVSS 4.0 vector); not Critical, not reported as exploited",
-   "justification": "Quadratic CPU use in storeAtts(), which scans default attributes without a value for every start tag. It needs a document with many such declarations followed by many tags. The probe reads no file or network data and never starts the expat parser.",
+   "justification": "Quadratic CPU use in storeAtts(), which scans default attributes without a value for every start tag. It needs a document with many such declarations followed by many tags. The probe receives no data from outside: it reads only its own program and text files of the kernel, has no network, and never starts the expat parser.",
    "fix": "none published by the vendor for 2.11.0-r0 on 2026-12-23 (pending upstream fix)",
    "r1_reuse": "none: another base and other code",
    "evidence": [
@@ -53,7 +53,7 @@
     "glibc-2.44"
    ],
    "severity": "High (7.3) in the CVE record and NVD; not Critical, not reported as exploited",
-   "justification": "Out-of-bounds write in the deprecated resolver functions ns_printrrf, ns_printrr and fp_nquery when they print a DNS TSIG record into a buffer of the caller. It needs a program that calls them on a DNS answer. The probe resolves no name (it connects to a numeric address) and has no network.",
+   "justification": "Out-of-bounds write in the deprecated resolver functions ns_printrrf, ns_printrr and fp_nquery when they print a DNS TSIG record into a buffer of the caller. It needs a program that calls them on a DNS answer. The probe resolves no name (it only tries numeric addresses) and has no network.",
    "fix": "no statement of the vendor for the glibc-2.44 packages on 2026-12-23 (for the older glibc package it says not affected)",
    "r1_reuse": "none: another base and other code",
    "evidence": [
@@ -179,7 +179,7 @@
    }
   ],
   "divergence": null,
-  "justification": "Buffer overflow in libstdc++ file streams when byte-by-byte writes fail repeatedly and the program keeps writing. It needs C++ code that writes through a filebuf. The probe is a Python script that loads no C++ extension and writes only one line to standard output through Python's own I/O. The vendor has no fixed package yet."
+  "justification": "Buffer overflow in libstdc++ file streams when byte-by-byte writes fail repeatedly and the program keeps writing. It needs C++ code that writes through a filebuf. The probe is a Python script that loads no C++ extension and writes its result lines and its test files through Python's own I/O and system calls. The vendor has no fixed package yet."
  },
  "CGA-mxrq-8359-fj56|libstdc++": {
   "schema": "pdr.unknown-severity-triage/1.0",
@@ -207,6 +207,6 @@
    }
   ],
   "divergence": null,
-  "justification": "Out-of-bounds read when C++ code gives std::from_chars() a character range that is wrongly bounded. It is a function called by C++ programs on numbers they parse. The probe parses no number, takes no argument and loads no C++ extension, so nothing calls it. The vendor has no fixed package yet."
+  "justification": "Out-of-bounds read when C++ code gives std::from_chars() a character range that is wrongly bounded. It is a function called by C++ programs on numbers they parse. The probe reads its few numbers with Python's own functions, takes no argument from outside and loads no C++ extension, so nothing calls it. The vendor has no fixed package yet."
  }
 }

@@ -1,5 +1,14 @@
 # Handoff
 
+## Probe version 2 and outside checker (2026-12-23), offline, anchor unchanged
+
+- PR #69 merged as `98005bc` (tree equal to head `0826f2a`); `main` CI 51421949005 green, 1,838 tests.
+- Branch `probe-v2`, draft PR, doc 91. N8 done offline: `probe.py` version 2, three results, exit codes 0, 10 and 11. `inventory.json` and five triage texts follow it; the Dockerfile does not change.
+- IS.10: `tools/evidence/probe_check.py`, outside the gate, over the published files and the job's log.
+- Verifier 1.14.0 and anchor 14 unchanged: no gate file changed. The window PR stays anchor 15.
+- N9: cause read in Docker's source; IS.11 shows it. N10: assessed, not implemented; recommended together with N3, before R1.
+- Next (owner-gated): merge; window PR; probe run. The official records of the findings expire on 2026-12-30 14:16Z. R1 stays blocked by N3.
+
 ## Container output, swap, command and layer lists: verifier 1.14.0, anchor sequence 14 (2026-12-23), offline
 
 - PR #68 merged as `670cfca` (tree equal to head `ab75b34`); `main` CI 51418146434 green.
