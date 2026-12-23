@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-23 (safer images, clearer proof).** The security checks now refuse any image that could start with administrator rights, or whose user cannot be proven, and any image
+that asks for its own writable folder. The next test run has written criteria to prove the isolation from inside. A review found eight other points, recorded and not yet
+corrected. Offline work only; global progress stays at 42% ([doc 87](87-sg3-user-and-volumes.md), [doc 88](88-image-and-isolation-review.md), [doc 89](89-probe-isolation-criteria.md)).
+
 **Update 2026-12-23 (clearer refusals, private temporary area).** When the security checks refuse an image, they now say which known flaws caused it, without changing what is refused.
 An approved image also gets a small private work area in memory, where nothing can be executed. Both were tested offline only; no image was built or run. Global progress stays at
 42% ([doc 86](86-sg1-refusal-list-and-tmpfs.md)).

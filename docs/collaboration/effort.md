@@ -48,6 +48,7 @@ Times are local (UTC-03:00).
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #64 validation; DuckDB options, draft ADR 0020 and technical alert (docs 83 and 84) | 18:44Z to 18:49Z (up to the commit), shell timestamps [M] | not recorded | none | merge and decisions D8 to D10 wait for the owner |
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #65 validation and consolidated alert (18:53Z to 18:57Z); D8 to D10 records, ADR 0020 revision and doc 85 | 18:58Z to 18:59Z (up to the commit), shell timestamps [M] | not recorded | none | merge and next authorization wait for the owner |
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #66 validation; SG1 refusal list and temporary area, verifier 1.12.0, anchor 12 (doc 86) | 19:04Z to 19:10Z (up to the commit), shell timestamps [M] | not recorded | none | merge and next authorization wait for the owner |
+| 2026-12-23 | Claude Code (Opus 5.6) | PR #67 validation; SG3 user and volumes, verifier 1.13.0, anchor 13; isolation review and probe criteria (docs 87 to 89) | 19:14Z to 19:20Z (up to the commit), shell timestamps [M] | not recorded | none | merge and next authorization wait for the owner |
 
 ## Execution times (measured by the tools)
 

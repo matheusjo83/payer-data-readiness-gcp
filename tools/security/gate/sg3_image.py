@@ -23,6 +23,12 @@ the config. The **image ID** Docker reports is the config digest with the classi
 top (index or manifest) digest with the containerd image store; SG3 verifies the whole chain, every
 blob against its digest, and records which address the ID is. Only the image ID is used for execution
 decisions; the others are recorded.
+
+User and volumes (1.13.0, doc 87): the image must declare a numeric user other than zero, in the one form that needs nothing
+from the image to be understood (`UID` or `UID:GID`, plain decimal). A name is refused even when it is not `root`: it means
+whatever the image's own `/etc/passwd` says. A declared volume is refused: Docker would mount a writable folder there even with
+`--read-only`. Docker reads the config with Go, which ignores letter case in keys and lets the last repeated key win, so a second
+spelling of the keys read here is refused instead of being read differently from Docker.
 """
 
 from __future__ import annotations
@@ -32,6 +38,7 @@ import hashlib
 import io
 import json
 import posixpath
+import re
 import tarfile
 from pathlib import Path
 
@@ -248,7 +255,7 @@ def read_image(archive: Path, limits: dict, watch: set | None = None, platform: 
         if len(layers) > limits["max_layers"]:
             raise ArchiveError("too many layers")
         cfg_bytes = _blob(outer, cfg_name, limits)
-        cfg = json.loads(cfg_bytes)
+        cfg = parse_config(cfg_bytes)
         identities["config"] = "sha256:" + hashlib.sha256(cfg_bytes).hexdigest()
         fs: dict = {}
         counters = {"members": 0, "bytes": 0}
@@ -258,7 +265,60 @@ def read_image(archive: Path, limits: dict, watch: set | None = None, platform: 
     return {"image_id": identities["config"], "identities": identities, "manifest_digest": identities.get("manifest"),
             "platform": {k: cfg.get(k) for k in ("os", "architecture", "variant") if cfg.get(k)},
             "diff_ids": diff_ids, "diff_ids_match_config": diff_ids == expected, "files": fs,
-            "user": (cfg.get("config") or {}).get("User"), "layers": len(layers)}
+            "user": (cfg.get("config") or {}).get("User"), "volumes": (cfg.get("config") or {}).get("Volumes"), "layers": len(layers)}
+
+
+_ID = r"(?:0|[1-9][0-9]{0,9})"
+_USER = re.compile(rf"({_ID})(?::({_ID}))?")
+MAX_ID = (1 << 31) - 1  # Docker's own limit (moby/sys/user)
+
+
+class _Object(dict):
+    """A JSON object that remembers its keys as written, repeated ones included."""
+    def __init__(self, pairs):
+        super().__init__(pairs)
+        self.written = [k for k, _ in pairs]
+
+
+def _only(obj, keys: tuple, where: str) -> None:
+    """Each of `keys` at most once and in no other spelling that Go would take for it."""
+    if not isinstance(obj, _Object):
+        raise ArchiveError(f"{where} is not an object")
+    for key in keys:
+        if [k for k in obj.written if k.casefold() == key.casefold()] not in ([], [key]):
+            raise ArchiveError(f"{where}: {key} repeated or in another spelling")
+
+
+def parse_config(data: bytes) -> dict:
+    """The image config, refused when Docker could read another user or other volumes in the same bytes."""
+    cfg = json.loads(data.decode("utf-8"), object_pairs_hook=_Object)
+    _only(cfg, ("config",), "image config")
+    if cfg.get("config") is not None:
+        _only(cfg["config"], ("User", "Volumes"), "container config")
+    return cfg
+
+
+def user_problem(user) -> tuple[str, str] | None:
+    """(code, detail) unless the declared user is certainly not root. The value itself is never repeated: it is image text."""
+    if user is None:
+        return "runs_as_root", "no user declared: Docker uses root"
+    if not isinstance(user, str):
+        return "user_not_proven", "the user is not text"
+    name = user.partition(":")[0]
+    if name.strip() == "" or name.strip().casefold() == "root" or re.fullmatch(r"[+-]?0+", name.strip()):
+        return "runs_as_root", "the user is root, UID zero or empty"
+    m = _USER.fullmatch(user)
+    if not m or any(int(x) > MAX_ID for x in m.groups() if x):
+        return "user_not_proven", "only UID or UID:GID in plain decimal is accepted; a name depends on files of the image"
+    return None
+
+
+def volumes_problem(volumes) -> tuple[str, str] | None:
+    if volumes is None or (isinstance(volumes, dict) and not volumes):
+        return None
+    if not isinstance(volumes, dict):
+        return "volumes_invalid", "Volumes is not an object"
+    return "volumes_declared", f"{len(volumes)} declared: each one would be a writable folder"
 
 
 def identity_kind(img: dict, image_id: str) -> str | None:
@@ -290,8 +350,7 @@ def check(subject: str, *, archive: Path, pol: dict, expected_image_id: str, exp
         rs.append(reason("blocked_image"))
     if platform and any(img["platform"].get(k) != v for k, v in platform.items()):
         rs.append(reason("platform_mismatch"))
-    if img["user"] in (None, "", "0", "root"):
-        rs.append(reason("runs_as_root"))
+    rs += [reason(*x) for x in (user_problem(img["user"]), volumes_problem(img["volumes"])) if x]
     blocked = {b["sha256"] for b in p["blocked_artifacts"]}
     found = {}
     for path, want in expected_binaries.items():
@@ -310,7 +369,8 @@ def check(subject: str, *, archive: Path, pol: dict, expected_image_id: str, exp
     ev = {"identity": {"image_id": expected_image_id, "id_kind": kind, "config_digest": img["identities"]["config"],
                        "manifest_digest": img["manifest_digest"], "chain": img["identities"].get("chain", []),
                        "registry_digests": registry_digests or [], "used_for_decisions": "image_id"},
-          "platform": img["platform"], "layers": img["layers"], "diff_ids": img["diff_ids"], "user": img["user"], "binaries": found,
+          "platform": img["platform"], "layers": img["layers"], "diff_ids": img["diff_ids"], "user": img["user"], "volumes": img["volumes"] or {},
+          "binaries": found,
           "files_indexed": len(img["files"]), "module_sha256": MODULE_SHA256,
           "devices": [{"path": k, **{x: e[x] for x in ("layer", "major", "minor", "mode")}}
                       for k, e in sorted(img["files"].items()) if e["type"] == "device"]}

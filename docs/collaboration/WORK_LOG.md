@@ -1568,3 +1568,9 @@ doc 58 §6. Nothing relaxed.
 
 - PR #66 validated (merge `882d61c`; `main` CI 51413980340 green). Doc 86, 32 new tests, 30 of 30 deliberate defects caught, 6,000 random inputs with the same decision as before.
 - Offline only: no container, image, scanner, dispatch, grant or GCP call; no policy, workflow or recipe change; rule B and the new inventory not implemented.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — SG3 user and volumes (verifier 1.13.0, anchor sequence 13)
+
+- PR #67 validated (merge `b5979c4`; `main` CI 51416163047 green). Docs 87 to 89, 21 new tests, 33 of 33 deliberate defects caught.
+- Preventive review: findings N1 to N8 recorded, not implemented. Isolation criteria IS.1 to IS.9 for the next probe run.
+- Docker and Go public source read for the rules on users, volumes and keys. No container, dispatch, grant or GCP call; no policy, workflow or recipe change.

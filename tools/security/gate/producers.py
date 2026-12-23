@@ -31,7 +31,7 @@ PRODUCERS = {
     "tools/security/gate/sg0_acquire.py": "e1a57b840db20883bc864552d0df64d217b77ca2909dd24925fcb02e428a3691",
     "tools/security/gate/sg1_inspect.py": "0bcc2e3180ccd303a1075b4d87082f21f89b248d0e2dd556e1ebca0bc91b6c85",
     "tools/security/gate/sg2_build.py": "32d40858701ba3071b721ac0d0c534f15ca0f131ee48c8c3afca0f3b00c9a925",
-    "tools/security/gate/sg3_image.py": "39a058b72802da2b4ac99ab8ac94c9086162cb40cc0251cbb10cb9389f6936d5",
+    "tools/security/gate/sg3_image.py": "cc894a3bf0bf99c21a64f7d7f5171f9588ce3fa615c851fc3296434f69f9a365",
     "tools/security/gate/supplementary.py": "76e5f76d110b69048f2e20a9f729c8af1ef672c9a15b6d24c21b069f68dcaed6",
     "tools/security/gate/unknown_severity.py": "cc3874ee8a0e6870becaaf37b246622692aa61ae907692f622a622fa4a14aa8f",
     "tools/security/patterns.py": "22a2abb7b20530b06e35134755f9d069d8c4fe74632f39cb151466dd0f1b1b0a",
