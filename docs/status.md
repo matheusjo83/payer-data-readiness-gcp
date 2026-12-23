@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-23 (a short test window, proposed).** A change is ready for the owner's review that would open, for a few hours, the permissions needed to run the small isolation test. During that time no other image can be built. Until it is
+approved, nothing can run; when the time ends, everything is refused again. Global progress stays at 42% ([doc 92](92-policy-1-5-5-run-window-c.md)).
+
 **Update 2026-12-23 (a stricter test).** The small test program that will check the isolation from inside was rewritten. It no longer takes any failure as proof: each protection must be declared, must stop the forbidden action with
 its own specific error, and the same action must work where it is allowed. Anything else counts as "not proven". Offline work only: no image was built or run. Global progress stays at 42% ([doc 91](91-probe-version-2.md)).
 

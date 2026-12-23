@@ -1586,3 +1586,8 @@ doc 58 §6. Nothing relaxed.
 - PR #69 validated (merge `98005bc`; `main` CI 51421949005 green). Doc 91, 30 new tests, 88 of 88 deliberate defects caught. No gate file changed; verifier and anchor stay.
 - Kernel behaviour checked in private namespaces of an ordinary user, with this machine's own files; no container and no image.
 - Network: Docker's public client source, for the proxy rule. No build, dispatch, grant, GCP call or vulnerability database download; no policy, workflow or recipe change.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — run window C prepared (policy 1.5.5, anchor sequence 15)
+
+- PR #70 validated (merge `f2cef71`; `main` CI 51425418904 green). Doc 92, 10 new tests, 31 of 31 deliberate defects caught.
+- Network: official database list and archive (downloaded, checked, deleted), CVE, NVD, CISA KEV and OSV records, GitHub's artifact action. No scan, build, container, dispatch or GCP call; verifier, workflows, recipe and triage unchanged.

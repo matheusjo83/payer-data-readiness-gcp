@@ -51,6 +51,7 @@ Times are local (UTC-03:00).
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #67 validation; SG3 user and volumes, verifier 1.13.0, anchor 13; isolation review and probe criteria (docs 87 to 89) | 19:14Z to 19:20Z (up to the commit), shell timestamps [M] | not recorded | none | merge and next authorization wait for the owner |
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #68 validation; N1, N2, N6 and N7, verifier 1.14.0, anchor 14; probe base metadata; docs 88 to 90 | 19:24Z to 19:38Z (up to the commit), shell timestamps [M] | not recorded | none | merge and next authorization wait for the owner |
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #69 validation; probe version 2, outside checker, N9 and N10 (doc 91) | 19:43Z to 19:56Z (up to the commit), shell timestamps [M] | not recorded | none | merge and next authorization wait for the owner |
+| 2026-12-23 | Claude Code (Opus 5.6) | PR #70 validation; run window C, policy 1.5.5, anchor 15 (doc 92) | 20:00Z to 20:10Z (up to the commit), shell timestamps [M] | not recorded | none | merge and dispatch wait for the owner |
 
 ## Execution times (measured by the tools)
 

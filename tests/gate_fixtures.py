@@ -59,6 +59,34 @@ def committed_state(p: dict) -> str:
     return "run-window"
 
 
+# -- the committed policy without run window C (doc 92) --------------------------------------------
+ADDED_1_5_5 = " 1.5.5 (owner, 2026-12-23; doc 92):"
+R1_BUILDS = [{'image': 'pdr-candidate/duckdb-d:1.5.6',
+  'dockerfile_sha256': 'a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba',
+  'reviewed': [{'code': 'indirect', 'line': 9}, {'code': 'pip-hashed', 'line': 14}],
+  'reason': 'R1 DuckDB D (ADR 0018, docs 58-60): build stage runs build.sh offline from SG0-verified inputs; runtime installs the built wheel with --require-hashes. '
+            'Authorizes the build only, never an execution'}]
+R1_PULLS = [{'reference': 'python:3.12-bookworm@sha256:d1f53c761efb83cc3c238a8ee02e85384c7482f2b282fcbc817e5a38e3d55cd7',
+  'purpose': 'candidate-base',
+  'reason': 'R1 build-stage base (candidates/duckdb-d/Dockerfile line 5); pulled before the build, which then fetches nothing'},
+ {'reference': 'python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016',
+  'purpose': 'candidate-base',
+  'reason': 'R1 runtime base (R1 stays blocked, doc 69); pulled before the build, which then fetches nothing'}]
+
+
+def raw_1_5_4() -> dict:
+    """Policy 1.5.4 (doc 78): the committed 1.5.5 without its window, and with the three entries of R1 that the window leaves out.
+    `test_policy_1_5_4` checks the digest."""
+    p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.5.5":
+        p["version"], p["about"] = "1.5.4", p["about"][:p["about"].index(ADDED_1_5_5)]
+        p["approval"].update(enabled=False, disabled_reason='run window B of policy 1.5.3 is closed (doc 78): the probe campaign ended, and R1 stays blocked; a new window needs a new policy and anchor approved by the owner')
+        p["tool_grants"] = []
+        p["build_authorizations"] = copy.deepcopy(R1_BUILDS) + p["build_authorizations"]
+        p["pull_authorizations"] = copy.deepcopy(R1_PULLS) + p["pull_authorizations"]
+    return p
+
+
 # -- image archives ---------------------------------------------------------------------------------
 def layer(entries: list[tuple]) -> bytes:
     """entries: (name, kind, payload) with kind file|dir|symlink|hardlink|fifo, or char|block with the payload
