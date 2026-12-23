@@ -32,7 +32,7 @@ jobs:
           python -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary :all: -r tools/requirements/crypto.txt
           python -m pip check
       - name: Cryptographic tests must run and pass (a skip is a failure)
-        run: python tools/checks/check_crypto_tests.py   
+        run: python tools/checks/check_crypto_tests.py
       - name: Unit tests (lease, cleanup, watchdog, IAM, WIF, cost, checks)
         run: python -m unittest discover -s tests -v
       - name: Repository, provenance, IAM, Terraform policy and workflow checks
