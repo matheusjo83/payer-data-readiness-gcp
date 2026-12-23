@@ -7,5 +7,5 @@ immediately before execution. Standard library only; no cloud SDK; provider-neut
 """
 
 CONTRACT = "pdr.security-gate/1.0"          # record schema version (contract)
-IMPLEMENTATION_VERSION = "1.11.0"           # this code
+IMPLEMENTATION_VERSION = "1.12.0"           # this code
 STAGES = ("SG0", "SG1", "SG2", "SG3", "SG4", "SG5")

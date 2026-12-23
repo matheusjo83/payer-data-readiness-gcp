@@ -29,6 +29,7 @@
   {"file": "tests/test_security_gate_r0.py", "treatment": "test-double", "what": "R0 pipeline tests: fake tools and synthetic archives only"},
   {"file": "tests/test_security_gate_signing.py", "treatment": "test-double", "what": "signed-authorization tests (A24A-SIGN.1): argv built by run_argv and asserted, never executed; mocks and disposable keys only"},
   {"file": "tests/test_security_gate_sign2.py", "treatment": "test-double", "what": "operational-trust tests (A24A-SIGN.2): argv built by run_argv and asserted, never executed; fixtures, a synthetic local socket and disposable keys only"},
+  {"file": "tests/test_gate_refusal_list_tmpfs.py", "treatment": "test-double", "what": "refusal list and temporary area tests (doc 86): the docker run argv is asserted, never executed; only bash, mount and cp run, in a private namespace"},
   {"file": "tests/test_security_gate_paths.py", "treatment": "test-double", "what": "tripwire and static-mode tests: recording fakes only"},
   {"file": "tests/test_phase0_pulls_probe.py", "treatment": "test-double", "what": "phase 0 tests (doc 63): fake process runner and fake tools; the docker pull and inspect argv are asserted, never executed"},
   {"file": "tests/test_candidate_docker_adapter.py", "treatment": "test-double", "what": "Docker adapter regression tests (doc 67): a simulator of the documented Docker behaviour; no docker, sudo or service is run"},

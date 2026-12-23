@@ -1,5 +1,13 @@
 # Handoff
 
+## SG1 refusal list and temporary area: verifier 1.12.0, anchor sequence 12 (2026-12-23), offline
+
+- PR #66 merged as `882d61c` (tree equal to head `c88698e`); `main` CI 51413980340 green.
+- Branch `gate-diag-tmpfs`, draft PR, doc 86. No workflow, policy or recipe change; approvals disabled, no grant. Rule A applies.
+- `print_refusal` runs only after SG1 refused; the list is never read by a decision. The container options are asserted as one exact command.
+- Open (doc 86 §5): SG3 does not refuse `0:0` as user, nor volumes declared by the image. Recommended before the probe's window.
+- Next (owner-gated): merge; decision on that; window PR; probe run. R1 stays blocked.
+
 ## D8 to D10 recorded and sequence of independent work (2026-12-23), documentation only
 
 - PR #65 merged as `96dd66d` (tree equal to head `f1531c7`); `main` CI 51411982764 green, 1,737 tests, 4 of 4 cryptographic tests.

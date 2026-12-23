@@ -22,6 +22,10 @@ hash. Target types: `compiled_sbom` (compiled scan: the canonical CycloneDX of t
 conventional scan, exactly one of `sbom` (the SBOM file the authorization signs) or `image_config` (the config
 digest of the authorized image). Any other or missing type is recorded as given and refused by SG4; it does not
 change this stage's verdict.
+
+Refusal list (1.12.0, doc 86): a blocked result also names the findings that blocked it, in `evidence.refusal_list`. It is
+built from the finished result, holds only public fields that match strict patterns, is bounded, says `authorizes: false`,
+and is never read by a decision. A passing result does not have it.
 """
 
 from __future__ import annotations
@@ -29,6 +33,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import re
 
 from tools.security import scan_compare as SC
 from tools.security.gate import supplementary as SUP
@@ -38,6 +43,13 @@ from tools.security.gate.contract import canonical, fail_closed, reason, result
 
 SCAN_SCHEMA = "pdr.scan-record/1.0"
 CONVENTIONAL_TARGET_TYPES = ("sbom", "image_config")
+LIST_SCHEMA = "pdr.sg1-refusal-list/1.0"
+LIST_MAX = 200
+INVALID = "<invalid>"
+_LIST_CODE = re.compile(r"[a-z][a-z_]{2,48}")
+_LIST_ID = re.compile(r"[A-Za-z][A-Za-z0-9]{1,15}(?:-[A-Za-z0-9._:]{1,32}){1,6}")
+_LIST_NAME = re.compile(r"@?[A-Za-z0-9][A-Za-z0-9._+/:@~-]{0,159}")
+_LIST_VERSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+:~^-]{0,79}")
 
 
 def parse_time(s: str) -> dt.datetime:
@@ -89,6 +101,48 @@ def check_scan(kind: str, rec: dict | None, data: dict | None, *, expected_targe
     return rs
 
 
+def _field(value, pattern: re.Pattern) -> str:
+    """The text itself when it matches; never a part of it, so nothing hostile is shown as if it were genuine."""
+    return value if isinstance(value, str) and pattern.fullmatch(value) and "::" not in value else INVALID
+
+
+def refusal_list(rows: list[tuple]) -> dict:
+    """Bounded list of `(code, exploited, severity, id, package, version)`; one entry per id, package and version, with every
+    code that names it. Exploited first, then by severity. `total` counts every entry, shown or not, valid or not."""
+    rank = {s: i for i, s in enumerate(("Critical", "High", "Unknown", "Medium", "Low", "Negligible"))}
+    merged: dict = {}
+    for code, exploited, sev, *key in rows:
+        x = merged.setdefault(tuple(map(repr, key)), {"key": key, "codes": set(), "kev": False, "sev": "Negligible"})
+        sev = sev if sev in rank else "Unknown"
+        x["codes"].add(_field(code, _LIST_CODE))
+        x["kev"] = x["kev"] or bool(exploited)
+        x["sev"] = min(x["sev"], sev, key=rank.__getitem__)
+    order = sorted(merged.items(), key=lambda kv: (not kv[1]["kev"], rank[kv[1]["sev"]], kv[0]))
+    return {"schema": LIST_SCHEMA, "authorizes": False, "total": len(order), "shown": min(len(order), LIST_MAX),
+            "findings": [{"reasons": sorted(x["codes"]), "id": _field(x["key"][0], _LIST_ID), "package": _field(x["key"][1], _LIST_NAME),
+                          "version": _field(x["key"][2], _LIST_VERSION), "severity": x["sev"], "exploited": x["kev"]}
+                         for _, x in order[:LIST_MAX]]}
+
+
+def _refused_rows(findings: list[dict], *, block: set, untriaged: list[dict], unknown: list, accepted: list, scans: list,
+                  supplementary: list) -> list[tuple]:
+    """The findings behind the reasons already given. `untriaged` is what SG1 counted, or empty when that rule is off."""
+    def row(code, f):
+        return (code, f["kev"], f["severity"], f["id"], f["package"], f["version"])
+    rows = [row("critical_present", f) for f in findings if f["severity"] in block]
+    rows += [row("kev_present", f) for f in findings if f["kev"]]
+    rows += [row("high_not_evaluated", f) for f in untriaged]
+    done = {(a["id"], a["package"], a["version"]) for a in accepted}
+    refused = [k for k in sorted(US.unknown_matches(scans)) if k not in done]
+    for (code, _), k in zip(unknown, refused, strict=True):  # `US.check` gives one reason per refused finding, in this order
+        rows.append((code, code == "kev_present", "Critical" if code == "critical_present" else "Unknown", *k))
+    for code, detail, comp in supplementary:  # detail: "<artifact>::<component>: <advisory>"
+        if code in ("critical_present", "high_present_supplementary"):
+            rows.append((code, False, "Critical" if code == "critical_present" else "High", detail.rsplit(": ", 1)[-1],
+                         comp.get("name"), comp.get("version")))
+    return rows
+
+
 @fail_closed("SG1")
 def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dict, triage: dict, image_policy: dict,
           conventional_target: str, conventional_target_type: str | None = None, baseline: dict | None = None,
@@ -105,6 +159,7 @@ def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dic
     supplementary = supplementary or {}
     inferred = {f"{a['name']}::{c['name']}": c for a in inventory.get("artifacts", []) for c in a.get("components", [])
                 if c.get("cpe_status") is not None}
+    sup_found: list[tuple] = []
     for key in sorted(set(supplementary) - set(inferred)):
         rs.append(reason("supplementary_unexpected", key))
     for key, comp in sorted(inferred.items()):
@@ -113,6 +168,7 @@ def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dic
             continue
         ok, found = SUP.evaluate(supplementary.get(key), component_key=key, src=comp.get("source"), p=p, now=now, triage=triage)
         rs += [reason(code, detail) for code, detail in found]
+        sup_found += [(code, detail, comp) for code, detail in found]
         moved = [x for x in inv["partial"] if x["component"] == key]
         inv["partial"] = [x for x in inv["partial"] if x["component"] != key]
         if ok:
@@ -146,8 +202,9 @@ def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dic
     if kev:
         rs.append(reason("kev_present", f"{len(kev)} unique"))
     # compiled components have no baseline: every High found in them needs a triage entry
-    untriaged = sorted({f["id"] for f in new + compiled if f["severity"] == "High"
-                        and not any(k in triage and not US.is_entry(triage[k]) for k in (f"{f['id']}|{f['package']}", f["id"]))})
+    untriaged_findings = [f for f in new + compiled if f["severity"] == "High"
+                          and not any(k in triage and not US.is_entry(triage[k]) for k in (f"{f['id']}|{f['package']}", f["id"]))]
+    untriaged = sorted({f["id"] for f in untriaged_findings})
     if p["high"]["new_high_requires_triage"] and untriaged:
         rs.append(reason("high_not_evaluated", f"{len(untriaged)} unique"))
     # every finding of unknown severity, in any scan and whatever the baseline says: it was never classified
@@ -162,7 +219,16 @@ def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dic
           "subject": subject_binding(inventory, scans, compiled_target=cdx_sha, conventional_target=conventional_target,
                                      conventional_target_type=conventional_target_type, supplementary=supplementary)}
     limits = ["CPE and package matching on declared versions; applicability not assessed; a missing finding is not proof of absence"]
-    return result("SG1", subject, reasons=rs, evidence=ev, policy=p, limits=limits)
+    res = result("SG1", subject, reasons=rs, evidence=ev, policy=p, limits=limits)
+    if res["status"] != "pass":  # the decision is taken; from here on nothing can change it
+        try:
+            res["evidence"]["refusal_list"] = refusal_list(_refused_rows(
+                findings, block=block_sev, untriaged=untriaged_findings if p["high"]["new_high_requires_triage"] else [],
+                unknown=unknown, accepted=unknown_ev["accepted"], scans=[results.get("compiled"), results.get("conventional")],
+                supplementary=sup_found))
+        except Exception:  # noqa: BLE001 - a diagnostic never replaces the refusal it describes
+            res["evidence"]["refusal_list"] = None
+    return res
 
 
 def subject_binding(inventory: dict, scans: dict, *, compiled_target: str, conventional_target: str,

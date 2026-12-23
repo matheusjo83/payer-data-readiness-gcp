@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-23 (clearer refusals, private temporary area).** When the security checks refuse an image, they now say which known flaws caused it, without changing what is refused.
+An approved image also gets a small private work area in memory, where nothing can be executed. Both were tested offline only; no image was built or run. Global progress stays at
+42% ([doc 86](86-sg1-refusal-list-and-tmpfs.md)).
+
 **Update 2026-12-23 (direction decided, next steps ordered).** The newer database program is the chosen direction for the next version shared by all clouds; the present version is
 kept for now. The rule for proving that a known flaw is absent or corrected was accepted as an idea, but is not in use: the stricter rule still applies. The work that does not depend
 on that change was put in order, starting with a small improvement of the security checks. Global progress stays at 42% ([doc 85](85-independent-gcp-sequence.md)).

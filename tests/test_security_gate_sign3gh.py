@@ -490,7 +490,7 @@ class Driver(Base):
         res, docker = self.execute(self.signed_comment())
         self.assertEqual(res["status"], "pass")
         argv = docker.calls[-1]
-        for flag in ("--pull=never", "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges"):
+        for flag in ("--pull=never", "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", *CR.CONTAINER_FLAGS):
             self.assertIn(flag, argv)
         self.assertEqual(argv[argv.index("--platform") + 1], "linux/amd64")
         self.assertEqual(argv[-1], S.ID)

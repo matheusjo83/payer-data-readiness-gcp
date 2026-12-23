@@ -1563,3 +1563,8 @@ doc 58 §6. Nothing relaxed.
 
 - PR #65 validated (merge `96dd66d`; `main` CI 51411982764 green). ADR 0020 revised with the owner's two answers and the link to the artifact built; still without effect.
 - Doc 85: GCP work independent of the next baseline. Documentation only: no policy, verifier, anchor, recipe or workflow change; no dispatch, grant or GCP call; no other repository changed.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — SG1 refusal list and temporary area (verifier 1.12.0, anchor sequence 12)
+
+- PR #66 validated (merge `882d61c`; `main` CI 51413980340 green). Doc 86, 32 new tests, 30 of 30 deliberate defects caught, 6,000 random inputs with the same decision as before.
+- Offline only: no container, image, scanner, dispatch, grant or GCP call; no policy, workflow or recipe change; rule B and the new inventory not implemented.
