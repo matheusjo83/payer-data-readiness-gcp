@@ -39,15 +39,27 @@ ADDED_1_4_2 = " 1.4.2 (owner, 2026-12-23; doc 70):"
 ADDED_1_5_0 = " 1.5.0 (owner, 2026-12-23; doc 72):"
 ADDED_1_5_1 = " 1.5.1 (owner, 2026-12-23; doc 74):"
 ADDED_1_5_2 = " 1.5.2 (owner, 2026-12-23; doc 75):"
+ADDED_1_5_3 = " 1.5.3 (owner, 2026-12-23; doc 77):"
 RUNTIME_BASE_1_4 = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
 SCANNER = "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c"
 SNAPSHOT = {"sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77", "built": "2026-12-23T06:20:21Z"}
 
 
-def raw_1_5_1() -> dict:
-    """Policy 1.5.1 (doc 74), the closed run window A: the committed 1.5.2 with the approvals and the four grants put back.
-    `test_policy_1_5_1` checks the digest."""
+def raw_1_5_2() -> dict:
+    """Policy 1.5.2 (doc 75): the committed 1.5.3 without its run window B (doc 77). `test_policy_1_5_2` checks the digest."""
     p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.5.3":
+        p["version"], p["about"] = "1.5.2", p["about"][:p["about"].index(ADDED_1_5_3)]
+        p["approval"].update(enabled=False, disabled_reason="run window A of policy 1.5.1 is closed (doc 75): SG3 refused the probe image, and R1 stays"
+                                                            " blocked; a new window needs a new policy and anchor approved by the owner")
+        p["tool_grants"] = []
+    return p
+
+
+def raw_1_5_1() -> dict:
+    """Policy 1.5.1 (doc 74), the closed run window A: 1.5.2 with the approvals and the four grants put back.
+    `test_policy_1_5_1` checks the digest."""
+    p = raw_1_5_2()
     if p["version"] == "1.5.2":
         p["version"], p["about"] = "1.5.1", p["about"][:p["about"].index(ADDED_1_5_2)]
         p["approval"]["enabled"] = True

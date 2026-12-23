@@ -1,5 +1,15 @@
 # Handoff
 
+## Run window B: policy 1.5.3, anchor sequence 9 (2026-12-23), offline
+
+- PR #58 merged as `4a44788`; `main` CI 51363201615 green.
+- Branch `policy-1-5-3-window-b`, draft PR, doc 77: approvals enabled and four scanner grants until 2026-12-24T06:20:00Z; same snapshot,
+  still the most recent one.
+- After the merge: compare the merge tree with the reviewed head, give the owner the full commit, then wait for the dispatch
+  authorization. Before each approval check the run's commit and the SG3 hash (doc 77 §3). No other merge into `main` meanwhile.
+- First dispatch by about 22:00Z; no job approved after 02:20Z; closing PR with anchor sequence 10 at the end or at the first stop.
+- **Before R1 (doc 04):** GATE-PIN and CI-CRYPTO. R1 stays blocked.
+
 ## SG3 accepts the five apko devices, strictly (2026-12-23), offline
 
 - PR #57 merged as `062679d`; `main` CI 51360357962 green. Window A closed: policy 1.5.2 inert, anchor sequence 8.
