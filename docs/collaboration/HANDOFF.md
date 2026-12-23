@@ -1,5 +1,14 @@
 # Handoff
 
+## Scanner container fix after the second probe run (2026-12-23), offline
+
+- PR #49 merged as `c3976b0`; `main` CI 51336979837 green.
+- Run 51337340974 attempt 1 (`probe-b2`): `db_unavailable` at the database import, nothing executed, V1/V2 not validated.
+  Do not rerun it.
+- Branch `fix-scanner-container-user`, draft PR: scanner containers under the runner's user, private directories (doc 68).
+- **Blocker for the next dispatch:** the probe's base has High findings without triage, so SG1 will most likely refuse
+  (doc 68 §4). The owner decides first. R1 uses the same base.
+
 ## Docker build fix after probe attempt 1 (2026-12-23), offline
 
 - PR #48 merged as `61aa517`; `main` CI 51333119849 green; policy 1.4.1 active until 2026-12-24T06:20:21Z.

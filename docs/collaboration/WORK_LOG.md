@@ -1431,3 +1431,16 @@ doc 58 §6. Nothing relaxed.
 - Tests: 1541 OK (8 skipped, 1 expected failure).
 - Mutants: 21; 20 caught at first, the last after a stronger assertion.
 - Cost: USD 0.00.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — PR #49 validation; second probe run; scanner container fix (offline)
+
+- PR #49 merged by the owner as `c3976b0` (12:53:00Z; tree equal to head `022c7ac`); `main` CI 51336979837 green. Pins,
+  grants, environments and window checked. Image identity binding checked offline: 1 valid case accepted, 13 altered refused.
+- One dispatch at 12:54:56Z: run 51337340974, attempt 1. Approval 1 by the owner; `db_unavailable` at 13:03:07Z; `execute`
+  skipped. No retry. V1/V2 not validated.
+- Branch `fix-scanner-container-user` from `c3976b0`: `build_pipeline.py`; `exec_paths.json`; new
+  `test_candidate_scanner_run.py`; doc 68; records. Verifier bundle, policy, anchor and workflows unchanged.
+- Review from the public source of Grype, Stereoscope, moby and runc (doc 68 §3): two later failures avoided. Blocker
+  found: 89 untriaged High findings in the probe base on 2026-12-11 (doc 68 §4).
+- Tests: 1551 OK (8 skipped, 1 expected failure). Mutants: 19 of 19 caught.
+- Cost: USD 0.00.

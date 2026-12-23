@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-23 (second probe run failed, fix proposed).** The build step now appears to work on the real runner, but
+the vulnerability scanner could not write its database. Nothing was executed and the approval checks are still untested.
+A fix awaits review. The review also found that the test image's base has known High findings nobody has assessed, which
+the gate refuses by design; the owner must decide how to handle them before another run. No cost.
+
 **Update 2026-12-23 (first probe run failed, fix proposed).** The owner opened the run window and the first test run
 stopped while building the synthetic image. Nothing was executed, and the approval checks it was meant to test are
 still untested. The build tool had no place to write its settings, and the runner's Docker needs a storage option that

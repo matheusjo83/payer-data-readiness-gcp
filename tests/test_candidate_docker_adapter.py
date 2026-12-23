@@ -217,10 +217,13 @@ class ErrorText(Case):
 
     def test_05_every_docker_failure_carries_it(self):
         t = self.tools(lambda argv, **kw: done(1, err=b"cause token=abcdefgh12345"), {})
+        t.user = (os.geteuid(), 1)
+        d = Path(tempfile.mkdtemp())  # 0700, as the pipeline's
+        self.addCleanup(d.rmdir)
         for fn, code in ((lambda: t.build(ARGV, 1), "build_failed"), (lambda: t.load(Path("/a"), "x"), "load_failed"),
                          (lambda: t.pull(RUNTIME_BASE, "linux/amd64"), "pull_failed"),
-                         (lambda: t.db_import("g", Path("/a/b"), Path("/d")), "db_unavailable"),
-                         (lambda: t.scan("g", "x", Path("/a"), Path("/d")), "scan_failed")):
+                         (lambda: t.db_import("g", d / "b", d), "db_unavailable"),
+                         (lambda: t.scan("g", "x", d, d), "scan_failed")):
             msg = self.refused(fn, code)
             self.assertIn("cause token=<redacted-credential>", msg)
 
