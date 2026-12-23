@@ -1463,3 +1463,11 @@ doc 58 §6. Nothing relaxed.
 - Base research from public metadata only (registries, package lists, security trackers); no image was downloaded.
 - Tests: 1565 OK (8 skipped, 1 expected failure). Mutants: 12 of 12 caught.
 - Cost: USD 0.00.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — SG1 and findings of unknown severity (offline)
+
+- PR #52 validated (merge `6146721`, `main` CI green). Base adoption stopped before any change: SG1 let Unknown pass.
+- Gate 1.10.0: individual evaluation from committed official records, severity computed by the gate; a repeated finding
+  keeps its worst severity. Anchor sequence 5 supersedes verifier 1.9.0. Doc 71.
+- 33 new tests, 59 mutations caught. Policy, workflows, thresholds, specifications and existing triage unchanged. No
+  image, build, scan, dispatch or GCP call.

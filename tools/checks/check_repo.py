@@ -41,6 +41,9 @@ LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 # third-party pages checked by SHA-256, not by pattern.
 SELF = {"tools/checks/check_repo.py", "tests/test_check_repo.py", "tools/security/patterns.py",
         "tests/test_sanitize.py"}
+# Raw CVE Program and NVD answers, bound by SHA-256 (doc 71): NVD names its sources by role address. Only the e-mail
+# pattern is skipped there; every other pattern still applies.
+OFFICIAL_RECORDS = "security/candidates/evidence/"
 EXEMPT_PREFIXES = ("docs/evidence/v0.1.0/price-snapshots/", "docs/evidence/v0.3.0/price-snapshots/")
 
 
@@ -106,7 +109,7 @@ def check_sensitive(files: list[str]) -> list[str]:
             text = (ROOT / f).read_text()
         except (UnicodeDecodeError, OSError):
             continue  # binary files
-        errors += sensitive_findings(f, text)
+        errors += [e for e in sensitive_findings(f, text) if not (f.startswith(OFFICIAL_RECORDS) and e.endswith(": e-mail address"))]
         errors += spike_id_findings(f, text)
     return errors
 

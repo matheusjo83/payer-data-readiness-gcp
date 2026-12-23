@@ -1,5 +1,13 @@
 # Handoff
 
+## SG1 and findings of unknown severity (gate 1.10.0, anchor sequence 5) (2026-12-23), offline
+
+- PR #52 merged as `6146721`; `main` CI 51344586173 green; run window closed.
+- Branch `sg1-unknown-severity`, draft PR: `tools/security/gate/unknown_severity.py`, the collector
+  `tools/security/severity_evidence.py`, anchor sequence 5, tests `test_unknown_severity.py`; doc 71. Policy unchanged (1.4.2).
+- Next (owner-gated): merge; then policy and anchor sequence 6 for the new probe base; then its Dockerfile with one
+  triage entry per Unknown finding (records valid for 7 days). R1 stays blocked.
+
 ## PR D: run window closed (policy 1.4.2, anchor sequence 4) (2026-12-23), offline
 
 - PR #51 merged as `4f666b1`; `main` CI 51342673515 green.
