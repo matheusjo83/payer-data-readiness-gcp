@@ -1,5 +1,12 @@
 # Handoff
 
+## R1 inventory (2026-12-23), documentation only
+
+- PR #63 merged as `5a5dbf9` (tree equal to head `f0877ac`); `main` CI 51406385781 green, 1,737 tests, 4 of 4 cryptographic tests.
+- Branch `r1-inventory-doc`, draft PR, doc 82. The 25 archives were read as data, outside the repository; nothing was run, installed or built.
+- **DuckDB 1.5.6 contains Brotli 1.1.0, affected by CVE-2026-111497 (Critical, exploited).** The 1.5 line has no fix yet. The recipe also has three more defects.
+- Next (owner-gated): merge and decisions D5 to D7 (doc 82 §9). The recipe PR waits for D6. R1 stays blocked.
+
 ## R1 preparation (2026-12-23), documentation only
 
 - PR #62 merged as `3de9c7d` (tree equal to head `77753df`); `main` CI 51402609545 green, 1,737 tests, 4 of 4 cryptographic tests.
