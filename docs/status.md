@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-23 (vulnerabilities without a known severity).** The security gate used to accept a vulnerability when
+the scanner could not say how severe it was. A proposed change refuses each one until it is evaluated individually from
+official public records; critical or actively exploited ones can never be accepted this way. It waits for the owner's
+review. No image was built or run ([doc 71](71-unknown-severity-rule.md)).
+
 **Update 2026-12-23 (run window being closed).** The test image cannot pass the security gate with its current base, so the
 temporary permission for test runs has no use. A proposed change removes it before it expires and switches approvals off
 again. It takes effect when the owner merges it. A new base for the test image is being studied separately. No cost.

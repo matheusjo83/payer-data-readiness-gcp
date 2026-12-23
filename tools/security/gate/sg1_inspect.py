@@ -10,7 +10,8 @@ Distinguishes: identified, partially identified and unknown components; complete
 (target is not exactly the inventory SBOM, database identity missing) and scanner failure (exit code,
 missing or altered result). Blocks on: unknown or partial relevant components, any scan missing,
 incomplete or failed, database invalid or older than the policy window at scan time, any Critical, any
-KEV, any new High without a triage entry, any exception present in the image policy. A version match is
+KEV, any new High without a triage entry, any finding of unknown severity without an individual evaluation from
+official records (`unknown_severity`, doc 71), any exception present in the image policy. A version match is
 not treated as proof of exploitation, and the absence of reachability is not treated as remediation:
 neither changes a verdict here.
 
@@ -32,6 +33,7 @@ import json
 from tools.security import scan_compare as SC
 from tools.security.gate import supplementary as SUP
 from tools.security.gate import metrics as M
+from tools.security.gate import unknown_severity as US
 from tools.security.gate.contract import canonical, fail_closed, reason, result
 
 SCAN_SCHEMA = "pdr.scan-record/1.0"
@@ -90,8 +92,10 @@ def check_scan(kind: str, rec: dict | None, data: dict | None, *, expected_targe
 @fail_closed("SG1")
 def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dict, triage: dict, image_policy: dict,
           conventional_target: str, conventional_target_type: str | None = None, baseline: dict | None = None,
-          vendor: dict | None = None, now: dt.datetime | None = None, supplementary: dict | None = None) -> dict:
-    """`supplementary` (contract 1.3): {"<artifact>::<component>": record bytes} from `supplementary.scan` for the
+          vendor: dict | None = None, now: dt.datetime | None = None, supplementary: dict | None = None,
+          triage_evidence: dict | None = None) -> dict:
+    """`triage_evidence`: path -> bytes of the official records the Unknown entries of `triage` name.
+    `supplementary` (contract 1.3): {"<artifact>::<component>": record bytes} from `supplementary.scan` for the
     components whose CPE is only inferred; every record must belong to such a component."""
     p = pol["policy"]
     now = now or dt.datetime.now(dt.UTC)
@@ -143,11 +147,16 @@ def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dic
         rs.append(reason("kev_present", f"{len(kev)} unique"))
     # compiled components have no baseline: every High found in them needs a triage entry
     untriaged = sorted({f["id"] for f in new + compiled if f["severity"] == "High"
-                        and f"{f['id']}|{f['package']}" not in triage and f["id"] not in triage})
+                        and not any(k in triage and not US.is_entry(triage[k]) for k in (f"{f['id']}|{f['package']}", f["id"]))})
     if p["high"]["new_high_requires_triage"] and untriaged:
         rs.append(reason("high_not_evaluated", f"{len(untriaged)} unique"))
+    # every finding of unknown severity, in any scan and whatever the baseline says: it was never classified
+    unknown, unknown_ev = US.check([results.get("compiled"), results.get("conventional")], triage, triage_evidence or {},
+                                   block=block_sev, now=now)
+    rs += [reason(code, detail) for code, detail in unknown]
     ev = {"inventory": {k: len(v) for k, v in inv.items()}, "unidentified": [c["component"] for c in inv["unknown"] + inv["partial"]],
           "compiled_sbom_sha256": cdx_sha, "metrics": M.summarize(inventory, findings, new=new, removed=removed),
+          "unknown_severity": unknown_ev,
           "scans": {k: {"scanner": (v or {}).get("scanner"), "db": (v or {}).get("db"), "scanned_at": (v or {}).get("scanned_at")}
                     for k, v in scans.items()},
           "subject": subject_binding(inventory, scans, compiled_target=cdx_sha, conventional_target=conventional_target,

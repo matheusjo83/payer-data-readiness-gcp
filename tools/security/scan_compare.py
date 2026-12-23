@@ -5,7 +5,7 @@ Offline and standard library only. It never runs Docker, a scanner or any analys
 artifacts produced beforehand by the pinned scanners of tools/images/build_and_scan.py (Grype JSON,
 SPDX SBOM, plain or .gz) and an independent inventory of compiled components, and reports facts.
 It suppresses nothing and is not a gate: tools/images/gate.py and its policy are unchanged, and every
-finding keeps the severity the scanner gave it.
+finding keeps the severity the scanner gave it (a missing or unrecognised one is Unknown).
 
     # baseline vs candidate image scans made with the same scanner and database
     python3 tools/security/scan_compare.py images --baseline-scan B.grype.json --candidate-scan C.grype.json \
@@ -64,6 +64,12 @@ def cvss_bucket(score: float | None) -> str:
     return "Negligible"
 
 
+def normalize(severity) -> str:
+    """The scanner's label if it is one of SEVERITIES (any case); anything else, or nothing, is Unknown."""
+    s = severity.strip().capitalize() if isinstance(severity, str) else ""
+    return s if s in SEVERITIES else "Unknown"
+
+
 def match_kind(m: dict) -> str:
     kinds = {d.get("type") for d in m.get("matchDetails", [])}
     if kinds and kinds <= {"cpe-match"}:
@@ -87,7 +93,7 @@ def cvss_sources(m: dict) -> list[dict]:
 
 def finding(m: dict, vendor: dict) -> dict:
     v, a = m["vulnerability"], m["artifact"]
-    sev = v.get("severity", "Unknown")
+    sev = normalize(v.get("severity"))
     sources = cvss_sources(m)
     vend = vendor.get(v["id"])
     vend_bucket = _VENDOR.get(str((vend or {}).get("severity", "")).lower())
@@ -118,7 +124,15 @@ def summary(items: list[dict]) -> dict:
 
 
 def findings(scan: dict, vendor: dict) -> dict:
-    return {key(f): f for f in (finding(m, vendor) for m in scan.get("matches", []))}
+    """One finding per key. When the scanner repeats a key, the worst severity and a known exploitation are kept."""
+    out: dict = {}
+    for f in (finding(m, vendor) for m in scan.get("matches", [])):
+        old = out.get(key(f))
+        if old is not None:
+            worst = min(old, f, key=lambda x: SEVERITIES.index(x["severity"]))
+            f = dict(worst, kev=old["kev"] or f["kev"])
+        out[key(f)] = f
+    return out
 
 
 def db_identity(scan: dict) -> dict:

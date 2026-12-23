@@ -80,6 +80,7 @@ from tools.security.gate import sg2_build as SG2
 from tools.security.gate import sg3_image as SG3
 from tools.security.gate import strictjson as SJ
 from tools.security.gate import supplementary as SUP
+from tools.security.gate import unknown_severity as US
 from tools.security.gate.contract import canonical
 
 SPEC_SCHEMA = "pdr.candidate-spec/1.1"
@@ -662,6 +663,7 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
                 raise PipelineError(f"{key}: the declared commit is not the one the verified input records", "supplementary_identity_unverified")
             supplementary[key] = tools.supplementary(key, src, now)
     triage = SJ.loads(git_bytes(repo, commit, spec["triage"], runner), max_bytes=4 << 20) if spec["triage"] else {}
+    triage_evidence = {path: git_bytes(repo, commit, path, runner) for path in US.evidence_paths(triage)}
     cdx = canonical(SC.cyclonedx(inventory))
     for d in ("scan", "db", "dbarchive"):  # mounted in the scanner's container: private to this user (doc 68)
         (work / d).mkdir()
@@ -694,7 +696,8 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
              "compiled": SG1.scan_record("compiled", comp, target_sha256=SG1.sbom_sha256(inventory), scanned_at=stamp)}
     sg1 = _stage(SG1.check(b["image"], inventory=inventory, scans=scans, results={"conventional": conv, "compiled": comp},
                            pol=pol, triage=triage, image_policy={}, conventional_target=config_hex,
-                           conventional_target_type="image_config", now=now, supplementary=supplementary))
+                           conventional_target_type="image_config", now=now, supplementary=supplementary,
+                           triage_evidence=triage_evidence))
     provenance = canonical({"schema": "pdr.candidate-provenance/1.0", "candidate": spec["id"], "commit": commit,
                             "repository": ctx["repository"], "spec_sha256": hashlib.sha256(canonical(spec)).hexdigest(),
                             "dockerfile_sha256": hashlib.sha256(dockerfile).hexdigest(),
