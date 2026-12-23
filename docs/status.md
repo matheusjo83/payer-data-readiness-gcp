@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-23 (run window being closed).** The test image cannot pass the security gate with its current base, so the
+temporary permission for test runs has no use. A proposed change removes it before it expires and switches approvals off
+again. It takes effect when the owner merges it. A new base for the test image is being studied separately. No cost.
+
 **Update 2026-12-23 (test image findings assessed).** The 28 known High vulnerabilities of the test image's base were
 assessed one by one. Seventeen have no fix yet and do not affect the test. Eleven have a fix and need an updated base. Newer
 findings, two of them probably Critical, also block it. The test image needs another base before the next run; the owner

@@ -1454,3 +1454,12 @@ doc 58 §6. Nothing relaxed.
   metadata. No image or vulnerability database was downloaded and no scanner was run.
 - Finding: 11 of the 28 CVEs have a Debian fix; at least 7 newer ones, two scored 9.8 and 9.1 (doc 69 §4, §5).
 - Tests: 1560 OK (8 skipped, 1 expected failure). Cost: USD 0.00.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — PR #51 validation; run window closure (PR D); probe base research (offline)
+
+- PR #51 merged by the owner as `4f666b1` (13:22:03Z; tree equal to head `d6561ce`); `main` CI 51342673515 green.
+- Branch `pr-d-close-run-window` from `4f666b1`: policy 1.4.2, anchor sequence 4, new `test_policy_1_4_2.py`, six adjusted
+  test modules, doc 70, records. Verifier bundle, workflows, thresholds, specifications and triage unchanged.
+- Base research from public metadata only (registries, package lists, security trackers); no image was downloaded.
+- Tests: 1565 OK (8 skipped, 1 expected failure). Mutants: 12 of 12 caught.
+- Cost: USD 0.00.

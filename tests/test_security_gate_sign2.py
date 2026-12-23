@@ -709,14 +709,16 @@ class Integration(Source):
         with self.assertRaises(GateBlocked) as cm:
             guard.require_image("synthetic/app:1", "t")
         self.assertEqual(codes(cm.exception.result), {"trust_root_not_configured"})
-        # even with this test trust, a disabled copy blocks inside SG4, and so does the committed policy (not the pin)
+        # even with this test trust, a disabled copy blocks inside SG4, and so does an enabled one (not the pin)
         disabled = copy.deepcopy(committed)
         disabled["policy"]["approval"]["enabled"] = False
         r = sg4_approval.verify("t", kind="execution", entry_point="t", record=self.rec, signature=self.sig, evidence=self.ev,
                                 pol=dict(disabled, trusted=True, pinned=True), trust=self.trust, clock=C.FixedClock(F.NOW))
         self.assertEqual(codes(r), {"approvals_disabled"})
+        enabled = copy.deepcopy(committed)
+        enabled["policy"]["approval"]["enabled"] = True
         r = sg4_approval.verify("t", kind="execution", entry_point="t", record=self.rec, signature=self.sig, evidence=self.ev,
-                                pol=dict(committed, trusted=True, pinned=True), trust=self.trust, clock=C.FixedClock(F.NOW))
+                                pol=dict(enabled, trusted=True, pinned=True), trust=self.trust, clock=C.FixedClock(F.NOW))
         self.assertIn("policy_not_pinned", codes(r))
 
 

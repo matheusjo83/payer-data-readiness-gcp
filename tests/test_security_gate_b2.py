@@ -218,8 +218,10 @@ class SG4Modality(Base):
         disabled = copy.deepcopy(committed)
         disabled["policy"]["approval"]["enabled"] = False
         self.assertIn("approvals_disabled", codes(self.sg4(pol=dict(disabled, trusted=True, pinned=True))))
-        # 1.4.1 enables approvals (doc 66): the committed policy is still refused under an anchor that pins another one
-        self.assertIn("policy_not_pinned", codes(self.sg4(pol=dict(committed, trusted=True, pinned=True))))
+        # with approvals enabled (as in 1.4.1, doc 66) it is still refused under an anchor that pins another one
+        enabled = copy.deepcopy(committed)
+        enabled["policy"]["approval"]["enabled"] = True
+        self.assertIn("policy_not_pinned", codes(self.sg4(pol=dict(enabled, trusted=True, pinned=True))))
 
 
 # ------------------------------------------------------------------------------------- driver (build / run)
