@@ -2,6 +2,7 @@
 # transfer between jobs. Activated only by the owner, byte-identical copy over .github/workflows/candidate.yml in its
 # own reviewed change (rule C8), after the owner creates the environment gcp-candidate-build. Approvals stay disabled
 # in the committed policy until a separate owner decision. No cloud, no secrets, no id-token.
+# Both jobs first verify the gate against the trust anchor (doc 80); no repository code runs, not even the cleanup, if that fails.
 #   build   (approval 1, gcp-candidate-build): SG0-SG3, record; outputs the image ID and artifact digest
 #   execute (approval 2, gcp-candidate; comment "approve <image ID> run <run ID> attempt <n>"): rebuild, same
 #           artifact identity required, SG4 (approval bound to image, run, attempt) and SG5, isolated run
@@ -34,6 +35,19 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Verify the gate against the trust anchor (GATE-PIN, doc 80; before any gate code, download or build)
+        id: pin
+        run: |
+          /usr/bin/python3 -I -S -B -c '
+          import hashlib, json, pathlib
+          read = lambda p: pathlib.Path(p).read_bytes()
+          sha = lambda b: hashlib.sha256(b).hexdigest()
+          names = sorted(read("tools/security/gate/bundle.txt").decode("ascii").split())
+          bundle = sha("".join(f"{n}\0{sha(read(n))}\n" for n in names).encode())
+          if bundle != json.loads(read("security/trust/gcp.json"))["verifier_pin"]["sha256"]:
+              raise SystemExit("refused: verifier_divergent")
+          '
+          /usr/bin/python3 -I -S -B tools/security/gate/producers.py
       - name: Build and evaluate (SG0-SG3, record; nothing executes)
         id: build
         env:
@@ -48,7 +62,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Cleanup (work files)
-        if: always()
+        if: always() && steps.pin.outcome == 'success'
         run: /usr/bin/python3 -I tools/security/gate/candidate_run.py cleanup --out "$RUNNER_TEMP/pdr"
   execute:
     needs: build
@@ -64,6 +78,19 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Verify the gate against the trust anchor (GATE-PIN, doc 80; before any gate code, download or build)
+        id: pin
+        run: |
+          /usr/bin/python3 -I -S -B -c '
+          import hashlib, json, pathlib
+          read = lambda p: pathlib.Path(p).read_bytes()
+          sha = lambda b: hashlib.sha256(b).hexdigest()
+          names = sorted(read("tools/security/gate/bundle.txt").decode("ascii").split())
+          bundle = sha("".join(f"{n}\0{sha(read(n))}\n" for n in names).encode())
+          if bundle != json.loads(read("security/trust/gcp.json"))["verifier_pin"]["sha256"]:
+              raise SystemExit("refused: verifier_divergent")
+          '
+          /usr/bin/python3 -I -S -B tools/security/gate/producers.py
       - name: Rebuild, verify the approval and the artifact, run (SG4/SG5; network none, pull never)
         env:
           CANDIDATE: ${{ inputs.candidate }}
@@ -80,5 +107,5 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Cleanup (container and work files)
-        if: always()
+        if: always() && steps.pin.outcome == 'success'
         run: /usr/bin/python3 -I tools/security/gate/candidate_run.py cleanup --out "$RUNNER_TEMP/pdr"

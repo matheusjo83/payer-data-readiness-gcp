@@ -43,8 +43,10 @@ from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import clock as C  # noqa: E402
 from tools.security.gate import env_approval as EA  # noqa: E402
 from tools.security.gate import policy as P  # noqa: E402
+from tools.security.gate import producers as PR  # noqa: E402
 from tools.security.gate import run_binding as RB  # noqa: E402
 from tools.security.gate import runner_trust as RT  # noqa: E402
+from tools.security.gate import sg4_approval as SG4  # noqa: E402
 from tools.security.gate import sg5_preexec as SG5  # noqa: E402
 from tools.security.gate import trust as T  # noqa: E402
 
@@ -97,11 +99,18 @@ def load_policy(repo: Path, ctx: dict, trust: T.Trust, runner=subprocess.run) ->
 
 
 def setup(repo: Path, env: dict, *, work_root: str, runner=subprocess.run, **trust_kw) -> tuple[dict, T.Trust, dict]:
+    """Context, trust and policy; refuses before any download or build when the running code (`REPO`) is not the pinned one. The
+    workflow already checked it before starting this file, which is itself pinned (GATE-PIN, doc 80)."""
+    bad = PR.check(REPO)
+    if bad:
+        raise CandidateError(", ".join(n for _, n in bad), bad[0][0])
     try:
         ctx = RB.context_from_env(env)
         trust = RT.load(repo, ctx, work_root=work_root, runner=runner, **trust_kw)
     except (RB.BindingError, T.TrustError) as e:
         raise CandidateError(str(e), e.code) from None
+    if SG4.verifier_identity(REPO) != trust["verifier_pin"]["sha256"]:
+        raise CandidateError("the verifier bundle is not the one the anchor pins", "verifier_divergent")
     return ctx, trust, load_policy(repo, ctx, trust, runner=runner)
 
 

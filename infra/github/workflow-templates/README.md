@@ -11,7 +11,7 @@ approved in `docs/05-approvals.md`, in its own reviewed change.
 | `audit.yml` | `gcp-audit` | G-08 |
 | `publish.yml` | `gcp-publish` | G-07 |
 | `candidate.yml` | `gcp-candidate` (no WIF, no `id-token`) | A24A-SIGN.3-GH activation decision (doc 56 §7); rules C1–C8 |
-| `candidate-v2.yml` | `gcp-candidate-build`, then `gcp-candidate` (no WIF, no `id-token`; `actions: read` on `execute`) | ADR 0019 acceptance; owner installs it over `.github/workflows/candidate.yml` (doc 56 §11); rules C1–C9 |
+| `candidate-v2.yml` | `gcp-candidate-build`, then `gcp-candidate` (no WIF, no `id-token`; `actions: read` on `execute`) | ADR 0019 acceptance; owner installs it over `.github/workflows/candidate.yml` (doc 56 §11); rules C1–C10; the current version adds the check of the gate against the anchor (doc 80) |
 
 Rules, enforced by `tools/checks/check_workflows.py` (tests in `tests/test_check_workflows.py`):
 `workflow_dispatch` only; `id-token: write` only on jobs bound to an environment that the WIF

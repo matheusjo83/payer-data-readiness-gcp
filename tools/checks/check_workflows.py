@@ -55,6 +55,21 @@ CANDIDATE_V2 = "candidate-v2.yml"
 V2_JOBS = {"build": ("gcp-candidate-build", {"contents": "read"}),
            "execute": ("gcp-candidate", {"contents": "read", "actions": "read"})}
 V2_DRIVER = re.compile(r"^/usr/bin/python3 -I tools/security/gate/candidate_run\.py (build|run|cleanup) ")
+V2_PIN = r"""/usr/bin/python3 -I -S -B -c '
+import hashlib, json, pathlib
+read = lambda p: pathlib.Path(p).read_bytes()
+sha = lambda b: hashlib.sha256(b).hexdigest()
+names = sorted(read("tools/security/gate/bundle.txt").decode("ascii").split())
+bundle = sha("".join(f"{n}\0{sha(read(n))}\n" for n in names).encode())
+if bundle != json.loads(read("security/trust/gcp.json"))["verifier_pin"]["sha256"]:
+    raise SystemExit("refused: verifier_divergent")
+'
+/usr/bin/python3 -I -S -B tools/security/gate/producers.py
+"""
+# nothing else, so no `env`, `defaults`, `container` or `services` can act before that step
+V2_KEYS = {"name", "on", True, "permissions", "concurrency", "jobs"}
+V2_JOB_KEYS = {"needs", "if", "environment", "runs-on", "timeout-minutes", "permissions", "outputs", "steps"}
+V2_CLEANUP_IF = "always() && steps.pin.outcome == 'success'"
 V2_EXPECTED_ENV = {"EXPECTED_IMAGE_ID": "${{ needs.build.outputs.image_id }}",
                    "EXPECTED_ARTIFACT_SHA256": "${{ needs.build.outputs.artifact_sha256 }}"}
 CANDIDATE_DRIVER = re.compile(r"^/usr/bin/python3 -I tools/security/gate/candidate_run\.py (prepare|execute|cleanup) ")
@@ -216,7 +231,8 @@ def check_candidate_v2(path: str, doc: dict) -> list[str]:
     `gcp-candidate` with `contents: read` and `actions: read` (approval history), and receives the expected image ID
     and artifact digest only from the build job's outputs. C1, C2, C3, C4, C6 and C7 as for v1; C5 adds: no
     `download-artifact` (B2 rebuilds; no image transfer); C9 the execute job's expected values come from
-    `needs.build.outputs` exactly."""
+    `needs.build.outputs` exactly; C10 (GATE-PIN, doc 80) the step after the checkout is exactly `V2_PIN`, unconditional, with
+    nothing at job or workflow level that could act before it; C7 changes: the cleanup runs always, except when that step refused."""
     out = []
     if set(triggers(doc)) != {"workflow_dispatch"}:
         out.append(f"{path}: C1 candidate workflow must be workflow_dispatch only")
@@ -242,7 +258,12 @@ def check_candidate_v2(path: str, doc: dict) -> list[str]:
         if not isinstance(t, int) or not 1 <= t <= CANDIDATE_MAX_TIMEOUT:
             out.append(f"{path}: job {jid}: C4 timeout-minutes must be 1..{CANDIDATE_MAX_TIMEOUT}")
         cleanup = False
-        for s in _steps(job):
+        steps = _steps(job)
+        if len(steps) < 2 or not str(steps[0].get("uses", "")).startswith("actions/checkout@") or set(steps[1]) != {"name", "id", "run"} \
+                or steps[1]["id"] != "pin" or steps[1]["run"] != V2_PIN \
+                or set(job) - V2_JOB_KEYS or set(doc) - V2_KEYS or job.get("runs-on") != "ubuntu-24.04":
+            out.append(f"{path}: job {jid}: C10 the gate must be verified against the anchor right after the checkout")
+        for s in steps[:1] + steps[2:]:
             if "uses" in s:
                 u = s["uses"]
                 if not u.startswith(CANDIDATE_ACTIONS):
@@ -254,7 +275,7 @@ def check_candidate_v2(path: str, doc: dict) -> list[str]:
                 r = str(s["run"]).strip()
                 if "${{" in r or "\n" in r or not V2_DRIVER.match(r):
                     out.append(f"{path}: job {jid}: C6 run must be one driver call without expression interpolation")
-                elif " cleanup " in f" {r} " and str(s.get("if", "")).strip() == "always()":
+                elif " cleanup " in f" {r} " and str(s.get("if", "")).strip() == V2_CLEANUP_IF:
                     cleanup = True
                 elif jid == "execute" and " run " in f" {r} ":
                     envs = s.get("env") or {}
@@ -264,7 +285,7 @@ def check_candidate_v2(path: str, doc: dict) -> list[str]:
                 elif jid == "execute" or " build " not in f" {r} ":
                     out.append(f"{path}: job {jid}: C6 unexpected driver subcommand")
         if not cleanup:
-            out.append(f"{path}: job {jid}: C7 no cleanup step with if: always()")
+            out.append(f"{path}: job {jid}: C7 no cleanup step with if: {V2_CLEANUP_IF}")
     return out
 
 
