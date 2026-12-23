@@ -36,14 +36,34 @@ DISABLED_REASON = ("signed authorizations are verifiable by the protected verifi
 
 
 ADDED_1_4_2 = " 1.4.2 (owner, 2026-12-23; doc 70):"
+ADDED_1_5_0 = " 1.5.0 (owner, 2026-12-23; doc 72):"
+RUNTIME_BASE_1_4 = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
 SCANNER = "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c"
 SNAPSHOT = {"sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77", "built": "2026-12-23T06:20:21Z"}
 
 
-def raw_1_4_1() -> dict:
-    """Policy 1.4.1 (doc 66), the closed run window: the committed 1.4.2 with the approvals and the four grants put back.
-    `test_policy_1_4_1` checks the digest."""
+def raw_1_4_2() -> dict:
+    """Policy 1.4.2 (doc 70): the committed 1.5.0 with the probe's previous base put back. `test_policy_1_4_2` checks
+    the digest, so every other entry of the committed policy is 1.4.2's."""
     p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.5.0":
+        p["version"], p["about"] = "1.4.2", p["about"][:p["about"].index(ADDED_1_5_0)]
+        p["approval"]["disabled_reason"] = ("the run window of policy 1.4.1 is closed (doc 70): the probe and R1 are blocked by findings of their"
+                                            " base image (doc 69); a new window needs a new policy and anchor approved by the owner")
+        for b in p["build_authorizations"]:
+            if b["image"] == "pdr-candidate/probe-b2:1":
+                b.update(dockerfile_sha256=PROBE_DOCKERFILE_SHA256, reason="B2 validation probe (doc 63 §3): synthetic, no third-party payload, no build step. Authorizes the build only, never an execution")
+        p["pull_authorizations"] = [a for a in p["pull_authorizations"] if not a["reference"].startswith("cgr.dev/")]
+        for a in p["pull_authorizations"]:
+            if a["reference"] == RUNTIME_BASE_1_4:
+                a["reason"] = "R1 and probe runtime base; pulled before the build, which then fetches nothing"
+    return p
+
+
+def raw_1_4_1() -> dict:
+    """Policy 1.4.1 (doc 66), the closed run window: 1.4.2 with the approvals and the four grants put back.
+    `test_policy_1_4_1` checks the digest."""
+    p = raw_1_4_2()
     if p["version"] == "1.4.2":
         p["version"], p["about"] = "1.4.1", p["about"][:p["about"].index(ADDED_1_4_2)]
         p["approval"]["enabled"] = True

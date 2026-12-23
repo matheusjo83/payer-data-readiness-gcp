@@ -1471,3 +1471,13 @@ doc 58 §6. Nothing relaxed.
   keeps its worst severity. Anchor sequence 5 supersedes verifier 1.9.0. Doc 71.
 - 33 new tests, 59 mutations caught. Policy, workflows, thresholds, specifications and existing triage unchanged. No
   image, build, scan, dispatch or GCP call.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — policy 1.5.0 for the new probe base (offline)
+
+- PR #53 validated (merge `8088d0e`, tree equal to the reviewed head, `main` CI green).
+- Policy 1.5.0: build authorization of `probe-b2` moved to the proposed recipe, one candidate base added by digest; anchor
+  sequence 6 supersedes 1.4.2. Verifier, gates, workflows, specifications and triage unchanged. Doc 72, with the planning
+  rules for the 7-day records.
+- First CI run red: the new test names a `docker pull` argv and was not in the execution-path inventory. Classified as a
+  test double; the local suite had run before the file was tracked, so the tripwire could not see it.
+- 10 new tests and a mutation run. No image, build, scan, dispatch or GCP call; Dockerfile and triage left to the next PR.

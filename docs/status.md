@@ -1,9 +1,14 @@
 # Project status
 
+**Update 2026-12-23 (new base for the test image).** A proposed policy allows the test image to be built, later, on a
+smaller base with fewer known vulnerabilities, and withdraws the permission for the old one. It opens nothing by itself:
+approvals stay disabled. The evidence for some vulnerabilities is valid for 7 days, so the next steps must be scheduled
+close together ([doc 72](72-policy-1-5-0-probe-base.md)).
+
 **Update 2026-12-23 (vulnerabilities without a known severity).** The security gate used to accept a vulnerability when
 the scanner could not say how severe it was. A proposed change refuses each one until it is evaluated individually from
-official public records; critical or actively exploited ones can never be accepted this way. It waits for the owner's
-review. No image was built or run ([doc 71](71-unknown-severity-rule.md)).
+official public records; critical or actively exploited ones can never be accepted this way. The owner
+has merged it. No image was built or run ([doc 71](71-unknown-severity-rule.md)).
 
 **Update 2026-12-23 (run window being closed).** The test image cannot pass the security gate with its current base, so the
 temporary permission for test runs has no use. A proposed change removes it before it expires and switches approvals off
