@@ -702,9 +702,9 @@ class Integration(Source):
         p = committed["policy"]
         self.assertIn(F.committed_state(p), ("inert", "run-window"))  # doc 66
         self.assertEqual({a["purpose"] for a in p["pull_authorizations"]}, {"candidate-base"})  # 1.4.0 (doc 64): no analyzed-image pull
-        # policy 1.4.0 (docs 60, 64): names contract 1.3 and authorizes two builds (R1, B2 probe) only. 1.4.1 (doc 66)
+        # policies 1.4.0 and 1.5.0 (docs 60, 64, 72): names contract 1.3 and authorizes two builds (R1, B2 probe) only. 1.4.1 (doc 66)
         # adds the run window, usable only under the runner anchor that pins it: nothing below is authorized
-        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"), ("pdr-candidate/probe-b2:1", "02e2da8db74f8789a0fd3d691fd6e71158d91eff854e5476c8bbca4c01425c81")])
+        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"), ("pdr-candidate/probe-b2:1", "6af6e1df7c01078850e34a8e02b76dadda6e6f571d029897ac226b4dc52c7506")])
         self.assertEqual(p["approval"]["contract"], A.CONTRACT)
         with self.assertRaises(GateBlocked) as cm:
             guard.require_image("synthetic/app:1", "t")

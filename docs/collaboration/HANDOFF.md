@@ -1,5 +1,13 @@
 # Handoff
 
+## New probe base: policy 1.5.0, anchor sequence 6 (2026-12-23), offline
+
+- PR #53 merged as `8088d0e`; `main` CI 51347696252 green; gate 1.10.0 in effect.
+- Branch `policy-probe-base-anchor-seq6`, draft PR: policy 1.5.0 (`e0dd7595…`), inert; doc 72 with the recipe's exact text
+  and hash; tests `test_policy_1_5.py`. The probe's Dockerfile on `main` is the old one and no longer authorized.
+- Next (owner-gated): merge; then the Dockerfile with its triage, collecting the official records last and only when a
+  window is foreseeable (valid 7 days, checked again at the rebuild; doc 72 §4). R1 stays blocked.
+
 ## SG1 and findings of unknown severity (gate 1.10.0, anchor sequence 5) (2026-12-23), offline
 
 - PR #52 merged as `6146721`; `main` CI 51344586173 green; run window closed.

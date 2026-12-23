@@ -1,5 +1,6 @@
 """Policy 1.4.2 (doc 70): the run window of 1.4.1 closed. Approvals disabled, no tool grant, everything else unchanged.
 
+Replaced by policy 1.5.0 (doc 72): these tests run on 1.4.2 rebuilt from the committed policy and checked by its digest.
 Offline: no Docker, no registry, no network, no database.
 """
 
@@ -19,6 +20,7 @@ import gate_fixtures as F  # noqa: E402
 from test_phase0_pulls_probe import ProbePipeline, ProbeTools  # noqa: E402
 from test_policy_1_4 import ADDED_1_4_2, SCANNER, SNAPSHOT  # noqa: E402
 from test_policy_1_4 import raw as raw_1_4_0  # noqa: E402
+from test_policy_1_4 import raw_1_4_2 as raw  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import clock as C  # noqa: E402
 from tools.security.gate import env_approval as EA  # noqa: E402
@@ -30,12 +32,8 @@ POLICY_1_4_2 = "a69ba2e0b9878492097cb3d803c171433cd1b380728cdbfce050eba3d23bd84a
 INSIDE = C.parse_utc("2026-12-23T18:00:00Z")  # in the window 1.4.1 had opened
 
 
-def raw() -> dict:
-    return json.loads((ROOT / P.POLICY_PATH).read_text())
-
-
 def trusted() -> dict:
-    return dict(P.load_untrusted(ROOT / P.POLICY_PATH), trusted=True)
+    return {"policy": P.validate(raw()), "trusted": True, "ref": None, "commit": None, "sha256": P.digest(raw())}
 
 
 class Policy142(unittest.TestCase):
