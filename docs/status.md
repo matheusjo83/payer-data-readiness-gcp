@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-23 (first test run stopped; period closed).** The first run on the new base was refused by one of the safety checks,
+because the image contains special system files that the check does not accept. Nothing was scanned or executed, and the
+planned validation did not happen. A proposed policy closes the test period while the cause is studied
+([doc 75](75-policy-1-5-2-window-a-closed.md)).
+
 **Update 2026-12-23 (first test run, ready to be opened).** A proposed policy opens a limited period, until 2026-12-24 at 06:20Z
 (03:20 in Brasília), in which the test image may be built and checked. It starts nothing: each run and each step still needs the
 owner's approval. Automatic checks do not yet verify the digital signature of the base; that was done locally

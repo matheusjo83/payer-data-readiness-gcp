@@ -1,6 +1,7 @@
 """Policy 1.5.1 (doc 74): policy 1.5.0 plus run window A, for the B2 probe. Approvals enabled and four grants of the pinned
 scanner, bound to the database snapshot the committed locator names, ending no later than 24 h after it was built.
 
+Closed by policy 1.5.2 (doc 75): these tests run on 1.5.1 rebuilt from the committed policy and checked by its digest.
 Clocks are fixed, so the result does not depend on the day. Offline: no Docker, no registry, no network, no database.
 """
 
@@ -20,6 +21,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import gate_fixtures as F  # noqa: E402
 from test_phase0_pulls_probe import ProbePipeline, ProbeTools  # noqa: E402
 from test_policy_1_4 import ADDED_1_5_1, SCANNER, SNAPSHOT, raw_1_5_0  # noqa: E402
+from test_policy_1_4 import raw_1_5_1 as raw  # noqa: E402
 from test_policy_1_5 import BASE, POLICY_1_5_0  # noqa: E402
 from test_probe_high_triage import COLLECTED, EVIDENCE, KNOWN, TRIAGE  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
@@ -34,10 +36,6 @@ START, END = C.parse_utc("2026-12-23T14:30:00Z"), C.parse_utc("2026-12-24T06:20:
 SECOND, JOB_LIMIT = dt.timedelta(seconds=1), dt.timedelta(hours=4)
 ACTIONS = ("pull", "db-update", "artifact-read", "tool-execution")
 PINNED = {"policy_pin": {"sha256": POLICY_1_5_1}}
-
-
-def raw() -> dict:
-    return json.loads((ROOT / P.POLICY_PATH).read_text())
 
 
 def trusted() -> dict:
