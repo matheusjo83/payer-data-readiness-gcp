@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-23 (cause of the refusal handled).** The test period was closed. The refused files are most likely five standard
+system files that the supplier's tool puts in every image. A proposed change accepts exactly those five and still refuses any
+other. The remaining checks were reviewed against the new image format, and no other predictable obstacle was found. Nothing was
+downloaded, built or run; a new test period needs the owner's decision ([doc 76](76-sg3-device-files.md)).
+
 **Update 2026-12-23 (first test run stopped; period closed).** The first run on the new base was refused by one of the safety checks,
 because the image contains special system files that the check does not accept. Nothing was scanned or executed, and the
 planned validation did not happen. A proposed policy closes the test period while the cause is studied

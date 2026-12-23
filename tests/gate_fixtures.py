@@ -61,7 +61,8 @@ def committed_state(p: dict) -> str:
 
 # -- image archives ---------------------------------------------------------------------------------
 def layer(entries: list[tuple]) -> bytes:
-    """entries: (name, kind, payload) with kind file|dir|symlink|hardlink|fifo."""
+    """entries: (name, kind, payload) with kind file|dir|symlink|hardlink|fifo, or char|block with the payload
+    {major, minor, mode, and any of uid, gid, linkname, pax_headers} (a tar header only: no device is created)."""
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as t:
         for name, kind, payload in entries:
@@ -72,7 +73,11 @@ def layer(entries: list[tuple]) -> bytes:
                 ti.size = len(data)
                 t.addfile(ti, io.BytesIO(data))
                 continue
-            ti.type = {"dir": tarfile.DIRTYPE, "symlink": tarfile.SYMTYPE, "hardlink": tarfile.LNKTYPE, "fifo": tarfile.FIFOTYPE}[kind]
+            ti.type = {"dir": tarfile.DIRTYPE, "symlink": tarfile.SYMTYPE, "hardlink": tarfile.LNKTYPE, "fifo": tarfile.FIFOTYPE,
+                       "char": tarfile.CHRTYPE, "block": tarfile.BLKTYPE}[kind]
+            if kind in ("char", "block"):
+                for k, v in payload.items():
+                    setattr(ti, {"major": "devmajor", "minor": "devminor"}.get(k, k), v)
             if kind in ("symlink", "hardlink"):
                 ti.linkname = payload
             t.addfile(ti)

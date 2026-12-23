@@ -1,5 +1,14 @@
 # Handoff
 
+## SG3 accepts the five apko devices, strictly (2026-12-23), offline
+
+- PR #57 merged as `062679d`; `main` CI 51360357962 green. Window A closed: policy 1.5.2 inert, anchor sequence 8.
+- Branch `sg3-image-devices`, draft PR, doc 76: constant allowlist in `sg3_image.py`; the evidence gains `devices` and
+  `module_sha256`. SG3 is outside the verifier bundle, so policy, anchor and verifier do not change.
+- Still [H]: that the refused entries were those five; database import and scans on the real runner.
+- Next (owner-gated): merge; new window (policy 1.5.3+, anchor sequence 9+, new snapshot; records valid until
+  2026-12-30T14:16:37Z); dispatch for V1/V2. Separate decision: pin the evidence-producing modules (doc 76 §5). R1 blocked.
+
 ## Window A closed after the first stop: policy 1.5.2, anchor sequence 8 (2026-12-23), offline
 
 - PR #56 merged as `049391a`. Run 51358449678, attempt 1: unexpected failure in SG3 (`device or fifo in layer`). V1/V2 not

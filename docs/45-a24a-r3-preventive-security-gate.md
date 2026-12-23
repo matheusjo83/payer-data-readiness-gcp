@@ -24,7 +24,7 @@ docs/05-approvals.md.
 | SG0 acquisition | `sg0_acquire.py` | acquisition-lock entry, the file already fetched (SG0 never downloads) | unknown type, origin not allowed, missing lock field, incomplete provenance, missing file, hash/size mismatch, blocked hash, DuckDB footer (platform, versions, magic) inconsistent, authenticity below the type minimum |
 | SG1 pre-build inspection | `sg1_inspect.py` (reuses `tools/security/scan_compare.py`) | compiled-component inventory, conventional and compiled scans with their records, optional baseline, High triage, image policy | unidentified or partial relevant component, scan missing/incomplete/altered, scanner failure, DB invalid or older than the window at scan time, any Critical, any KEV, a High without triage, any exception in the image policy |
 | SG2 controlled build | `sg2_build.py` | Dockerfile text, image name, trusted policy | unpinned base, `ADD <url>`, downloads, DuckDB INSTALL/LOAD, gated artifacts, `--network=host`, blocked hashes; and **no build authorization** in the trusted policy (empty today); `review` findings (package managers, hashed pip, indirect scripts, heredocs, ONBUILD) must be acknowledged one by one by the authorization |
-| SG3 final image | `sg3_image.py` | `docker image save` archive (Docker or OCI layout), expected ID and embedded binary hashes | malformed archive, traversal/absolute/NUL/deep paths, devices, FIFOs, dangling hard links, size/member/layer limits, blob not matching its digest, index/manifest disagreement, identity mismatch, diff_ids ≠ config, root user, platform mismatch, missing/changed/non-regular binary, blocked hash anywhere in the final view |
+| SG3 final image | `sg3_image.py` | `docker image save` archive (Docker or OCI layout), expected ID and embedded binary hashes | malformed archive, traversal/absolute/NUL/deep paths, devices (except the five of doc 76), FIFOs, dangling hard links, size/member/layer limits, blob not matching its digest, index/manifest disagreement, identity mismatch, diff_ids ≠ config, root user, platform mismatch, missing/changed/non-regular binary, blocked hash anywhere in the final view |
 | SG4 verifiable approval | `sg4_approval.py` + `trusted.py` | record `pdr.execution-approval/1.0` read from the trusted commit | approvals disabled, untrusted origin, record absent at the trusted commit, record hash, other image, policy hash, stage hashes, DB age at approval, expired, owner decision absent from docs/05-approvals.md |
 | SG5 pre-execution | `sg5_preexec.py` + `guard.py` | local reference, trusted policy, SG4 | implicit tag, blocked name/ID, image absent (no pull, no fallback), identity mismatch, SG4 not passed, ID changed or vanished during the check, internal error |
 
@@ -99,7 +99,7 @@ the ID is (`id_kind`). Both kinds bind the layers. Only the image ID is used for
 
 Archive handling: streaming `tarfile` reads, nothing extracted to the host; whiteouts and opaque
 directories replayed in memory (adversarial test 23); symlinks recorded, never followed; hard links
-must point to an existing entry; traversal, absolute paths, NUL, devices and FIFOs refused (test 22).
+must point to an existing entry; traversal, absolute paths, NUL, devices and FIFOs refused (test 22; since doc 76, except five exact character devices).
 
 ## 5. Execution-path inventory (`exec_paths.json`)
 

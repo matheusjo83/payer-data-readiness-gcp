@@ -1501,3 +1501,10 @@ doc 58 §6. Nothing relaxed.
 
 - PR #56 validated (merge `049391a`). One dispatch of `probe-b2`: run 51358449678 refused by SG3 after 18 s; no rerun.
 - Policy 1.5.2 and anchor sequence 8 close the window. Doc 75. SG3 not changed.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — SG3 and the device files
+
+- PR #57 validated (merge `062679d`): policy inert, no grant, anchor sequence 8, `main` CI green.
+- SG3 accepts exactly five character devices of apko; everything else is refused, now with path and values. 37 new tests,
+  30 of 30 mutants detected. Review of the other steps against the base's format. Doc 76.
+- Policy, anchor, verifier and workflows unchanged. No merge, download, build, scan, dispatch, rerun or GCP call.
