@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Checks, from outside, the published result of one run of probe B2 version 2 (docs 89 and 91): IS.10, then the probe's own lines.
+"""Checks, from outside, the published result of one run of probe B2 (docs 89, 91 and 94): IS.10, then the probe's own lines.
 
-    probe_check.py --evidence DIR --image sha256:... --run-id N --attempt N --log FILE [--compare DIR2]
+    probe_check.py --evidence DIR --image sha256:... --run-id N --attempt N --log FILE [--compare DIR2] [--version N]
 
 DIR holds `container-command.json` and `container-output.json`; FILE is the text log of the `execute` job. Offline; nothing is executed.
 Three results, as in the probe: `applied`, `not_applied` and `inconclusive`. What is absent, malformed, cut or withheld is never taken as
 proof. Exit code 0, 10 or 11. `--compare` also requires the same lines from another execution (rule 5 of doc 89).
+The probe must be the present version; `--version 2` is only for the evidence of doc 93, which stays as it was.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ APPLIED, NOT_APPLIED, INCONCLUSIVE = "applied", "not_applied", "inconclusive"
 EXIT = {APPLIED: 0, NOT_APPLIED: 10, INCONCLUSIVE: 11}
 INSIDE = ["IS.1", "IS.2", "IS.3", "IS.4", "IS.5", "IS.6", "IS.7", "IS.8", "IS.9", "IS.11"]
 MAX_FILE = 4 << 20
+VERSION = 3
 _PREFIX = re.compile(r"^(?:[^\t]*\t[^\t]*\t)?\ufeff?(?:\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+Z )?")
 _RESULT = re.compile(r"run: (pass|fail) \(exit code (-?\d+|None), output (\w+)\)")
 
@@ -110,7 +112,7 @@ def check_log(log: str, want: list, o: dict) -> None:
         raise unclear("log_differs", "result")
 
 
-def check_lines(o: dict) -> dict:
+def check_lines(o: dict, version: int = VERSION) -> dict:
     """The probe's lines: every criterion once, in order, in the known form, and a summary and an exit code that say the same."""
     try:
         got = [strict(x) for x in o["streams"]["stdout"]["lines"]]
@@ -126,7 +128,7 @@ def check_lines(o: dict) -> dict:
             raise unclear("lines_malformed", x["criterion"])
         res[x["criterion"]] = {"result": x["result"], **({"cause": str(x["cause"])[:40], "detail": str(x["detail"])[:300]} if bad else {})}
     results = {k: v["result"] for k, v in res.items()}
-    if got[-1] != {"probe": "pdr-probe-b2", "version": 2, "result": worst(results.values()), "criteria": results}:
+    if got[-1] != {"probe": "pdr-probe-b2", "version": version, "result": worst(results.values()), "criteria": results}:
         raise unclear("lines_malformed", "summary")
     if o["returncode"] != EXIT[worst(results.values())]:
         raise unclear("exit_code_differs", str(o["returncode"]))
@@ -138,7 +140,7 @@ def worst(results) -> str:
     return next((r for r in (NOT_APPLIED, INCONCLUSIVE) if r in results), APPLIED)
 
 
-def check(folder: Path, *, image: str, run_id: str, attempt: str, log: str, compare: Path | None = None) -> dict:
+def check(folder: Path, *, image: str, run_id: str, attempt: str, log: str, compare: Path | None = None, version: int = VERSION) -> dict:
     res = {k: {"result": INCONCLUSIVE, "cause": "not_checked", "detail": ""} for k in INSIDE}
     res["IS.10"] = {"result": APPLIED}
     try:
@@ -148,7 +150,7 @@ def check(folder: Path, *, image: str, run_id: str, attempt: str, log: str, comp
         check_command(folder, want)
         o = check_output(folder)
         check_log(log, want, o)
-        res |= check_lines(o)
+        res |= check_lines(o, version)
         if compare is not None and check_output(compare)["streams"]["stdout"]["lines"] != o["streams"]["stdout"]["lines"]:
             raise unclear("executions_differ", "rule 5 of doc 89")
     except Problem as e:
@@ -164,12 +166,13 @@ def main(argv=None) -> int:
     ap.add_argument("--attempt", required=True)
     ap.add_argument("--log", type=Path, required=True)
     ap.add_argument("--compare", type=Path)
+    ap.add_argument("--version", type=int, choices=(2, VERSION), default=VERSION)
     a = ap.parse_args(argv)
     try:
         log = a.log.read_text(encoding="utf-8", errors="replace")
     except OSError:
         log = ""
-    res = check(a.evidence, image=a.image, run_id=a.run_id, attempt=a.attempt, log=log, compare=a.compare)
+    res = check(a.evidence, image=a.image, run_id=a.run_id, attempt=a.attempt, log=log, compare=a.compare, version=a.version)
     print(json.dumps(res, indent=1, sort_keys=True))
     return EXIT[res["result"]]
 

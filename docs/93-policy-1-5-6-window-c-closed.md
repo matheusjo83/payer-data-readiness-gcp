@@ -1,6 +1,6 @@
 # 93. Policy 1.5.6 and anchor sequence 16: campaign of probe version 2 stopped at IS.7, window C closed
 
-Status: **draft PR**. Prepared at once after the stop, as the owner authorized on 2026-12-23 (doc 05, "Campaign of window C"), from `main` `66df435`. **The campaign did not pass.** No retry, re-run or deletion was made. **R1 stays blocked.**
+Status: **merged in PR #72 as `05962c3`; window closed**. N11 is corrected offline in [doc 94](94-probe-version-3-is7.md). Kept as written. Prepared at once after the stop, as the owner authorized on 2026-12-23 (doc 05, "Campaign of window C"), from `main` `66df435`. **The campaign did not pass.** No retry, re-run or deletion was made. **R1 stays blocked.**
 
 Labels: [M] measured or read; [E] estimate.
 

@@ -75,7 +75,8 @@ class CampaignEvidence(unittest.TestCase):
     def check(self, folder=EVIDENCE) -> dict:
         flags = json.loads((EVIDENCE / "container-command.json").read_text())["argv"][7:-1]  # the driver of that commit
         with mock.patch.object(PC.CR, "CONTAINER_FLAGS", flags):
-            return PC.check(folder, image=self.c["image_id"], run_id=str(self.c["run_id"]), attempt="1", log=(EVIDENCE / "execute-log-extract.txt").read_text())
+            return PC.check(folder, image=self.c["image_id"], run_id=str(self.c["run_id"]), attempt="1", log=(EVIDENCE / "execute-log-extract.txt").read_text(),
+                            version=2)  # the probe of that campaign
 
     def test_01_files_match_their_sums(self):
         sums = dict(reversed(x.split("  ")) for x in (EVIDENCE / "SHA256SUMS").read_text().splitlines())

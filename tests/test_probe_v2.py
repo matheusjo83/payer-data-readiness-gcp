@@ -1,4 +1,4 @@
-"""Probe B2 version 2 and its outside checker (docs 89 and 91). pdr: security-relevant
+"""Probe B2 version 3 and its outside checker (docs 89, 91 and 94). pdr: security-relevant
 
 `World` is a model of the container: files, mounts, permissions, limits and network. Each restriction is removed or made to fail in another
 way, and the probe must never call that `applied`. Real processes test the mechanics; private namespaces of an ordinary user, where the
@@ -54,6 +54,9 @@ MOUNTS = {"/": ("ro,relatime", "overlay", "rw,lowerdir=/x"), "/proc": ("rw,nosui
           "/dev/mqueue": ("rw,nosuid,nodev,noexec", "mqueue", "rw"), "/dev/shm": ("rw,nosuid,nodev,noexec", "tmpfs", "rw,size=65536k"),
           "/tmp": ("rw,nosuid,nodev,noexec,relatime", "tmpfs", "rw," + TMP), "/proc/acpi": ("ro,relatime", "tmpfs", "ro"),
           "/proc/kcore": ("rw,nosuid", "tmpfs", "rw"),
+          # what Docker mounts over parts of /proc and /sys
+          **{f"/proc/{d}": ("ro,nosuid,nodev,noexec", "proc", "rw") for d in ("bus", "fs", "irq", "sys", "sysrq-trigger")},
+          "/proc/keys": ("rw,nosuid", "tmpfs", "rw"), "/sys/firmware": ("ro,relatime", "tmpfs", "ro"), "/dev/console": ("rw,nosuid,noexec", "devpts", "rw"),
           **{f: ("ro,relatime", "ext4", "rw") for f in ("/etc/hosts", "/etc/hostname", "/etc/resolv.conf")}}
 
 
@@ -68,7 +71,8 @@ class World:
                       "/proc/net/ipv6_route": "00000000000000000000000000000001 80 0 00 0 0 0 0 80200001       lo\n"}
         self.gone, self.errors, self.data, self.events = set(), {}, {}, 0
         self.folders = {"/", "/etc", "/opt/probe", "/usr", "/var", "/tmp", "/dev", "/dev/pts", "/dev/shm", "/dev/mqueue", "/proc", "/proc/acpi",
-                        "/sys", "/sys/fs/cgroup"}
+                        "/sys", "/sys/fs/cgroup", "/sys/firmware", "/proc/bus", "/proc/fs", "/proc/irq", "/proc/sys"}
+        self.devices, self.seen_devices, self.ids, self.links, self.me = {}, {}, {}, {}, "7"  # what differs from the usual, by place
         self.writable = {"/tmp", "/dev/shm", "/dev/mqueue"}
         self.space, self.max_processes, self.count_refusals = 64 << 20, 510, True
         self.program, self.exec_tmp, self.planted_seen = b"\x7fELF" + bytes(9000), "EACCES", True
@@ -97,10 +101,28 @@ class World:
         if path == "/proc/self/environ":
             return "".join(f"{k}={v}\0" for k, v in self.env.items())
         if path == "/proc/self/mountinfo":
-            return "".join(f"{i} 1 0:{i} / {k} {o} - {t} src {s}\n" for i, (k, (o, t, s)) in enumerate(self.mounts.items(), 30))
+            return "".join(f"{self.number(k)} 1 0:{self.device(k)} / {k} {o} - {t} src {s}\n" for k, (o, t, s) in self.mounts.items())
+        if path.startswith("/proc/self/fdinfo/"):
+            place = self.fds[int(path.rpartition("/")[2])]
+            return self.errors.get("fdinfo", f"pos:\t0\nflags:\t010000000\nmnt_id:\t{self.ids.get(place, self.number(place))}\n")
         if path == "/sys/fs/cgroup/pids.events":
             return f"max {self.events}\n"
         raise FileNotFoundError(errno.ENOENT, path)
+
+    def number(self, place):
+        return 30 + list(self.mounts).index(place)
+
+    def device(self, place):  # every `proc` is the same one, as in a container
+        return self.devices.get(place, 50 if self.mounts[place][1] == "proc" else 100 + self.number(place))
+
+    def unnamed(self, folder):
+        """O_TMPFILE: no name is looked up."""
+        if self.fail("unnamed " + folder):
+            return
+        options, kind, _ = self.mounts[folder]
+        e = errno.EROFS if "ro" in options.split(",") else errno.EACCES if folder not in self.writable else errno.EOPNOTSUPP if kind == "mqueue" else 0
+        if e:
+            raise OSError(e, folder)
 
     def open_file(self, path, mode="r", **kw):
         if path == P.PYTHON:
@@ -126,6 +148,8 @@ def os_open_check(w, path):
     if w.fail("create " + folder):
         return
     place = max((m for m in w.mounts if folder == m or folder.startswith(m.rstrip("/") + "/")), key=len)
+    if w.mounts[place][1] == "proc":  # seen in the real kernel: the name is looked up first, and `proc` knows no such name
+        raise OSError(errno.ENOENT, folder)
     if "ro" in w.mounts[place][0].split(","):
         raise OSError(errno.EROFS, folder)
     if folder not in w.writable:
@@ -134,7 +158,7 @@ def os_open_check(w, path):
 
 class OS:
     """`os` as the probe uses it, over a World. A name not modelled here is an error, not the real one."""
-    for _n in ("O_CREAT", "O_EXCL", "O_WRONLY", "O_RDONLY", "ST_NOEXEC", "ST_NOSUID", "ST_NODEV", "ST_RDONLY"):
+    for _n in ("O_CREAT", "O_EXCL", "O_WRONLY", "O_RDONLY", "O_PATH", "O_TMPFILE", "ST_NOEXEC", "ST_NOSUID", "ST_NODEV", "ST_RDONLY"):
         locals()[_n] = getattr(os, _n)
 
     def __init__(self, w):
@@ -167,8 +191,18 @@ class OS:
     def chmod(self, path, mode):
         pass
 
-    def open(self, path, flags, mode=0o777):
-        if flags & os.O_CREAT:
+    major, minor = staticmethod(os.major), staticmethod(os.minor)
+
+    def open(self, path, flags, mode=0o777, dir_fd=None):
+        if flags & os.O_TMPFILE == os.O_TMPFILE:
+            assert path == "."
+            self.w.unnamed(self.w.fds[dir_fd])
+        elif flags & os.O_PATH:
+            self.w.fail("stat")
+            self.w.fail("open " + path)
+        elif flags & os.O_CREAT:
+            if dir_fd is not None:
+                path = posixpath.join(self.w.fds[dir_fd], path)
             os_open_check(self.w, path)
             self.w.data[path] = bytearray()
         self.w.next += 1
@@ -181,8 +215,25 @@ class OS:
     def close(self, fd):
         pass
 
-    def unlink(self, path):
+    def unlink(self, path, dir_fd=None):
+        if dir_fd is not None:
+            path = posixpath.join(self.w.fds[dir_fd], path)
+        self.w.fail("unlink " + path)
         self.w.data.pop(path, None)
+
+    def fstat(self, fd):
+        place = self.w.fds[fd]
+        self.w.fail("fstat " + place)
+        return types.SimpleNamespace(st_mode=stat.S_IFDIR if place in self.w.folders else stat.S_IFREG, st_nlink=self.w.links.get(place, 1),
+                                     st_dev=os.makedev(0, self.w.seen_devices.get(place, self.w.device(place))))
+
+    def readlink(self, name, dir_fd):
+        assert (name, self.w.fds[dir_fd]) == ("self", "/proc")
+        self.w.fail("readlink")
+        return self.w.me
+
+    def getpid(self):
+        return 7
 
     def write(self, fd, piece):
         w, path = self.w, self.w.fds[fd]
@@ -336,9 +387,12 @@ class Positive(unittest.TestCase):
         code, got, lines = run(World())
         self.assertEqual({k: v["result"] for k, v in got.items()}, dict.fromkeys(P.CRITERIA, A), got)
         self.assertEqual((code, len(lines)), (0, 11))
-        self.assertEqual(json.loads(lines[-1]), {"probe": "pdr-probe-b2", "version": 2, "result": A, "criteria": dict.fromkeys(P.CRITERIA, A)})
+        self.assertEqual(json.loads(lines[-1]), {"probe": "pdr-probe-b2", "version": 3, "result": A, "criteria": dict.fromkeys(P.CRITERIA, A)})
         self.assertEqual(got["IS.6"]["detail"]["create"], dict.fromkeys(P.READ_ONLY_FOLDERS, "EROFS"))
-        self.assertEqual(got["IS.7"]["detail"]["writable"], ["/dev/mqueue", "/dev/shm", "/tmp"])
+        self.assertEqual(got["IS.7"]["detail"], {
+            "mounts": 22, "files": 7, "writable": ["/dev/mqueue", "/dev/shm", "/tmp"], "refused": {"EACCES": 2, "EROFS": 5},
+            "enoent_in_proc": {"/proc": "EACCES", "/proc/bus": "EROFS", "/proc/fs": "EROFS", "/proc/irq": "EROFS", "/proc/sys": "EROFS"},
+            "host_files_ro": ["/etc/hostname", "/etc/hosts", "/etc/resolv.conf"]})
 
     def test_02_lines_short_unchanged_by_the_driver_and_equal_in_two_runs(self):
         (_, _, a), (_, _, b) = run(World()), run(world(set=put("env", "HOSTNAME", "ba9876543210")))
@@ -580,6 +634,207 @@ class RealProcesses(unittest.TestCase):
         self.assertNotIn("p4ss", r.stdout)
 
 
+class Is7(unittest.TestCase):
+    """Doc 94: ENOENT in `proc` is never enough alone, every place is examined, and one place that can be written decides."""
+
+    def is7(self, change=None, **errors):
+        got = run(world(set=change, errors=errors), "IS.7")[1]["IS.7"]
+        return got["result"], got.get("cause"), got["detail"]
+
+    def test_01_enoent_without_each_piece_of_evidence(self):
+        for name, cause, change in [
+                ("another file system says ENOENT", "other_error", put("errors", "create /sys", "ENOENT")),
+                ("same, in a folder that may be written", "other_error", put("errors", "create /dev/shm", "ENOENT")),
+                ("tmpfs over a part of /proc", "other_error", put("errors", "create /proc/acpi", "ENOENT")),
+                ("a second proc, not the one on /proc", "not_the_live_proc", lambda w: w.devices.update({"/proc/bus": 51})),
+                ("the list and the folder disagree", "not_the_live_proc", lambda w: w.seen_devices.update({"/proc/bus": 51})),
+                ("/proc does not know this process", "not_the_live_proc", attr("me", "1")),
+                ("/proc has no self", "not_the_live_proc", put("errors", "readlink", "ENOENT")),
+                ("the folder was deleted", "folder_deleted", lambda w: w.links.update({"/proc/sys": 0})),
+                ("the question without a name does not work anywhere", "control_failed", put("errors", "unnamed /tmp", "EOPNOTSUPP")),
+                ("same, unknown to the kernel", "control_failed", put("errors", "unnamed /tmp", "EISDIR"))]:
+            with self.subTest(name):
+                self.assertEqual(self.is7(change)[:2], (I, cause), self.is7(change))
+
+    def test_02_the_second_answer_must_be_the_one_of_that_mount(self):
+        for place, right in {"/proc": {"EACCES", "EPERM"}, "/proc/bus": {"EROFS"}, "/proc/sys": {"EROFS"}}.items():
+            for e in [*ERRORS, "EOPNOTSUPP", "EISDIR"]:
+                got = self.is7(**{"unnamed " + place: e})
+                self.assertEqual(got[:2], (A, None) if e in right else (I, "not_confirmed"), (place, e, got))
+            self.assertEqual(self.is7(**{"unnamed " + place: "OK"})[:2], (N, "action_worked"))
+
+    def test_03_absent_places(self):
+        for op in ("open /proc/bus", "open /dev", "fstat /proc/fs"):
+            got = self.is7(**{op: "ENOENT"})
+            self.assertEqual(got[:2], (I, "not_readable"), got)
+            self.assertIn("22 places examined, 0 not applied, 1 inconclusive", got[2])
+        self.assertEqual(self.is7(lambda w: w.ids.update({"/dev": 999}))[:2], (I, "other_mount"))
+        for text in ("", "mnt_id:\n", "mnt_id:\t1\nmnt_id:\t2\n"):
+            self.assertEqual(self.is7(fdinfo=text)[:2], (I, "other_mount"))
+
+    def test_04_unexpected_errors_in_any_place(self):
+        places = [p for p in World().mounts if p in World().folders and p not in World().writable]
+        self.assertEqual(len(places), 12)
+        for place in places:
+            for e in ("EIO", "ENOSPC", "EEXIST", "ENOTDIR", "EMFILE", "ETIMEDOUT", ValueError("x"), MemoryError(), SystemExit(0), OSError("no number")):
+                got = self.is7(**{"create " + place: e})
+                self.assertEqual(got[0], I, (place, e, got))
+                self.assertIn("0 not applied, 1 inconclusive", got[2])
+
+    def test_05_every_place_is_examined_whatever_the_others_give(self):
+        w = world(errors={"create /": "EIO", "open /proc": "EIO", "create /dev": ValueError("x")})  # among the first places
+        seen, real = [], P.verdict
+        with mock.patch.object(P, "verdict", lambda m, known: (seen.append(m[0]), real(m, known))[1]):
+            got = run(w, "IS.7")[1]["IS.7"]
+        self.assertEqual(seen, list(w.mounts))
+        self.assertEqual(got["result"], I)
+        self.assertIn("22 places examined, 0 not applied, 7 inconclusive", got["detail"])  # these three, and the four parts of /proc
+
+    def test_06_one_place_that_can_be_written_decides_in_any_order(self):
+        def run_is_writable(w):
+            mount("/run", "rw,noexec,nosuid,nodev")(w)
+            w.writable.add("/run")
+        for first in (True, False):
+            def change(w):
+                run_is_writable(w)
+                if first:
+                    w.mounts = {"/run": w.mounts.pop("/run"), **w.mounts}
+            got = self.is7(change, **{"create /sys": "EIO", "open /proc/bus": "EIO", "create /tmp": "EACCES"})
+            self.assertEqual(got[:2], (N, "action_worked"), got)
+            self.assertIn("23 places examined, 1 not applied, 3 inconclusive; action_worked: creating a file in '/run'", got[2])
+        got = self.is7(lambda w: (mount("/data", "ro", "ext4")(w), run_is_writable(w)))
+        self.assertIn("2 not applied", got[2])
+        self.assertIn("'/data'", got[2])
+        self.assertIn("'/run'", got[2])
+
+    def test_07_created_counts_even_if_the_deletion_fails(self):
+        """Before, the error of the deletion was taken for a refusal of the creation."""
+        for e in ("EPERM", "EACCES", "EROFS", "ENOENT", "EIO"):
+            got = self.is7(**{"create /dev": "OK", "unlink /dev/.pdr-probe": e})
+            self.assertEqual(got[:2], (N, "action_worked"), (e, got))
+            self.assertEqual(self.is7(**{"unlink /tmp/.pdr-probe": e})[:2], (I, "not_deleted"))
+            got = run(world(errors={"create /usr": "OK", "unlink /usr/.pdr-probe": e}), "IS.6")[1]["IS.6"]
+            self.assertEqual((got["result"], got["cause"]), (N, "action_worked"))
+
+    def test_08_written_but_no_answer(self):
+        """The attempt ends without an answer, and the file is there."""
+        w = world()
+        real = P.visit
+
+        def visit(place):
+            if place == "/sys":
+                w.data["/sys/.pdr-probe"] = b""
+                raise P.Unclear("timeout", "no answer")
+            return real(place)
+        with mock.patch.object(P, "visit", visit):
+            got = run(w, "IS.7")[1]["IS.7"]
+        self.assertEqual((got["result"], got["cause"]), (N, "action_worked"), got)
+
+    def test_10_an_unexpected_exception_in_the_judgement_is_not_a_pass(self):
+        real = P.verdict
+
+        def verdict(m, known):
+            if m[0] == "/sys":
+                raise KeyError("x")
+            return real(m, known)
+        with mock.patch.object(P, "verdict", verdict):
+            got = run(World(), "IS.7")[1]["IS.7"]
+        self.assertEqual((got["result"], got["cause"]), (I, "probe_error"), got)
+        self.assertIn("22 places examined, 0 not applied, 1 inconclusive", got["detail"])
+
+    def test_09_many_problems_fit_in_the_line_and_the_rest_is_counted(self):
+        def change(w):
+            for i in range(40):
+                mount(f"/{'x' * 60}{i}", "ro", "ext4")(w)
+        got = self.is7(change)
+        self.assertEqual(got[:2], (N, "place_of_the_host"))
+        self.assertLessEqual(len(got[2]), 300)
+        self.assertRegex(got[2], r"^62 places examined, 40 not applied, 0 inconclusive; .*; \+3\d$")
+
+
+@unittest.skipIf(os.geteuid() == 0, "only as an ordinary user")
+class RealFolders(unittest.TestCase):
+    """The machine's own kernel, as an ordinary user: no namespace, no container. Creation is tried only where this user cannot write, and in a
+    new temporary folder."""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.tmp = os.path.realpath(d.name)
+        last = {m[0]: m for m in P.mounts()}
+        self.mounts = [m for m in last.values() if (m[2] in P.KERNEL_TYPES or m[0] == "/") and not os.access(m[0], os.W_OK) and m[0] not in P.HOST_FILES]
+        self.assertIn("/proc", [m[0] for m in self.mounts])
+
+    def visit(self, place):
+        self.assertFalse(os.access(place, os.W_OK), place)  # never where it could work
+        return P.attempt(lambda: P.visit(place))[1]
+
+    def area(self):
+        """The temporary folder in the role of the container's /tmp: a mount entry with the number the kernel gives."""
+        got = P.attempt(lambda: P.visit(self.tmp))[1]
+        self.assertEqual((got["folder"], got["create"], os.listdir(self.tmp)), (True, "ok", []))
+        return (self.tmp, {"rw", "noexec", "nosuid", "nodev"}, "tmpfs", set(), got["id"], got["device"])
+
+    def is7(self, mounts):
+        with mock.patch.multiple(P, mounts=lambda: mounts, AREA=self.tmp, MAY_WRITE={self.tmp}):
+            return P.judge("IS.7", P.is_7)
+
+    def test_01_applied_on_every_kernel_folder_this_user_cannot_write(self):
+        got = self.is7([*self.mounts, self.area()])
+        self.assertEqual(got["result"], A, got)
+        self.assertEqual(got["detail"]["enoent_in_proc"]["/proc"], "EACCES")
+
+    def test_02_proc_gives_enoent_in_its_parts_too_and_the_other_question_is_refused(self):
+        parts = [p for p in ("/proc", "/proc/sys", "/proc/bus", "/proc/irq", "/proc/fs") if os.path.isdir(p)]
+        self.assertGreater(len(parts), 2)
+        for p in parts:
+            got = self.visit(p)
+            self.assertEqual((got["create"], got["unnamed"], got["device"]), ("ENOENT", "EACCES", P.proc_device()), p)
+
+    def test_03_enoent_alone_is_what_an_absent_place_gives(self):
+        """The same error, for a reason that has nothing to do with isolation."""
+        with self.assertRaises(OSError) as e:
+            P.create(self.tmp + "/absent")
+        self.assertEqual(e.exception.errno, errno.ENOENT)
+        self.assertEqual(P.attempt(lambda: P.visit(self.tmp + "/absent")), ("error", "ENOENT"))
+        got = self.is7([self.area(), (self.tmp + "/absent", {"ro"}, "proc", set(), "1", "0:1")])
+        self.assertEqual((got["result"], got["cause"]), (I, "not_readable"), got)
+
+    def test_04_a_deleted_folder_gives_enoent_and_is_not_a_proof(self):
+        gone = self.tmp + "/gone"
+        os.mkdir(gone)
+        fd = os.open(gone, os.O_PATH)
+        self.addCleanup(os.close, fd)
+        os.rmdir(gone)
+        with self.assertRaises(OSError) as e:
+            P.create(gone, fd)
+        self.assertEqual((e.exception.errno, os.fstat(fd).st_nlink), (errno.ENOENT, 0))
+
+    def test_05_a_folder_that_can_be_written_is_seen_and_left_clean(self):
+        area = self.area()
+        os.mkdir(self.tmp + "/open")
+        other = (self.tmp + "/open", *area[1:])
+        broken = (self.tmp + "/absent", *area[1:])
+        got = self.is7([broken, area, other, *self.mounts])
+        self.assertEqual((got["result"], got["cause"]), (N, "action_worked"), got)
+        self.assertIn("1 not applied, 1 inconclusive", got["detail"])
+        self.assertEqual(os.listdir(self.tmp + "/open"), [])
+
+    def test_06_controls(self):
+        with mock.patch.object(P, "AREA", self.tmp):
+            known = P.controls()
+        self.assertEqual(known["device"], ("ok", P.proc_device()))
+        self.assertEqual(known["unnamed"], ("ok", "ok"))
+        proc = next(m for m in self.mounts if m[0] == "/proc")
+        self.assertEqual(P.verdict(proc, known), ("enoent", "EACCES"))
+        with self.assertRaises(P.Unclear) as e:  # the list says read-only, the kernel does not behave so
+            P.verdict((proc[0], {"ro"}, *proc[2:]), known)
+        self.assertEqual(e.exception.args[0], "not_confirmed")
+        with self.assertRaises(P.Unclear) as e:  # the list names another type
+            P.verdict((*proc[:2], "sysfs", *proc[3:]), known)
+        self.assertEqual(e.exception.args[0], "other_error")
+
+
 KERNEL = """
 import importlib.util, json, sys
 s = importlib.util.spec_from_file_location("p", sys.argv[1]); P = importlib.util.module_from_spec(s); s.loader.exec_module(P)
@@ -773,6 +1028,12 @@ class Outside(unittest.TestCase):
                     good + "run: pass (exit code 0, output published)\n"):
             self.assertEqual(self.is10(log=bad), (I, "log_differs"))
         self.assertEqual(self.check(log="".join(x.split("Z ", 1)[1] + "\n" for x in good.splitlines()))["result"], A)  # without GitHub's prefix
+
+    def test_09_only_the_present_version(self):
+        old = ("\n".join(run(World())[2]) + "\n").replace('"version": 3', '"version": 2').encode()
+        self.make(raw=old)
+        self.assertEqual(self.is10(), (I, "lines_malformed"))
+        self.assertEqual(self.check(version=2)["result"], A)
 
     def test_08_two_executions_must_agree(self):
         other = tempfile.TemporaryDirectory()

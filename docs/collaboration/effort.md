@@ -53,6 +53,7 @@ Times are local (UTC-03:00).
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #69 validation; probe version 2, outside checker, N9 and N10 (doc 91) | 19:43Z to 19:56Z (up to the commit), shell timestamps [M] | not recorded | none | merge and next authorization wait for the owner |
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #70 validation; run window C, policy 1.5.5, anchor 15 (doc 92) | 20:00Z to 20:10Z (up to the commit), shell timestamps [M] | not recorded | none | merge and dispatch wait for the owner |
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #71 validation, campaign of window C (20:53Z to 21:02Z) and closing, policy 1.5.6, anchor 16 (doc 93) | 20:53Z to 21:06Z (up to the commit), waits for the owner's approvals included, shell timestamps [M] | not recorded | none | merge and decision on N11 wait for the owner |
+| 2026-12-23 | Claude Code (Opus 5.6) | PR #72 validation; probe version 3, N11 (doc 94) | 21:11Z to 21:17Z (up to the commit), shell timestamps [M] | not recorded | none | merge and a new window wait for the owner |
 
 ## Execution times (measured by the tools)
 
