@@ -1,5 +1,17 @@
 # Handoff
 
+## PR C: policy 1.4.1, database locator, anchor sequence 3 (2026-12-23)
+
+- PR #47 merged as `e7828b4`; `main` CI 50928347109 green. HEAD 2: retention holds for the snapshot observed (doc 65 §1).
+- Branch `policy-1-4-1-anchor-seq3`, draft PR:
+  - policy 1.4.1 (`f4c16071…`): approvals enabled, four scanner grants until 2026-12-24T06:20:21Z;
+  - `security/vulnerability-db.json`: snapshot built 2026-12-23T06:20:21Z;
+  - anchor sequence 3; tests `test_policy_1_4_1.py`; doc 66.
+- Next (owner-gated):
+  - merge by about 2026-12-23 20:00Z, otherwise a new snapshot (PR C′);
+  - dispatch the probe, then R1; last job start 2026-12-24T02:20:21Z;
+  - PR D: approvals disabled, grants removed, anchor sequence 4.
+
 ## Pinned scanner database snapshot (2026-12-21), offline
 
 - PR #45 merged as `fff1f3c` (policy 1.4.0, anchor 2). PR #46 merged as `6af27f6` (probe Dockerfile

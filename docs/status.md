@@ -1,5 +1,11 @@
 # Project status
 
+**Update 2026-12-23 (run window prepared).** A proposed policy change would open one time-limited window for the first
+real test runs: it switches approvals on and lets one pinned scanner work with one exact vulnerability database, until
+2026-12-24 06:20 UTC. After that everything is refused again without any action. It takes effect only if the owner
+merges it, and each run still needs the owner's two approvals. An old database file was confirmed to stay online after
+a newer one was published. Nothing was downloaded, built or run. No cost.
+
 **Update 2026-12-21 (pinned scanner database, offline).** The synthetic candidate's recipe is on `main`. The
 vulnerability scan will now use one exact, pre-approved database file, fetched only from its official address. It
 is checked by hash and date and refused if older than 24 hours at any point. A newer database no longer cuts a

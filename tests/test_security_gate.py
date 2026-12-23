@@ -92,7 +92,7 @@ class ContractAndPolicy(unittest.TestCase):
 
     def test_committed_policy_keeps_the_blocks(self):
         p = F.policy()["policy"]
-        self.assertFalse(p["approval"]["enabled"])
+        self.assertIn(F.committed_state(p), ("inert", "run-window"))  # doc 66
         # policy 1.4.0 (docs 60, 64): exactly two build authorizations by Dockerfile SHA-256, R1 DuckDB D and the B2 probe
         self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"), ("pdr-candidate/probe-b2:1", "02e2da8db74f8789a0fd3d691fd6e71158d91eff854e5476c8bbca4c01425c81")])
         self.assertEqual(p["host_load_approved"], [])

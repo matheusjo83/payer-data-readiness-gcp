@@ -9,7 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
 
+import gate_fixtures as F  # noqa: E402
 from tools.security.gate import authorization as A  # noqa: E402
 from tools.security.gate import policy as P  # noqa: E402
 from tools.security.gate import sg0_acquire as SG0  # noqa: E402
@@ -31,13 +33,12 @@ class Policy13(unittest.TestCase):
         self.p = self.pol["policy"]
 
     def test_01_contract_and_advisory_source(self):
-        self.assertIn(self.p["version"], ("1.3.0", "1.4.0"))  # 1.4.0 (doc 64) keeps every 1.3.0 entry
+        self.assertIn(self.p["version"], ("1.3.0", "1.4.0", "1.4.1"))  # 1.4.x (docs 64, 66) keep every 1.3.0 entry
         self.assertEqual(self.p["approval"]["contract"], A.CONTRACT)
         self.assertEqual(self.p["advisory_sources"], [SUP.ENDPOINT])
 
-    def test_02_nothing_can_run(self):
-        self.assertFalse(self.p["approval"]["enabled"])
-        self.assertEqual((self.p["tool_grants"], self.p["prebuilt_images"], self.p["host_load_approved"]), ([], [], []))
+    def test_02_nothing_can_run_outside_one_bounded_window(self):
+        self.assertIn(F.committed_state(self.p), ("inert", "run-window"))  # 1.4.1 (doc 66) opens one window
         # 1.4.0: pull authorizations are declarative candidate bases only (doc 64); without grants nothing is pulled
         self.assertEqual({a["purpose"] for a in self.p["pull_authorizations"]} - {"candidate-base"}, set())
         self.assertTrue(all(t["actions"] == [] for t in self.p["tool_authorizations"]))
