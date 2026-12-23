@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-23 (test image ready for review).** The new recipe of the test image is proposed. Its base was confirmed to
+come from its supplier, by checking the digital signature, and its known vulnerabilities were assessed one by one: none is
+critical or known to be exploited. No image was downloaded, built or run. The first test run needs two more steps by the
+owner, and the evidence is valid until 2026-12-30 ([doc 73](73-probe-recipe-and-triage.md)).
+
 **Update 2026-12-23 (new base for the test image).** A proposed policy allows the test image to be built, later, on a
 smaller base with fewer known vulnerabilities, and withdraws the permission for the old one. It opens nothing by itself:
 approvals stay disabled. The evidence for some vulnerabilities is valid for 7 days, so the next steps must be scheduled

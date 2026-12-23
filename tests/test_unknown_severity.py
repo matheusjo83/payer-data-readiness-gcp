@@ -340,6 +340,9 @@ class ThroughThePipeline(ProbePipeline):
         self.assertEqual(sg1_result["evidence"]["unknown_severity"]["accepted"][0]["id"], FID)
 
     def test_not_evaluated_and_critical(self):
+        (self.repo / f"{BP.SPEC_DIR}/probe-b2.triage.json").write_text("{}")
+        git(self.repo, "commit", "-qam", "no triage")
+        self.repin(self.pol)
         code, msg = self.refusal()
         self.assertEqual(code, "stage_refused")
         self.assertIn("unknown_severity_not_evaluated", msg)
