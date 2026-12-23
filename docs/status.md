@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-23 (ways forward for the database program).** Official sources confirm that the flaw is critical and exploited. Three ways to correct it were compared
+on paper. The advice is to adopt the newer version first in the original project, so that the clouds stay comparable. An alert describes the same flaw in the original and AWS
+projects, and nothing was changed in them. Global progress stays at 42%, and the main image stays suspended ([doc 83](83-duckdb-options.md)).
+
 **Update 2026-12-23 (contents of the main experiment image read).** The source files were read without running them. The database program planned for
 the main image contains a known flaw that is being exploited elsewhere, already fixed only in a newer version. The security checks would refuse
 the image, as they should. Three more problems in the recipe were found. A proposed document lists the libraries, the options and a first measure of

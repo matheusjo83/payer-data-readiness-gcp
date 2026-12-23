@@ -7,6 +7,9 @@ policy 1.5.4, anchor sequence 11, verifier 1.11.0, the workflows and the absence
 Labels: [M] read or measured; [E] estimate; [H] hypothesis, to be shown by a real build. Machine-readable data:
 [inventory.json](evidence/r1-inventory/inventory.json).
 
+**Update 2026-12-23:** merged as `419c9d7` (PR #64). D5, D6 and D7 approved with conditions (doc 05). For D5, only the draft of [ADR 0020](adr/0020-evidence-for-version-matches.md)
+was authorized, and rule A stays in force. The options of §1 are compared in [doc 83](83-duckdb-options.md). The metric of §8 was adopted by the owner.
+
 ## 1. Main result: DuckDB 1.5.6 contains a known exploited flaw
 
 - DuckDB 1.5.6 has its own copy of **Brotli 1.1.0** [M]. CVE-2026-111497 (CVSS 9.8) affects it and is in CISA's list of exploited flaws since
