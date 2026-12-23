@@ -184,7 +184,7 @@ def trust_dict(keys: Keys, pol: dict, *, signer="owner", principal=OWNER, revoke
             "revoked": {"authorizations": sorted(revoked_auth), "signer_keys": sorted(revoked_keys), "images": sorted(revoked_images)},
             "policy_pin": {"sha256": pol["sha256"], "valid_until": C.fmt_utc(pin_until)},
             "superseded_policies": sorted(superseded_policies),
-            "verifier_pin": {"sha256": verifier or V.bundle_sha256(), "version": "1.11.0"}, "superseded_verifiers": [],
+            "verifier_pin": {"sha256": verifier or V.bundle_sha256(), "version": "1.12.0"}, "superseded_verifiers": [],
             "interpreter": {"path": INTERPRETER, "sha256": interpreter or INTERPRETER_SHA},
             "ssh_keygen": {"path": T.SYSTEM_SSH_KEYGEN, "sha256": ssh_sha or SSH_KEYGEN_SHA, "version": "10.2"},
             "work_root": str(keys.work)}

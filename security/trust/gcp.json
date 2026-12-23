@@ -1,9 +1,9 @@
 {
   "schema": "pdr.security-gate-runner-trust/1.1",
   "identity": "trust-pdr-gcp-runner",
-  "version": "1.10.0",
-  "sequence": 11,
-  "issued_at": "2026-12-23T17:42:00Z",
+  "version": "1.11.0",
+  "sequence": 12,
+  "issued_at": "2026-12-23T19:06:00Z",
   "enabled": true,
   "modality": "github-environment",
   "environment": "gcp-candidate",
@@ -12,7 +12,7 @@
   "revoked": {"authorizations": [], "signer_keys": [], "images": []},
   "policy_pin": {"sha256": "ca8f4ebdf8fa994f43b8b87b97800a48f6dea82b1b1faa3732598192a6d82da4", "valid_until": "2027-01-31T00:00:00Z"},
   "superseded_policies": ["27fde8116ea330758c9b1dbd8e4dc84249e94b3bf4b841574e176976fedac2af", "37a3632a87fdf09daa002dfa7ee8da59bd4e80ae180eb16c4739414ef1c81d14", "4543ea88c7a722a49e2a928209755776c5ff9181dac857d89b2e556c74205658", "a69ba2e0b9878492097cb3d803c171433cd1b380728cdbfce050eba3d23bd84a", "bb566e9fe57b5f5a82f10f0f4265b2e69fc88dba910decde63e2bfd6a8f9a8ad", "e0dd75951144980e0a8ef7624115ee96f04b9f4f14c411e9215a6ee1a15e90ff", "f18f1eba07b037667a5113f87c739a8ea2f08a21d10d4339a664548dfe05d28e", "f4c1607163b8aed472cbe51cd1a0dd3d5e2fc74e67362e903a2ec5cfe3211628"],
-  "verifier_pin": {"sha256": "b7443a037acb5e96b13076edfd5868c4057557f08a3c5da3ff98dc1e26df8129", "version": "1.11.0"},
-  "superseded_verifiers": ["7951e120ef5426bb95cfa5e7a589b8bbf25aea76a93b2d52ad4697fbe276827d", "cb00427fb8d35acc09a28193d7547a559c3d3e0ee48d467926dfa832f4229deb"],
+  "verifier_pin": {"sha256": "88e72355a1126113fa4c67314b675871225c5baa95c6e86f1d01d20621490e57", "version": "1.12.0"},
+  "superseded_verifiers": ["7951e120ef5426bb95cfa5e7a589b8bbf25aea76a93b2d52ad4697fbe276827d", "b7443a037acb5e96b13076edfd5868c4057557f08a3c5da3ff98dc1e26df8129", "cb00427fb8d35acc09a28193d7547a559c3d3e0ee48d467926dfa832f4229deb"],
   "runner": {"os": "ubuntu-24.04", "ssh_min_version": "8.9"}
 }

@@ -62,6 +62,7 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
@@ -255,6 +256,10 @@ _AUTH_VALUE = re.compile(r"(?i)(\"?(?:x-registry-auth|authorization|auth|identit
 _SECRET_NAME = re.compile(r"(?i)token|secret|password|credential|private_key")
 
 
+def _sanitizer(env: dict | None) -> ES.EvidenceSanitizer:
+    return ES.EvidenceSanitizer([v for k, v in (os.environ if env is None else env).items() if _SECRET_NAME.search(k)])
+
+
 def error_text(stderr, env: dict | None = None) -> str:
     """The end of a tool's stderr, safe for a public log: known secrets of the environment, credentials, URL user
     information and queries, and identifiers are replaced; control characters and line breaks are removed."""
@@ -264,7 +269,7 @@ def error_text(stderr, env: dict | None = None) -> str:
     if cut:
         lines = lines[1:]  # its beginning is lost, so a credential in it might not be recognised
     try:
-        san = ES.EvidenceSanitizer([v for k, v in (os.environ if env is None else env).items() if _SECRET_NAME.search(k)])
+        san = _sanitizer(env)
         s = san.text("\n".join(lines))
         s = _URL_PRIVATE.sub(lambda m: m.group(1) + m.group(2) + ("?<redacted-query>" if m.group(3) else ""), s)
         s = _AUTH_VALUE.sub(r"\1<redacted-credential>", s)
@@ -483,6 +488,39 @@ class Tools:
         return r.stdout
 
 
+# ---------------------------------------------------------------------------------------------- refusal list (doc 86)
+# A line GitHub's log could read as a command is never written, wherever the marker is
+_LOG_LINE = re.compile(r"(?!.*(?:::|##\[))[ -~]{1,600}")
+
+
+def refusal_lines(res: dict, env: dict | None = None) -> list[str]:
+    """The refusal list of a blocked SG1 result as log lines: fixed prefix, one line per finding, sanitized once more."""
+    d = (res.get("evidence") or {}).get("refusal_list")
+    if not isinstance(d, dict) or d.get("schema") != SG1.LIST_SCHEMA or d.get("authorizes") is not False:
+        return ["sg1-refusal: list unavailable; the refusal below stands"]
+    san = _sanitizer(env)
+    out = [f"sg1-refusal: {d['schema']} authorizes=false findings={int(d['total'])} shown={int(d['shown'])}"]
+    for f in d["findings"][:SG1.LIST_MAX]:
+        s = san.text(" | ".join([",".join(f["reasons"]), f["id"], f["package"], f["version"], f["severity"],
+                                 "exploited" if f["exploited"] else "not listed as exploited"]))
+        out.append("sg1-refusal: " + (s if _LOG_LINE.fullmatch(s) and not san.findings_text(s) else "withheld by the sanitizer"))
+    return out
+
+
+def print_refusal(res: dict, env: dict | None = None, out=None) -> None:
+    """Only for a refusal already decided. Any error here is dropped: the caller refuses in every case."""
+    try:
+        text = "\n".join(refusal_lines(res, env)) + "\n"
+    except Exception:  # noqa: BLE001
+        text = "sg1-refusal: list unavailable; the refusal below stands\n"
+    try:
+        stream = sys.stderr if out is None else out
+        stream.write(text)
+        stream.flush()
+    except Exception:  # noqa: BLE001
+        pass
+
+
 # ---------------------------------------------------------------------------------------------- pipeline
 def _stage(res: dict) -> bytes:
     if res.get("status") != "pass":
@@ -694,10 +732,13 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
     config_hex = img["identities"]["config"].split(":", 1)[1]
     scans = {"conventional": SG1.scan_record("conventional", conv, target_sha256=config_hex, scanned_at=stamp),
              "compiled": SG1.scan_record("compiled", comp, target_sha256=SG1.sbom_sha256(inventory), scanned_at=stamp)}
-    sg1 = _stage(SG1.check(b["image"], inventory=inventory, scans=scans, results={"conventional": conv, "compiled": comp},
-                           pol=pol, triage=triage, image_policy={}, conventional_target=config_hex,
-                           conventional_target_type="image_config", now=now, supplementary=supplementary,
-                           triage_evidence=triage_evidence))
+    decided = SG1.check(b["image"], inventory=inventory, scans=scans, results={"conventional": conv, "compiled": comp},
+                        pol=pol, triage=triage, image_policy={}, conventional_target=config_hex,
+                        conventional_target_type="image_config", now=now, supplementary=supplementary,
+                        triage_evidence=triage_evidence)
+    if decided.get("status") != "pass":
+        print_refusal(decided, getattr(tools, "env", None))
+    sg1 = _stage(decided)
     provenance = canonical({"schema": "pdr.candidate-provenance/1.0", "candidate": spec["id"], "commit": commit,
                             "repository": ctx["repository"], "spec_sha256": hashlib.sha256(canonical(spec)).hexdigest(),
                             "dockerfile_sha256": hashlib.sha256(dockerfile).hexdigest(),

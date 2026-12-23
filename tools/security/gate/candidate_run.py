@@ -8,7 +8,8 @@ decision of its own: every allow/deny comes from `runner_trust`, `run_binding`, 
              -> run envelope with a fresh nonce -> review files (record, envelope, human summary) for the owner
     execute  same context, trust and policy -> wait for exactly one SSHSIG in the tracking issue (untrusted transport)
              -> SG5 (which calls SG4 with the run envelope) -> controlled `docker run` of the exact approved ID:
-             --pull=never, --platform, --network=none, --read-only, --cap-drop=ALL, no-new-privileges
+             --pull=never, --platform, --network=none, --read-only, --cap-drop=ALL, no-new-privileges, --user=10001:10001;
+             the only writable place added is /tmp: 64 MB in memory, noexec, nosuid, nodev, private to that user (doc 86)
     cleanup  container and work files removed; always runs (success, failure, cancellation)
 
 Fail closed: any error, timeout or cancellation ends with a non-zero exit and a reason code; nothing executes.
@@ -58,7 +59,8 @@ MAX_API_BYTES = 1 << 20
 VALIDITY_HOURS = 3
 _CANDIDATE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 CONTAINER_FLAGS = ["--rm", "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
-                   "--pids-limit=512", "--memory=4g"]
+                   "--pids-limit=512", "--memory=4g", "--user=10001:10001",
+                   "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m,mode=0700,uid=10001,gid=10001"]
 
 
 class CandidateError(RuntimeError):
