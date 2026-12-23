@@ -1601,3 +1601,8 @@ doc 58 §6. Nothing relaxed.
 
 - PR #72 validated (merge `05962c3`; `main` CI 51438791812 green; no active candidate run). IS.7 rewritten; checker accepts version 3, and version 2 only when asked, for the evidence of doc 93.
 - Doc 94, 17 new tests, 31 of 31 deliberate defects caught. No GCP call; policy, anchor, verifier, workflows, recipe and triage unchanged.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — run window D prepared (policy 1.5.7, anchor sequence 17)
+
+- PR #73 validated (merge `2d5066a`; `main` CI 51441102859 green). Official database downloaded and verified: the same snapshot, copy deleted. Official records read again; triage reasons checked against probe version 3.
+- Doc 95, 14 new tests. No GCP call, dispatch, build or container; verifier, workflows, recipe, triage and locator unchanged.

@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-23 (a new test window, proposed).** A change is ready for the owner's review that would open, until 03:20 in Brasília on 24 December, the permissions to run the corrected isolation test. All checks are done again; nothing from the
+earlier run counts. Until the owner merges, nothing can run. Global progress stays at 42% ([doc 95](95-policy-1-5-7-run-window-d.md)).
+
 **Update 2026-12-23 (the test was corrected).** The permissions of the last window are removed. The isolation test now examines every place, demands a second proof where the system's answer is ambiguous, and treats any wrong write as a failure.
 It has not run in a container again; that needs a new window. Global progress stays at 42% ([doc 94](94-probe-version-3-is7.md)).
 

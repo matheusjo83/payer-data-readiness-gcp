@@ -1,9 +1,15 @@
 # Handoff
 
+## Run window D for probe version 3: policy 1.5.7, anchor sequence 17 (2026-12-23)
+
+- PR #73 merged as `2d5066a`, `main` CI 51441102859 green. Branch `probe-window-d`, draft PR, doc 95. **The window opens with the owner's merge** and ends at 2026-12-24T06:20Z; last job start 02:20Z; never renewed.
+- Then, each authorized: one dispatch, two re-runs, deletion of attempt 1's evidence file after it is saved; closing PR with anchor 18. Nothing of version 2 counts.
+- If it expires unmerged: close the PR without merge. N3 and N10 before R1. R1 blocked.
+
 ## Probe version 3: IS.7 corrected offline, N11 (2026-12-23)
 
 - PR #72 merged as `05962c3`: policy 1.5.6, anchor 16, approvals disabled, no grants, `main` CI 51438791812 green.
-- Branch `probe-v3-is7`, draft PR, doc 94. Probe and outside checker only; policy, anchor, verifier, workflows and recipe unchanged.
+- Branch `probe-v3-is7`, doc 94, merged in PR #73. Probe and outside checker only; policy, anchor, verifier, workflows and recipe unchanged.
 - Next (owner-gated): merge; then a new window PR with anchor 17. N3 and N10 stay before R1. R1 blocked.
 
 ## Campaign of probe version 2 stopped at IS.7, window C closed: policy 1.5.6, anchor sequence 16 (2026-12-23)
