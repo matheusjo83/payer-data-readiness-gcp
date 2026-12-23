@@ -1580,3 +1580,9 @@ doc 58 §6. Nothing relaxed.
 - PR #68 validated (merge `670cfca`; `main` CI 51418146434 green). Doc 90, 48 new tests, 53 of 53 deliberate defects caught.
 - Found by the tests: the sanitizer is very slow with long lines; the driver now removes them first. The other use is recorded as N10.
 - Network: public metadata of the probe's base (index, manifest, configuration; no layer) and Docker's public source. No container, build, dispatch, grant or GCP call; no policy, workflow or recipe change.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — probe version 2 (N8), outside checker, N9 and N10
+
+- PR #69 validated (merge `98005bc`; `main` CI 51421949005 green). Doc 91, 30 new tests, 88 of 88 deliberate defects caught. No gate file changed; verifier and anchor stay.
+- Kernel behaviour checked in private namespaces of an ordinary user, with this machine's own files; no container and no image.
+- Network: Docker's public client source, for the proxy rule. No build, dispatch, grant, GCP call or vulnerability database download; no policy, workflow or recipe change.

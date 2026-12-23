@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-23 (a stricter test).** The small test program that will check the isolation from inside was rewritten. It no longer takes any failure as proof: each protection must be declared, must stop the forbidden action with
+its own specific error, and the same action must work where it is allowed. Anything else counts as "not proven". Offline work only: no image was built or run. Global progress stays at 42% ([doc 91](91-probe-version-2.md)).
+
 **Update 2026-12-23 (controlled output and memory).** What an approved image writes is now limited and cleaned before it reaches the public log, its memory limit no longer allows
 extra disk memory, and the exact command used to start it is kept as evidence. Images with two versions of their list of layers are refused. The base image of the next test was
 checked and asks for no writable folder. Offline work only; global progress stays at 42% ([doc 90](90-container-output-swap-and-layers.md)).

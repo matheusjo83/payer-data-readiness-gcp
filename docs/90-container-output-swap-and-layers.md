@@ -1,6 +1,6 @@
 # 90. Container output, swap, exact command and layer lists: verifier 1.14.0, anchor sequence 14
 
-Status: **draft PR, implemented offline**. Authorized by the owner on 2026-12-23 (doc 05, "N1, N2, N6 and N7"), from `main` `670cfca`. Implements four findings of [doc 88](88-image-and-isolation-review.md).
+Status: **implemented offline, merged in PR #69 as `98005bc`**. Authorized by the owner on 2026-12-23 (doc 05, "N1, N2, N6 and N7"), from `main` `670cfca`. Implements four findings of [doc 88](88-image-and-isolation-review.md).
 Policy 1.5.4, the workflows, the recipes, approvals (disabled) and grants (none) are unchanged. **Rule A stays in force. R1 stays blocked.**
 
 Labels: [M] measured or read in code; [H] hypothesis.

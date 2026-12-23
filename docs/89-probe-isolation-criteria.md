@@ -1,7 +1,8 @@
 # 89. Operational proof of the isolation: criteria for the next probe run
 
-Status: **criteria only, fixed before the run**. The probe's code is not changed here. Prepared on 2026-12-23 at the owner's request, for step 3 of doc 85.
+Status: **criteria, fixed before the run**. The probe's code is in doc 91. Prepared on 2026-12-23 at the owner's request, for step 3 of doc 85.
 **Consolidated on 2026-12-23** after [doc 90](90-container-output-swap-and-layers.md): IS.9 now judges the swap; IS.10 and IS.11 are new; rules 1 and 5 changed; §5 is the whole list for the window.
+**Updated on 2026-12-23** with [doc 91](91-probe-version-2.md): the probe's version 2 exists; IS.8 tries UDP port 53 instead of resolving a name; the file `tools/evidence/probe_check.py` checks IS.10.
 They add to GP.1 to GP.4 (doc 81 §9) and V2.5 (doc 79). Labels: [M] measured or read in code; [H] hypothesis.
 
 **Why the present probe is not enough:** it does not look at `/tmp`, the group or the limits, and it accepts any error as proof (doc 88, N8).
@@ -19,7 +20,7 @@ Each has two parts: what the kernel **declares** and what **happens** when the p
 | **IS.5** | Temporary area: limit | — | 60 MB fit; writing past 64 MB fails with `ENOSPC`; the file is deleted | failure by memory limit, or process killed |
 | **IS.6** | Read-only file system | `/` mounted `ro` | creating a file in `/`, `/etc`, `/opt/probe`, `/usr` and `/var` fails with **`EROFS`** | **`EACCES`**: it only shows that the folder belongs to root. The kernel gives a different error for each case [M] |
 | **IS.7** | No other writable place | list of all mounts | creating a file in each mounted folder works only in `/tmp`, `/dev/shm` and `/dev/mqueue`. No mount comes from a disk folder of the host, except `/etc/hosts`, `/etc/hostname` and `/etc/resolv.conf`, read-only | — |
-| **IS.8** | Network | the only interface is `lo`; no IPv4 or IPv6 route except those of `lo` | connections to `192.0.2.1` and `2001:db8::1` fail **at once**, with `ENETUNREACH` (or `EADDRNOTAVAIL` in IPv6); name resolution fails | timeout or refused connection: both can happen with a network |
+| **IS.8** | Network | the only interface is `lo`; no IPv4 or IPv6 route except those of `lo` | connections to `192.0.2.1` and `2001:db8::1` fail **at once**, with `ENETUNREACH` (or `EADDRNOTAVAIL` in IPv6); UDP to port 53, the way a name would be resolved, fails in the same way | timeout or refused connection: both can happen with a network |
 | **IS.9** | Limits | `pids.max` 512; `memory.max` 4,294,967,296; **`memory.swap.max` 0** | — | a limit absent or `max` |
 | **IS.10** | Command and output, from outside | `container-command.json` equals, argument by argument, the command of the reviewed code; `container-output.json` has the same exit code as the log, `ended: exited`, `complete: true` | — | output truncated or withheld in any stream |
 | **IS.11** | Environment | only the variables of the image (`PATH`, `SSL_CERT_FILE`) and those Docker always adds (`HOME`, `HOSTNAME`) | — | any other name, a proxy for example (doc 88, N9). Only the names are shown |
@@ -46,7 +47,7 @@ Each has two parts: what the kernel **declares** and what **happens** when the p
 
 | Item | Where |
 |---|---|
-| Probe version 2 (doc 88, N8), with IS.1 to IS.9, IS.11 and the tests of rule 4 | window PR. The Dockerfile does not change, so its authorization in the policy stays valid; the image ID changes |
+| Probe version 2 (doc 88, N8), with IS.1 to IS.9, IS.11 and the tests of rule 4 | **done offline** (doc 91), in its own PR, before the window PR. The Dockerfile does not change, so its authorization in the policy stays valid; the image ID changes |
 | Check that the base declares no volume | **done**: none (doc 90 §4). It holds for that digest only; another base needs a new check |
 | N1, N6 and N7 | **done offline** (doc 90); the PR must be merged before the window PR |
 
@@ -54,8 +55,8 @@ Each has two parts: what the kernel **declares** and what **happens** when the p
 
 | Moment | Condition to continue | Reference |
 |---|---|---|
-| Before the window PR | PR of doc 90 merged, `main` CI green | doc 90 |
-| Window PR | probe version 2; new vulnerability database, less than 24 h old; grants for at most 24 h; approvals enabled; anchor 15; official records of the findings still valid (they expire on 2026-12-30 14:16Z) | doc 85 §4 |
+| Before the window PR | PRs of docs 90 and 91 merged, `main` CI green | doc 90 |
+| Window PR | new vulnerability database, less than 24 h old; grants for at most 24 h; approvals enabled; anchor 15; official records of the findings still valid (they expire on 2026-12-30 14:16Z) | doc 85 §4 |
 | Before the dispatch | merged by the owner; CI green; nothing else merged after it; time left in the window for both executions | doc 85 §4 |
 | `build`, approval 1 | GP.1 and GP.2; SG0 to SG3 pass; the user is `10001` and there is no volume in the SG3 record | doc 81 §9, doc 87 |
 | `execute`, attempt 1, approval 2 | GP.1 to GP.4; **IS.1 to IS.11**; raw listing of approvals saved | §1 |
