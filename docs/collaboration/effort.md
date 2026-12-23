@@ -27,6 +27,7 @@ Times are local (UTC-03:00).
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #47 validation; window check; PR C (policy 1.4.1, locator, anchor sequence 3, doc 66) | 12:20–12:26Z, up to the commit (shell timestamps [M]) | not recorded | committed-state tests moved to one shared invariant | merge and dispatch wait for the owner |
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #48 validation, probe dispatch, attempt 1 analysis; Docker build fix (doc 67) | 12:33–12:35Z (validation and dispatch) and 12:40–12:44Z (fix, up to the commit), shell timestamps [M] | not recorded | build adapter never exercised against a real Docker before | merge and a new dispatch wait for the owner |
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #49 validation, second probe dispatch and analysis; scanner container fix and flow review (doc 68) | 12:53–12:55Z (validation and dispatch), 12:57–13:04Z (run and analysis) and 13:05–13:09Z (fix, up to the commit), shell timestamps [M] | not recorded | scanner containers never exercised against a real Docker before | merge and the triage decision wait for the owner |
+| 2026-12-23 | Claude Code (Opus 5.6) | PR #50 validation; triage of the probe base (doc 69) | 13:13–13:18Z (up to the commit), shell timestamps [M] | not recorded | findings published after the historical scan | the base, policy and window decision waits for the owner |
 
 ## Execution times (measured by the tools)
 

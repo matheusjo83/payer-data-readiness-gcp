@@ -1444,3 +1444,13 @@ doc 58 §6. Nothing relaxed.
   found: 89 untriaged High findings in the probe base on 2026-12-11 (doc 68 §4).
 - Tests: 1551 OK (8 skipped, 1 expected failure). Mutants: 19 of 19 caught.
 - Cost: USD 0.00.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — PR #50 validation; triage of the probe base (offline)
+
+- PR #50 merged by the owner as `4e63910` (13:13:05Z; tree equal to head `815604a`); `main` CI 51340896842 green.
+- Branch `probe-base-high-triage` from `4e63910`: `security/candidates/probe-b2.triage.json` (58 entries, 17 CVEs), probe
+  specification `triage` field, new `test_probe_high_triage.py`, two adjusted tests, doc 69, records.
+- Public sources read: Debian security tracker and file lists, CVE records, NVD, util-linux advisories, Docker Hub tag
+  metadata. No image or vulnerability database was downloaded and no scanner was run.
+- Finding: 11 of the 28 CVEs have a Debian fix; at least 7 newer ones, two scored 9.8 and 9.1 (doc 69 §4, §5).
+- Tests: 1560 OK (8 skipped, 1 expected failure). Cost: USD 0.00.

@@ -1,5 +1,13 @@
 # Handoff
 
+## Probe base triage (2026-12-23), offline
+
+- PR #50 merged as `4e63910`; `main` CI 51340896842 green.
+- Branch `probe-base-high-triage`, draft PR: `security/candidates/probe-b2.triage.json`, probe specification, doc 69.
+- **The probe stays blocked with this base:** 11 CVEs need an updated base, and two newer perl findings are probably Critical.
+- Next (owner-gated): choose the path of doc 69 §6 (new base, policy version, anchor sequence, new window); PR D if the
+  current window is to be closed early. R1 is blocked by the same base.
+
 ## Scanner container fix after the second probe run (2026-12-23), offline
 
 - PR #49 merged as `c3976b0`; `main` CI 51336979837 green.
