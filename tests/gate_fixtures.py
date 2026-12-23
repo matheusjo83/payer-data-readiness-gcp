@@ -59,10 +59,11 @@ def committed_state(p: dict) -> str:
     return "run-window"
 
 
-# -- the policies before run window D (doc 95), rebuilt from the committed one --------------------------------------------
+# -- run window D (doc 95) and the policies before it, rebuilt from the committed one --------------------------------------------
 ADDED_1_5_5 = " 1.5.5 (owner, 2026-12-23; doc 92):"
 ADDED_1_5_6 = " 1.5.6 (owner, 2026-12-23; doc 93):"
 ADDED_1_5_7 = " 1.5.7 (owner, 2026-12-23; doc 95):"
+ADDED_1_5_8 = " 1.5.8 (owner, 2026-12-23; doc 96):"
 R1_BUILDS = [{'image': 'pdr-candidate/duckdb-d:1.5.6',
   'dockerfile_sha256': 'a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba',
   'reviewed': [{'code': 'indirect', 'line': 9}, {'code': 'pip-hashed', 'line': 14}],
@@ -76,10 +77,32 @@ R1_PULLS = [{'reference': 'python:3.12-bookworm@sha256:d1f53c761efb83cc3c238a8ee
   'reason': 'R1 runtime base (R1 stays blocked, doc 69); pulled before the build, which then fetches nothing'}]
 
 
-def raw_1_5_6() -> dict:
-    """Policy 1.5.6 (doc 93): the committed 1.5.7 without run window D, and with the three entries of R1 that the window leaves out.
-    `test_policy_1_5_6` checks the digest."""
+def _open_window(p: dict, start: str) -> None:
+    """Put back approvals and the four grants of windows C and D, and leave out the three entries of R1."""
+    p["approval"]["enabled"] = True
+    del p["approval"]["disabled_reason"]
+    p["build_authorizations"] = [b for b in p["build_authorizations"] if b not in R1_BUILDS]
+    p["pull_authorizations"] = [a for a in p["pull_authorizations"] if a not in R1_PULLS]
+    scanner = next(t["reference"] for t in p["tool_authorizations"] if t["role"] == "vulnerability-scan")
+    p["tool_grants"] = [{"reference": scanner, "action": a, "purpose": "image-scan", "platform": "linux/amd64",
+                         "valid_from": start, "valid_until": "2026-12-24T06:20:00Z", "network": a in ("pull", "db-update"),
+                         "db": {"sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77", "built": "2026-12-23T06:20:21Z"}
+                         if a == "tool-execution" else None} for a in ("pull", "db-update", "artifact-read", "tool-execution")]
+
+
+def raw_1_5_7() -> dict:
+    """Policy 1.5.7 (doc 95), the closed run window D: the committed 1.5.8 with the window put back. `test_policy_1_5_7` checks the digest."""
     p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.5.8":
+        p["version"], p["about"] = "1.5.7", p["about"][:p["about"].index(ADDED_1_5_8)]
+        _open_window(p, "2026-12-23T21:45:00Z")
+    return p
+
+
+def raw_1_5_6() -> dict:
+    """Policy 1.5.6 (doc 93): 1.5.7 without run window D, and with the three entries of R1 that the window leaves out.
+    `test_policy_1_5_6` checks the digest."""
+    p = raw_1_5_7()
     if p["version"] == "1.5.7":
         p["version"], p["about"] = "1.5.6", p["about"][:p["about"].index(ADDED_1_5_7)]
         p["approval"].update(enabled=False, disabled_reason='run window C of policy 1.5.5 is closed (doc 93): the campaign of probe version 2 stopped at criterion IS.7, and R1 stays blocked; a new window needs a new policy and anchor approved by the owner')
@@ -95,15 +118,7 @@ def raw_1_5_5() -> dict:
     p = raw_1_5_6()
     if p["version"] == "1.5.6":
         p["version"], p["about"] = "1.5.5", p["about"][:p["about"].index(ADDED_1_5_6)]
-        p["approval"]["enabled"] = True
-        del p["approval"]["disabled_reason"]
-        p["build_authorizations"] = [b for b in p["build_authorizations"] if b not in R1_BUILDS]
-        p["pull_authorizations"] = [a for a in p["pull_authorizations"] if a not in R1_PULLS]
-        scanner = next(t["reference"] for t in p["tool_authorizations"] if t["role"] == "vulnerability-scan")
-        p["tool_grants"] = [{"reference": scanner, "action": a, "purpose": "image-scan", "platform": "linux/amd64",
-                             "valid_from": "2026-12-23T20:15:00Z", "valid_until": "2026-12-24T06:20:00Z", "network": a in ("pull", "db-update"),
-                             "db": {"sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77", "built": "2026-12-23T06:20:21Z"}
-                             if a == "tool-execution" else None} for a in ("pull", "db-update", "artifact-read", "tool-execution")]
+        _open_window(p, "2026-12-23T20:15:00Z")
     return p
 
 

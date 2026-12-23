@@ -221,9 +221,9 @@ class CandidateRecipeStatic(unittest.TestCase):
         if not src.is_file():
             self.skipTest("R1 Dockerfile not available in this checkout")
         df = src.read_text()
+        rec = self.decide({"candidates/duckdb-d/Dockerfile": df}, base_policy=json.dumps(F.raw_1_5_7()))
+        self.assertEqual(rec["state"], "build_not_authorized", rec)  # run window D was for the probe only (doc 95)
         rec = self.decide({"candidates/duckdb-d/Dockerfile": df}, base_policy=(ROOT / P.POLICY_PATH).read_text())
-        self.assertEqual(rec["state"], "build_not_authorized", rec)  # run window D is for the probe only (doc 95)
-        rec = self.decide({"candidates/duckdb-d/Dockerfile": df}, base_policy=json.dumps(F.raw_1_5_6()))
         self.assertEqual(rec["state"], "candidate_recipe_static", rec)
         self.assertEqual(rec["candidate_recipes"][0]["image"], "pdr-candidate/duckdb-d:1.5.6")
 

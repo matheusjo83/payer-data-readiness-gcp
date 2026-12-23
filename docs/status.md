@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-23 (the isolation test passed).** The corrected test ran twice inside a real container, with the same result: all eleven protections were in force. An approval given for one attempt was refused in another, as it must be. The permissions
+are being removed. Global progress goes from 42% to about 45%. R1 stays blocked ([doc 96](96-policy-1-5-8-window-d-closed.md)).
+
 **Update 2026-12-23 (a new test window, proposed).** A change is ready for the owner's review that would open, until 03:20 in Brasília on 24 December, the permissions to run the corrected isolation test. All checks are done again; nothing from the
 earlier run counts. Until the owner merges, nothing can run. Global progress stays at 42% ([doc 95](95-policy-1-5-7-run-window-d.md)).
 

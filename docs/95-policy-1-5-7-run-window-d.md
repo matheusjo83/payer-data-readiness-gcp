@@ -1,6 +1,6 @@
 # 95. Policy 1.5.7 and anchor sequence 17: run window D for probe version 3
 
-Status: **draft PR; the window opens only with the owner's merge**. Preparation authorized by the owner on 2026-12-23 (doc 05, "Run window D"), from `main` `2d5066a`. The merge, the dispatch, each step of the campaign and the deletion of §5 need their own
+Status: **merged in PR #74 as `070a449`; the campaign passed and the window is closed by [doc 96](96-policy-1-5-8-window-d-closed.md)**. Kept as written. Preparation authorized by the owner on 2026-12-23 (doc 05, "Run window D"), from `main` `2d5066a`. The merge, the dispatch, each step of the campaign and the deletion of §5 need their own
 authorization. Nothing was built, scanned, dispatched or run, and nothing is scheduled. **R1 stays blocked.** N3 and N10 stay pending, before R1.
 
 Labels: [M] measured or read; [E] estimate; [H] hypothesis.

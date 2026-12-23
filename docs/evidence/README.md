@@ -9,5 +9,6 @@ inconclusive results are kept.
 - [v0.3.0](v0.3.0/README.md): supply-chain locks and vulnerability scan (offline).
 - [probe-b2-campaign](probe-b2-campaign/README.md): approval path on GitHub with a synthetic candidate (doc 78).
 - [probe-v2-campaign](probe-v2-campaign/README.md): isolation of the container, probe version 2, stopped at IS.7 (doc 93).
+- [probe-v3-campaign](probe-v3-campaign/README.md): isolation of the container, probe version 3, and V2.5, both passed (doc 96).
 - [equivalence-0.5-01](equivalence-0.5-01/): local run of the 0.5-01 equivalence harness (doc 41):
   run record, CEC document and kit report, inventory, simulated adversarial results.

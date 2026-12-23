@@ -183,6 +183,8 @@ Today a refusal says "N unique". The findings are known at that moment but disca
 
 ## 8. Global progress metric
 
+**Recalculated on 2026-12-23** with the same rules: stage E is at 13 of 20 and the total at about **45%** ([doc 96](96-policy-1-5-8-window-d-closed.md) §6). The table below is the first calibration.
+
 **No earlier global metric was found** in the documents or in the records of previous sessions, so this is a first calibration, not a comparison.
 
 Rules: each item is done (1), partial (0.5) or not done (0), and counts as done only with the evidence in the table. A merged PR adds nothing by itself. Offline
