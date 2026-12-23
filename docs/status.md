@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-23 (first test run, ready to be opened).** A proposed policy opens a limited period, until 2026-12-24 at 06:20Z
+(03:20 in Brasília), in which the test image may be built and checked. It starts nothing: each run and each step still needs the
+owner's approval. Automatic checks do not yet verify the digital signature of the base; that was done locally
+([doc 74](74-policy-1-5-1-run-window-a.md)).
+
 **Update 2026-12-23 (test image ready for review).** The new recipe of the test image is proposed. Its base was confirmed to
 come from its supplier, by checking the digital signature, and its known vulnerabilities were assessed one by one: none is
 critical or known to be exploited. No image was downloaded, built or run. The first test run needs two more steps by the

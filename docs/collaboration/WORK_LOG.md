@@ -1489,3 +1489,10 @@ doc 58 §6. Nothing relaxed.
   public metadata. Triage: 4 High and 3 Unknown, none Critical or exploited. Doc 73.
 - Corrected on the way: CVE-2026-5435 (glibc, High) had been dropped by an incomplete NVD query; the full lists were read.
 - Policy, anchor, verifier, gates and workflows unchanged. No image layer, build, scan, dispatch or GCP call.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — run window A (offline)
+
+- PR #55 validated (merge `53d3937`, tree equal to the reviewed head, `main` CI green).
+- Policy 1.5.1 and anchor sequence 7: window for `probe-b2` until 2026-12-24T06:20:00Z. Snapshot, records, base and
+  environment protections confirmed from metadata. Doc 74.
+- Recorded as pending: cryptographic tests skipped in CI. No merge, download, build, scan, dispatch, schedule or GCP call.

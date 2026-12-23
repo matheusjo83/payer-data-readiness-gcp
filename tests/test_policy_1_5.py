@@ -2,6 +2,7 @@
 candidate base may be pulled by digest, and nothing else changes: approvals disabled, no tool grant.
 
 The Dockerfile is quoted here and in doc 72 so that its hash can be checked; the file was committed by the next change (doc 73).
+Followed by policy 1.5.1 (doc 74): these tests run on 1.5.0 rebuilt from the committed policy and checked by its digest.
 Offline: no Docker, no registry, no network.
 """
 
@@ -24,6 +25,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import gate_fixtures as F  # noqa: E402
 from test_phase0_pulls_probe import PROBE_DOCKERFILE, ProbePipeline, ProbeTools, git, probe_policy  # noqa: E402
 from test_policy_1_4 import raw_1_4_2  # noqa: E402
+from test_policy_1_4 import raw_1_5_0 as raw  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import ci_images as CI  # noqa: E402
 from tools.security.gate import guard as G  # noqa: E402
@@ -42,10 +44,6 @@ DOCKERFILE = (f"FROM {BASE}\n"
               'ENTRYPOINT ["/usr/bin/python", "-I", "/opt/probe/probe.py"]\n')
 DOCKERFILE_SHA256 = "6af6e1df7c01078850e34a8e02b76dadda6e6f571d029897ac226b4dc52c7506"
 R1_IMAGE = "pdr-candidate/duckdb-d:1.5.6"
-
-
-def raw() -> dict:
-    return json.loads((ROOT / P.POLICY_PATH).read_text())
 
 
 def trusted(p: dict | None = None) -> dict:

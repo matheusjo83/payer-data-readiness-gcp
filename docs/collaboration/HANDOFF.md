@@ -1,5 +1,14 @@
 # Handoff
 
+## Run window A: policy 1.5.1, anchor sequence 7 (2026-12-23), offline
+
+- PR #55 merged as `53d3937`; `main` CI 51356337848 green.
+- Branch `policy-1-5-1-window-a`, draft PR: approvals enabled and four scanner grants until 2026-12-24T06:20:00Z; doc 74.
+- After the merge (owner-gated): dispatch of `probe-b2` by about 22:00Z; no job approved after 02:20Z; then the closing PR
+  (anchor sequence 8). R1 stays blocked: approve no run of another candidate.
+- **Pending:** the 4 cryptographic tests of `tests/test_image_signature.py` are skipped in CI (no `cryptography`); they pass
+  locally only. Needs its own PR and authorization.
+
 ## Probe recipe and triage on the new base (2026-12-23), offline
 
 - PR #54 merged as `cab065e`; policy 1.5.0 and anchor sequence 6 in effect, inert.

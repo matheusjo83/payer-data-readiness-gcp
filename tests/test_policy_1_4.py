@@ -37,15 +37,27 @@ DISABLED_REASON = ("signed authorizations are verifiable by the protected verifi
 
 ADDED_1_4_2 = " 1.4.2 (owner, 2026-12-23; doc 70):"
 ADDED_1_5_0 = " 1.5.0 (owner, 2026-12-23; doc 72):"
+ADDED_1_5_1 = " 1.5.1 (owner, 2026-12-23; doc 74):"
 RUNTIME_BASE_1_4 = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
 SCANNER = "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c"
 SNAPSHOT = {"sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77", "built": "2026-12-23T06:20:21Z"}
 
 
-def raw_1_4_2() -> dict:
-    """Policy 1.4.2 (doc 70): the committed 1.5.0 with the probe's previous base put back. `test_policy_1_4_2` checks
-    the digest, so every other entry of the committed policy is 1.4.2's."""
+def raw_1_5_0() -> dict:
+    """Policy 1.5.0 (doc 72): the committed 1.5.1 without its run window (doc 74). `test_policy_1_5` checks the digest."""
     p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.5.1":
+        p["version"], p["about"] = "1.5.0", p["about"][:p["about"].index(ADDED_1_5_1)]
+        p["approval"].update(enabled=False, disabled_reason="the probe and R1 are not cleared to run (docs 69 and 72) and no run window is open; a window"
+                                                            " needs a new policy and anchor approved by the owner")
+        p["tool_grants"] = []
+    return p
+
+
+def raw_1_4_2() -> dict:
+    """Policy 1.4.2 (doc 70): 1.5.0 with the probe's previous base put back. `test_policy_1_4_2` checks
+    the digest, so every other entry of the committed policy is 1.4.2's."""
+    p = raw_1_5_0()
     if p["version"] == "1.5.0":
         p["version"], p["about"] = "1.4.2", p["about"][:p["about"].index(ADDED_1_5_0)]
         p["approval"]["disabled_reason"] = ("the run window of policy 1.4.1 is closed (doc 70): the probe and R1 are blocked by findings of their"
