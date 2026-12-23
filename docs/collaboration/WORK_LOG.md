@@ -1529,3 +1529,6 @@ doc 58 §6. Nothing relaxed.
   ADR 0019. V2.5 added for future runs.
 - CI-CRYPTO: `cryptography` 51.0.1, `cffi` 2.1.1 and `pycparser` 3.12 locked from PyPI metadata, without a container; a check that fails when
   the four tests do not run. 23 of 23 mutants detected. Doc 79. No merge, dispatch or GCP call.
+- The owner added the steps to `ci.yml` (`4600fcb`, `b39eef9`, `3ac4a68`; the first two left trailing spaces and `python` red). Final hash as
+  prepared; run 51395381959 green, 4 of 4 tests. Recorded: limits of the lock and of the PyPI/OSV query, and the probable origin of the
+  owner's gh login on the workstation, now removed.

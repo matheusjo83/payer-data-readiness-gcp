@@ -80,6 +80,8 @@ No document may describe the local host as isolated or the local gate as operati
 | T6 | `gcp-candidate`: reviewer owner, prevent self-review on, admin bypass off, `main` only, no secrets. AWS `aws-campaign` and `aws-publish`: prevent self-review on |
 | T7 | `protect-main` in both repositories: required approvals 0 → 1, dismiss stale approvals on, approval of the most recent push on. A diff against the pre-change export shows exactly these 3 parameters changed. Every other control is kept: status checks in strict mode, conversation resolution, deletion and non-fast-forward rules, no bypass. AWS `protect-release-tags` unchanged. `current_user_can_bypass` is `never` for the machine account |
 
+Note (2026-12-23): the owner's gh login of T5 was present again on the workstation and was removed the same day (doc 79 §5).
+
 ### 4.4 Negative tests (GCP only; `main` unchanged at `2981a8e`)
 
 | Test | Result |
