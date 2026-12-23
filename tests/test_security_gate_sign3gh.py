@@ -419,13 +419,16 @@ class SG4Run(Base):
 # ------------------------------------------------------------------------------------- driver
 class Docker:
     def __init__(self, rc=0, fail=False):
-        self.calls, self.rc, self.fail = [], rc, fail
+        self.calls, self.rc, self.fail, self.info = [], rc, fail, []
 
     def __call__(self, argv, **kw):
+        if argv[1] == "info":  # the question on limits, before the start (doc 90)
+            self.info.append(argv)
+            return CR.CN.Captured(0, b"true true true\n")
         self.calls.append(argv)
         if self.fail:
             raise OSError("docker unavailable")
-        return subprocess.CompletedProcess(argv, self.rc, b"", b"")
+        return CR.CN.Captured(self.rc)
 
 
 class Driver(Base):

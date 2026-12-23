@@ -322,7 +322,7 @@ class NotEvidence(unittest.TestCase):
 class Container(unittest.TestCase):
     TMPFS = "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m,mode=0700,uid=10001,gid=10001"
     FLAGS = ["--rm", "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--pids-limit=512", "--memory=4g",
-             "--user=10001:10001", TMPFS]
+             "--memory-swap=4g", "--user=10001:10001", TMPFS]
 
     def test_01_the_whole_command_is_exactly_the_reviewed_one(self):
         """Equality, not presence: an added `--volume`, `--privileged` or second `--user` fails here."""

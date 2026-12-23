@@ -1,5 +1,14 @@
 # Handoff
 
+## Container output, swap, command and layer lists: verifier 1.14.0, anchor sequence 14 (2026-12-23), offline
+
+- PR #68 merged as `670cfca` (tree equal to head `ab75b34`); `main` CI 51418146434 green.
+- Branch `driver-output-swap`, draft PR, doc 90. New pinned module `container_run.py` (15 pinned files). N1, N2, N6 and N7 of doc 88 done offline.
+- Classification in doc 88 §4: **N8 blocks the probe, N3 blocks R1**; N4, N5 and N10 are future improvements; N9 is checked by the probe (IS.11).
+- Probe base read by digest, metadata only: user 65532, no volumes.
+- Doc 89 consolidated: criteria IS.1 to IS.11 and the whole window in §5.
+- Next (owner-gated): merge; window PR with probe version 2 (anchor 15). R1 stays blocked.
+
 ## SG3 user and volumes: verifier 1.13.0, anchor sequence 13 (2026-12-23), offline
 
 - PR #67 merged as `b5979c4` (tree equal to head `b94b655`); `main` CI 51416163047 green.

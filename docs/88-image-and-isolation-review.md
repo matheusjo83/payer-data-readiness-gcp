@@ -1,6 +1,8 @@
 # 88. Preventive review: image configuration and container isolation
 
-Status: **findings only; nothing here is implemented or authorized**. Made on 2026-12-23 with the change of doc 87, by reading the gate's code and Docker's public source, and with
+**Update 2026-12-23:** N1, N2, N6 and N7 were authorized and are implemented offline in [doc 90](90-container-output-swap-and-layers.md). **The classification in force is in §4.** Sections 1 to 3 are kept as written.
+
+Status: **findings, classified in §4**; when written, nothing here was implemented or authorized. Made on 2026-12-23 with the change of doc 87, by reading the gate's code and Docker's public source, and with
 synthetic archives. No container was run. Labels: [M] measured or read in code; [H] hypothesis.
 
 ## 1. Findings
@@ -31,3 +33,23 @@ synthetic archives. No container was run. Labels: [M] measured or read in code; 
 
 One change before the probe's window, with **N1 and N7**, and **N6** in the same file. N1 is the only one in which text from a container leaves the isolation, and the probe is the
 first run with the new gate. N2 and N3 can follow before R1. The alternative, all after the probe, saves one anchor change now, but the probe would then validate a driver that is about to change.
+
+## 4. Classification (2026-12-23)
+
+| # | Finding | Class | Reason, or what closes it |
+|---|---|---|---|
+| N1 | Container output | **Resolved offline** (doc 90) | operational evidence: criterion IS.10 of doc 89 |
+| N2 | Ambiguous layer lists | **Resolved offline** (doc 90) | — |
+| N6 | Swap | **Resolved offline** (doc 90) | operational evidence: IS.9 |
+| N7 | Exact command | **Resolved offline** (doc 90) | operational evidence: IS.10 |
+| **N8** | The probe accepts any error as proof | **Blocks the probe** | version 2 of the probe, with doc 89, in the window PR |
+| **N3** | Health check, variables, entry point and stop signal not shown to who approves | **Blocks R1** | does not block the probe: its base was read and has none that matters (doc 90 §4). R1's image will have other content |
+| N4 | Group zero accepted by SG3 | Future improvement | no effect: `--user` fixes the group |
+| N5 | `/dev/shm` and `/dev/mqueue` are writable | Future improvement | memory only, nothing executes there; IS.7 checks it |
+
+Two more points were found while implementing. Not implemented:
+
+| # | Finding | Class |
+|---|---|---|
+| **N9** | Docker's client on the machine can have proxy settings, which it adds to the container as variables **without showing them in the command** [H]. The recorded command would be exact, but not the whole environment | Checked in the probe (IS.11); correction only if something appears |
+| **N10** | The slowness of the sanitizer (doc 90 §2) also exists where the gate shows errors of its own tools: 32,000 characters in one line took more than 15 seconds [M]. That text comes from pinned tools, not from the container | Future improvement; the job's time limit applies |

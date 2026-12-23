@@ -1574,3 +1574,9 @@ doc 58 §6. Nothing relaxed.
 - PR #67 validated (merge `b5979c4`; `main` CI 51416163047 green). Docs 87 to 89, 21 new tests, 33 of 33 deliberate defects caught.
 - Preventive review: findings N1 to N8 recorded, not implemented. Isolation criteria IS.1 to IS.9 for the next probe run.
 - Docker and Go public source read for the rules on users, volumes and keys. No container, dispatch, grant or GCP call; no policy, workflow or recipe change.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — N1, N2, N6 and N7 (verifier 1.14.0, anchor sequence 14)
+
+- PR #68 validated (merge `670cfca`; `main` CI 51418146434 green). Doc 90, 48 new tests, 53 of 53 deliberate defects caught.
+- Found by the tests: the sanitizer is very slow with long lines; the driver now removes them first. The other use is recorded as N10.
+- Network: public metadata of the probe's base (index, manifest, configuration; no layer) and Docker's public source. No container, build, dispatch, grant or GCP call; no policy, workflow or recipe change.

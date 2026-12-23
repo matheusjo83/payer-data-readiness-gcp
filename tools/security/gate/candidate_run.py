@@ -9,7 +9,8 @@ decision of its own: every allow/deny comes from `runner_trust`, `run_binding`, 
     execute  same context, trust and policy -> wait for exactly one SSHSIG in the tracking issue (untrusted transport)
              -> SG5 (which calls SG4 with the run envelope) -> controlled `docker run` of the exact approved ID:
              --pull=never, --platform, --network=none, --read-only, --cap-drop=ALL, no-new-privileges, --user=10001:10001;
-             the only writable place added is /tmp: 64 MB in memory, noexec, nosuid, nodev, private to that user (doc 86)
+             the only writable place added is /tmp: 64 MB in memory, noexec, nosuid, nodev, private to that user (doc 86).
+             No swap, output sanitized and bounded, exact command in the evidence: `container_run` (doc 90)
     cleanup  container and work files removed; always runs (success, failure, cancellation)
 
 Fail closed: any error, timeout or cancellation ends with a non-zero exit and a reason code; nothing executes.
@@ -42,6 +43,7 @@ if str(REPO) not in sys.path:
 from tools.security.gate import authorization as A  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import clock as C  # noqa: E402
+from tools.security.gate import container_run as CN  # noqa: E402
 from tools.security.gate import env_approval as EA  # noqa: E402
 from tools.security.gate import policy as P  # noqa: E402
 from tools.security.gate import producers as PR  # noqa: E402
@@ -59,7 +61,7 @@ MAX_API_BYTES = 1 << 20
 VALIDITY_HOURS = 3
 _CANDIDATE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 CONTAINER_FLAGS = ["--rm", "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
-                   "--pids-limit=512", "--memory=4g", "--user=10001:10001",
+                   "--pids-limit=512", "--memory=4g", "--memory-swap=4g", "--user=10001:10001",
                    "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m,mode=0700,uid=10001,gid=10001"]
 
 
@@ -246,7 +248,7 @@ def _approvals(fetch_approvals, ctx) -> list:
 
 
 def run_approved(repo: Path, env: dict, out: Path, *, candidate: str, expected_image: str, expected_artifact: str,
-                 fetch_approvals, clock, resolver, inspect=SG5.docker_inspect_id, docker=subprocess.run,
+                 fetch_approvals, clock, resolver, inspect=SG5.docker_inspect_id, docker=CN.stream,
                  pipelines: dict | None = None, is_cancelled=cancelled, runner=subprocess.run, verifier_root: Path = REPO,
                  **trust_kw) -> dict:
     """Job `execute` (environment `gcp-candidate`, B2): rebuild on this runner (no image transfer), require the same
@@ -284,8 +286,15 @@ def run_approved(repo: Path, env: dict, out: Path, *, candidate: str, expected_i
         raise Cancelled()
     name = f"pdr-candidate-{ctx['run_id']}-{ctx['run_attempt']}"
     argv = SG5.run_argv(SG5.approved(res), ["docker", "run", "--name", name, *CONTAINER_FLAGS], [])
-    r = docker(argv, timeout=3600)
-    return {"status": "pass" if r.returncode == 0 else "fail", "returncode": r.returncode, "argv": argv}
+    return _start(argv, out, env, docker, is_cancelled)
+
+
+def _start(argv: list[str], out: Path, env: dict, docker, is_cancelled) -> dict:
+    try:
+        return CN.run(argv, flags=CONTAINER_FLAGS, write=lambda name, data: _write(out / "review" / name, data), env=env, docker=docker,
+                      is_cancelled=is_cancelled)
+    except CN.ContainerError as e:
+        raise CandidateError(str(e), e.code) from None
 
 
 def review_text(e: dict) -> str:
@@ -341,7 +350,7 @@ def wait_signature(fetch, *, after: str, wait_minutes: int, clock, sleep=time.sl
 
 # ---------------------------------------------------------------------------------------------- execute
 def execute(repo: Path, env: dict, out: Path, *, fetch, clock, resolver, inspect=SG5.docker_inspect_id,
-            docker=subprocess.run, sleep=time.sleep, is_cancelled=cancelled, wait_minutes: int = 120,
+            docker=CN.stream, sleep=time.sleep, is_cancelled=cancelled, wait_minutes: int = 120,
             runner=subprocess.run, ssh_runner=None, verifier_root: Path = REPO, **trust_kw) -> dict:
     ctx, trust, pol = setup(repo, env, work_root=str(out / "work"), runner=runner, **trust_kw)
     _require_modality(trust, "sshsig")
@@ -368,8 +377,7 @@ def execute(repo: Path, env: dict, out: Path, *, fetch, clock, resolver, inspect
         raise Cancelled()
     name = f"pdr-candidate-{ctx['run_id']}-{ctx['run_attempt']}"
     argv = SG5.run_argv(SG5.approved(res), ["docker", "run", "--name", name, *CONTAINER_FLAGS], [])
-    r = docker(argv, timeout=3600)
-    return {"status": "pass" if r.returncode == 0 else "fail", "returncode": r.returncode, "argv": argv}
+    return _start(argv, out, env, docker, is_cancelled)
 
 
 def cleanup(out: Path, env: dict, *, docker=subprocess.run) -> None:
@@ -430,13 +438,13 @@ def main(argv=None) -> int:
                                expected_artifact=env.get("EXPECTED_ARTIFACT_SHA256", ""),
                                fetch_approvals=lambda ctx: EA.fetch(ctx["repository"], ctx["run_id"], token),
                                clock=C.SystemClock(), resolver=oci_identity.resolver())
-            print(f"run: {res['status']}")
+            print(f"run: {res['status']} (exit code {res['returncode']}, output {res['output']})")
             return 0 if res["status"] == "pass" else 1
         ctx = RB.context_from_env(env)
         token = env.get("GH_TOKEN", "")
         fetch = lambda: github_comments(ctx["repository"], a.issue, token, since=json.loads((out / "state" / "state.json").read_bytes())["issued_at"])  # noqa: E731
         res = execute(REPO, env, out, fetch=fetch, clock=C.SystemClock(), resolver=oci_identity.resolver(), wait_minutes=a.wait_minutes)
-        print(f"execute: {res['status']}")
+        print(f"execute: {res['status']} (exit code {res['returncode']}, output {res['output']})")
         return 0 if res["status"] == "pass" else 1
     except (CandidateError, RB.BindingError, T.TrustError) as e:
         print(f"refused: {getattr(e, 'code', 'error')}: {e}", file=sys.stderr)

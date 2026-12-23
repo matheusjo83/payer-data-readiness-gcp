@@ -3,6 +3,8 @@
 Status: **draft PR, implemented offline**. Authorized by the owner on 2026-12-23 (doc 05, "SG3 user and volumes"), from `main` `b5979c4`. Closes the two gaps of doc 86 §5.
 Policy 1.5.4, the workflows, the recipes, `--user=10001:10001`, approvals (disabled) and grants (none) are unchanged. **Rule A stays in force. R1 stays blocked.**
 
+**Update 2026-12-23:** merged as `670cfca` (PR #68). The probe's base declares no volume (doc 90 §4), and the anchors of §5 moved by one with doc 90.
+
 Labels: [M] measured or read in code; [H] hypothesis. Other findings of the review are in [doc 88](88-image-and-isolation-review.md); the criteria for the next probe run in
 [doc 89](89-probe-isolation-criteria.md).
 

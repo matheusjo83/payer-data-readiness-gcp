@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-23 (controlled output and memory).** What an approved image writes is now limited and cleaned before it reaches the public log, its memory limit no longer allows
+extra disk memory, and the exact command used to start it is kept as evidence. Images with two versions of their list of layers are refused. The base image of the next test was
+checked and asks for no writable folder. Offline work only; global progress stays at 42% ([doc 90](90-container-output-swap-and-layers.md)).
+
 **Update 2026-12-23 (safer images, clearer proof).** The security checks now refuse any image that could start with administrator rights, or whose user cannot be proven, and any image
 that asks for its own writable folder. The next test run has written criteria to prove the isolation from inside. A review found eight other points, recorded and not yet
 corrected. Offline work only; global progress stays at 42% ([doc 87](87-sg3-user-and-volumes.md), [doc 88](88-image-and-isolation-review.md), [doc 89](89-probe-isolation-criteria.md)).
