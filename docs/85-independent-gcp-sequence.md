@@ -4,7 +4,8 @@ Status: **draft PR, documentation only**. Authorized by the owner on 2026-12-23 
 Policy 1.5.4, anchor sequence 11, verifier 1.11.0, the recipe, the workflows and the absence of grants are unchanged. **R1 stays blocked.** The sequence below is a
 **recommendation**: each step needs its own authorization.
 
-**Update 2026-12-23:** merged as `882d61c` (PR #66). Step 1 implemented offline in [doc 86](86-sg1-refusal-list-and-tmpfs.md) (draft PR).
+**Update 2026-12-23:** merged as `882d61c` (PR #66). Step 1 implemented offline in [doc 86](86-sg1-refusal-list-and-tmpfs.md) (PR #67, `b5979c4`).
+The SG3 correction of [doc 87](87-sg3-user-and-volumes.md) comes between steps 1 and 2 and uses anchor 13, so steps 2 and 4 become 14 and 15. Step 3 also checks [doc 89](89-probe-isolation-criteria.md).
 
 Labels: [M] read or measured; [E] estimate; [H] hypothesis.
 

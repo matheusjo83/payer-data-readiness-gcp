@@ -1,5 +1,13 @@
 # Handoff
 
+## SG3 user and volumes: verifier 1.13.0, anchor sequence 13 (2026-12-23), offline
+
+- PR #67 merged as `b5979c4` (tree equal to head `b94b655`); `main` CI 51416163047 green.
+- Branch `sg3-user-volumes`, draft PR, docs 87 to 89. SG3 accepts only `UID` or `UID:GID` in plain decimal, UID not zero, and no declared volume.
+- Eight findings recorded, none implemented (doc 88). Recommended before the probe's window: N1, N6 and N7, all in the driver.
+- Criteria IS.1 to IS.9 for the probe are fixed (doc 89); the probe's code changes in the window PR. Check there first whether the base declares a volume.
+- Next (owner-gated): merge; decision on doc 88 §3; window PR (anchor 14, or 15 if the driver changes first). R1 stays blocked.
+
 ## SG1 refusal list and temporary area: verifier 1.12.0, anchor sequence 12 (2026-12-23), offline
 
 - PR #66 merged as `882d61c` (tree equal to head `c88698e`); `main` CI 51413980340 green.

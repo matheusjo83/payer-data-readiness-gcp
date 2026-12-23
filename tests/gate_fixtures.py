@@ -84,11 +84,14 @@ def layer(entries: list[tuple]) -> bytes:
     return buf.getvalue()
 
 
-def image_archive(path: Path, layers: list[bytes], *, user="10001", arch="amd64", diff_ids=None, extra_members=()) -> str:
-    """Docker archive (manifest.json); returns the image ID (sha256 of the config)."""
+def image_archive(path: Path, layers: list[bytes], *, user="10001", arch="amd64", diff_ids=None, extra_members=(), raw_config=None) -> str:
+    """Docker archive (manifest.json); returns the image ID (sha256 of the config). `raw_config`: bytes or text of the config,
+    with `@IDS@` in the place of the layer digests."""
     ids = diff_ids if diff_ids is not None else ["sha256:" + hashlib.sha256(x).hexdigest() for x in layers]
     cfg = json.dumps({"architecture": arch, "os": "linux", "config": {"User": user},
                       "rootfs": {"type": "layers", "diff_ids": ids}}, sort_keys=True).encode()
+    if raw_config is not None:
+        cfg = (raw_config if isinstance(raw_config, bytes) else raw_config.encode()).replace(b"@IDS@", json.dumps(ids).encode())
     cid = hashlib.sha256(cfg).hexdigest()
     with tarfile.open(path, "w") as t:
         def add(name, data):

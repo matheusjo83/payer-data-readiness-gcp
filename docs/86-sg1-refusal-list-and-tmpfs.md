@@ -3,6 +3,8 @@
 Status: **draft PR, implemented offline**. Authorized by the owner on 2026-12-23 (doc 05, "Generic gate PR"), from `main` `882d61c`. Step 1 of doc 85.
 Policy 1.5.4, the workflows, the recipes, approvals (disabled) and grants (none) are unchanged. **Rule A stays in force; rule B and the new inventory are not implemented. R1 stays blocked.**
 
+**Update 2026-12-23:** merged as `b5979c4` (PR #67). The two gaps of §5 are closed offline in [doc 87](87-sg3-user-and-volumes.md) (draft PR).
+
 Labels: [M] measured; [H] hypothesis.
 
 ## 1. SG1 names what it refused
