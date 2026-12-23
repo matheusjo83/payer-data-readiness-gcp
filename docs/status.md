@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-23 (contents of the main experiment image read).** The source files were read without running them. The database program planned for
+the main image contains a known flaw that is being exploited elsewhere, already fixed only in a newer version. The security checks would refuse
+the image, as they should. Three more problems in the recipe were found. A proposed document lists the libraries, the options and a first measure of
+global progress, about 42%. The image stays blocked ([doc 82](82-r1-static-inventory.md)).
+
 **Update 2026-12-23 (preparation of the main experiment image).** The protection of the security checks is in place. A review on paper found ten
 problems in the recipe of the main image, among them an old base and a library that no longer receives fixes. A proposed document has a solution
 for each and the order of the next steps. Nothing was built or changed, and the image stays blocked ([doc 81](81-r1-preparation.md)).

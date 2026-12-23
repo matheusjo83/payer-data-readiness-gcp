@@ -1546,3 +1546,9 @@ doc 58 §6. Nothing relaxed.
 - PR #62 validated (merge `3de9c7d`; `main` CI 51402609545 green). R1 analysis delivered in the chat, then doc 81 in a draft PR.
 - Public metadata only (Docker Hub, Red Hat, Debian, Ubuntu, GitHub, PyPI, NVD, OpenSSL, curl, PostgreSQL). No image, package or source downloaded.
   No recipe, policy, verifier or workflow change; no dispatch, grant or GCP call.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — R1 static inventory
+
+- PR #63 validated (merge `5a5dbf9`; `main` CI 51406385781 green). D1 to D4 recorded. Doc 82 in a draft PR: inventory, D5, D6, D7, progress metric.
+- 25 archives downloaded and read as data (24 of the lock, all hashes equal, and `database-connector`). Public metadata from GitHub, NVD, OSV, OpenSSL,
+  DuckDB and Red Hat. Patches checked only as text. No recipe, policy, verifier or workflow change; no build, dispatch, grant or GCP call.

@@ -88,7 +88,7 @@ costs nothing and proves nothing about a family.
 | V3.5 | Negative: one byte changed in the context between jobs (a separate commit is impossible within one run, so this is a fault-injection test of the code path, offline) | refused, `rebuild_divergent` |
 
 **Proposed on 2026-12-23, for future runs only:** V3.7, in doc 81 §8. The criteria above are unchanged; V3.1 cannot be assessed since each B2 job
-builds once (doc 58, item b).
+builds once (doc 58, item b). **V3.7 approved by the owner on 2026-12-23** (D3), prospectively, with three independent and identical builds.
 
 ### Assumptions the first run will settle [H]
 

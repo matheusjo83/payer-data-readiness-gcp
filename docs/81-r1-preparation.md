@@ -7,6 +7,9 @@ or source code was downloaded; the facts come from this repository and from publ
 Labels: [M] read or measured; [E] estimate; [H] hypothesis, to be shown by a real build. **DuckDB has never been built or scanned here, so
 all evidence in this document is offline.**
 
+**Update 2026-12-23:** merged as `5a5dbf9` (PR #63). The owner approved D1, D2 and D3 with conditions and authorized D4 (doc 05). The result of D4, three more
+problems of the recipe and the proposal D5 are in [doc 82](82-r1-static-inventory.md), which also replaces the origin of the OpenSSL port in §4.
+
 ## 1. Summary
 
 - The current recipe would not produce an accepted image. Eight problems were known; this review solved one on paper and found two more.
