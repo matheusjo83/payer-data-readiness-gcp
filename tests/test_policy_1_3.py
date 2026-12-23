@@ -33,7 +33,7 @@ class Policy13(unittest.TestCase):
         self.p = self.pol["policy"]
 
     def test_01_contract_and_advisory_source(self):
-        self.assertIn(self.p["version"], ("1.3.0", "1.4.0", "1.4.1", "1.4.2", "1.5.0", "1.5.1"))  # later ones (docs 64, 66, 70, 72, 74) keep every 1.3.0 entry
+        self.assertIn(self.p["version"], ("1.3.0", "1.4.0", "1.4.1", "1.4.2", "1.5.0", "1.5.1", "1.5.2"))  # later ones (docs 64, 66, 70, 72, 74, 75) keep every 1.3.0 entry
         self.assertEqual(self.p["approval"]["contract"], A.CONTRACT)
         self.assertEqual(self.p["advisory_sources"], [SUP.ENDPOINT])
 

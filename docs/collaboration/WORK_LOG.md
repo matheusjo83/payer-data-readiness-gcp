@@ -1496,3 +1496,8 @@ doc 58 §6. Nothing relaxed.
 - Policy 1.5.1 and anchor sequence 7: window for `probe-b2` until 2026-12-24T06:20:00Z. Snapshot, records, base and
   environment protections confirmed from metadata. Doc 74.
 - Recorded as pending: cryptographic tests skipped in CI. No merge, download, build, scan, dispatch, schedule or GCP call.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — third dispatch and closing of window A
+
+- PR #56 validated (merge `049391a`). One dispatch of `probe-b2`: run 51358449678 refused by SG3 after 18 s; no rerun.
+- Policy 1.5.2 and anchor sequence 8 close the window. Doc 75. SG3 not changed.

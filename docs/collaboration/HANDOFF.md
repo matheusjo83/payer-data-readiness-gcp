@@ -1,5 +1,13 @@
 # Handoff
 
+## Window A closed after the first stop: policy 1.5.2, anchor sequence 8 (2026-12-23), offline
+
+- PR #56 merged as `049391a`. Run 51358449678, attempt 1: unexpected failure in SG3 (`device or fifo in layer`). V1/V2 not
+  validated. Never rerun it.
+- Branch `policy-1-5-2-close-window-a`, draft PR, doc 75. **SG3 is changed only after its merge.**
+- Next: draft PR about the device files (conditions in doc 05). Then a new window (anchor sequence 9 or later) and dispatch, each
+  with its own authorization. R1 stays blocked.
+
 ## Run window A: policy 1.5.1, anchor sequence 7 (2026-12-23), offline
 
 - PR #55 merged as `53d3937`; `main` CI 51356337848 green.
