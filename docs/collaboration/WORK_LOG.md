@@ -1552,3 +1552,9 @@ doc 58 §6. Nothing relaxed.
 - PR #63 validated (merge `5a5dbf9`; `main` CI 51406385781 green). D1 to D4 recorded. Doc 82 in a draft PR: inventory, D5, D6, D7, progress metric.
 - 25 archives downloaded and read as data (24 of the lock, all hashes equal, and `database-connector`). Public metadata from GitHub, NVD, OSV, OpenSSL,
   DuckDB and Red Hat. Patches checked only as text. No recipe, policy, verifier or workflow change; no build, dispatch, grant or GCP call.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — DuckDB options (D6), draft ADR 0020 (D5), technical alert
+
+- PR #64 validated (merge `419c9d7`; `main` CI 51409980005 green). D5 to D7 and the adoption of the progress metric recorded.
+- Official sources: CVE, NVD, CISA, FIRST, Brotli, DuckDB, DuckLake, dbt-duckdb, Splink, Arrow. Public files of the original and AWS repositories read in memory; nothing written there.
+  No component source downloaded, no build or execution; no recipe, policy, verifier or workflow change; no dispatch, grant or GCP call.

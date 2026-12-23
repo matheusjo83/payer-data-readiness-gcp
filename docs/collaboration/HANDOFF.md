@@ -1,5 +1,12 @@
 # Handoff
 
+## DuckDB options, draft ADR 0020 and alert (2026-12-23), documentation only
+
+- PR #64 merged as `419c9d7` (tree equal to head `0449dce`); `main` CI 51409980005 green, 1,737 tests, 4 of 4 cryptographic tests.
+- Branch `r1-duckdb-options`, draft PR: docs 83 and 84, ADR 0020 as a **draft, not in force**. Rule A applies. Other repositories were only read.
+- Two more unreleased Parquet corrections exist in DuckDB's 1.5 branch; the baseline has one macro that fails on 2.0; pyarrow 25.0.1 also carries an affected Brotli.
+- Next (owner-gated): merge and decisions D8 to D10 (doc 83 §8). Gate PR and probe run are independent. R1 stays suspended.
+
 ## R1 inventory (2026-12-23), documentation only
 
 - PR #63 merged as `5a5dbf9` (tree equal to head `f0877ac`); `main` CI 51406385781 green, 1,737 tests, 4 of 4 cryptographic tests.
