@@ -1,6 +1,7 @@
 """Policy 1.4.1 (doc 66): policy 1.4.0 plus one run window. Approvals enabled and four grants of the pinned scanner,
 bound to the database snapshot the committed locator names, all expiring 24 h after it was built.
 
+Closed by policy 1.4.2 (doc 70): these tests run on 1.4.1 rebuilt from the committed policy and checked by its digest.
 The clocks are fixed times inside and outside the window, so these tests do not depend on the day they run.
 Offline: no Docker, no registry, no network, no database.
 """
@@ -8,7 +9,6 @@ Offline: no Docker, no registry, no network, no database.
 from __future__ import annotations
 
 import datetime as dt
-import json
 import sys
 import unittest
 from pathlib import Path
@@ -20,8 +20,9 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import gate_fixtures as F  # noqa: E402
 from test_phase0_pulls_probe import ProbePipeline, ProbeTools  # noqa: E402
-from test_policy_1_4 import ADDED_1_4_1, POLICY_1_4_0  # noqa: E402
+from test_policy_1_4 import ADDED_1_4_1, POLICY_1_4_0, SCANNER, SNAPSHOT  # noqa: E402
 from test_policy_1_4 import raw as raw_1_4_0  # noqa: E402
+from test_policy_1_4 import raw_1_4_1 as raw  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import clock as C  # noqa: E402
 from tools.security.gate import guard as G  # noqa: E402
@@ -29,19 +30,13 @@ from tools.security.gate import policy as P  # noqa: E402
 from tools.security.gate.contract import GateBlocked  # noqa: E402
 
 POLICY_1_4_1 = "f4c1607163b8aed472cbe51cd1a0dd3d5e2fc74e67362e903a2ec5cfe3211628"
-SCANNER = "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c"
-SNAPSHOT = {"sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77", "built": "2026-12-23T06:20:21Z"}
 BUILT = C.parse_utc(SNAPSHOT["built"])
 START, END = C.parse_utc("2026-12-23T12:00:00Z"), C.parse_utc("2026-12-24T06:20:21Z")
 SECOND = dt.timedelta(seconds=1)
 
 
-def raw() -> dict:
-    return json.loads((ROOT / P.POLICY_PATH).read_text())
-
-
 def trusted() -> dict:
-    return dict(P.load_untrusted(ROOT / P.POLICY_PATH), trusted=True)
+    return {"policy": P.validate(raw()), "trusted": True, "ref": None, "commit": None, "sha256": P.digest(raw())}
 
 
 def codes(fn) -> set:
@@ -115,7 +110,7 @@ class Policy141(unittest.TestCase):
 
 
 class ProbeWithCommittedPolicy(ProbePipeline):
-    """The probe with the committed policy and locator, pinned by a synthetic anchor. The fake download is not the real
+    """The probe with policy 1.4.1 and the committed locator, pinned by a synthetic anchor. The fake download is not the real
     database, so a run inside the window goes through every authorization and stops at the archive's hash."""
 
     def attempt(self, now: dt.datetime):

@@ -35,10 +35,30 @@ DISABLED_REASON = ("signed authorizations are verifiable by the protected verifi
                    "d")
 
 
-def raw() -> dict:
-    """Policy 1.4.0: the committed 1.4.1 without its run window (doc 66). `test_01` checks the digest, so every other
-    entry of the committed policy is 1.4.0's, byte for byte in canonical form."""
+ADDED_1_4_2 = " 1.4.2 (owner, 2026-12-23; doc 70):"
+SCANNER = "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c"
+SNAPSHOT = {"sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77", "built": "2026-12-23T06:20:21Z"}
+
+
+def raw_1_4_1() -> dict:
+    """Policy 1.4.1 (doc 66), the closed run window: the committed 1.4.2 with the approvals and the four grants put back.
+    `test_policy_1_4_1` checks the digest."""
     p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.4.2":
+        p["version"], p["about"] = "1.4.1", p["about"][:p["about"].index(ADDED_1_4_2)]
+        p["approval"]["enabled"] = True
+        del p["approval"]["disabled_reason"]
+        p["tool_grants"] = [{"reference": SCANNER, "action": a, "purpose": "image-scan", "platform": "linux/amd64",
+                             "valid_from": "2026-12-23T12:00:00Z", "valid_until": "2026-12-24T06:20:21Z",
+                             "network": a in ("pull", "db-update"), "db": SNAPSHOT if a == "tool-execution" else None}
+                            for a in ("pull", "db-update", "artifact-read", "tool-execution")]
+    return p
+
+
+def raw() -> dict:
+    """Policy 1.4.0: 1.4.1 without its run window (doc 66). `test_01` checks the digest, so every other entry of the
+    committed policy is 1.4.0's, byte for byte in canonical form."""
+    p = raw_1_4_1()
     if p["version"] == "1.4.1":
         p["version"], p["about"] = "1.4.0", p["about"][:p["about"].index(ADDED_1_4_1)]
         p["approval"].update(enabled=False, disabled_reason=DISABLED_REASON)

@@ -1,5 +1,13 @@
 # Handoff
 
+## PR D: run window closed (policy 1.4.2, anchor sequence 4) (2026-12-23), offline
+
+- PR #51 merged as `4f666b1`; `main` CI 51342673515 green.
+- Branch `pr-d-close-run-window`, draft PR: policy 1.4.2 (`a69ba2e0…`), approvals disabled, no grant; anchor sequence 4;
+  tests `test_policy_1_4_2.py`; doc 70.
+- Until the merge, 1.4.1 stays active; its grants expire at 2026-12-24T06:20:21Z in any case. Do not dispatch.
+- Next (owner-gated): merge; then the new probe base (proposal delivered to the owner, not implemented). R1 stays blocked.
+
 ## Probe base triage (2026-12-23), offline
 
 - PR #50 merged as `4e63910`; `main` CI 51340896842 green.
