@@ -80,6 +80,7 @@ independent rounds (00:41 and 00:42Z): all 24 SHA-256 equal. Earlier rounds (00:
 same hashes for every unchanged entry. Each hash an independent authority publishes matched: the SHA-512 in the
 vcpkg port files (OpenSSL 3.6.5, zlib 1.3.2, CRoaring 5.2.3, lz4 1.10.0, curl 8.24.0), the vcpkg tool metadata,
 and PyPI's SHA-256 for the 10 build wheels. Download size about 260 MB; USD 0.
+**Correction (2026-12-23):** the 24 sizes in the lock add up to 341 MB (341,368,527 bytes); see doc 81 §12.
 
 | Change from part 1's list | Reason | Version changed? |
 |---|---|---|

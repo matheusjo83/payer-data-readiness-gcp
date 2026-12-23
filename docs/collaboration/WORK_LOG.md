@@ -1540,3 +1540,9 @@ doc 58 §6. Nothing relaxed.
   among the modules to protect. Workflow change left to the owner. Doc 80. No merge, dispatch, grant or GCP call.
 - The owner installed the workflow (`4314c07`, byte-identical; CI 51400590443 green). Review: a linked manifest hid an altered driver; fixed, with tests.
   Both jobs simulated step by step: after a refusal no repository code runs, cleanup included.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — R1 preparation
+
+- PR #62 validated (merge `3de9c7d`; `main` CI 51402609545 green). R1 analysis delivered in the chat, then doc 81 in a draft PR.
+- Public metadata only (Docker Hub, Red Hat, Debian, Ubuntu, GitHub, PyPI, NVD, OpenSSL, curl, PostgreSQL). No image, package or source downloaded.
+  No recipe, policy, verifier or workflow change; no dispatch, grant or GCP call.
