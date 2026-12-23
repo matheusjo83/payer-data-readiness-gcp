@@ -32,6 +32,10 @@ spelling of the keys read here is refused instead of being read differently from
 
 Layer lists (1.14.0, doc 90): the same rule covers index, manifest, `manifest.json` and the `rootfs` of the config. A document must
 be a manifest or an index, never both; it must be of the type its descriptor announces; a name may appear only once in the archive.
+
+What will run (1.15.0, doc 97): entry point, command, health check, variables, working folder, shell and stop signal are read from the same
+bytes, recorded, and shown to the person who approves (`review_text`). Whatever cannot be shown whole, exactly and without a secret is
+refused, so an approval never covers something its text left out. A health check is shown, not refused.
 """
 
 from __future__ import annotations
@@ -45,7 +49,8 @@ import re
 import tarfile
 from pathlib import Path
 
-from tools.security.gate.contract import fail_closed, reason, result
+from tools.security import evidence_sanitizer as ES
+from tools.security.gate.contract import canonical, fail_closed, reason, result
 
 WH, OPQ = ".wh.", ".wh..wh..opq"
 MODULE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()  # recorded in the evidence (doc 76 §5)
@@ -333,7 +338,7 @@ def read_image(archive: Path, limits: dict, watch: set | None = None, platform: 
     return {"image_id": identities["config"], "identities": identities, "manifest_digest": identities.get("manifest"),
             "platform": {k: cfg.get(k) for k in ("os", "architecture", "variant") if cfg.get(k)},
             "diff_ids": diff_ids, "diff_ids_match_config": diff_ids == expected, "files": fs,
-            "user": (cfg.get("config") or {}).get("User"), "volumes": (cfg.get("config") or {}).get("Volumes"), "layers": len(layers)}
+            "container": cfg.get("config") or {}, "user": (cfg.get("config") or {}).get("User"), "volumes": (cfg.get("config") or {}).get("Volumes"), "layers": len(layers)}
 
 
 _ID = r"(?:0|[1-9][0-9]{0,9})"
@@ -350,14 +355,33 @@ def _only(obj, keys: tuple, where: str) -> None:
             raise ArchiveError(f"{where}: {key} repeated or in another spelling")
 
 
+# Docker's container configuration, every field it has had. A key outside the list is refused: its effect is not known here.
+_CONTAINER_KEYS = ("User", "Volumes", "Env", "Entrypoint", "Cmd", "Healthcheck", "WorkingDir", "Shell", "StopSignal", "StopTimeout", "ArgsEscaped",
+                   "OnBuild", "ExposedPorts", "Labels", "Hostname", "Domainname", "AttachStdin", "AttachStdout", "AttachStderr", "Tty", "OpenStdin",
+                   "StdinOnce", "Image", "NetworkDisabled", "MacAddress", "PublishService", "Memory", "MemorySwap", "CpuShares")
+_HEALTH_TIMES = ("Interval", "Timeout", "StartPeriod", "StartInterval", "Retries")
+MAX_CONFIG = 1 << 20
+
+
+def _closed(obj, keys: tuple, where: str) -> None:
+    _only(obj, keys, where)
+    unknown = len(set(obj) - set(keys))
+    if unknown:
+        raise ArchiveError(f"{where}: {unknown} unknown key(s)")
+
+
 def parse_config(data: bytes) -> dict:
-    """The image config, refused when Docker could read another user, volume, platform or layer list in the same bytes."""
+    """The image config, refused when Docker could read something else in the same bytes, or something this code does not know."""
+    if len(data) > MAX_CONFIG:
+        raise ArchiveError("image config too large")
     cfg = _json(data)
     _only(cfg, ("config", "rootfs", "architecture", "os", "variant"), "image config")
     if cfg.get("rootfs") is not None:
         _only(cfg["rootfs"], ("type", "diff_ids"), "rootfs")
     if cfg.get("config") is not None:
-        _only(cfg["config"], ("User", "Volumes"), "container config")
+        _closed(cfg["config"], _CONTAINER_KEYS, "container config")
+        if cfg["config"].get("Healthcheck") is not None:
+            _closed(cfg["config"]["Healthcheck"], ("Test", *_HEALTH_TIMES), "health check")
     return cfg
 
 
@@ -382,6 +406,146 @@ def volumes_problem(volumes) -> tuple[str, str] | None:
     if not isinstance(volumes, dict):
         return "volumes_invalid", "Volumes is not an object"
     return "volumes_declared", f"{len(volumes)} declared: each one would be a writable folder"
+
+
+# ---------------------------------------------------------------------------------------------- what will run (doc 97)
+MAX_ITEMS, MAX_TEXT, MAX_SHOWN = 64, 1000, 16000  # variables or arguments; characters of one; characters of all, escaped
+_VAR = re.compile(r"([!-<>-~]+)=(.*)", re.S)
+_SIGNAL = re.compile(r"[A-Z][A-Z0-9+-]{1,14}|[1-9][0-9]?")
+_SECRET_NAME = re.compile(r"(?i)token|secret|passw|credential|private_?key|api_?key")
+_SECRET_VALUE = re.compile(r"(?i)(?:token|secret|passw(?:or)?d|credentials?|private_?key|api_?key|authorization)[\"']?\s*[=:]\s*[\"']?[^\s\"']")
+_IMAGE_PATH = {"local path", "local user path"}  # a home folder inside the image is not one of a person's machine
+_CHANGES_CODE = re.compile(r"LD_|PYTHON|PERL5|RUBY|OPENSSL_|SSL_CERT|(?:BASH_ENV|ENV|GCONV_PATH|GLIBC_TUNABLES|NODE_OPTIONS|JAVA_TOOL_OPTIONS)=")
+
+
+class _Problem(ValueError):
+    pass
+
+
+def _sensitive(text: str) -> bool:
+    """The whole text, and also what follows its first `=`: the sanitizer does not look for encoded data right after that sign."""
+    san, kinds = ES.EvidenceSanitizer(), set()
+    for x in {text, text.partition("=")[2]}:
+        san.text(x)
+        kinds |= set(san.findings_text(x))
+    return bool((kinds | set(san.counts)) - _IMAGE_PATH) or bool(_SECRET_VALUE.search(text))
+
+
+def _texts(v, what: str) -> list[str]:
+    """A list of texts. A single text is refused: Docker reads it as a list of one, and the reader would not know."""
+    if v is None:
+        return []
+    if not isinstance(v, list) or not all(isinstance(x, str) and "\0" not in x for x in v):
+        raise _Problem("config_ambiguous", f"{what}: not a list of texts")
+    if len(v) > MAX_ITEMS or any(len(x) > MAX_TEXT for x in v):
+        raise _Problem("config_not_showable", f"{what}: more than {MAX_ITEMS} items, or one over {MAX_TEXT} characters")
+    return list(v)
+
+
+def _command(v, what: str) -> list[str]:
+    a = _texts(v, what)
+    if a and not a[0].strip():
+        raise _Problem("config_ambiguous", f"{what}: empty program name")
+    options = [i for i, x in enumerate(a) if x.startswith("-") and _SECRET_NAME.search(x.partition("=")[0])]
+    if any("=" in a[i] or i + 1 < len(a) for i in options) or any(_sensitive(x) for x in (*a, " ".join(a))):
+        raise _Problem("config_secret", f"{what}: holds what looks like a secret or an identifier")
+    return a
+
+
+def _variables(v) -> list[str]:
+    env, names = _texts(v, "variables"), set()
+    for i, x in enumerate(env, 1):
+        m = _VAR.fullmatch(x)
+        if not m or m[1] in names:
+            raise _Problem("config_ambiguous", f"variable {i} of {len(env)}: no NAME=value form, or a repeated name")
+        names.add(m[1])
+        if (m[2] and _SECRET_NAME.search(m[1])) or _sensitive(x):
+            raise _Problem("config_secret", f"variable {i} of {len(env)}: holds what looks like a secret or an identifier")
+    return env
+
+
+def _health(h) -> dict | None:
+    test = _command((h or {}).get("Test"), "health check")
+    times = {k: 0 if (v := (h or {}).get(k)) is None else v for k in _HEALTH_TIMES}
+    if any(type(x) is not int or x < 0 for x in times.values()):
+        raise _Problem("config_ambiguous", "health check: a time or count that is not a positive number")
+    if not test and not any(times.values()):
+        return None
+    if test == ["NONE"]:
+        return None
+    if not (len(test) == 2 and test[0] == "CMD-SHELL" or len(test) > 1 and test[0] == "CMD") or not test[1].strip():
+        raise _Problem("config_ambiguous", "health check: not one of the forms NONE, CMD or CMD-SHELL")
+    return {"test": test, **times}
+
+
+def what_runs(c: dict) -> tuple[dict | None, list[tuple[str, str]]]:
+    """(what Docker will run, problems). With a problem nothing is returned to show, and the reason never repeats text of the image."""
+    out, problems = {}, []
+    def simple(key, ok, what):
+        v = c.get(key)
+        if not ok(v):
+            raise _Problem("config_ambiguous", what)
+        return v
+    steps = {
+        "entrypoint": lambda: _command(c.get("Entrypoint"), "entry point"),
+        "cmd": lambda: _command(c.get("Cmd"), "command"),
+        "healthcheck": lambda: _health(c.get("Healthcheck")),
+        "env": lambda: _variables(c.get("Env")),
+        "shell": lambda: _command(c.get("Shell"), "shell"),
+        "workdir": lambda: (_command([w], "working folder")[0] if (w := simple("WorkingDir", lambda v: v is None or isinstance(v, str) and (not v or v[0] == "/"),
+                                                                              "working folder: not an absolute path")) else "/"),
+        "stop_signal": lambda: simple("StopSignal", lambda v: v in (None, "") or isinstance(v, str) and _SIGNAL.fullmatch(v), "stop signal: unknown form") or None,
+        "stop_timeout": lambda: simple("StopTimeout", lambda v: v is None or type(v) is int and v >= 0, "stop timeout: not a number")}
+    for name, step in steps.items():
+        try:
+            out[name] = step()
+        except _Problem as e:
+            problems.append(e.args)
+    if not problems and not out["entrypoint"] + out["cmd"]:
+        problems.append(("command_absent", "neither an entry point nor a command: nothing to approve"))
+    if not problems and len(canonical(out)) > MAX_SHOWN:
+        problems.append(("config_not_showable", f"more than {MAX_SHOWN} characters in all"))
+    return (None if problems else out), problems
+
+
+def _quoted(v) -> str:
+    """JSON, so exact and reversible, in ASCII, and without what a log or a page could read as a command or as markup."""
+    s = json.dumps(v, ensure_ascii=True)
+    for c in "<>&`":
+        s = s.replace(c, f"\\u{ord(c):04x}")
+    return s.replace("::", "\\u003a\\u003a").replace("##[", "\\u0023\\u0023[")
+
+
+def review_text(raw: bytes, *, image_id: str, config_digest: str, secrets: list[str]) -> str:
+    """What the approver reads, from the SG3 result with these exact bytes. `ArchiveError` when it is not of this image, or not complete."""
+    doc = json.loads(raw)
+    ev = doc.get("evidence") or {}
+    ident, r = ev.get("identity") or {}, ev.get("runs")
+    if doc.get("stage") != "SG3" or doc.get("status") != "pass" or (ident.get("image_id"), ident.get("config_digest")) != (image_id, config_digest):
+        raise ArchiveError("the image evidence is not of this image")
+    if not isinstance(r, dict) or not {"entrypoint", "cmd", "healthcheck", "env", "shell", "workdir", "stop_signal", "stop_timeout"} <= set(r):
+        raise ArchiveError("the image evidence does not say what will run")
+    h = r["healthcheck"]
+    lines = [
+        "--- What the container will run (from the image's configuration, exact, in JSON text) ---",
+        f"Image ID: {image_id}  Config: {config_digest}  SG3 result: {hashlib.sha256(raw).hexdigest()}",
+        f"Entry point: {_quoted(r['entrypoint'])}",
+        f"Command: {_quoted(r['cmd'])}",
+        f"Runs: {_quoted(r['entrypoint'] + r['cmd'])}  in {_quoted(r['workdir'])}",
+        f"User: 10001:10001, fixed by the gate; the image declares {_quoted(ev.get('user'))}",
+        "Health check: " + ("none" if h is None else f"ATTENTION, a second command runs during the execution: {_quoted(h['test'])}  "
+                            + "  ".join(f"{k}={h[k]}" for k in _HEALTH_TIMES) + "  (times in ns, 0 is Docker's default)"),
+        f"Shell: {_quoted(r['shell']) if r['shell'] else 'default'}  Stop signal: {r['stop_signal'] or 'default'}  "
+        f"Stop timeout: {'default' if r['stop_timeout'] is None else r['stop_timeout']}",
+        f"Variables of the image: {len(r['env'])}",
+        *(f"  {_quoted(x)}" + ("  <- ATTENTION, can change which code or certificates are used" if _CHANGES_CODE.match(x) else "") for x in r["env"]),
+        "Not from the image: Docker adds HOSTNAME and HOME, PATH if absent, and proxy variables if its client on the machine has them (doc 88, N9).",
+        "The absence of ATTENTION is not a guarantee."]
+    text = "\n".join(lines) + "\n"
+    values = [ev.get("user") or "", r["workdir"], *r["entrypoint"], *r["cmd"], *r["env"], *r["shell"], *(h["test"] if h else [])]
+    if any(s in x for s in secrets for x in (text, *values)):
+        raise ArchiveError("a secret of this job is in the image's configuration")
+    return text
 
 
 def identity_kind(img: dict, image_id: str) -> str | None:
@@ -414,6 +578,8 @@ def check(subject: str, *, archive: Path, pol: dict, expected_image_id: str, exp
     if platform and any(img["platform"].get(k) != v for k, v in platform.items()):
         rs.append(reason("platform_mismatch"))
     rs += [reason(*x) for x in (user_problem(img["user"]), volumes_problem(img["volumes"])) if x]
+    runs, problems = what_runs(img["container"])
+    rs += [reason(*x) for x in problems]
     blocked = {b["sha256"] for b in p["blocked_artifacts"]}
     found = {}
     for path, want in expected_binaries.items():
@@ -432,7 +598,7 @@ def check(subject: str, *, archive: Path, pol: dict, expected_image_id: str, exp
     ev = {"identity": {"image_id": expected_image_id, "id_kind": kind, "config_digest": img["identities"]["config"],
                        "manifest_digest": img["manifest_digest"], "chain": img["identities"].get("chain", []),
                        "registry_digests": registry_digests or [], "used_for_decisions": "image_id"},
-          "platform": img["platform"], "layers": img["layers"], "diff_ids": img["diff_ids"], "user": img["user"], "volumes": img["volumes"] or {},
+          "platform": img["platform"], "layers": img["layers"], "diff_ids": img["diff_ids"], "user": img["user"], "volumes": img["volumes"] or {}, "runs": runs,
           "binaries": found,
           "files_indexed": len(img["files"]), "module_sha256": MODULE_SHA256,
           "devices": [{"path": k, **{x: e[x] for x in ("layer", "major", "minor", "mode")}}

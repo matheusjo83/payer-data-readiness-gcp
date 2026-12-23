@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-23 (what the approver sees, proposed).** Before approving, the owner will see exactly what a container is going to run, and anything that cannot be shown completely, or looks like a secret, is refused. A slow step that a hostile error message could
+exploit was corrected: from 154 seconds to about 2. The permissions of the last test are removed. This changes the gate, so a short new test is proposed before R1. Global progress stays at about 45%. R1 stays blocked ([doc 97](97-what-the-approver-sees.md)).
+
 **Update 2026-12-23 (the isolation test passed).** The corrected test ran twice inside a real container, with the same result: all eleven protections were in force. An approval given for one attempt was refused in another, as it must be. The permissions
 are being removed. Global progress goes from 42% to about 45%. R1 stays blocked ([doc 96](96-policy-1-5-8-window-d-closed.md)).
 

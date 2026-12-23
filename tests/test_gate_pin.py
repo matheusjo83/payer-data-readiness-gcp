@@ -29,7 +29,7 @@ except ImportError:
     yaml = None
 
 from test_security_gate_b2 import DriverB2, SG4Modality, codes, entry, ok_comment  # noqa: E402
-from test_trust_anchor_gcp import SEQ10, SEQ11, SEQ12, SEQ13, SEQ14, SEQ15, SEQ16, SEQ17, VERIFIER_1_10_0  # noqa: E402
+from test_trust_anchor_gcp import SEQ10, SEQ11, SEQ12, SEQ13, SEQ14, SEQ15, SEQ16, SEQ17, SEQ18, VERIFIER_1_10_0  # noqa: E402
 from tools.security.gate import candidate_run as CR  # noqa: E402
 from tools.security.gate import producers as PR  # noqa: E402
 from tools.security.gate import runner_trust as RT  # noqa: E402
@@ -226,7 +226,7 @@ class FirstCheck(Tree):
         (self.root / G / "producers.py").unlink()
         self.write(LIST, ("\n".join(names) + "\n").encode())
         with mock.patch.object(V, "BUNDLE_FILES", tuple(names)):
-            self.repin(19)
+            self.repin(20)
         rc, out = self.step()
         self.assertNotEqual(rc, 0)
         self.assertNotIn("verifier_divergent", out)  # the bundle is consistent: it is the missing manifest that refuses
@@ -297,7 +297,7 @@ class AnchorHistory(Tree):
         super().setUp()
         self.git("init", "-q", "-b", "main")
         good = (self.root / RT.ANCHOR).read_bytes()
-        for old in (SEQ10, SEQ11, SEQ12, SEQ13, SEQ14, SEQ15, SEQ16, SEQ17):
+        for old in (SEQ10, SEQ11, SEQ12, SEQ13, SEQ14, SEQ15, SEQ16, SEQ17, SEQ18):
             self.write(RT.ANCHOR, old)
             self.commit()
         self.write(RT.ANCHOR, good)
@@ -309,9 +309,9 @@ class AnchorHistory(Tree):
         self.assertEqual(cm.exception.code, "trust_rollback")
 
     def test_01_back_to_an_earlier_sequence(self):
-        self.assertEqual([s for _, s in RT.history_check(self.root, self.git("rev-parse", "HEAD"))], [10, 11, 12, 13, 14, 15, 16, 17, 18])
+        self.assertEqual([s for _, s in RT.history_check(self.root, self.git("rev-parse", "HEAD"))], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19])
         self.assertEqual(json.loads(SEQ10)["verifier_pin"]["sha256"], VERIFIER_1_10_0)
-        for old in (SEQ17, SEQ16, SEQ15, SEQ14, SEQ13, SEQ12, SEQ11, SEQ10):  # 11: before the refusal list and the temporary area (doc 86)
+        for old in (SEQ18, SEQ17, SEQ16, SEQ15, SEQ14, SEQ13, SEQ12, SEQ11, SEQ10):  # 11: before the refusal list and the temporary area (doc 86)
             self.write(RT.ANCHOR, old)
             self.rollback()
 

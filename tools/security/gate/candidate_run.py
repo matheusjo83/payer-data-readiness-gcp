@@ -49,6 +49,7 @@ from tools.security.gate import policy as P  # noqa: E402
 from tools.security.gate import producers as PR  # noqa: E402
 from tools.security.gate import run_binding as RB  # noqa: E402
 from tools.security.gate import runner_trust as RT  # noqa: E402
+from tools.security.gate import sg3_image as SG3  # noqa: E402
 from tools.security.gate import sg4_approval as SG4  # noqa: E402
 from tools.security.gate import sg5_preexec as SG5  # noqa: E402
 from tools.security.gate import trust as T  # noqa: E402
@@ -155,17 +156,32 @@ def prepare(repo: Path, env: dict, out: Path, *, candidate: str, now: dt.datetim
     _require_modality(trust, "sshsig")
     made = _pipeline(candidate, pipelines, ctx, trust, pol, out, repo)
     record = made["record"]
+    runs = what_runs(made, env)
     envelope = RB.envelope(ctx, record, policy_sha256=pol["sha256"], now=now, hours=VALIDITY_HOURS)
     e = RB.parse(envelope)
     review = out / "review"
     _write(review / "record.json", record)
     _write(review / "envelope.json", envelope)
-    _write(review / "summary.txt", (A.summary(record) + review_text(e)).encode("ascii"))
+    _write(review / "summary.txt", (A.summary(record) + runs + review_text(e)).encode("ascii"))
     state = {"candidate": candidate, "entry_point": made["entry_point"], "nonce": e["nonce"], "issued_at": e["issued_at"],
              "envelope_sha256": hashlib.sha256(envelope).hexdigest(), "record_sha256": hashlib.sha256(record).hexdigest()}
     _write(out / "state" / "state.json", A.canonical(state))
     _write(out / "state" / "evidence.json", json.dumps(_enc(made["evidence"]), sort_keys=True).encode())
     return state
+
+
+def what_runs(made: dict, env: dict) -> str:
+    """For the approver (doc 97): entry point, command, health check and variables, only from the SG3 result the record names, and
+    only when it is of the record's own image. Without it there is no review file and no approval text."""
+    r = A.parse(made["record"])
+    raws = ((made.get("evidence") or {}).get("stages") or {}).get("SG3") or []
+    if len(raws) != 1 or r["evidence"]["stages"]["SG3"].get("results_sha256") != [hashlib.sha256(raws[0]).hexdigest()]:
+        raise CandidateError("the record does not name exactly this image evidence", "review_incomplete")
+    try:
+        return SG3.review_text(raws[0], image_id=r["artifact"]["image_id"], config_digest=r["artifact"]["config_digest"],
+                               secrets=[v for k, v in env.items() if CN.SECRET_NAME.search(k) and len(v) >= 8])
+    except (SG3.ArchiveError, ValueError, TypeError, AttributeError, KeyError) as e:
+        raise CandidateError(str(e) if isinstance(e, SG3.ArchiveError) else "image evidence malformed", "review_incomplete") from None
 
 
 def _require_modality(trust: T.Trust, modality: str) -> None:
@@ -223,10 +239,11 @@ def build(repo: Path, env: dict, out: Path, *, candidate: str, pipelines: dict |
     _require_modality(trust, "github-environment")
     made = _pipeline(candidate, pipelines, ctx, trust, pol, out, repo, builds=1)
     record = made["record"]
+    runs = what_runs(made, env)
     image_id, digest = A.parse(record)["artifact"]["image_id"], artifact_sha256(record)
     comment = EA.required_comment(image_id, ctx["run_id"], ctx["run_attempt"])
     _write(out / "review" / "record.json", record)
-    _write(out / "review" / "summary.txt", (A.summary(record) + "\n".join([
+    _write(out / "review" / "summary.txt", (A.summary(record) + runs + "\n".join([
         "--- Environment approval (ADR 0019; not equivalent to a hardware-key signature) ---",
         f"Artifact SHA-256: {digest}",
         f"Approve the environment {trust.environment} only after reviewing this evidence, with the comment:",

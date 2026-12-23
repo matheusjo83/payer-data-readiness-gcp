@@ -45,11 +45,11 @@ class Base(unittest.TestCase):
         return self.sg3(raw_config=text)
 
     def config(self, obj) -> dict:
-        return self.raw(TOP % ('"config":' + json.dumps(obj)))
+        return self.raw(TOP % ('"config":' + json.dumps({"Cmd": ["/app"], **obj})))
 
     def refused(self, r: dict, *codes) -> None:
         self.assertEqual(r["status"], "block")
-        self.assertEqual(B2.codes(r), set(codes), r["reasons"])
+        self.assertEqual(B2.codes(r) - {"command_absent"}, set(codes), r["reasons"])
 
 
 # ------------------------------------------------------------------------------------------------ user
@@ -141,7 +141,7 @@ class Volumes(Base):
 
 # ------------------------------------------------------------------------------------------------ absent or altered configuration
 class Configuration(Base):
-    OK = '"User":"10001"'
+    OK = '"User":"10001","Cmd":["/app"]'
 
     def test_01_absent(self):
         for t in ('{"architecture":"amd64","os":"linux","rootfs":{"diff_ids":@IDS@}}', TOP % '"config":null', TOP % '"config":{}',

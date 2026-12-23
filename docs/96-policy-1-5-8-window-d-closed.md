@@ -1,6 +1,6 @@
 # 96. Policy 1.5.8 and anchor sequence 18: campaign of probe version 3 passed, window D closed
 
-Status: **draft PR**. Prepared at the end of the campaign, as the owner authorized on 2026-12-23 (doc 05, "Campaign of window D"), from `main` `070a449`. **All criteria were met.** No retry outside the plan. **R1 stays blocked.**
+Status: **merged in PR #75 as `e431cd4`**. Prepared at the end of the campaign, as the owner authorized on 2026-12-23 (doc 05, "Campaign of window D"), from `main` `070a449`. **All criteria were met.** No retry outside the plan. **R1 stays blocked.**
 
 Labels: [M] measured or read; [E] estimate; [H] hypothesis.
 

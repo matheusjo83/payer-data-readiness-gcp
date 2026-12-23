@@ -53,6 +53,7 @@ Reuse: no provider name, credential or endpoint; AWS and Azure use the same modu
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import hashlib
 import io
@@ -60,11 +61,13 @@ import json
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -248,7 +251,8 @@ def build_argv(*, image: str, dockerfile: Path, context: Path, platform: dict, e
 
 
 # Docker error text (doc 67). The run log is public: sanitized, one line, bounded; withheld if anything is left.
-MAX_ERROR_READ, MAX_ERROR_CHARS = 1 << 16, 1500
+# The sanitizer's time grows with the square of a line's length, so a longer line is removed whole, with its size stated (doc 97).
+MAX_ERROR_READ, MAX_ERROR_LINE, MAX_ERROR_SECONDS, MAX_ERROR_CHARS = 1 << 16, 1000, 20, 1500
 _ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 _URL_PRIVATE = re.compile(r"(?i)(https?://)(?:[^\s/@\"']+@)?([^\s\"'?#<>]+)(\?(?:<redacted-query>|[^\s\"'<>]*))?")
 _AUTH_VALUE = re.compile(r"(?i)(\"?(?:x-registry-auth|authorization|auth|identitytoken|registrytoken|password|secret|token)\"?\s*[:=]\s*)"
@@ -256,8 +260,68 @@ _AUTH_VALUE = re.compile(r"(?i)(\"?(?:x-registry-auth|authorization|auth|identit
 _SECRET_NAME = re.compile(r"(?i)token|secret|password|credential|private_key")
 
 
+_PEM = next(rx for kind, rx in ES.CREDENTIALS if kind == "pem private key")
+_PEM_REST = re.compile(r"\A.*-----END [A-Z ]*PRIVATE KEY-----", re.S)  # a key whose beginning was lost in the cut
+
+
 def _sanitizer(env: dict | None) -> ES.EvidenceSanitizer:
-    return ES.EvidenceSanitizer([v for k, v in (os.environ if env is None else env).items() if _SECRET_NAME.search(k)])
+    known = [v for k, v in (os.environ if env is None else env).items() if _SECRET_NAME.search(k)]
+    return ES.EvidenceSanitizer([x for v in known for x in (v, *v.splitlines())])  # a secret of many lines, also in part
+
+
+class _TooSlow(RuntimeError):
+    pass
+
+
+@contextlib.contextmanager
+def _time_limit(seconds: float):
+    """Interrupts the block, a regular expression included. Only the main thread can; elsewhere the limits of size stand alone."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def stop(signum, frame):
+        raise _TooSlow
+    old = signal.signal(signal.SIGALRM, stop)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+
+
+def _without_long_lines(s: str) -> str:
+    """Before a line goes, what it gives meaning to must go too: a key that starts in it, a value on the next line, a JSON text."""
+    if all(len(x) <= MAX_ERROR_LINE for x in s.split("\n")):
+        return s
+    if s.lstrip()[:1] in ("{", "["):
+        return f"<text of {len(s)} characters with long lines not shown>"
+    s = _AUTH_VALUE.sub(r"\1<redacted-credential>", _PEM.sub("<redacted-credential>", s))
+    return "\n".join(x if len(x) <= MAX_ERROR_LINE else f"<line of {len(x)} characters not shown>" for x in s.split("\n"))
+
+
+def run_tool(argv: list[str], *, timeout: float, env: dict | None = None, capture_output: bool = True) -> subprocess.CompletedProcess:
+    """`subprocess.run` with both streams captured, except that of stderr only the end stays in memory, however much there is."""
+    tail = bytearray()
+
+    def drain(pipe):
+        with pipe:
+            while data := os.read(pipe.fileno(), 1 << 16):
+                tail.extend(data)
+                if len(tail) > 4 * MAX_ERROR_READ:
+                    del tail[:-MAX_ERROR_READ - 1]
+    with subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env) as p:
+        err, p.stderr = p.stderr, None
+        reader = threading.Thread(target=drain, args=(err,), daemon=True)
+        reader.start()
+        try:
+            out, _ = p.communicate(timeout=timeout)
+        except BaseException:
+            p.kill()
+            raise
+        reader.join(10)  # a process left behind may hold the stream open; the result does not wait for it
+    return subprocess.CompletedProcess(argv, p.returncode, out, bytes(tail[-MAX_ERROR_READ - 1:]))  # one more: the cut is visible
 
 
 def error_text(stderr, env: dict | None = None) -> str:
@@ -269,12 +333,14 @@ def error_text(stderr, env: dict | None = None) -> str:
     if cut:
         lines = lines[1:]  # its beginning is lost, so a credential in it might not be recognised
     try:
-        san = _sanitizer(env)
-        s = san.text("\n".join(lines))
-        s = _URL_PRIVATE.sub(lambda m: m.group(1) + m.group(2) + ("?<redacted-query>" if m.group(3) else ""), s)
-        s = _AUTH_VALUE.sub(r"\1<redacted-credential>", s)
-        left = san.findings_text(s)
-    except (ES.SanitizationError, ValueError, RecursionError):
+        with _time_limit(MAX_ERROR_SECONDS):
+            san = _sanitizer(env)
+            s = _PEM.sub("<redacted-credential>", "\n".join(lines)) if cut else "\n".join(lines)
+            s = san.text(_without_long_lines(_PEM_REST.sub("<redacted-credential>", s) if cut else s))
+            s = _URL_PRIVATE.sub(lambda m: m.group(1) + m.group(2) + ("?<redacted-query>" if m.group(3) else ""), s)
+            s = _AUTH_VALUE.sub(r"\1<redacted-credential>", s)
+            left = san.findings_text(s)
+    except (ES.SanitizationError, ValueError, RecursionError, _TooSlow):
         left, s = ["not sanitized"], ""
     if left:
         return "error text withheld by the sanitizer"
@@ -296,7 +362,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 class Tools:
     """Real adapters. Tests replace each method; none is called before the stage that allows it passed."""
 
-    def __init__(self, runner=subprocess.run, opener=urllib.request.urlopen, db_opener=None, *, env=None, sleep=time.sleep,
+    def __init__(self, runner=run_tool, opener=urllib.request.urlopen, db_opener=None, *, env=None, sleep=time.sleep,
                  daemon_config: Path = Path("/etc/docker/daemon.json"), user: tuple[int, int] | None = None):
         self.runner, self.opener = runner, opener
         self.env, self.sleep, self.daemon_config = os.environ if env is None else env, sleep, daemon_config

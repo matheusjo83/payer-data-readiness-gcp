@@ -35,7 +35,7 @@ def desc(b: bytes, media: str, **kw) -> dict:
     return {"mediaType": media, "digest": sha(b), "size": len(b), **kw}
 
 
-CFG = json.dumps({"architecture": "amd64", "os": "linux", "config": {"User": "10001"}, "rootfs": {"type": "layers", "diff_ids": [sha(GOOD)]}}).encode()
+CFG = json.dumps({"architecture": "amd64", "os": "linux", "config": {"User": "10001", "Cmd": ["/app"]}, "rootfs": {"type": "layers", "diff_ids": [sha(GOOD)]}}).encode()
 G, E = json.dumps([desc(GOOD, LAYER)]), json.dumps([desc(EVIL, LAYER)])
 C = json.dumps(desc(CFG, CONFIG))
 
@@ -187,10 +187,10 @@ class IndexAndArchive(Base):
     def test_06_configuration_with_a_second_list_or_platform(self):
         ids = json.dumps([sha(EVIL)])
         for extra in (f'"RootFS":{{"type":"layers","diff_ids":{ids}}}', f'"rootfs":{{"diff_ids":{ids}}}', '"Architecture":"arm64"', '"OS":"windows"', '"Variant":"v8","variant":"v7"'):
-            iid = F.image_archive(self.path, [GOOD], raw_config='{"architecture":"amd64","os":"linux","config":{"User":"10001"},%s,"rootfs":{"type":"layers","diff_ids":@IDS@}}' % extra)
+            iid = F.image_archive(self.path, [GOOD], raw_config='{"architecture":"amd64","os":"linux","config":{"User":"10001","Cmd":["/app"]},%s,"rootfs":{"type":"layers","diff_ids":@IDS@}}' % extra)
             with self.subTest(extra[:30]):
                 self.refused(SG3.check("x", archive=self.path, pol=F.policy(), expected_image_id=iid, expected_binaries={}))
-        iid = F.image_archive(self.path, [GOOD], raw_config='{"architecture":"amd64","os":"linux","config":{"User":"10001"},"rootfs":{"diff_ids":@IDS@,"Diff_IDs":%s}}' % ids)
+        iid = F.image_archive(self.path, [GOOD], raw_config='{"architecture":"amd64","os":"linux","config":{"User":"10001","Cmd":["/app"]},"rootfs":{"diff_ids":@IDS@,"Diff_IDs":%s}}' % ids)
         self.refused(SG3.check("x", archive=self.path, pol=F.policy(), expected_image_id=iid, expected_binaries={}))
 
 

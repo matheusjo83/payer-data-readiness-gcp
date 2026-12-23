@@ -1611,3 +1611,8 @@ doc 58 §6. Nothing relaxed.
 
 - PR #74 validated (merge `070a449`; `main` CI 51442647013 green). One dispatch, two re-runs, four approvals by the owner. All criteria met; attempt 2 refused as planned. One artifact deleted from GitHub, as authorized, after two verified copies.
 - Doc 96, evidence published, 12 new tests, metric recalculated. No GCP call; verifier, workflows, recipe, probe and triage unchanged.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — N3 and N10 (verifier 1.15.0, anchor sequence 19)
+
+- PR #75 validated (merge `e431cd4`; `main` CI 51449006240 green; no active run or grant). SG3 records and refuses; the review file shows what will run; the error sanitizer has limits of line, time and memory.
+- Doc 97, 45 new tests, 64 of 64 deliberate defects caught. No GCP call, build or container; policy, workflows, recipes, driver and shared sanitizer unchanged.
