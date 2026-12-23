@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-23 (test image findings assessed).** The 28 known High vulnerabilities of the test image's base were
+assessed one by one. Seventeen have no fix yet and do not affect the test. Eleven have a fix and need an updated base. Newer
+findings, two of them probably Critical, also block it. The test image needs another base before the next run; the owner
+decides. No cost.
+
 **Update 2026-12-23 (second probe run failed, fix proposed).** The build step now appears to work on the real runner, but
 the vulnerability scanner could not write its database. Nothing was executed and the approval checks are still untested.
 A fix awaits review. The review also found that the test image's base has known High findings nobody has assessed, which

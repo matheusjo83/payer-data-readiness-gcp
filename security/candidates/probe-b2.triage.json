@@ -1,0 +1,513 @@
+{
+ "_about": "Individual triage of High findings of the probe base (doc 69). Read by SG1: an entry lets one finding pass, for this candidate only. So it holds only findings without a fix in Debian stable that were assessed one by one; findings with a fix, new findings and Criticals are absent on purpose and keep blocking. Not a risk acceptance. Keys name CVE and package, never a CVE alone. SG1 does not compare versions: tests bind this file to the base digest and versions below.",
+ "_base": "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+ "_assessed_at": "2026-12-23",
+ "_scan": "docs/evidence/v0.3.0/images/vulnerability-inventory.json (database of 2026-12-11)",
+ "_run_conditions": "The gate runs the probe with network none, a read-only root, all capabilities dropped, no-new-privileges and user 10001.",
+ "_assessments": {
+  "CVE-2025-69720": {
+   "class": "not_reached",
+   "code_in": [
+    "ncurses-bin"
+   ],
+   "justification": "Stack overflow in the infocmp command (progs/infocmp.c). Only ncurses-bin ships infocmp; the other ncurses packages carry no such code. The probe starts no terminal tool and imports neither curses nor readline.",
+   "fix": "fixed upstream in 6.5-20251213 and in Debian sid",
+   "r1_reuse": "reassess",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2025-69720",
+    "https://www.cve.org/CVERecord?id=CVE-2025-69720"
+   ]
+  },
+  "CVE-2026-102010": {
+   "class": "code_absent",
+   "code_in": [],
+   "justification": "The defect is in the __gnu_pbds::priority_queue template (binary_heap_tag, erase_if). It is header code of the compiler development package, which is not installed; the runtime packages do not carry it.",
+   "fix": "fixed in Debian sid (14.4.0-3)",
+   "r1_reuse": "package only: DuckDB itself could have compiled the template and must be checked in its own source",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-102010",
+    "https://www.cve.org/CVERecord?id=CVE-2026-102010"
+   ]
+  },
+  "CVE-2026-119373": {
+   "class": "not_reached",
+   "code_in": [
+    "libsqlite3-0"
+   ],
+   "justification": "Overflow in FTS5 when merging detail=none prefix lists, reached by a prefix MATCH query on such a table. The probe does not import sqlite3, so the library is not loaded and no SQL runs.",
+   "fix": "fixed upstream in 3.54.0 and in Debian sid",
+   "r1_reuse": "reassess",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-119373",
+    "https://www.cve.org/CVERecord?id=CVE-2026-119373"
+   ]
+  },
+  "CVE-2026-119374": {
+   "class": "not_reached",
+   "code_in": [
+    "libsqlite3-0"
+   ],
+   "justification": "Overflow in fts5DoSecureDelete, reached by deleting from a corrupted FTS5 index with secure-delete on. The probe opens no database file and does not load the library.",
+   "fix": "fixed upstream in 3.54.0 and in Debian sid",
+   "r1_reuse": "reassess",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-119374",
+    "https://www.cve.org/CVERecord?id=CVE-2026-119374"
+   ]
+  },
+  "CVE-2026-119379": {
+   "class": "not_reached",
+   "code_in": [
+    "libsqlite3-0"
+   ],
+   "justification": "Overflow in sqlite3changeset_apply of the session extension, reached by applying a crafted changeset. Python 3.12 sqlite3 offers no changeset call, and the probe does not import it.",
+   "fix": "fixed upstream in 3.54.0 and in Debian sid",
+   "r1_reuse": "reassess",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-119379",
+    "https://www.cve.org/CVERecord?id=CVE-2026-119379"
+   ]
+  },
+  "CVE-2026-146837": {
+   "class": "not_reached",
+   "code_in": [
+    "libc6"
+   ],
+   "justification": "catopen accepts a path in LANG. An attacker must control the environment of a program that calls catopen. The gate passes no environment to the container and the probe opens no message catalog. libc-bin ships tools, not the function.",
+   "fix": "no Debian fix, sid included",
+   "r1_reuse": "reassess",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-146837",
+    "https://www.cve.org/CVERecord?id=CVE-2026-146837"
+   ]
+  },
+  "CVE-2026-146838": {
+   "class": "not_reached",
+   "code_in": [
+    "libc6"
+   ],
+   "justification": "wcrtomb/wcsrtombs overflow with the CP1255 character set, used only by the yi_US locale. The locales package is not installed and libc-bin ships only C.utf8, so no process can select that locale.",
+   "fix": "fixed in Debian sid (2.43-10)",
+   "r1_reuse": "same locale argument if R1 still has no locales package; confirm",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-146838",
+    "https://www.cve.org/CVERecord?id=CVE-2026-146838"
+   ]
+  },
+  "CVE-2026-148636": {
+   "class": "code_absent",
+   "code_in": [],
+   "justification": "Quadratic time in CPAN::Meta::YAML. The perl-base file list has no CPAN/Meta/YAML.pm and no other Perl package is installed.",
+   "fix": "no Debian fix, sid included",
+   "r1_reuse": "package argument holds for the same perl-base version",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-148636",
+    "https://www.cve.org/CVERecord?id=CVE-2026-148636"
+   ]
+  },
+  "CVE-2026-54369": {
+   "class": "not_reached",
+   "code_in": [
+    "libacl1"
+   ],
+   "justification": "Symlink traversal in the libacl path functions, harmful when a privileged process handles a path an attacker controls. The probe runs as one unprivileged user, calls no ACL function, and there is no second user in the container.",
+   "fix": "fixed upstream in 2.4.0 and in Debian sid; Debian plans a point release",
+   "r1_reuse": "reassess: R1 runs file tools as root during its build",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-54369",
+    "https://www.cve.org/CVERecord?id=CVE-2026-54369"
+   ]
+  },
+  "CVE-2026-54370": {
+   "class": "code_absent",
+   "code_in": [],
+   "justification": "Race in the getfacl, setfacl and chacl commands. They belong to the acl package, which is not installed; libacl1 ships only the library.",
+   "fix": "fixed upstream in 2.4.0 and in Debian sid",
+   "r1_reuse": "package argument holds while the acl package is absent",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-54370",
+    "https://www.cve.org/CVERecord?id=CVE-2026-54370"
+   ]
+  },
+  "CVE-2026-76642": {
+   "class": "not_reached",
+   "code_in": [
+    "libmount1",
+    "mount"
+   ],
+   "justification": "Post-mount hooks (X-mount.idmap, X-mount.owner) run after a failed mount helper. It needs setuid mount and a prepared fstab entry. Setuid mount cannot gain privilege under no-new-privileges, and the container has no user entry in /etc/fstab.",
+   "fix": "fixed upstream in 2.41.6 and in Debian sid",
+   "r1_reuse": "reassess",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-76642",
+    "https://www.cve.org/CVERecord?id=CVE-2026-76642"
+   ]
+  },
+  "CVE-2026-78408": {
+   "class": "not_reached",
+   "code_in": [
+    "util-linux"
+   ],
+   "justification": "nsenter --join-cgroup leaks a cgroup descriptor opened by root. A privileged operator must run nsenter against a hostile target; nobody runs it in the container and the probe is not root. Only util-linux ships nsenter.",
+   "fix": "fixed upstream in 2.41.6 and in Debian sid",
+   "r1_reuse": "reassess",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-78408",
+    "https://www.cve.org/CVERecord?id=CVE-2026-78408"
+   ]
+  },
+  "CVE-2026-78409": {
+   "class": "not_reached",
+   "code_in": [
+    "libmount1",
+    "mount"
+   ],
+   "justification": "X-mount.subdir can follow a link outside the mounted filesystem. The upstream advisory lists 2.42 and later, and 2.41.5 is installed; Debian still lists trixie as open, so the code is treated as present. Setuid mount cannot gain privilege under no-new-privileges, and the container has no user entry in /etc/fstab.",
+   "fix": "fixed upstream and in Debian sid",
+   "r1_reuse": "reassess",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-78409",
+    "https://www.cve.org/CVERecord?id=CVE-2026-78409"
+   ]
+  },
+  "CVE-2026-78410": {
+   "class": "not_reached",
+   "code_in": [
+    "libmount1",
+    "mount"
+   ],
+   "justification": "The source of a user bind mount can be swapped before setuid mount uses it. It needs an fstab bind entry open to users. Setuid mount cannot gain privilege under no-new-privileges, and the container has no user entry in /etc/fstab.",
+   "fix": "fixed upstream in 2.41.6 and in Debian sid",
+   "r1_reuse": "reassess",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-78410",
+    "https://www.cve.org/CVERecord?id=CVE-2026-78410"
+   ]
+  },
+  "CVE-2026-82560": {
+   "class": "code_absent",
+   "code_in": [],
+   "justification": "Endless loop in Pod::Text. The perl-base file list has no Pod/Text.pm and no other Perl package is installed.",
+   "fix": "no Debian fix, sid included",
+   "r1_reuse": "package argument holds for the same perl-base version",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-82560",
+    "https://www.cve.org/CVERecord?id=CVE-2026-82560"
+   ]
+  },
+  "CVE-2026-95619": {
+   "class": "not_reached",
+   "code_in": [
+    "libstdc++6"
+   ],
+   "justification": "Integer overflow in the aligned operator new of libstdc++. The code is in libstdc++.so.6 only. The probe is a Python script with no C++ extension, so the library is not loaded.",
+   "fix": "fixed in Debian sid (14.4.0-3)",
+   "r1_reuse": "NOT reusable: DuckDB is C++ and loads this library",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-95619",
+    "https://www.cve.org/CVERecord?id=CVE-2026-95619"
+   ]
+  },
+  "CVE-2026-9538": {
+   "class": "code_absent",
+   "code_in": [],
+   "justification": "Memory exhaustion in Archive::Tar. The perl-base file list has no Archive/Tar.pm and no other Perl package is installed.",
+   "fix": "fixed in Debian sid (5.42.3-1); Debian postponed the trixie update",
+   "r1_reuse": "package argument holds for the same perl-base version",
+   "evidence": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-9538",
+    "https://www.cve.org/CVERecord?id=CVE-2026-9538"
+   ]
+  }
+ },
+ "CVE-2025-69720|libncursesw6": {
+  "version": "6.5+20250216-2",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2025-69720|libtinfo6": {
+  "version": "6.5+20250216-2",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2025-69720|ncurses-base": {
+  "version": "6.5+20250216-2",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2025-69720|ncurses-bin": {
+  "version": "6.5+20250216-2",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-102010|gcc-14-base": {
+  "version": "14.2.0-19",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-102010|libgcc-s1": {
+  "version": "14.2.0-19",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-102010|libstdc++6": {
+  "version": "14.2.0-19",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-119373|libsqlite3-0": {
+  "version": "3.46.1-7+deb13u2",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-119374|libsqlite3-0": {
+  "version": "3.46.1-7+deb13u2",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-119379|libsqlite3-0": {
+  "version": "3.46.1-7+deb13u2",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-146837|libc-bin": {
+  "version": "2.41-12+deb13u5",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-146837|libc6": {
+  "version": "2.41-12+deb13u5",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-146838|libc-bin": {
+  "version": "2.41-12+deb13u5",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-146838|libc6": {
+  "version": "2.41-12+deb13u5",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-148636|perl-base": {
+  "version": "5.40.1-6+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-54369|libacl1": {
+  "version": "2.3.2-2+b1",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-54370|libacl1": {
+  "version": "2.3.2-2+b1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-76642|bsdutils": {
+  "version": "1:2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-76642|libblkid1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-76642|liblastlog2-2": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-76642|libmount1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-76642|libsmartcols1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-76642|libuuid1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-76642|login": {
+  "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-76642|mount": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-76642|util-linux": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78408|bsdutils": {
+  "version": "1:2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78408|libblkid1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78408|liblastlog2-2": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78408|libmount1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78408|libsmartcols1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78408|libuuid1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78408|login": {
+  "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78408|mount": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78408|util-linux": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-78409|bsdutils": {
+  "version": "1:2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78409|libblkid1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78409|liblastlog2-2": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78409|libmount1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-78409|libsmartcols1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78409|libuuid1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78409|login": {
+  "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78409|mount": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-78409|util-linux": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78410|bsdutils": {
+  "version": "1:2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78410|libblkid1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78410|liblastlog2-2": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78410|libmount1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-78410|libsmartcols1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78410|libuuid1": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78410|login": {
+  "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-78410|mount": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ },
+ "CVE-2026-78410|util-linux": {
+  "version": "2.41.5-0+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-82560|perl-base": {
+  "version": "5.40.1-6+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-9538|perl-base": {
+  "version": "5.40.1-6+deb13u1",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-95619|gcc-14-base": {
+  "version": "14.2.0-19",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-95619|libgcc-s1": {
+  "version": "14.2.0-19",
+  "vulnerable_code_in_package": false,
+  "status": "assessed, vulnerable code not in this package"
+ },
+ "CVE-2026-95619|libstdc++6": {
+  "version": "14.2.0-19",
+  "vulnerable_code_in_package": true,
+  "status": "assessed, not reached by the probe; stays visible in the scan"
+ }
+}

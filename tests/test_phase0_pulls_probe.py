@@ -218,7 +218,8 @@ class ProbePipeline(Base):
         files = {"candidates/probe-b2/Dockerfile": PROBE_DOCKERFILE,
                  "candidates/probe-b2/probe.py": (PROBE / "probe.py").read_bytes(),
                  "candidates/probe-b2/inventory.json": (PROBE / "inventory.json").read_bytes(),
-                 f"{BP.SPEC_DIR}/probe-b2.json": (SPECS / "probe-b2.json").read_bytes(), BP.DB_LOCATOR: db_locator()}
+                 f"{BP.SPEC_DIR}/probe-b2.json": (SPECS / "probe-b2.json").read_bytes(), BP.DB_LOCATOR: db_locator(),
+                 f"{BP.SPEC_DIR}/probe-b2.triage.json": (SPECS / "probe-b2.triage.json").read_bytes()}
         for name, data in files.items():
             f = self.repo / name
             f.parent.mkdir(parents=True, exist_ok=True)

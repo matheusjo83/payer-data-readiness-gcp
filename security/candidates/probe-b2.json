@@ -22,5 +22,5 @@
     "source": "image",
     "path": "opt/probe/inventory.json"
   },
-  "triage": null
+  "triage": "security/candidates/probe-b2.triage.json"
 }
