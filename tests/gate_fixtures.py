@@ -37,6 +37,28 @@ def policy(trusted: bool = True, **changes) -> dict:
     return {"policy": p, "trusted": trusted, "ref": "test", "commit": "0" * 40 if trusted else None, "sha256": digest(p)}
 
 
+def committed_state(p: dict) -> str:
+    """The two states a committed policy may be in (docs 64 and 66); anything between them raises. `inert`: approvals
+    disabled and no tool grant. `run-window`: approvals enabled and exactly the four grants of the pinned scanner, one
+    window, ending at most 24 h after the pinned database was built. Which one is committed: `test_policy_1_4_1`."""
+    from tools.security.gate.clock import parse_utc
+    if p["prebuilt_images"] or p["host_load_approved"] or any(t["actions"] for t in p["tool_authorizations"]):
+        raise AssertionError("standing authorization in the committed policy")
+    grants, enabled = p["tool_grants"], p["approval"]["enabled"]
+    if enabled is False and grants == []:
+        return "inert"
+    scanner = [t["reference"] for t in p["tool_authorizations"] if t["role"] == "vulnerability-scan"]
+    if enabled is not True or [g["reference"] for g in grants] != scanner * 4 or \
+            sorted(g["action"] for g in grants) != ["artifact-read", "db-update", "pull", "tool-execution"]:
+        raise AssertionError("neither inert nor a complete run window")
+    if len({(g["valid_from"], g["valid_until"], g["purpose"]) for g in grants}) != 1:
+        raise AssertionError("grants with different windows or purposes")
+    db = next(g["db"] for g in grants if g["action"] == "tool-execution")
+    if parse_utc(grants[0]["valid_until"]) > parse_utc(db["built"]) + dt.timedelta(hours=24):
+        raise AssertionError("grants outlive the database snapshot")
+    return "run-window"
+
+
 # -- image archives ---------------------------------------------------------------------------------
 def layer(entries: list[tuple]) -> bytes:
     """entries: (name, kind, payload) with kind file|dir|symlink|hardlink|fifo."""

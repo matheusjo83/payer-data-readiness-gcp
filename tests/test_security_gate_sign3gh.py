@@ -405,10 +405,10 @@ class SG4Run(Base):
             self.skipTest("this ssh-keygen accepts the FIDO allowed_signers options: revisit doc 56 §5")
         self.assertIn(b"unknown key option", r.stderr)
 
-    def test_09_approvals_disabled_in_the_committed_policy_still_refuse(self):
+    def test_09_the_committed_policy_still_refuses_here(self):
         from tools.security.gate import policy as P
         committed = P.load_untrusted(P.POLICY_PATH)
-        self.assertFalse(committed["policy"]["approval"]["enabled"])
+        self.assertIn(F.committed_state(committed["policy"]), ("inert", "run-window"))  # doc 66
         sig = self.keys.sign("owner", self.envb, RB.RUN_NAMESPACE)
         r = sg4_approval.verify("t", kind="execution", entry_point="t", record=self.rec, signature=sig, evidence=self.ev,
                                 pol=committed, trust=self.trust, clock=C.FixedClock(F.NOW),

@@ -5,6 +5,7 @@ Temporary git repositories, fixtures and fakes only: no container, no network, n
 
 from __future__ import annotations
 
+import copy
 import datetime as dt
 import json
 import shutil
@@ -211,11 +212,14 @@ class SG4Modality(Base):
         r = self.sg4(approval={"approvals": [entry(ok_comment())], "context": context(self.head, ref="refs/heads/x")})
         self.assertIn("run_not_on_main", codes(r))
 
-    def test_06_committed_policy_keeps_approvals_disabled(self):
+    def test_06_disabled_approvals_and_an_unpinned_committed_policy_refuse(self):
         from tools.security.gate import policy as P
         committed = P.load_untrusted(P.POLICY_PATH)
-        self.assertFalse(committed["policy"]["approval"]["enabled"])
-        self.assertIn("approvals_disabled", codes(self.sg4(pol=dict(committed, trusted=True, pinned=True))))
+        disabled = copy.deepcopy(committed)
+        disabled["policy"]["approval"]["enabled"] = False
+        self.assertIn("approvals_disabled", codes(self.sg4(pol=dict(disabled, trusted=True, pinned=True))))
+        # 1.4.1 enables approvals (doc 66): the committed policy is still refused under an anchor that pins another one
+        self.assertIn("policy_not_pinned", codes(self.sg4(pol=dict(committed, trusted=True, pinned=True))))
 
 
 # ------------------------------------------------------------------------------------- driver (build / run)

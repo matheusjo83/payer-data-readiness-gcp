@@ -356,8 +356,10 @@ class Adversarial(Base):
         with self.assertRaises(GateBlocked) as cm:
             guard.require_image("synthetic/app:1", "t", pol=self.pol)
         self.assertIn("trust_root_not_configured", codes(cm.exception.result))
-        committed = P.load_untrusted(ROOT / P.POLICY_PATH)["policy"]
-        self.assertFalse(committed["approval"]["enabled"])
+        # the committed policy (1.4.1 enables approvals, doc 66) included
+        with self.assertRaises(GateBlocked) as cm:
+            guard.require_image("synthetic/app:1", "t", pol=dict(P.load_untrusted(ROOT / P.POLICY_PATH), trusted=True))
+        self.assertIn("trust_root_not_configured", codes(cm.exception.result))
 
 
 # ------------------------------------------------------------------------------------------------
@@ -439,11 +441,11 @@ class ContractUnits(Base):
         # the 1.0.0 shape (main at f5a6575): the four fields added by A24A-SIGN.1 absent (no git history needed:
         # CI checks out shallow)
         raw = json.loads((ROOT / P.POLICY_PATH).read_text())
-        for k in ("tool_authorizations", "pull_authorizations", "revocations"):
+        for k in ("tool_authorizations", "pull_authorizations", "revocations", "tool_grants"):  # tool_grants: 1.2.0
             raw.pop(k)
         raw["vulnerability_db"].pop("max_age_hours_at_execution")
         p = P.validate(raw)  # main's 1.0.0 policy read by this code: the new fields default to "nothing granted"
-        self.assertEqual(p["tool_authorizations"], [])
+        self.assertEqual((p["tool_authorizations"], p["tool_grants"]), ([], []))
         self.assertEqual(p["pull_authorizations"], [])
         self.assertEqual(p["revocations"], {"authorizations": [], "images": []})
         self.assertEqual(p["vulnerability_db"]["max_age_hours_at_execution"], 24)
@@ -462,13 +464,13 @@ class ContractUnits(Base):
 
     def test_committed_state(self):
         p = P.load_untrusted(ROOT / P.POLICY_PATH)["policy"]
-        self.assertFalse(p["approval"]["enabled"])
+        self.assertIn(F.committed_state(p), ("inert", "run-window"))  # doc 66
         self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"), ("pdr-candidate/probe-b2:1", "02e2da8db74f8789a0fd3d691fd6e71158d91eff854e5476c8bbca4c01425c81")])  # docs 60, 64
         self.assertEqual(p["host_load_approved"], [])
         self.assertEqual({a["purpose"] for a in p["pull_authorizations"]}, {"candidate-base"})  # 1.4.0 (doc 64)
         self.assertTrue(all(t["actions"] == [] for t in p["tool_authorizations"]))
         files = sorted(str(f.relative_to(ROOT)) for f in (ROOT / "security").glob("**/*") if f.is_file()) if (ROOT / "security").exists() else []
-        self.assertEqual(files, ["security/candidates/duckdb-d.json", "security/candidates/probe-b2.json", "security/trust/gcp.json"])  # anchor (doc 62) and candidate specs (doc 63); no signer or key material
+        self.assertEqual(files, ["security/candidates/duckdb-d.json", "security/candidates/probe-b2.json", "security/trust/gcp.json", "security/vulnerability-db.json"])  # anchor (doc 62), candidate specs (doc 63), database locator (doc 66); no signer or key material
         tracked = __import__("subprocess").run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True).stdout.split()
         for t in tracked:
             if t.endswith((".pem", ".key")) or Path(t).name.startswith("id_") or Path(t).name == "allowed_signers":

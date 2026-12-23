@@ -369,11 +369,10 @@ class CommittedFiles(unittest.TestCase):
         for c in ("duckdb-d", "probe-b2"):
             self.assertEqual(BP.load_spec(ROOT, head, c)["id"], c)
 
-    def test_05_active_policy_still_grants_nothing(self):
-        # 1.4.0 adds declarative pull authorizations (candidate bases only) but no grant: nothing can be pulled or run
+    def test_05_active_policy_grants_nothing_or_one_bounded_window(self):
+        # 1.4.0: declarative pull authorizations (candidate bases only), no grant; 1.4.1 (doc 66): one run window
         pol = json.loads((ROOT / P.POLICY_PATH).read_text())
-        self.assertFalse(pol["approval"]["enabled"])
-        self.assertEqual(pol["tool_grants"], [])
+        self.assertIn(F.committed_state(pol), ("inert", "run-window"))
         self.assertEqual({a["purpose"] for a in pol["pull_authorizations"]}, {"candidate-base"})
 
 

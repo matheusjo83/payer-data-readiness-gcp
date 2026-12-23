@@ -28,12 +28,27 @@ POLICY_1_4_0 = "37a3632a87fdf09daa002dfa7ee8da59bd4e80ae180eb16c4739414ef1c81d14
 ADDED = " 1.4.0 (owner, 2026-12-21; doc 64):"
 
 
+ADDED_1_4_1 = " 1.4.1 (owner, 2026-12-22; doc 66):"
+DISABLED_REASON = ("signed authorizations are verifiable by the protected verifier (A24A-SIGN.1/2, docs 46 and"
+                   " 48) but no trust root or rollback state is installed, the operational boundary (doc 48 §2"
+                   ") is not decided, and the owner has not enabled approvals; real authorization stays blocke"
+                   "d")
+
+
 def raw() -> dict:
-    return json.loads((ROOT / P.POLICY_PATH).read_text())
+    """Policy 1.4.0: the committed 1.4.1 without its run window (doc 66). `test_01` checks the digest, so every other
+    entry of the committed policy is 1.4.0's, byte for byte in canonical form."""
+    p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.4.1":
+        p["version"], p["about"] = "1.4.0", p["about"][:p["about"].index(ADDED_1_4_1)]
+        p["approval"].update(enabled=False, disabled_reason=DISABLED_REASON)
+        p["tool_grants"] = []
+    return p
 
 
 def trusted() -> dict:
-    return dict(P.load_untrusted(ROOT / P.POLICY_PATH), trusted=True)
+    p = raw()
+    return {"policy": P.validate(p), "trusted": True, "ref": None, "commit": None, "sha256": P.digest(p)}
 
 
 def codes(fn) -> set:
@@ -110,8 +125,8 @@ class Policy14(unittest.TestCase):
         self.assertIn("pull(guard.require_pull(s[\"ref\"]))", (ROOT / "tools/images/build_and_scan.py").read_text())
 
 
-class CommittedPolicyRunsNothing(ProbePipeline):
-    """The probe with the committed 1.4.0 (trusted, pinned by the anchor): refused before any pull or build."""
+class Policy140RunsNothing(ProbePipeline):
+    """The probe with policy 1.4.0 (trusted, pinned by the anchor): refused before any pull or build."""
 
     def test_refused_before_any_pull_or_build(self):
         pol = trusted()
@@ -124,7 +139,7 @@ class CommittedPolicyRunsNothing(ProbePipeline):
 
 
 for _name in [n for n in dir(ProbePipeline) if n.startswith("test_")]:  # inherited setUp only: its tests run in their own module
-    setattr(CommittedPolicyRunsNothing, _name, None)
+    setattr(Policy140RunsNothing, _name, None)
 del ProbePipeline
 
 if __name__ == "__main__":

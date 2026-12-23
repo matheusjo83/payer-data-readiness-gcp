@@ -1398,3 +1398,22 @@ doc 58 §6. Nothing relaxed.
 - Tests: 1513 OK (8 skipped, 1 expected failure).
 - Mutants: 18 of 18 caught.
 - Cost: USD 0.00.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — PR #47 validation; HEAD 2; PR C: policy 1.4.1, locator, anchor sequence 3
+
+- PR #47 merged by the owner as `e7828b4` (2026-12-21T23:45:56Z; tree equal to head `3a2fa0a`); `main` CI 50928347109
+  green.
+- HEAD 2 (2026-12-22T20:08:03Z, no body): the archive built 2026-12-21T06:26:26Z was still served after the next
+  publication, with the same length and no redirect. Doc 65 moved from H to M for that snapshot.
+- 2026-12-23T12:20Z: `main` unchanged, environments unchanged (required reviewer, prevent self-review, no admin
+  bypass), 0 deployments, 0 scheduled and 0 `candidate` runs. Listing read once: snapshot built 06:20:21Z. Window
+  computed: go (doc 66 §1).
+- Branch `policy-1-4-1-anchor-seq3` from `e7828b4`:
+  - policy 1.4.1 `f4c16071…`, `security/vulnerability-db.json`, anchor sequence 3;
+  - tests: new `test_policy_1_4_1.py`; `committed_state` in the fixtures; committed-state expectations in seven
+    modules; `test_trust_anchor_gcp` replays the history 1 → 2 → 3;
+  - doc 66; records.
+- Tests: 1522 OK (8 skipped, 1 expected failure).
+- Mutants: 19 of 19 caught.
+- Not done: merge, dispatch, pull, build, scan, database download.
+- Cost: USD 0.00.

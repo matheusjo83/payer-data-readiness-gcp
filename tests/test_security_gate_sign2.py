@@ -6,6 +6,7 @@ no write outside temporary directories, no sudo. Cryptographic tests use disposa
 The pinned ssh-keygen and interpreter are the real root-owned system files, read for their hash.
 """
 
+import copy
 import base64
 import datetime as dt
 import hashlib
@@ -699,20 +700,24 @@ class Integration(Source):
     def test_32_committed_state_cannot_authorize(self):
         committed = P.load_untrusted(ROOT / P.POLICY_PATH)
         p = committed["policy"]
-        self.assertFalse(p["approval"]["enabled"])
-        self.assertEqual((p["tool_grants"], p["prebuilt_images"]), ([], []))
+        self.assertIn(F.committed_state(p), ("inert", "run-window"))  # doc 66
         self.assertEqual({a["purpose"] for a in p["pull_authorizations"]}, {"candidate-base"})  # 1.4.0 (doc 64): no analyzed-image pull
-        # policy 1.4.0 (docs 60, 64): names contract 1.3 and authorizes two builds (R1, B2 probe) only; no tool grant, so
-        # no pull or scan, and approvals disabled, so no execution
+        # policy 1.4.0 (docs 60, 64): names contract 1.3 and authorizes two builds (R1, B2 probe) only. 1.4.1 (doc 66)
+        # adds the run window, usable only under the runner anchor that pins it: nothing below is authorized
         self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"), ("pdr-candidate/probe-b2:1", "02e2da8db74f8789a0fd3d691fd6e71158d91eff854e5476c8bbca4c01425c81")])
         self.assertEqual(p["approval"]["contract"], A.CONTRACT)
         with self.assertRaises(GateBlocked) as cm:
             guard.require_image("synthetic/app:1", "t")
         self.assertEqual(codes(cm.exception.result), {"trust_root_not_configured"})
-        # even with this test trust and an enabled copy, the committed (disabled) policy blocks inside SG4
+        # even with this test trust, a disabled copy blocks inside SG4, and so does the committed policy (not the pin)
+        disabled = copy.deepcopy(committed)
+        disabled["policy"]["approval"]["enabled"] = False
+        r = sg4_approval.verify("t", kind="execution", entry_point="t", record=self.rec, signature=self.sig, evidence=self.ev,
+                                pol=dict(disabled, trusted=True, pinned=True), trust=self.trust, clock=C.FixedClock(F.NOW))
+        self.assertEqual(codes(r), {"approvals_disabled"})
         r = sg4_approval.verify("t", kind="execution", entry_point="t", record=self.rec, signature=self.sig, evidence=self.ev,
                                 pol=dict(committed, trusted=True, pinned=True), trust=self.trust, clock=C.FixedClock(F.NOW))
-        self.assertEqual(codes(r), {"approvals_disabled"})
+        self.assertIn("policy_not_pinned", codes(r))
 
 
 if __name__ == "__main__":
