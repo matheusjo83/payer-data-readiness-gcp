@@ -3,6 +3,13 @@
 Status: **information only**, 2026-12-23. No other repository was changed, and no issue or pull request was opened in one. It is for the owner to decide what to do with it.
 It uses only public files of both repositories, read on that date: the original at v3.10.0 (its `main` has the same DuckDB version) and AWS at `main`.
 
+**Update 2026-12-23 (D10):** the owner takes the alert personally to the sessions of the original and AWS projects, in a longer version kept outside this repository. New facts, which
+complete the text below:
+
+- **HAPI:** in the image's inventory, only the font library `libfreetype6` depends on `libbrotli1` [M], so Brotli probably does not handle HTTP requests [H]. In the original, the HAPI
+  servers publish no port on the host [M]. HAPI stays first because it is a network server with ten other Critical findings (doc 50 §2).
+- **pyarrow:** NVD lists Apache Arrow up to 26.0.0 as affected [M]. The version inside the installed package was not read [H].
+
 ## 1. Alert
 
 Three components of the shared stack contain a version of Brotli affected by a flaw that is **Critical and exploited in practice** (details and sources in

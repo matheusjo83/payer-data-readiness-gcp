@@ -1,5 +1,9 @@
 # Project status
 
+**Update 2026-12-23 (direction decided, next steps ordered).** The newer database program is the chosen direction for the next version shared by all clouds; the present version is
+kept for now. The rule for proving that a known flaw is absent or corrected was accepted as an idea, but is not in use: the stricter rule still applies. The work that does not depend
+on that change was put in order, starting with a small improvement of the security checks. Global progress stays at 42% ([doc 85](85-independent-gcp-sequence.md)).
+
 **Update 2026-12-23 (ways forward for the database program).** Official sources confirm that the flaw is critical and exploited. Three ways to correct it were compared
 on paper. The advice is to adopt the newer version first in the original project, so that the clouds stay comparable. An alert describes the same flaw in the original and AWS
 projects, and nothing was changed in them. Global progress stays at 42%, and the main image stays suspended ([doc 83](83-duckdb-options.md)).

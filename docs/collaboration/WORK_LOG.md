@@ -1558,3 +1558,8 @@ doc 58 §6. Nothing relaxed.
 - PR #64 validated (merge `419c9d7`; `main` CI 51409980005 green). D5 to D7 and the adoption of the progress metric recorded.
 - Official sources: CVE, NVD, CISA, FIRST, Brotli, DuckDB, DuckLake, dbt-duckdb, Splink, Arrow. Public files of the original and AWS repositories read in memory; nothing written there.
   No component source downloaded, no build or execution; no recipe, policy, verifier or workflow change; no dispatch, grant or GCP call.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — D8 to D10 recorded, ADR 0020 accepted in concept, sequence of independent work
+
+- PR #65 validated (merge `96dd66d`; `main` CI 51411982764 green). ADR 0020 revised with the owner's two answers and the link to the artifact built; still without effect.
+- Doc 85: GCP work independent of the next baseline. Documentation only: no policy, verifier, anchor, recipe or workflow change; no dispatch, grant or GCP call; no other repository changed.
