@@ -1,8 +1,8 @@
 # Project status
 
 **Update 2026-12-23 (protection of the security checks themselves).** A proposed change makes every run first confirm that the code of the
-security checks, and the file that starts them, are exactly the approved ones, before anything is downloaded or built. It needs one file to
-be changed by the owner. The main experiment image stays blocked ([doc 80](80-gate-pin.md)).
+security checks, and the file that starts them, are exactly the approved ones, before anything is downloaded or built. The owner has
+already changed the one file that only the owner can change. The main experiment image stays blocked ([doc 80](80-gate-pin.md)).
 
 **Update 2026-12-23 (automatic signature tests).** The test period is closed. The check that did not pass keeps that result; the owner
 accepted the remaining risk for this experiment only, and a new check was added for future runs. A proposed change makes the automatic

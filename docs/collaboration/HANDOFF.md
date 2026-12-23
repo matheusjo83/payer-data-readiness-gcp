@@ -4,9 +4,11 @@
 
 - PR #61 merged as `421bfb7` (tree equal to head `882bfca`); `main` CI 51396725484 green, 4 of 4 cryptographic tests.
 - Branch `gate-pin`, draft PR, doc 80. `producers.py` pins the 13 modules and `candidate.yml`; the workflow checks the gate before any code runs.
-- **The owner must copy `candidate-v2.yml` over `.github/workflows/candidate.yml`.** Until then the gate refuses every run and CI is red.
+- The owner installed `candidate-v2.yml` as `.github/workflows/candidate.yml` (`4314c07`, identical). A bypass through a linked manifest was found in the
+  review and fixed in `producers.py`; the anchor has the new hash (doc 80 §5).
+- Any change of `security/trust/gcp.json` must be reviewed as a change of the whole gate.
 - Changing any pinned file now needs a new hash in `producers.py` and a new anchor sequence (doc 80 §4).
-- Next (owner-gated): that change; final evidence commit; merge. R1 stays blocked.
+- Next (owner-gated): merge. R1 stays blocked.
 
 ## V2.3 disposition and CI-CRYPTO (2026-12-23)
 

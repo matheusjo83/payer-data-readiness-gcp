@@ -23,6 +23,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
+try:
+    import yaml  # noqa: E402
+except ImportError:
+    yaml = None
+
 from test_security_gate_b2 import DriverB2, SG4Modality, codes, entry, ok_comment  # noqa: E402
 from test_trust_anchor_gcp import SEQ10, VERIFIER_1_10_0  # noqa: E402
 from tools.security.gate import candidate_run as CR  # noqa: E402
@@ -147,6 +152,32 @@ class FirstCheck(Tree):
         gh.symlink_to("elsewhere")
         self.refused("producer_divergent", PR.WORKFLOW)
 
+    def test_10_links_to_an_intact_copy_do_not_hide_an_altered_driver(self):
+        """Found in review: the manifest followed its own link and checked the copy."""
+        shutil.copytree(self.root, self.root / "decoy", ignore=shutil.ignore_patterns("decoy"))
+        driver = self.root / G / "candidate_run.py"
+        intact = driver.read_bytes()
+        for n in sorted({*V.BUNDLE_FILES, LIST}):
+            with self.subTest(n):
+                p = self.root / n
+                data = p.read_bytes()
+                p.unlink()
+                p.symlink_to(self.root / "decoy" / n)
+                self.refused("producer_shadowed", n)
+                driver.write_bytes(MARK.encode() + intact)
+                self.refused("producer_divergent", G + "candidate_run.py")
+                driver.write_bytes(intact)
+                p.unlink()
+                p.write_bytes(data)
+        driver.write_bytes(MARK.encode() + intact)
+        for d in ("tools", "tools/security", "tools/security/gate"):  # a whole folder replaced by a link to the intact one
+            with self.subTest(d):
+                (self.root / d).rename(self.root / "aside")
+                (self.root / d).symlink_to(self.root / "decoy" / d)
+                self.refused("producer_divergent")
+                (self.root / d).unlink()
+                (self.root / "aside").rename(self.root / d)
+
     def test_06_replaced_manifest(self):
         """An altered module with its new hash in the manifest; then the manifest emptied; then dropped from the list."""
         sg3, man = G + "sg3_image.py", G + "producers.py"
@@ -201,8 +232,56 @@ class FirstCheck(Tree):
         self.assertIn("producers.py", out)
 
 
+@unittest.skipIf(yaml is None, "PyYAML not installed")
+class WholeJob(Tree):
+    """Every step of both jobs, in order, with GitHub's rule for each `if`: after a refusal no repository code runs, cleanup included."""
+
+    CONDITIONS = {"success()": lambda ok, pin: ok, "always()": lambda ok, pin: True,
+                  "always() && steps.pin.outcome == 'success'": lambda ok, pin: pin == "success"}
+
+    def job(self, name: str, checkout: bool = True) -> list[str]:
+        """What ran after the pin step."""
+        ok, pin, ran = checkout, "skipped", []
+        for s in yaml.safe_load(TEMPLATE.read_text())["jobs"][name]["steps"][1:]:
+            if not self.CONDITIONS[s.get("if", "success()")](ok, pin):
+                continue
+            if "uses" in s:
+                ran.append(s["uses"].split("@")[0])
+                continue
+            r = subprocess.run(["bash", "-e", "-c", s["run"]], cwd=self.root, capture_output=True, timeout=60,
+                               env={"PATH": "/usr/bin:/bin", "RUNNER_TEMP": str(self.root / "t"), "CANDIDATE": "none"})
+            ok = ok and r.returncode == 0
+            if s.get("id") == "pin":
+                pin = "success" if r.returncode == 0 else "failure"
+            else:
+                ran.append(re.search(r"candidate_run\.py (\w+)", s["run"])[1])
+        return ran
+
+    def test_01_nothing_of_the_repository_runs_after_a_refusal(self):
+        for n in (G + "candidate_run.py", G + "producers.py", G + "sg4_approval.py", G + "runner_trust.py", G + "__init__.py"):
+            for name in ("build", "execute"):
+                with self.subTest(n, job=name):
+                    p = self.root / n
+                    data = p.read_bytes()
+                    p.write_bytes(MARK.encode() + data)
+                    self.assertEqual(self.job(name), ["actions/upload-artifact"])
+                    self.assertFalse((self.root / "ran").exists())
+                    p.write_bytes(data)
+
+    def test_02_checkout_failed(self):
+        for name in ("build", "execute"):
+            self.assertEqual(self.job(name, checkout=False), ["actions/upload-artifact"])
+
+    def test_03_the_simulation_sees_the_driver_and_the_cleanup_when_the_pin_passes(self):
+        """The driver then refuses by itself here: there is no GitHub run context."""
+        self.assertEqual(self.job("build"), ["build", "actions/upload-artifact", "cleanup"])
+        for c in list(self.root.rglob("__pycache__")):  # each job has its own runner and checkout
+            shutil.rmtree(c)
+        self.assertEqual(self.job("execute"), ["run", "actions/upload-artifact", "cleanup"])
+
+
 class AnchorHistory(Tree):
-    """A forged gate that is consistent with its own anchor passes the hashes, so the anchor's history must refuse."""
+    """The history of the anchor, read by an intact driver. Whoever also forges the driver is stopped only by the review of the anchor."""
 
     def git(self, *a) -> str:
         return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a],

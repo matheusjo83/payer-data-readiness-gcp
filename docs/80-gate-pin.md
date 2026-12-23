@@ -1,7 +1,6 @@
 # 80. GATE-PIN: the anchor covers everything a candidate run loads
 
-Status: **draft PR; it takes effect only with the owner's merge, and needs one change of `candidate.yml` by the owner**. Authorized by the
-owner on 2026-12-23 (doc 05, "GATE-PIN"), from `main` `421bfb7`. Verifier 1.11.0, anchor sequence 11. Policy 1.5.4, approvals disabled and
+Status: **draft PR; it takes effect only with the owner's merge**. Authorized by the owner on 2026-12-23 (doc 05, "GATE-PIN"), from `main` `421bfb7`. Verifier 1.11.0, anchor sequence 11. Policy 1.5.4, approvals disabled and
 the absence of grants are unchanged. Offline: no dispatch, no GCP operation. **R1 stays blocked.**
 
 ## 1. The problem
@@ -28,13 +27,13 @@ the absence of grants are unchanged. Offline: no dispatch, no GCP operation. **R
 - **The cleanup no longer runs if this step refuses.** It is `candidate_run.py` too, and `if: always()` would have run it unverified. At that
   point there is nothing to clean.
 - Python can load a file no hash covers in place of a pinned one: a compiled module, committed bytecode, a folder with the module's name, or a
-  `json.py` at the root. All are refused (`producer_shadowed`).
+  `json.py` at the root. All are refused (`producer_shadowed`), and so is any link in the folders of the gate.
 
 | Refusal | Meaning |
 |---|---|
 | `verifier_divergent` | the verifier, or its manifest of hashes, is not the one the anchor pins |
 | `producer_absent`, `producer_divergent` | a pinned file is missing; or altered, or a link |
-| `producer_shadowed` | something would be imported in place of a pinned or standard module |
+| `producer_shadowed` | something would be imported in place of a pinned or standard module; or a link in the gate's folders |
 
 ## 3. The workflow change, by the owner
 
@@ -44,7 +43,8 @@ the absence of grants are unchanged. Offline: no dispatch, no GCP operation. **R
 - SHA-256 before: `409858be1cfddfb0f28f90574032134561a93ef3a34958238063a007c23be07b`
 - SHA-256 after: `dea20038cf750f4e7178cfb4222685940682934c591b3e859e58c9fdf7e4c8cf`
 
-Until then the gate refuses every run, and CI is red. `check_workflows.py` has a new rule, C10: the step must be exactly this one, right after
+**Done by the owner** in the browser on 2026-12-23: commit `4314c07`, verified signature, only that file, identical to the template. CI run 51400590443
+green on it. Before that, the gate refused every run and CI was red (run 51399381201, the 60 tests expected). `check_workflows.py` has a new rule, C10: the step must be exactly this one, right after
 the checkout, with nothing at job or workflow level that could act before it. Rule C7 now requires the new condition of the cleanup.
 
 ## 4. Changing a pinned file from now on
@@ -62,19 +62,36 @@ New `tests/test_gate_pin.py`. The first check is tested by running the step itse
 | Each verifier file altered or absent | refused [M] |
 | Altered code in any of these | never runs before the refusal [M] |
 | Manifest with the hash of an altered module, emptied, or removed from the list | refused [M] |
-| Anchor back to sequence 10, or forged without a new sequence | refused, `trust_rollback` [M] |
+| Anchor back to sequence 10, or changed without a new sequence | refused by the driver, `trust_rollback` [M] |
 | The whole gate back to verifier 1.10.0, with a matching anchor | refused: it has no manifest [M] |
 | Divergence in the driver, in each job | the pipeline does not start [M] |
 | Divergence in SG4, with everything else valid | refused [M] |
 
-- With the new workflow in place, locally: 1,733 tests, 8 skipped, 1 expected failure, no other failure [M].
-- Without it: 60 of the 1,733 do not pass, because the gate refuses [M]. This is what CI shows until the owner's change.
-- 30 of 30 deliberate defects caught, with the hashes recomputed so that the change of hash alone does not catch them [M]. A first round showed
+| Every step of both jobs, in order, after a refusal or a failed checkout | only `upload-artifact` runs, a pinned action; **no repository code, cleanup included** [M] |
+
+- Full suite, locally: 1,737 tests, 8 skipped, 1 expected failure, no other failure [M].
+- 33 of 33 deliberate defects caught, with the hashes recomputed so that the change of hash alone does not catch them [M]. A first round showed
   one that no test caught (another action in place of the checkout); its test was added.
 
+**Found in the review after the owner's change, and fixed.** The first version of `producers.py` followed links to find the repository. With that file
+replaced by a link to an intact copy of the gate in another folder, it checked the copy, and **step 2 accepted an altered driver**. No anchor
+or workflow change was needed for that. Now it uses the place it was started from, and refuses links. The verifier's hash changed with it, so the
+anchor (still sequence 11, never merged) has the new one; the workflow has no hash and did not change.
+
+**Can the root or the list be replaced silently, or check itself?**
+
+| Replaced | Result |
+|---|---|
+| `bundle.txt`: name removed, added, or emptied | another total, refused by the workflow |
+| `producers.py`, or any verifier file | refused by the workflow, before it runs |
+| any of the 13 modules, or files imported in their place | refused by `producers.py` |
+| the workflow, with the rest intact | refused by the driver and by SG4 |
+| **the anchor together with a forged gate** | **accepted by the hashes.** The reader of the anchor's history would be forged too, so the sequence does not stop this. The review of the change to `main` does |
+
 **Limits**
-- The root is the anchor and the workflow in `main`. Someone who gets both changed, with a new sequence, in an approved pull request changes the
-  gate. What prevents it is the owner's review and that the bot cannot change workflows.
+- **The root is the anchor in `main`, and people protect it, not code.** Someone who gets the anchor and the gate changed in an approved pull request
+  changes the gate, without touching the workflow. What prevents it is the owner's review: any change of `security/trust/gcp.json` must be read
+  as a change of the whole gate.
 - GitHub reads the workflow before any check. An altered workflow could skip step 1; steps 3 and 4 still refuse it if the rest is intact.
 - The runner's image, its Python and the pinned actions are trusted, as before (doc 56 §2).
 - In SG4 the modules are checked only on a runner. The verifier installed outside the clone, not in use, has no such modules beside it.
@@ -82,5 +99,5 @@ New `tests/test_gate_pin.py`. The first check is tested by running the step itse
 
 ## 6. Next
 
-The owner's change of `candidate.yml`, a final evidence commit, the owner's review and merge. R1 stays blocked and needs its own operational
+The owner's review and merge. R1 stays blocked and needs its own operational
 authorization.

@@ -58,7 +58,7 @@ def _shadows(root: Path, fresh: bool) -> list[str]:
         if not (root / pkg).is_dir():
             continue  # its files are reported as absent
         entries = {e.name: e for e in (root / pkg).iterdir()}
-        out += [f"{pkg}/{n}" for n, e in entries.items() if n.endswith(_COMPILED) or (f"{n}.py" in entries and not e.is_file())
+        out += [f"{pkg}/{n}" for n, e in entries.items() if e.is_symlink() or n.endswith(_COMPILED) or (f"{n}.py" in entries and not e.is_file())
                 or (fresh and n == "__pycache__")]
     return sorted(out)
 
@@ -71,7 +71,8 @@ def check(root: Path | str, *, fresh: bool = False) -> list[tuple[str, str]]:
 
 
 def main() -> int:
-    bad = check(Path(__file__).resolve().parents[3], fresh=True)
+    # The place this was started from. Resolving a link here would check an intact copy elsewhere instead of the files that will run.
+    bad = check(Path(os.path.abspath(__file__)).parents[3], fresh=True)
     for code, name in bad:
         print(f"refused: {code}: {name}", file=sys.stderr)
     if not bad:
