@@ -35,7 +35,7 @@ def entries(path: Path) -> dict[str, list[str]]:
 
 class LockTest(unittest.TestCase):
     def test_every_pin_has_hashes(self):
-        for name in ("dev.txt", "checkov.txt"):
+        for name in ("dev.txt", "checkov.txt", "crypto.txt"):
             with self.subTest(file=name):
                 found = entries(REQ / name)
                 self.assertTrue(found)

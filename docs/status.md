@@ -1,5 +1,10 @@
 # Project status
 
+**Update 2026-12-23 (automatic signature tests).** The test period is closed. The check that did not pass keeps that result; the owner
+accepted the remaining risk for this experiment only, and a new check was added for future runs. A proposed change makes the automatic
+checks really run the four signature tests, and fail if they are skipped. The main experiment image stays blocked
+([doc 79](79-v2-3-disposition-and-ci-crypto.md)).
+
 **Update 2026-12-23 (test campaign finished).** The test image was built three times with the same result and ran once, isolated, only
 with the owner's exact approval. Approvals with a wrong, old or reused comment were refused. One planned check did not pass, because
 GitHub does not list earlier approvals after a repeated attempt. A proposed change closes the test period. The main experiment image stays

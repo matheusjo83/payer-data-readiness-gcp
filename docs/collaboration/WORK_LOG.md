@@ -1522,3 +1522,10 @@ doc 58 §6. Nothing relaxed.
   51371076332. V1.1 to V1.5, V2.1, V2.2 and V2.4 passed; V2.3 not passed. The probe ran once, after an identical rebuild.
 - Policy 1.5.4 and anchor sequence 10: approvals disabled, four grants removed. Evidence, limits and costs in doc 78. 15 of 15 mutants
   detected. No merge, gate change or GCP call.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — V2.3 disposition and CI-CRYPTO
+
+- PR #60 validated (merge `aa28cfa`); no grant and no pending run. Offline analysis of V2.3; the owner accepted the residual risk within
+  ADR 0019. V2.5 added for future runs.
+- CI-CRYPTO: `cryptography` 51.0.1, `cffi` 2.1.1 and `pycparser` 3.12 locked from PyPI metadata, without a container; a check that fails when
+  the four tests do not run. 23 of 23 mutants detected. Doc 79. No merge, dispatch or GCP call.

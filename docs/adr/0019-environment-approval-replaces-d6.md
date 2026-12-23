@@ -68,3 +68,9 @@ implementations reuse them with their own environment names (EEF premise).
 Owner steps, each under its own gate: accept this ADR; create the environment `gcp-candidate-build` (required
 reviewer, prevent self-review, no admin bypass, `main` only); commit the anchor; install v2 over `candidate.yml`
 (C8); enable approvals in the policy; authorize a first run naming the candidate.
+
+## Owner decision of 2026-12-23: residual risk of V2.3
+
+Criterion V2.3 (doc 57 §4) was **not passed**: after a re-run, the GitHub API lists only the current attempt. The owner accepts the
+residual risk, **only within the experimental model of this ADR** (§4). The gate ignoring an earlier approval that is listed next to the
+current one is shown offline, not on GitHub. Criterion V2.5 covers this for future runs. Details: doc 79.

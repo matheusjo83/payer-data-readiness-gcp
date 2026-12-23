@@ -39,6 +39,7 @@ Times are local (UTC-03:00).
 | 2026-12-23 | Claude Code (Opus 5.6) | PR #58 validation; run window B (doc 77) | 15:02–15:05Z (up to the commit), shell timestamps [M] | not recorded | none | merge and dispatch wait for the owner |
 | 2026-12-23 | Claude Code (Opus 5.6) | probe campaign, runs 51365456453 and 51371076332 (doc 78) | 15:12–15:45Z, API timestamps, waits for the owner included [M] | not recorded | none | V2.3 not passed |
 | 2026-12-23 | Claude Code (Opus 5.6) | closing of window B (doc 78) | 15:45–15:47Z (up to the commit), shell timestamps [M] | not recorded | none | merge and the decision on V2.3 wait for the owner |
+| 2026-12-23 | Claude Code (Opus 5.6) | PR #60 validation and V2.3 analysis; V2.3 disposition and CI-CRYPTO (doc 79) | 15:51–15:53Z (analysis) and 15:54–15:57Z (up to the commit), shell timestamps [M] | not recorded | none | merge and GATE-PIN wait for the owner |
 
 ## Execution times (measured by the tools)
 
