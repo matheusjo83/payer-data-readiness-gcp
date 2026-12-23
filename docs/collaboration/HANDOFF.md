@@ -1,5 +1,11 @@
 # Handoff
 
+## N3 and N10: verifier 1.15.0, anchor sequence 19, offline (2026-12-23)
+
+- PR #75 merged as `e431cd4`; `main` closed (policy 1.5.8, approvals off, no grants). Branch `gate-n3-n10`, draft PR, doc 97. No workflow, policy, recipe or container driver change.
+- Evidence of probe version 3 belongs to verifier 1.14.0. Doc 97 §5 says what still applies and what needs a new run. New finding N12 (container output), not corrected.
+- Next (owner-gated): merge; short validation of 1.15.0 with the probe (anchors 20 and 21), before R1. R1 blocked. V2.3 not passed. Global progress about 45%.
+
 ## Campaign of probe version 3 passed, window D closed: policy 1.5.8, anchor sequence 18 (2026-12-23)
 
 - PR #74 merged as `070a449`; run 51445449879, three attempts: GP.1 to GP.4, IS.1 to IS.11 and V2.5 (case omitted) passed. Never re-run it. One artifact deleted, with record.

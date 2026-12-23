@@ -164,7 +164,7 @@ def image_archive(path: Path, layers: list[bytes], *, user="10001", arch="amd64"
     """Docker archive (manifest.json); returns the image ID (sha256 of the config). `raw_config`: bytes or text of the config,
     with `@IDS@` in the place of the layer digests."""
     ids = diff_ids if diff_ids is not None else ["sha256:" + hashlib.sha256(x).hexdigest() for x in layers]
-    cfg = json.dumps({"architecture": arch, "os": "linux", "config": {"User": user},
+    cfg = json.dumps({"architecture": arch, "os": "linux", "config": {"User": user, "Cmd": ["/app"]},
                       "rootfs": {"type": "layers", "diff_ids": ids}}, sort_keys=True).encode()
     if raw_config is not None:
         cfg = (raw_config if isinstance(raw_config, bytes) else raw_config.encode()).replace(b"@IDS@", json.dumps(ids).encode())
@@ -263,7 +263,7 @@ def oci_archive(path: Path, layers: list[bytes], *, user="10001", tamper_layer=F
         blobs[d] = data
         return d
     lds = [put(x) for x in layers]
-    cfg = json.dumps({"architecture": "amd64", "os": "linux", "config": {"User": user},
+    cfg = json.dumps({"architecture": "amd64", "os": "linux", "config": {"User": user, "Cmd": ["/app"]},
                       "rootfs": {"type": "layers", "diff_ids": lds}}, sort_keys=True).encode()
     cd = put(cfg)
     man = json.dumps({"schemaVersion": 2, "mediaType": "application/vnd.oci.image.manifest.v1+json",
@@ -305,7 +305,7 @@ def docker_exporter_archive(path: Path, layers: list[bytes], *, user="10001", na
         blobs[d] = data
         return d
     lds = [put(gzip.compress(x, mtime=0)) for x in layers]
-    cfg = json.dumps({"architecture": "amd64", "os": "linux", "config": {"User": user}, "rootfs": {
+    cfg = json.dumps({"architecture": "amd64", "os": "linux", "config": {"User": user, "Cmd": ["/app"]}, "rootfs": {
         "type": "layers", "diff_ids": ["sha256:" + hashlib.sha256(x).hexdigest() for x in layers]}}, sort_keys=True).encode()
     cd = put(cfg)
     mt = "application/vnd.docker.distribution.manifest.v2+json"
