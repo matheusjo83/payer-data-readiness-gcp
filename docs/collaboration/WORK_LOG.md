@@ -1596,3 +1596,8 @@ doc 58 §6. Nothing relaxed.
 
 - PR #71 validated (merge `66df435`; `main` CI 51435669914 green). One dispatch, two approvals by the owner, one execution. Stopped at IS.7, inconclusive: a defect of the probe, reproduced outside any container. No re-run, no deletion.
 - Doc 93, evidence published, 10 new tests. No GCP call; verifier, workflows, recipe, probe and triage unchanged.
+
+## 2026-12-23 — Claude Code (Opus 5.6) — probe version 3, N11
+
+- PR #72 validated (merge `05962c3`; `main` CI 51438791812 green; no active candidate run). IS.7 rewritten; checker accepts version 3, and version 2 only when asked, for the evidence of doc 93.
+- Doc 94, 17 new tests, 31 of 31 deliberate defects caught. No GCP call; policy, anchor, verifier, workflows, recipe and triage unchanged.

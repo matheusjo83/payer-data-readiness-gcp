@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-23 (the test was corrected).** The permissions of the last window are removed. The isolation test now examines every place, demands a second proof where the system's answer is ambiguous, and treats any wrong write as a failure.
+It has not run in a container again; that needs a new window. Global progress stays at 42% ([doc 94](94-probe-version-3-is7.md)).
+
 **Update 2026-12-23 (the test ran, and stopped early).** The small isolation test ran once inside a real container. Ten of its eleven checks confirmed the protections. One could not decide, because the test did not know a harmless answer of the
 system. By the rules set beforehand, the campaign stopped there and does not count as passed. The permissions are being removed. Global progress stays at 42% ([doc 93](93-policy-1-5-6-window-c-closed.md)).
 

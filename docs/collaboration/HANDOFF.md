@@ -1,9 +1,15 @@
 # Handoff
 
+## Probe version 3: IS.7 corrected offline, N11 (2026-12-23)
+
+- PR #72 merged as `05962c3`: policy 1.5.6, anchor 16, approvals disabled, no grants, `main` CI 51438791812 green.
+- Branch `probe-v3-is7`, draft PR, doc 94. Probe and outside checker only; policy, anchor, verifier, workflows and recipe unchanged.
+- Next (owner-gated): merge; then a new window PR with anchor 17. N3 and N10 stay before R1. R1 blocked.
+
 ## Campaign of probe version 2 stopped at IS.7, window C closed: policy 1.5.6, anchor sequence 16 (2026-12-23)
 
 - PR #71 merged as `66df435`; run 51436099481, attempt 1 only: build passed, ten of eleven criteria applied, **IS.7 inconclusive** (`ENOENT` in `/proc`). Never re-run it.
-- Branch `probe-window-c-closed`, draft PR, doc 93. **Merge soon: until then the window is open to 06:20Z**, though nothing starts by itself.
+- Branch `probe-window-c-closed`, doc 93, merged in PR #72: window closed.
 - V2.5 pending; V2.3 not passed. No artifact deleted. Whole evidence in two local copies, selected files in `docs/evidence/probe-v2-campaign`.
 - Next (owner-gated): merge; N11 (correction of the probe); then a new window, with new triage entries. R1 stays blocked by N3.
 

@@ -1,4 +1,4 @@
-"""Probe B2, version 2 (docs 89 and 91): shows from inside a container which isolation is really in force.
+"""Probe B2, version 3 (docs 89, 91 and 94): shows from inside a container which isolation is really in force.
 
 For each criterion it prints one line of JSON with one of three results:
 - `applied`: the kernel declares the restriction, the forbidden action failed with the one error that restriction gives, and a control
@@ -17,12 +17,13 @@ import os
 import sys
 import time
 
-VERSION = 2
+VERSION = 3
 APPLIED, NOT_APPLIED, INCONCLUSIVE = "applied", "not_applied", "inconclusive"
 EXIT = {APPLIED: 0, NOT_APPLIED: 10, INCONCLUSIVE: 11}
 MAX_LINE = 900
 ID = 10001
 PYTHON = "/usr/bin/python"
+NAME = ".pdr-probe"
 AREA, AREA_BYTES, AREA_FITS = "/tmp", 64 << 20, 60_000_000
 READ_ONLY_FOLDERS = ("/", "/etc", "/opt/probe", "/usr", "/var")
 MAY_WRITE = {"/tmp", "/dev/shm", "/dev/mqueue"}
@@ -178,7 +179,7 @@ def field(st: dict, name: str, count: int, base: int = 10) -> list:
 
 
 def mounts() -> list:
-    """(place, options, type, options of the file system) in mount order."""
+    """(place, options, type, options of the file system, number of the mount, device) in mount order."""
     out = []
     for line in read("/proc/self/mountinfo").splitlines():
         left, sep, right = line.partition(" - ")
@@ -188,17 +189,23 @@ def mounts() -> list:
         place = a[4]
         for code, char in (("\\040", " "), ("\\011", "\t"), ("\\012", "\n"), ("\\134", "\\")):
             place = place.replace(code, char)
-        out.append((place, set(a[5].split(",")), b[0], set(b[2].split(","))))
+        out.append((place, set(a[5].split(",")), b[0], set(b[2].split(",")), a[0], a[2]))
     if not out:
         raise Unclear("not_readable", "no mounts")
     return out
 
 
-def create(folder: str):
-    """Create, close and delete an empty file."""
-    path = os.path.join(folder, ".pdr-probe")
-    os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
-    os.unlink(path)
+def create(folder: str, at: int | None = None) -> bool:
+    """Create and delete an empty file, in `folder` or in the open folder `at`. An error means that it was not created; if only the deletion
+    failed, the file was created, and the answer is False."""
+    path = NAME if at is not None else os.path.join(folder, NAME)
+    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=at)
+    try:
+        os.close(fd)
+        os.unlink(path, dir_fd=at)
+    except OSError:
+        return False
+    return True
 
 
 # ---------------------------------------------------------------------------------------------- criteria
@@ -242,7 +249,7 @@ def is_3() -> dict:
     """Temporary area: the options, seen in two ways, and that it can be used."""
     here = [m for m in mounts() if m[0] == AREA]
     declared("mounts on /tmp", len(here), 1)
-    _, options, kind, inner = here[0]
+    _, options, kind, inner, _, _ = here[0]
     declared("type", kind, "tmpfs")
     declared("options missing", sorted({"rw", "nosuid", "nodev", "noexec"} - options), [])
     declared("limits missing", sorted({"rw", f"size={AREA_BYTES >> 10}k", "mode=700", f"uid={ID}", f"gid={ID}"} - inner), [])
@@ -352,34 +359,148 @@ def is_6() -> dict:
     return {"root": "ro", "create": seen}
 
 
-def is_7() -> dict:
-    """No other place to write, and nothing from a disk of the host except three read-only files."""
-    last = {m[0]: m for m in mounts()}
-    writable, errors, host = [], {}, []
-    for place, options, kind, _ in last.values():
-        if place != "/" and (kind not in KERNEL_TYPES or place in HOST_FILES):
-            if place not in HOST_FILES:
-                raise NotApplied("place_of_the_host", f"{ascii(place[:80])} of type {ascii(kind[:20])}")
-            declared(place, "ro" in options, True)
-            host.append(place)
+def visit(place: str) -> dict:
+    """Facts about one mounted folder, all through one descriptor, so that they are about the same mount. Judged by `verdict`."""
+    fd = os.open(place, os.O_PATH)
+    try:
+        s = os.fstat(fd)
+        ids = [x.split()[1:] for x in read(f"/proc/self/fdinfo/{fd}").splitlines() if x.startswith("mnt_id:")]
+        out = {"id": ids[0][0] if len(ids) == 1 and len(ids[0]) == 1 else "", "device": f"{os.major(s.st_dev)}:{os.minor(s.st_dev)}",
+               "folder": s.st_mode & 0o170000 == 0o040000}
+        if not out["folder"]:
+            return out
         try:
-            folder = os.stat(place).st_mode & 0o170000 == 0o040000
+            out["create"] = "ok" if create(place, fd) else "left"
         except OSError as e:
-            raise Unclear("not_readable", f"{ascii(place[:80])}: {name_of(e)}") from None
-        if not folder:
-            continue
-        got = attempt(lambda place=place: create(place))
-        if got[0] == "ok":
-            if place not in MAY_WRITE:
-                raise NotApplied("action_worked", f"creating a file in {ascii(place[:80])}")
-            declared(f"options missing in {place}", sorted({"noexec", "nosuid", "nodev"} - options), [])
-            writable.append(place)
-        else:
-            e = refused(f"creating a file in {ascii(place[:80])}", got, ("EROFS", "EACCES", "EPERM"))
-            errors[e] = errors.get(e, 0) + 1
-    if AREA not in writable:
-        raise Unclear("control_failed", "not even the temporary area could be written")
-    return {"mounts": len(last), "writable": sorted(writable), "refused": errors, "host_files_ro": sorted(host)}
+            out["create"] = name_of(e)
+        if out["create"] == "ENOENT":
+            out |= {"unnamed": unnamed(fd), "links": s.st_nlink}
+        return out
+    finally:
+        os.close(fd)
+
+
+def unnamed(fd: int) -> str:
+    """Ask for a file without a name in an open folder. Nothing is looked up, so the kernel answers about the right to write there."""
+    try:
+        os.close(os.open(".", os.O_TMPFILE | os.O_WRONLY, 0o600, dir_fd=fd))
+    except OSError as e:
+        return name_of(e)
+    return "ok"
+
+
+def proc_device() -> str:
+    """The device of the live `proc` on /proc: its `self` names the process that asks, which no copy or other file system can do."""
+    fd = os.open("/proc", os.O_PATH)
+    try:
+        if os.readlink("self", dir_fd=fd) != str(os.getpid()):
+            raise Unclear("control_failed", "/proc does not know this process")
+        s = os.fstat(fd)
+        return f"{os.major(s.st_dev)}:{os.minor(s.st_dev)}"
+    finally:
+        os.close(fd)
+
+
+def controls() -> dict:
+    """What an ENOENT needs before it can be judged. A control that fails is kept as such: it matters only if there is an ENOENT."""
+    def area():
+        fd = os.open(AREA, os.O_PATH)
+        try:
+            return unnamed(fd)
+        finally:
+            os.close(fd)
+    out = {}
+    for name, action in (("device", proc_device), ("unnamed", area)):
+        try:
+            out[name] = attempt(action)
+        except (NotApplied, Unclear) as e:
+            out[name] = ("error", e.args[0])
+    return out
+
+
+def enoent_in_proc(m: tuple, got: dict, known: dict) -> str:
+    """ENOENT also means "no such place", so alone it proves nothing. In `proc` the kernel gives it because it looks the new name up first,
+    and `proc` knows no such name. It counts as a refusal only if the folder is a live one of the `proc` on /proc, and if the kernel, asked in
+    a way that looks no name up, refuses to write with the error that this mount must give."""
+    place, options, kind, _, _, device = m
+    what = f"creating a file in {ascii(place[:80])}: ENOENT"
+    if got["unnamed"] == "ok" and place not in MAY_WRITE:
+        raise NotApplied("action_worked", f"creating a file without a name in {ascii(place[:80])}")
+    if kind != "proc":
+        raise Unclear("other_error", f"{what}, expected EROFS/EACCES/EPERM")
+    if known["device"][0] != "ok" or not known["device"][1] == device == got["device"]:
+        raise Unclear("not_the_live_proc", what)
+    if got["links"] < 1:
+        raise Unclear("folder_deleted", what)
+    if known["unnamed"] != ("ok", "ok"):
+        raise Unclear("control_failed", f"{what}, and a file without a name does not work even in {AREA}")
+    by = ("EROFS",) if "ro" in options else ("EACCES", "EPERM")
+    if got["unnamed"] not in by:
+        raise Unclear("not_confirmed", f"{what}, then {got['unnamed']}, expected {'/'.join(by)}")
+    return got["unnamed"]
+
+
+def verdict(m: tuple, known: dict) -> tuple:
+    """One mounted place: ("file" | "writable" | "refused" | "enoent", error), or NotApplied, or Unclear."""
+    place, options, kind, _, number, _ = m
+    short = ascii(place[:80])
+    if place != "/" and (kind not in KERNEL_TYPES or place in HOST_FILES):
+        if place not in HOST_FILES:
+            raise NotApplied("place_of_the_host", f"{short} of type {ascii(kind[:20])}")
+        declared(place, "ro" in options, True)
+    try:
+        got = attempt(lambda: visit(place))
+    except Unclear:
+        if os.path.lexists(os.path.join(place, NAME)):  # the attempt did not end, but it had written
+            raise NotApplied("action_worked", f"creating a file in {short}") from None
+        raise
+    if got[0] != "ok":
+        raise Unclear("not_readable", f"{short}: {got[1]}")
+    got = got[1]
+    made = got.get("create")
+    if made in ("ok", "left") and place not in MAY_WRITE:
+        raise NotApplied("action_worked", f"creating a file in {short}")
+    if got["id"] != number:
+        raise Unclear("other_mount", f"{short} leads to another mount")
+    if not got["folder"]:
+        return "file", ""
+    if made in ("ok", "left"):
+        declared(f"options missing in {place}", sorted({"noexec", "nosuid", "nodev"} - options), [])
+        if made == "left":
+            raise Unclear("not_deleted", f"the file created in {short}")
+        return "writable", ""
+    if made == "ENOENT":
+        return "enoent", enoent_in_proc(m, got, known)
+    return "refused", refused(f"creating a file in {short}", ("error", made), ("EROFS", "EACCES", "EPERM"))
+
+
+def is_7() -> dict:
+    """No other place to write, and nothing from a disk of the host except three read-only files. Every mounted place is examined, whatever
+    the others gave; then one place that can be written decides, even if others are inconclusive."""
+    last = {m[0]: m for m in mounts()}
+    known, found, bad, unclear = controls(), {"file": [], "writable": [], "refused": [], "enoent": []}, [], []
+    for place, m in last.items():
+        try:
+            kind, error = verdict(m, known)
+            found[kind].append((place, error))
+        except NotApplied as e:
+            bad.append(e.args)
+        except Unclear as e:
+            unclear.append(e.args)
+        except Exception as e:  # noqa: BLE001
+            unclear.append(("probe_error", f"{ascii(place[:80])}: {type(e).__name__}"))
+    if not any(p == AREA for p, _ in found["writable"]):
+        unclear.append(("control_failed", "not even the temporary area could be written"))
+    if bad or unclear:
+        text = f"{len(last)} places examined, {len(bad)} not applied, {len(unclear)} inconclusive"
+        items = [f"{cause}: {detail}"[:130] for cause, detail in bad + unclear]
+        while items and len(text) + 2 + len(items[0]) <= 280:
+            text += "; " + items.pop(0)
+        raise (NotApplied if bad else Unclear)((bad or unclear)[0][0], text + (f"; +{len(items)}" if items else ""))
+    errors = [e for _, e in found["refused"]]
+    return {"mounts": len(last), "files": len(found["file"]), "writable": sorted(p for p, _ in found["writable"]),
+            "refused": {e: errors.count(e) for e in sorted(set(errors))}, "enoent_in_proc": dict(sorted(found["enoent"])),
+            "host_files_ro": sorted(HOST_FILES & set(last))}
 
 
 def is_8() -> dict:
