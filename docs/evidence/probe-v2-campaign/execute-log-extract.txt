@@ -1,0 +1,14 @@
+gate: 15 pinned files as the anchor requires
+container command: ["docker", "run", "--pull=never", "--platform", "linux/amd64", "--name", "pdr-candidate-51436099481-1", "--rm", "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--pids-limit=512", "--memory=4g", "--memory-swap=4g", "--user=10001:10001", "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m,mode=0700,uid=10001,gid=10001", "sha256:6d5d48c6fea112fa2b65b349928b378da0a2d43072a8927356940d03d497b32b"]
+container stdout | {"criterion": "IS.1", "detail": {"gid": [10001, 10001, 10001, 10001], "setgid_0": "EPERM", "setuid_0": "EPERM", "uid": [10001, 10001, 10001, 10001]}, "result": "applied"}
+container stdout | {"criterion": "IS.2", "detail": {"capabilities": 0, "chown_0": "EPERM", "no_new_privs": 1, "seccomp": 2}, "result": "applied"}
+container stdout | {"criterion": "IS.3", "detail": {"bytes": 67108864, "mode": "0700", "options": "noexec,nodev,nosuid", "type": "tmpfs", "used": true}, "result": "applied"}
+container stdout | {"criterion": "IS.4", "detail": {"execve": "EACCES", "from_image": "ran", "mmap_exec": "EPERM"}, "result": "applied"}
+container stdout | {"criterion": "IS.5", "detail": {"after_delete": "works", "fit": 67108864, "then": "ENOSPC"}, "result": "applied"}
+container stdout | {"criterion": "IS.6", "detail": {"create": {"/": "EROFS", "/etc": "EROFS", "/opt/probe": "EROFS", "/usr": "EROFS", "/var": "EROFS"}, "root": "ro"}, "result": "applied"}
+container stdout | {"cause": "other_error", "criterion": "IS.7", "detail": "creating a file in '/proc': ENOENT, expected EROFS/EACCES/EPERM", "result": "inconclusive"}
+container stdout | {"criterion": "IS.8", "detail": {"inside": "works", "interfaces": ["lo"], "routes": 0, "tcp": "ENETUNREACH", "tcp6": "ENETUNREACH", "udp": "ENETUNREACH"}, "result": "applied"}
+container stdout | {"criterion": "IS.9", "detail": {"memory.max": 4294967296, "memory.swap.max": 0, "pids.max": 512, "processes": "refused after 510"}, "result": "applied"}
+container stdout | {"criterion": "IS.11", "detail": {"detector": "saw the planted ones", "names": ["HOME", "HOSTNAME", "PATH", "SSL_CERT_FILE"], "proxies": 0}, "result": "applied"}
+container stdout | {"criteria": {"IS.1": "applied", "IS.11": "applied", "IS.2": "applied", "IS.3": "applied", "IS.4": "applied", "IS.5": "applied", "IS.6": "applied", "IS.7": "inconclusive", "IS.8": "applied", "IS.9": "applied"}, "probe": "pdr-probe-b2", "result": "inconclusive", "version": 2}
+run: fail (exit code 11, output published)

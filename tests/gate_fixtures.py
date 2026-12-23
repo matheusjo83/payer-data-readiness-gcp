@@ -59,8 +59,9 @@ def committed_state(p: dict) -> str:
     return "run-window"
 
 
-# -- the committed policy without run window C (doc 92) --------------------------------------------
+# -- run window C (doc 92) put back into the committed policy, and the policy before it --------------------------------------------
 ADDED_1_5_5 = " 1.5.5 (owner, 2026-12-23; doc 92):"
+ADDED_1_5_6 = " 1.5.6 (owner, 2026-12-23; doc 93):"
 R1_BUILDS = [{'image': 'pdr-candidate/duckdb-d:1.5.6',
   'dockerfile_sha256': 'a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba',
   'reviewed': [{'code': 'indirect', 'line': 9}, {'code': 'pip-hashed', 'line': 14}],
@@ -74,10 +75,28 @@ R1_PULLS = [{'reference': 'python:3.12-bookworm@sha256:d1f53c761efb83cc3c238a8ee
   'reason': 'R1 runtime base (R1 stays blocked, doc 69); pulled before the build, which then fetches nothing'}]
 
 
-def raw_1_5_4() -> dict:
-    """Policy 1.5.4 (doc 78): the committed 1.5.5 without its window, and with the three entries of R1 that the window leaves out.
-    `test_policy_1_5_4` checks the digest."""
+def raw_1_5_5() -> dict:
+    """Policy 1.5.5 (doc 92), the closed run window C: the committed 1.5.6 with approvals and the four grants put back, and without R1's
+    three entries. `test_policy_1_5_5` checks the digest."""
     p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.5.6":
+        p["version"], p["about"] = "1.5.5", p["about"][:p["about"].index(ADDED_1_5_6)]
+        p["approval"]["enabled"] = True
+        del p["approval"]["disabled_reason"]
+        p["build_authorizations"] = [b for b in p["build_authorizations"] if b not in R1_BUILDS]
+        p["pull_authorizations"] = [a for a in p["pull_authorizations"] if a not in R1_PULLS]
+        scanner = next(t["reference"] for t in p["tool_authorizations"] if t["role"] == "vulnerability-scan")
+        p["tool_grants"] = [{"reference": scanner, "action": a, "purpose": "image-scan", "platform": "linux/amd64",
+                             "valid_from": "2026-12-23T20:15:00Z", "valid_until": "2026-12-24T06:20:00Z", "network": a in ("pull", "db-update"),
+                             "db": {"sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77", "built": "2026-12-23T06:20:21Z"}
+                             if a == "tool-execution" else None} for a in ("pull", "db-update", "artifact-read", "tool-execution")]
+    return p
+
+
+def raw_1_5_4() -> dict:
+    """Policy 1.5.4 (doc 78): 1.5.5 without its window, and with the three entries of R1 that the window leaves out.
+    `test_policy_1_5_4` checks the digest."""
+    p = raw_1_5_5()
     if p["version"] == "1.5.5":
         p["version"], p["about"] = "1.5.4", p["about"][:p["about"].index(ADDED_1_5_5)]
         p["approval"].update(enabled=False, disabled_reason='run window B of policy 1.5.3 is closed (doc 78): the probe campaign ended, and R1 stays blocked; a new window needs a new policy and anchor approved by the owner')

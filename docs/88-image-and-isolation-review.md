@@ -52,4 +52,5 @@ Two more points were found while implementing. Not implemented:
 | # | Finding | Class |
 |---|---|---|
 | **N9** | Docker's client on the machine can have proxy settings, which it adds to the container as variables **without showing them in the command** [H]. The recorded command would be exact, but not the whole environment | Checked in the probe (IS.11); correction only if something appears. **Cause confirmed in Docker's source** (doc 91 §3) |
+| **N11** | IS.7 does not foresee `ENOENT`, the kernel's refusal in `/proc`, and stops at the first unexpected error (doc 93 §3) | **Blocks a new probe run**; correction proposed, not implemented |
 | **N10** | The slowness of the sanitizer (doc 90 §2) also exists where the gate shows errors of its own tools: 32,000 characters in one line took more than 15 seconds [M]. That text comes from pinned tools, not from the container | Future improvement; the job's time limit applies. **Assessed in doc 91 §4**: no effect on decisions or limits; the text can also come from the recipe's build steps; recommended with N3, before R1 |

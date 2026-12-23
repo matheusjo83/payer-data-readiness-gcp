@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-23 (the test ran, and stopped early).** The small isolation test ran once inside a real container. Ten of its eleven checks confirmed the protections. One could not decide, because the test did not know a harmless answer of the
+system. By the rules set beforehand, the campaign stopped there and does not count as passed. The permissions are being removed. Global progress stays at 42% ([doc 93](93-policy-1-5-6-window-c-closed.md)).
+
 **Update 2026-12-23 (a short test window, proposed).** A change is ready for the owner's review that would open, for a few hours, the permissions needed to run the small isolation test. During that time no other image can be built. Until it is
 approved, nothing can run; when the time ends, everything is refused again. Global progress stays at 42% ([doc 92](92-policy-1-5-5-run-window-c.md)).
 

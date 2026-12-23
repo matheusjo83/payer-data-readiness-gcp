@@ -1,0 +1,83 @@
+{
+ "note": "Selected fields of the GitHub API answers. The two artifacts were downloaded and their SHA-256 equals the digest GitHub shows. No artifact was deleted. The whole logs and answers are kept in two local copies.",
+ "commit": "66df435a1bcb39a4a6763ac96f926fdf7f9070c6",
+ "image_id": "sha256:6d5d48c6fea112fa2b65b349928b378da0a2d43072a8927356940d03d497b32b",
+ "run_id": 51436099481,
+ "dispatched_at": "2026-12-23T20:55:41Z",
+ "attempts": 1,
+ "jobs": {
+  "build": {
+   "conclusion": "success",
+   "started_at": "2026-12-23T20:57:30Z",
+   "completed_at": "2026-12-23T20:58:39Z"
+  },
+  "execute": {
+   "conclusion": "failure",
+   "started_at": "2026-12-23T20:59:45Z",
+   "completed_at": "2026-12-23T21:01:29Z"
+  }
+ },
+ "artifacts": [
+  {
+   "id": 17707321703,
+   "name": "candidate-run-evidence",
+   "bytes": 3436,
+   "digest": "sha256:8172029644643b7fc646cfb2c788576349a0043243cb17dad1a486851e3e0aec",
+   "created_at": "2026-12-23T21:01:26Z",
+   "expires_at": "2026-12-30T21:01:26Z"
+  },
+  {
+   "id": 17705759901,
+   "name": "candidate-build-review",
+   "bytes": 2907,
+   "digest": "sha256:58dcfa87c1a0c2bbfc6d0030ed29d3f105ad81cf0e0f769b437c7cc70414ef38",
+   "created_at": "2026-12-23T20:58:37Z",
+   "expires_at": "2026-12-30T20:58:36Z"
+  }
+ ],
+ "listing_before_build": [],
+ "listing_after_build": [
+  {
+   "state": "approved",
+   "user": {
+    "login": "matheusjo83",
+    "id": 139911423
+   },
+   "environments": [
+    {
+     "name": "gcp-candidate-build"
+    }
+   ],
+   "comment": "build probe-b2 run 51436099481 attempt 1"
+  }
+ ],
+ "listing_after_execute": [
+  {
+   "state": "approved",
+   "user": {
+    "login": "matheusjo83",
+    "id": 139911423
+   },
+   "environments": [
+    {
+     "name": "gcp-candidate"
+    }
+   ],
+   "comment": "approve sha256:6d5d48c6fea112fa2b65b349928b378da0a2d43072a8927356940d03d497b32b run 51436099481 attempt 1"
+  },
+  {
+   "state": "approved",
+   "user": {
+    "login": "matheusjo83",
+    "id": 139911423
+   },
+   "environments": [
+    {
+     "name": "gcp-candidate-build"
+    }
+   ],
+   "comment": "build probe-b2 run 51436099481 attempt 1"
+  }
+ ],
+ "result": "stopped at IS.7 (inconclusive) after attempt 1; approvals 3 and 4 not requested"
+}

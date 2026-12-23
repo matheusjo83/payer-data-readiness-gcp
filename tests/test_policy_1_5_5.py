@@ -1,13 +1,14 @@
 """Policy 1.5.5 (doc 92): run window C, for version 2 of the B2 probe only. Policy 1.5.4 plus approvals and four grants, and without the
 three entries that would let R1 be pulled or built.
 
+Closed by policy 1.5.6 (doc 93): these tests run on 1.5.5 rebuilt from the committed policy and checked by its digest.
+
 Clocks are fixed, so the result does not depend on the day. Offline: no Docker, no registry, no network, no database.
 """
 
 from __future__ import annotations
 
 import datetime as dt
-import hashlib
 import json
 import re
 import sys
@@ -31,7 +32,6 @@ from tools.security.gate import guard as G  # noqa: E402
 from tools.security.gate import policy as P  # noqa: E402
 from tools.security.gate import sg2_build as SG2  # noqa: E402
 from tools.security.gate import unknown_severity as US  # noqa: E402
-from tools.security.gate import verifier as V  # noqa: E402
 from tools.security.gate.contract import GateBlocked  # noqa: E402
 
 POLICY_1_5_5 = "1588a7c3602dfc8e04eb57d7a322bfc10de5922abadd88284097e0b46b8edfa9"
@@ -42,8 +42,7 @@ PINNED = {"policy_pin": {"sha256": POLICY_1_5_5}}
 DOC = ROOT / "docs" / "92-policy-1-5-5-run-window-c.md"
 
 
-def raw() -> dict:
-    return json.loads((ROOT / P.POLICY_PATH).read_text())
+raw = F.raw_1_5_5
 
 
 def trusted(p: dict | None = None) -> dict:
@@ -104,7 +103,7 @@ class Policy155(unittest.TestCase):
     def test_06_nothing_without_the_runner_anchor_and_only_the_scanner(self):
         for a in ACTIONS:
             self.assertEqual(tool(a, loader=lambda: None), {"trust_root_not_configured"}, a)
-            self.assertIn("policy_not_pinned", tool(a, loader=lambda: {"policy_pin": {"sha256": POLICY_1_5_4}}), a)  # what main pins until the merge
+            self.assertIn("policy_not_pinned", tool(a, loader=lambda: {"policy_pin": {"sha256": POLICY_1_5_4}}), a)  # another pin
         syft = next(t["reference"] for t in raw()["tool_authorizations"] if t["role"] == "sbom")
         self.assertEqual(tool("pull", ref=syft), {"tool_action_not_authorized"})
 
@@ -124,8 +123,8 @@ class Policy155(unittest.TestCase):
         doc = DOC.read_text()
         for f in ("candidates/probe-b2/probe.py", "candidates/probe-b2/Dockerfile", "candidates/probe-b2/inventory.json", "security/candidates/probe-b2.triage.json",
                   "tools/security/gate/producers.py"):
-            self.assertIn(f"| `{f}` | `{hashlib.sha256((ROOT / f).read_bytes()).hexdigest()}` |", doc)
-        for x in (POLICY_1_5_5, SNAPSHOT["sha256"], V.bundle_sha256(), C.fmt_utc(START), C.fmt_utc(END)):
+            self.assertRegex(doc, rf"\| `{re.escape(f)}` \| `[0-9a-f]{{64}}` \|")  # a record of the campaign's commit: the files may change later
+        for x in (POLICY_1_5_5, SNAPSHOT["sha256"], C.fmt_utc(START), C.fmt_utc(END)):
             self.assertIn(x, doc)
         rows = re.findall(r"^\| [^|]+ \| \**(2026-12-\d\d \d\d:\d\d)\** \| \**(2026-12-\d\d \d\d:\d\d)\** \|", doc, re.M)
         self.assertEqual(len(rows), 6)
