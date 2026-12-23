@@ -12,7 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
 
+import gate_fixtures as F  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
 from tools.security.gate import lock_record as LR  # noqa: E402
 
@@ -218,7 +220,7 @@ class RecipePart2(unittest.TestCase):
         self.assertEqual(hashlib.sha256(data).hexdigest(), held["sha256"])
         self.assertEqual(len(data), held["size"])
         self.assertEqual(hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest(), held["git_blob"])
-        pol = json.loads((ROOT / "tools" / "security" / "gate" / "policy.json").read_bytes())
+        pol = F.raw_1_5_6()  # absent during run window D (doc 95)
         self.assertIn(held["sha256"], [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
         doc = (ROOT / "docs" / "58-r1-duckdb-d-offline.md").read_text()
         for v in (held["sha256"], held["git_blob"], held["commit"]):

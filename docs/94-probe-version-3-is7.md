@@ -1,6 +1,6 @@
 # 94. Probe version 3: IS.7 examines every place and treats ENOENT as no proof by itself (N11)
 
-Status: **draft PR, offline**. Authorized by the owner on 2026-12-23 (doc 05, "N11"). No policy, anchor, verifier, workflow, recipe or triage change. No window, dispatch, build, container or GCP operation. **R1 stays blocked.**
+Status: **merged in PR #73 as `2d5066a`**. Offline. Authorized by the owner on 2026-12-23 (doc 05, "N11"). No policy, anchor, verifier, workflow, recipe or triage change. No window, dispatch, build, container or GCP operation. **R1 stays blocked.**
 
 Labels: [M] measured or read; [H] hypothesis.
 

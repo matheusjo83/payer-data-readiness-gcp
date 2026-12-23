@@ -59,9 +59,10 @@ def committed_state(p: dict) -> str:
     return "run-window"
 
 
-# -- run window C (doc 92) put back into the committed policy, and the policy before it --------------------------------------------
+# -- the policies before run window D (doc 95), rebuilt from the committed one --------------------------------------------
 ADDED_1_5_5 = " 1.5.5 (owner, 2026-12-23; doc 92):"
 ADDED_1_5_6 = " 1.5.6 (owner, 2026-12-23; doc 93):"
+ADDED_1_5_7 = " 1.5.7 (owner, 2026-12-23; doc 95):"
 R1_BUILDS = [{'image': 'pdr-candidate/duckdb-d:1.5.6',
   'dockerfile_sha256': 'a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba',
   'reviewed': [{'code': 'indirect', 'line': 9}, {'code': 'pip-hashed', 'line': 14}],
@@ -75,10 +76,23 @@ R1_PULLS = [{'reference': 'python:3.12-bookworm@sha256:d1f53c761efb83cc3c238a8ee
   'reason': 'R1 runtime base (R1 stays blocked, doc 69); pulled before the build, which then fetches nothing'}]
 
 
-def raw_1_5_5() -> dict:
-    """Policy 1.5.5 (doc 92), the closed run window C: the committed 1.5.6 with approvals and the four grants put back, and without R1's
-    three entries. `test_policy_1_5_5` checks the digest."""
+def raw_1_5_6() -> dict:
+    """Policy 1.5.6 (doc 93): the committed 1.5.7 without run window D, and with the three entries of R1 that the window leaves out.
+    `test_policy_1_5_6` checks the digest."""
     p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.5.7":
+        p["version"], p["about"] = "1.5.6", p["about"][:p["about"].index(ADDED_1_5_7)]
+        p["approval"].update(enabled=False, disabled_reason='run window C of policy 1.5.5 is closed (doc 93): the campaign of probe version 2 stopped at criterion IS.7, and R1 stays blocked; a new window needs a new policy and anchor approved by the owner')
+        p["tool_grants"] = []
+        p["build_authorizations"] = copy.deepcopy(R1_BUILDS) + p["build_authorizations"]
+        p["pull_authorizations"] = copy.deepcopy(R1_PULLS) + p["pull_authorizations"]
+    return p
+
+
+def raw_1_5_5() -> dict:
+    """Policy 1.5.5 (doc 92), the closed run window C: 1.5.6 with approvals and the four grants put back, and without R1's
+    three entries. `test_policy_1_5_5` checks the digest."""
+    p = raw_1_5_6()
     if p["version"] == "1.5.6":
         p["version"], p["about"] = "1.5.5", p["about"][:p["about"].index(ADDED_1_5_6)]
         p["approval"]["enabled"] = True
