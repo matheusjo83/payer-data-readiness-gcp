@@ -75,6 +75,8 @@ costs nothing and proves nothing about a family.
 | V2.3 | Listing in attempt 2 | shows the attempt-1 entry too; it is ignored (its comment names attempt 1) |
 | V2.4 | A new run (another run ID) | the earlier run's approvals never appear in its listing, or are ignored by comment |
 
+**Added on 2026-12-23, for future runs only:** V2.5, in doc 79 §2. The criteria above are unchanged; V2.3 was not passed (doc 78 §3).
+
 ### V3. Cryptographic identity of the rebuild
 
 | # | Check | Pass only if |

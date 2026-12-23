@@ -1,5 +1,16 @@
 # Handoff
 
+## V2.3 disposition and CI-CRYPTO (2026-12-23)
+
+- PR #60 merged as `aa28cfa`; `main` CI 51373857367 green. Window B closed: policy 1.5.4, anchor sequence 10, no grant.
+- Branch `ci-crypto`, draft PR, doc 79. V2.3 stays not passed, residual risk accepted within ADR 0019 only. V2.5 is pending and prospective:
+  in the next campaign with a re-run, save the raw approval listing before each re-run.
+- CI installs `cryptography` from `tools/requirements/crypto.txt`; `check_crypto_tests.py` fails if any of the four tests did not pass.
+  Regenerate the lock with `lock_crypto.py`; `lock.sh` stays blocked. Limits of the lock and of the PyPI/OSV query: doc 79 §3.
+- The owner added the steps to `ci.yml` in the browser; `3ac4a68` green, run 51395381959, 4 of 4 tests.
+- The owner's gh login was back on the workstation and was removed (doc 79 §5). Never use it; workflow changes only in the browser.
+- Next (owner-gated): merge; then GATE-PIN in its own PR. R1 stays blocked.
+
 ## Probe campaign finished, window B closed: policy 1.5.4, anchor sequence 10 (2026-12-23)
 
 - PR #59 merged as `f0a2ed4`; `main` CI 51365041725 green. Runs 51365456453 (attempts 1 to 4) and 51371076332: V1.1 to V1.5, V2.1, V2.2 and

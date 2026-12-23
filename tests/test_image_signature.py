@@ -1,5 +1,6 @@
 """Signature and provenance of the probe base (doc 73), from the committed public documents. Offline. The cryptographic
-tests need `cryptography`, which is not a dependency of this repository: without it they are skipped, in CI too."""
+tests need `cryptography`, which only CI installs (tools/requirements/crypto.txt): without it they are
+skipped locally. CI installs it, and `tools/checks/check_crypto_tests.py` fails there if any of the four did not run and pass (doc 79)."""
 
 from __future__ import annotations
 

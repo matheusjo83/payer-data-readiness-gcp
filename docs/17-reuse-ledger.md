@@ -45,6 +45,7 @@ Copyright (c) 2026 Matheus Julio de Oliveira (notice kept in each file header).
 | Terraform providers `hashicorp/google` 8.12.0, `hashicorp/random` 3.9.1 | MPL-2.0 | downloaded at `init`, pinned in committed lock files with hashes | compatible with Terraform 1.17.x (validated offline); not redistributed; checked by `check_provenance.py` |
 | TFLint 0.66.0, ruleset google 0.41.0 | MPL-2.0 | lint, CI only | not redistributed |
 | Checkov 3.4.14 | Apache-2.0 | static analysis, CI only, hash-locked with its 96 transitive dependencies (SD-01 closed for integrity; audit findings in doc 15) | not redistributed |
+| cryptography 51.0.1, cffi 2.1.1, pycparser 3.12 | Apache-2.0 OR BSD-3-Clause; MIT-0; BSD-3-Clause | signature tests, CI only, hash-locked (doc 79) | not redistributed |
 | PyYAML 6.0.3 | MIT | workflow checker, CI only, hash-locked | not redistributed |
 | GitHub Actions (`actions/*`, `google-github-actions/auth`) | MIT / Apache-2.0 | pinned by commit SHA | referenced, not copied |
 | Google price pages (snapshots) | Google site terms | text snapshots kept as evidence of the prices used | factual data with source URL and date; not redistributed as a product |
