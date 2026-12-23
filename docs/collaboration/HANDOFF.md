@@ -1,5 +1,13 @@
 # Handoff
 
+## Probe campaign finished, window B closed: policy 1.5.4, anchor sequence 10 (2026-12-23)
+
+- PR #59 merged as `f0a2ed4`; `main` CI 51365041725 green. Runs 51365456453 (attempts 1 to 4) and 51371076332: V1.1 to V1.5, V2.1, V2.2 and
+  V2.4 passed; **V2.3 not passed** (the API lists only the current attempt). Never rerun them.
+- Branch `policy-1-5-4-close-window-b`, draft PR, doc 78: approvals disabled, no grant. Evidence in `docs/evidence/probe-b2-campaign`.
+- Until its merge the window is open, to 2026-12-24T06:20:00Z: no dispatch and no approval.
+- Next (owner-gated): merge; decision on V2.3; GATE-PIN and CI-CRYPTO before R1. R1 stays blocked.
+
 ## Run window B: policy 1.5.3, anchor sequence 9 (2026-12-23), offline
 
 - PR #58 merged as `4a44788`; `main` CI 51363201615 green.

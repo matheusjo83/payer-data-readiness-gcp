@@ -1,0 +1,202 @@
+{
+ "commit": "f0a2ed4f1c6f0d40c059f20dc4ecc7a7cfa0fd2e",
+ "image_id": "sha256:2cc7e751676ad0adbe78a85a06cdad3c474b4b6457dc9c863d7bef2a95de3369",
+ "note": "Selected fields of the GitHub API answers and of the job logs. The listing of run 1, attempt 1 was read at 15:23:44Z and copied from that session's output; the raw answer was not saved, and the API no longer returns it.",
+ "runs": [
+  {
+   "run_id": 51365456453,
+   "attempts": [
+    {
+     "attempt": 1,
+     "build": {
+      "conclusion": "success",
+      "started_at": "2026-12-23T15:19:58Z",
+      "completed_at": "2026-12-23T15:21:09Z"
+     },
+     "execute": {
+      "conclusion": "failure",
+      "started_at": "2026-12-23T15:23:31Z",
+      "completed_at": "2026-12-23T15:23:36Z"
+     },
+     "listing": [
+      {
+       "state": "approved",
+       "user": {
+        "login": "matheusjo83",
+        "id": 139911423
+       },
+       "environments": [
+        {
+         "name": "gcp-candidate"
+        }
+       ],
+       "comment": "approve sha256:0000000000000000000000000000000000000000000000000000000000000000 run 51365456453 attempt 1"
+      },
+      {
+       "state": "approved",
+       "user": {
+        "login": "matheusjo83",
+        "id": 139911423
+       },
+       "environments": [
+        {
+         "name": "gcp-candidate-build"
+        }
+       ],
+       "comment": "build probe-b2 run 51365456453 attempt 1"
+      }
+     ],
+     "result": "refused: approval_not_bound: approval refused before the rebuild: approval_not_bound"
+    },
+    {
+     "attempt": 2,
+     "execute": {
+      "conclusion": "failure",
+      "started_at": "2026-12-23T15:25:56Z",
+      "completed_at": "2026-12-23T15:26:02Z"
+     },
+     "listing_before_approval": [],
+     "listing": [
+      {
+       "state": "approved",
+       "user": {
+        "login": "matheusjo83",
+        "id": 139911423
+       },
+       "environments": [
+        {
+         "name": "gcp-candidate"
+        }
+       ],
+       "comment": "approval refused before the rebuild"
+      }
+     ],
+     "result": "refused: approval_not_bound: approval refused before the rebuild: approval_not_bound"
+    },
+    {
+     "attempt": 3,
+     "execute": {
+      "conclusion": "failure",
+      "started_at": "2026-12-23T15:30:07Z",
+      "completed_at": "2026-12-23T15:30:21Z"
+     },
+     "listing_before_approval": [],
+     "listing": [
+      {
+       "state": "approved",
+       "user": {
+        "login": "matheusjo83",
+        "id": 139911423
+       },
+       "environments": [
+        {
+         "name": "gcp-candidate"
+        }
+       ],
+       "comment": "approve sha256:2cc7e751676ad0adbe78a85a06cdad3c474b4b6457dc9c863d7bef2a95de3369 run 51365456453 attempt 1"
+      }
+     ],
+     "result": "refused: approval_not_bound: approval refused before the rebuild: approval_not_bound"
+    },
+    {
+     "attempt": 4,
+     "execute": {
+      "conclusion": "success",
+      "started_at": "2026-12-23T15:34:20Z",
+      "completed_at": "2026-12-23T15:35:28Z"
+     },
+     "listing_before_approval": [],
+     "listing": [
+      {
+       "state": "approved",
+       "user": {
+        "login": "matheusjo83",
+        "id": 139911423
+       },
+       "environments": [
+        {
+         "name": "gcp-candidate"
+        }
+       ],
+       "comment": "approve sha256:2cc7e751676ad0adbe78a85a06cdad3c474b4b6457dc9c863d7bef2a95de3369 run 51365456453 attempt 4"
+      }
+     ],
+     "result": "run: pass",
+     "probe_output": {
+      "checks": {
+       "image_not_writable": true,
+       "no_network": true,
+       "non_root": true
+      },
+      "ok": true,
+      "probe": "pdr-probe-b2",
+      "version": 1
+     }
+    }
+   ]
+  },
+  {
+   "run_id": 51371076332,
+   "attempts": [
+    {
+     "attempt": 1,
+     "build": {
+      "conclusion": "success",
+      "started_at": "2026-12-23T15:41:15Z",
+      "completed_at": "2026-12-23T15:42:37Z"
+     },
+     "execute": {
+      "conclusion": "failure",
+      "started_at": "2026-12-23T15:44:46Z",
+      "completed_at": "2026-12-23T15:44:55Z"
+     },
+     "listing_before_approval": [],
+     "listing_after_build_approval": [
+      {
+       "state": "approved",
+       "user": {
+        "login": "matheusjo83",
+        "id": 139911423
+       },
+       "environments": [
+        {
+         "name": "gcp-candidate-build"
+        }
+       ],
+       "comment": "build probe-b2 run 51371076332 attempt 1"
+      }
+     ],
+     "listing": [
+      {
+       "state": "approved",
+       "user": {
+        "login": "matheusjo83",
+        "id": 139911423
+       },
+       "environments": [
+        {
+         "name": "gcp-candidate"
+        }
+       ],
+       "comment": "approve sha256:2cc7e751676ad0adbe78a85a06cdad3c474b4b6457dc9c863d7bef2a95de3369 run 51365456453 attempt 4"
+      },
+      {
+       "state": "approved",
+       "user": {
+        "login": "matheusjo83",
+        "id": 139911423
+       },
+       "environments": [
+        {
+         "name": "gcp-candidate-build"
+        }
+       ],
+       "comment": "build probe-b2 run 51371076332 attempt 1"
+      }
+     ],
+     "result": "refused: approval_not_bound: approval refused before the rebuild: approval_not_bound"
+    }
+   ]
+  }
+ ]
+}
