@@ -8,7 +8,10 @@ nothing in it is executed. The layers are replayed in memory into a final file v
 - symlinks and hard links are recorded with their targets and never followed; a hard link must point to
   an entry already present;
 - names are normalised; absolute paths, `..` components, NUL, empty names, excessive depth or length,
-  device files and archives over the policy limits (members, layers, bytes) are refused;
+  and archives over the policy limits (members, layers, bytes) are refused;
+- device files are refused, except the five character devices of `DEVICES` (doc 76), each with exactly its path,
+  type, numbers, owner and permissions. They are recorded, never created. FIFOs, block devices, any other device,
+  links to or in place of an accepted device, and entries that replace one or sit below one are refused;
 - regular files are hashed with SHA-256 when listed in `watch` (or all, up to the size limit).
 
 Identities, kept distinct (doc 45 §4): the **config digest** is the SHA-256 of the image config, which
@@ -35,6 +38,13 @@ from pathlib import Path
 from tools.security.gate.contract import fail_closed, reason, result
 
 WH, OPQ = ".wh.", ".wh..wh..opq"
+MODULE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()  # recorded in the evidence (doc 76 §5)
+
+# The only device files accepted in a layer (doc 76): path -> (major, minor, permissions). Character devices of root,
+# as apko v1.5.22 writes them (`initDeviceFiles`). A constant, not policy: changing it is a reviewed code change.
+DEVICES = {"dev/console": (5, 1, 0o620), "dev/null": (1, 3, 0o666), "dev/random": (1, 8, 0o666),
+           "dev/urandom": (1, 9, 0o666), "dev/zero": (1, 5, 0o666)}
+_DEVICE_PAX = {"mtime", "atime", "ctime", "uname", "gname"}  # any other extended header (name, owner, xattr) is refused
 
 
 class ArchiveError(ValueError):
@@ -74,6 +84,25 @@ def _layer_stream(data: bytes) -> io.BytesIO:
     return io.BytesIO(data)
 
 
+def _device(m: tarfile.TarInfo, fs: dict, index: int) -> dict:
+    """The record of an accepted device file, or `ArchiveError` naming what was found. `m.name` is compared as written:
+    an alias (`./dev/null`, `dev//null`, `dev\\null`) is not the path of the list."""
+    kind = "character" if m.ischr() else "block" if m.isblk() else "fifo"
+    seen = f"{ascii(m.name[:200])} {kind} {m.devmajor}:{m.devminor} mode {m.mode:04o} owner {m.uid}:{m.gid} in layer {index}"
+    if not m.ischr() or m.name not in DEVICES:
+        raise ArchiveError(f"device or fifo in layer: {seen}")
+    if (m.devmajor, m.devminor, m.mode) != DEVICES[m.name] or (m.uid, m.gid) != (0, 0):
+        raise ArchiveError(f"device differs from the accepted one: {seen}")
+    if m.size or m.linkname or set(m.pax_headers) - _DEVICE_PAX:
+        raise ArchiveError(f"device with content, link name or extended attributes: {seen}")
+    if (fs.get(posixpath.dirname(m.name)) or {}).get("type") != "dir":
+        raise ArchiveError(f"device outside a real directory: {seen}")
+    old = fs.get(m.name)
+    if old is not None and (old["type"] != "device" or old["layer"] == index):
+        raise ArchiveError(f"device replaces another entry: {seen}")
+    return {"layer": index, "mode": m.mode, "size": 0, "type": "device", "major": m.devmajor, "minor": m.devminor}
+
+
 def _remove_tree(fs: dict, path: str) -> None:
     for k in [k for k in fs if k == path or k.startswith(path + "/")]:
         del fs[k]
@@ -106,20 +135,27 @@ def apply_layer(fs: dict, layer: bytes, index: int, limits: dict, watch: set | N
         for m in members:
             path = _norm(m.name, limits)
             base, parent = posixpath.basename(path), posixpath.dirname(path)
+            if m.ischr() or m.isblk() or m.isfifo():  # before the whiteouts: a device is never one
+                fs[path] = _device(m, fs, index)
+                continue
             if base == OPQ:
                 continue
             if base.startswith(WH):
                 _remove_tree(fs, posixpath.join(parent, base[len(WH):]) if parent else base[len(WH):])
                 continue
-            if m.ischr() or m.isblk() or m.isfifo():
-                raise ArchiveError("device or fifo in layer")
+            if path in DEVICES and (m.issym() or m.islnk()):
+                raise ArchiveError(f"link in place of a device: {path}")
+            if any((fs.get(x) or {}).get("type") == "device" for x in (path, parent)):
+                raise ArchiveError(f"entry replaces a device or is below one: {ascii(path[:200])}")
             entry = {"layer": index, "mode": m.mode, "size": m.size}
             if m.issym():
                 entry.update(type="symlink", target=m.linkname)
             elif m.islnk():
                 tgt = _norm(m.linkname, limits)
                 if tgt not in fs:
-                    raise ArchiveError("hard link to an absent entry")
+                    raise ArchiveError(f"hard link to an absent entry: {ascii(path[:200])} -> {ascii(tgt[:200])}")
+                if fs[tgt]["type"] == "device":
+                    raise ArchiveError(f"hard link to a device: {ascii(path[:200])}")
                 entry.update(type="hardlink", target=tgt, sha256=fs[tgt].get("sha256"))
                 if "data" in fs[tgt] and capture and path in capture:
                     entry["data"] = fs[tgt]["data"]
@@ -275,6 +311,8 @@ def check(subject: str, *, archive: Path, pol: dict, expected_image_id: str, exp
                        "manifest_digest": img["manifest_digest"], "chain": img["identities"].get("chain", []),
                        "registry_digests": registry_digests or [], "used_for_decisions": "image_id"},
           "platform": img["platform"], "layers": img["layers"], "diff_ids": img["diff_ids"], "user": img["user"], "binaries": found,
-          "files_indexed": len(img["files"])}
+          "files_indexed": len(img["files"]), "module_sha256": MODULE_SHA256,
+          "devices": [{"path": k, **{x: e[x] for x in ("layer", "major", "minor", "mode")}}
+                      for k, e in sorted(img["files"].items()) if e["type"] == "device"]}
     return result("SG3", subject, reasons=rs, evidence=ev, policy=p,
                   limits=["files outside `watch` are listed, not hashed; content not executed"])
