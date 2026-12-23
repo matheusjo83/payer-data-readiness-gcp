@@ -1478,4 +1478,6 @@ doc 58 §6. Nothing relaxed.
 - Policy 1.5.0: build authorization of `probe-b2` moved to the proposed recipe, one candidate base added by digest; anchor
   sequence 6 supersedes 1.4.2. Verifier, gates, workflows, specifications and triage unchanged. Doc 72, with the planning
   rules for the 7-day records.
+- First CI run red: the new test names a `docker pull` argv and was not in the execution-path inventory. Classified as a
+  test double; the local suite had run before the file was tracked, so the tripwire could not see it.
 - 10 new tests and a mutation run. No image, build, scan, dispatch or GCP call; Dockerfile and triage left to the next PR.
