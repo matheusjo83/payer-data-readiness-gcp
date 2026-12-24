@@ -80,9 +80,9 @@ class Recipe(unittest.TestCase):
         for f in ("candidates/probe-b2/probe.py", "candidates/probe-b2/inventory.json", "tools/evidence/probe_check.py"):
             self.assertRegex(DOC.read_text(), rf"\| `{re.escape(f)}`[^|]* \| `[0-9a-f]{{64}}` \|")  # a record of this change: the files may change later
 
-    def test_02_two_lines_more_than_the_authorized_one_and_nothing_else(self):
-        committed = (ROOT / "candidates/probe-b2/Dockerfile").read_text()
-        self.assertEqual([x for x in V4.RECIPE.splitlines() if x.split()[0] not in ("ENV", "HEALTHCHECK")], committed.splitlines())
+    def test_02_two_lines_more_than_the_one_before_and_nothing_else(self):
+        self.assertEqual((ROOT / "candidates/probe-b2/Dockerfile").read_bytes(), V4.RECIPE.encode())  # committed (doc 101)
+        self.assertEqual([x for x in V4.RECIPE.splitlines() if x.split()[0] not in ("ENV", "HEALTHCHECK")], F.RECIPE_V3.decode().splitlines())
         self.assertEqual(len(V4.RECIPE.splitlines()), 6)
 
     def test_03_refused_by_policy_1_5_8_and_fine_once_authorized(self):

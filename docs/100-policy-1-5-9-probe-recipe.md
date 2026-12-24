@@ -1,6 +1,6 @@
 # 100. Policy 1.5.9 and anchor sequence 21: the recipe of probe version 4 is authorized, and nothing can run
 
-Status: **draft PR; it takes effect only with the owner's merge**. Authorized by the owner on 2026-12-24 (doc 05, "Policy 1.5.9 and recipe of version 4"), from `main` `cf10720`. Offline: nothing was pulled, built, scanned or run. **R1 stays blocked.**
+Status: **merged in PR #79 as `eb3c6e1`**; kept as written. The recipe follows in [doc 101](101-recipe-of-probe-version-4.md). Authorized by the owner on 2026-12-24 (doc 05, "Policy 1.5.9 and recipe of version 4"), from `main` `cf10720`. Offline: nothing was pulled, built, scanned or run. **R1 stays blocked.**
 
 Labels: [M] measured or read; [H] hypothesis.
 

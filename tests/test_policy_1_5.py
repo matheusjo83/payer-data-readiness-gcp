@@ -116,10 +116,10 @@ class Policy15(unittest.TestCase):
         BP.Tools(runner=runner).pull(BASE, "linux/amd64")
         self.assertEqual(calls[0], ["docker", "pull", "--quiet", "--platform=linux/amd64", BASE])
 
-    def test_06_the_committed_recipes_are_exactly_the_authorized_ones(self):
-        got = {hashlib.sha256(f.read_bytes()).hexdigest() for f in (ROOT / "candidates").glob("*/Dockerfile")}
+    def test_06_the_recipes_of_that_time_are_exactly_the_authorized_ones(self):
+        got = {hashlib.sha256(F.recipe_then(f).encode()).hexdigest() for f in (ROOT / "candidates").glob("*/Dockerfile")}
         self.assertEqual(got, {b["dockerfile_sha256"] for b in raw()["build_authorizations"]})
-        self.assertEqual((ROOT / "candidates/probe-b2/Dockerfile").read_text(), DOCKERFILE)
+        self.assertEqual(F.RECIPE_V3.decode(), DOCKERFILE)
 
 
 class NextRecipe(ProbePipeline):

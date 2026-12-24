@@ -114,8 +114,8 @@ class Policy157(unittest.TestCase):
         for d in sorted((ROOT / "candidates").glob("*/Dockerfile")):
             image = json.loads((ROOT / BP.SPEC_DIR / f"{d.parent.name}.json").read_text())["build"]["image"]
             for name, p in (("window", raw()), ("before", F.raw_1_5_6())):
-                r = SG2.check("t", image=image, dockerfile=d.read_text(), pol=trusted(p))
-                pulls = [codes(lambda ref=ref: G.require_pull(ref, pol=trusted(p), purpose="candidate-base")) for ref in SG2.external_images(d.read_text())]
+                r = SG2.check("t", image=image, dockerfile=F.recipe_then(d), pol=trusted(p))
+                pulls = [codes(lambda ref=ref: G.require_pull(ref, pol=trusted(p), purpose="candidate-base")) for ref in SG2.external_images(F.recipe_then(d))]
                 found[d.parent.name, name] = (r["status"] == "pass", all(not x for x in pulls), any(not x for x in pulls))
         self.assertEqual(found, {("probe-b2", "window"): (True, True, True), ("probe-b2", "before"): (True, True, True),
                                  ("duckdb-d", "window"): (False, False, False), ("duckdb-d", "before"): (True, True, True)})
@@ -148,7 +148,7 @@ class ProbeVersion3(unittest.TestCase):
         self.assertIn(f"| `candidates/probe-b2/probe.py` | `{ran}` |", DOC.read_text())
 
     def test_02_the_recipe_and_its_authorization_did_not_change(self):
-        got = hashlib.sha256((ROOT / "candidates/probe-b2/Dockerfile").read_bytes()).hexdigest()
+        got = hashlib.sha256(F.RECIPE_V3).hexdigest()
         self.assertEqual([b["dockerfile_sha256"] for b in raw()["build_authorizations"]], [got])
         self.assertEqual(json.loads((self.CAMPAIGN / "build-record.json").read_text())["artifact"]["build"]["dockerfile_sha256"], got)
 
@@ -170,7 +170,7 @@ class ProbeWithCommittedPolicy(ProbePipeline):
 
     def attempt(self, now: dt.datetime):
         (self.repo / BP.DB_LOCATOR).write_bytes((ROOT / BP.DB_LOCATOR).read_bytes())
-        (self.repo / "candidates/probe-b2/Dockerfile").write_bytes((ROOT / "candidates/probe-b2/Dockerfile").read_bytes())
+        (self.repo / "candidates/probe-b2/Dockerfile").write_bytes(F.RECIPE_V3)
         self.repin(trusted())
         tools = ProbeTools()
         with self.assertRaises(BP.PipelineError) as cm:

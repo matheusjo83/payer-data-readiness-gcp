@@ -47,8 +47,8 @@ PROBE_DOCKERFILE = (
     b'CMD ["python3", "-I", "/opt/probe/probe.py"]\n')
 PROBE_DOCKERFILE_SHA256 = "02e2da8db74f8789a0fd3d691fd6e71158d91eff854e5476c8bbca4c01425c81"
 PROBE_DOCKERFILE_BLOB = "0303c42cce39e0bc4328afdebbfc0747d21e3985"
-COMMITTED_DOCKERFILE_SHA256 = "6af6e1df7c01078850e34a8e02b76dadda6e6f571d029897ac226b4dc52c7506"
-COMMITTED_DOCKERFILE_BLOB = "0166becb6951627987515403b36fe5ce667956a0"
+COMMITTED_DOCKERFILE_SHA256 = "e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7"  # version 4 (doc 101)
+COMMITTED_DOCKERFILE_BLOB = "9dd06717d29846f0a438c8d46d798592d4b3c1b4"
 R1_DOCKERFILE_SHA256 = "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"
 
 
@@ -324,17 +324,17 @@ class CommittedFiles(unittest.TestCase):
         # recorded identity, byte for byte, as a regular non-executable blob
         df = PROBE / "Dockerfile"
         self.assertTrue(df.is_file() and not df.is_symlink())
-        # replaced by the recipe on the new base (docs 72 and 73); the first one stays as this module's fixture
+        # replaced by the recipe on the new base (docs 72 and 73), then by the one of version 4 (docs 99 to 101); the first one stays as this module's fixture
         self.assertEqual(hashlib.sha256(df.read_bytes()).hexdigest(), COMMITTED_DOCKERFILE_SHA256)
-        self.assertEqual(len(df.read_bytes()), 222)
+        self.assertEqual(len(df.read_bytes()), 391)
         tree = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-s", "--", "candidates/probe-b2/Dockerfile"],
                               capture_output=True, text=True, check=True).stdout.split()
         if tree:  # tracked: mode and blob as recorded
             self.assertEqual(tree[:2], ["100644", COMMITTED_DOCKERFILE_BLOB])
         pol = json.loads((ROOT / P.POLICY_PATH).read_text())
-        # policy 1.5.9 (doc 100) authorizes the recipe of probe version 4, which comes with the next change, and no earlier one
-        self.assertIn(F.PROBE_RECIPE_V4, [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
-        for old in (COMMITTED_DOCKERFILE_SHA256, PROBE_DOCKERFILE_SHA256):
+        # policy 1.5.9 (doc 100) authorizes the committed recipe, and no earlier one
+        self.assertIn(COMMITTED_DOCKERFILE_SHA256, [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
+        for old in (F.PROBE_RECIPE_V3, PROBE_DOCKERFILE_SHA256):
             self.assertNotIn(old, [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
         doc = (ROOT / "docs" / "63-phase0-pulls-probe-r1-spec.md").read_text()
         self.assertIn(PROBE_DOCKERFILE.decode(), doc)

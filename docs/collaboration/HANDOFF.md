@@ -1,5 +1,11 @@
 # Handoff
 
+## Recipe of probe version 4 in its place, offline (2026-12-24)
+
+- PR #79 merged as `eb3c6e1` (tree equal to head `692d243`); `main` CI 51567942661 green; policy 1.5.9, anchor 21, approvals off, no grants, no active run.
+- Branch `probe-v4-recipe`, draft PR, doc 101: `candidates/probe-b2/Dockerfile` is the authorized recipe (`e5ad103f…`). Tests of the older policies use `RECIPE_V3` of `tests/gate_fixtures.py`.
+- Next, **not authorized**: the window (anchor 22; new database, triage, four grants), one run with two approvals and no re-run, the closing (anchor 23), as in doc 99 §5. Records expire 2026-12-30T14:16Z. R1 blocked. Repeat the limit of doc 100 §4 in the campaign's report.
+
 ## Policy 1.5.9, anchor sequence 21, offline (2026-12-24)
 
 - PR #78 merged as `cf10720` (tree equal to head `a3fa5eb`); `main` CI 51566251901 green; no active run.
