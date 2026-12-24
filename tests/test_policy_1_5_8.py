@@ -36,7 +36,8 @@ INSIDE = C.parse_utc("2026-12-23T22:00:00Z")  # in the window 1.5.7 had opened
 
 
 def raw() -> dict:
-    return json.loads((ROOT / P.POLICY_PATH).read_text())
+    """1.5.8, rebuilt from the committed policy (doc 100)."""
+    return F.raw_1_5_8()
 
 
 def trusted() -> dict:

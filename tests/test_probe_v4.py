@@ -85,8 +85,8 @@ class Recipe(unittest.TestCase):
         self.assertEqual([x for x in V4.RECIPE.splitlines() if x.split()[0] not in ("ENV", "HEALTHCHECK")], committed.splitlines())
         self.assertEqual(len(V4.RECIPE.splitlines()), 6)
 
-    def test_03_refused_by_the_policy_in_force_and_fine_once_authorized(self):
-        now = F.policy()
+    def test_03_refused_by_policy_1_5_8_and_fine_once_authorized(self):
+        now = {**F.policy(), "policy": F.raw_1_5_8()}  # the policy in force when the recipe was written; 1.5.9 authorizes it (doc 100)
         self.assertEqual(codes(SG2.check("t", image=IMAGE_NAME, dockerfile=V4.RECIPE, pol=now)), {"build_not_authorized"})
         self.assertEqual(SG2.external_images(V4.RECIPE), [V4.BASE])  # the same base, already authorized for a pull
         a = SG2.analyse(V4.RECIPE, now["policy"])
