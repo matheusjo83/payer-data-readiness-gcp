@@ -1627,3 +1627,8 @@ doc 58 §6. Nothing relaxed.
 
 - PR #77 validated (merge `d21476f`; `main` CI 51563760013 green; no grant or active run).
 - Doc 99: probe, inventory, outside checker, recipe held out; 30 new tests, 2,026 in all; 52 of 52 deliberate defects caught. No GCP call, build, container or dispatch; policy, anchor, verifier, workflows, committed recipe and triage unchanged.
+
+## 2026-12-24 — Claude Code (Opus 5.6) — policy 1.5.9, anchor sequence 21
+
+- PR #78 validated (merge `cf10720`; `main` CI 51566251901 green).
+- Doc 100: the build authorization of the probe goes to the recipe of version 4; 8 new tests, 2,034 in all; 11 of 11 deliberate defects caught. The recipe is not committed. No GCP call, build, container or dispatch; approvals off, no grant; verifier and workflows unchanged.

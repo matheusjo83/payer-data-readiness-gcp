@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-24 (the new recipe is approved in the rules, still switched off).** The security rules now name the exact recipe of the new test, and no longer the old one. The recipe itself comes in the next step, after the owner's review. Nothing can run yet. One limit is written down: the test will show that the image's automatic check was declared, switched off and not seen running, but not that Docker would have run it otherwise.
+Global progress stays at about 45%. R1 stays blocked ([doc 100](100-policy-1-5-9-probe-recipe.md)).
+
 **Update 2026-12-24 (a new version of the small test, prepared).** The isolation test now also shows two recent protections at work: an automatic check that an image brings with it does not run, and a setting not known to be harmless stays hidden from the approval text.
 Each has a control that proves the test could see the opposite. Offline work only. The next real test is planned as one run with two approvals, and is not authorized yet. Global progress stays at about 45%. R1 stays blocked ([doc 99](99-probe-version-4.md)).
 

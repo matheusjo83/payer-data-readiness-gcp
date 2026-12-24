@@ -332,9 +332,10 @@ class CommittedFiles(unittest.TestCase):
         if tree:  # tracked: mode and blob as recorded
             self.assertEqual(tree[:2], ["100644", COMMITTED_DOCKERFILE_BLOB])
         pol = json.loads((ROOT / P.POLICY_PATH).read_text())
-        # policy 1.5.0 (doc 72) authorizes the committed recipe and no longer the first one, on the blocked base
-        self.assertIn(COMMITTED_DOCKERFILE_SHA256, [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
-        self.assertNotIn(PROBE_DOCKERFILE_SHA256, [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
+        # policy 1.5.9 (doc 100) authorizes the recipe of probe version 4, which comes with the next change, and no earlier one
+        self.assertIn(F.PROBE_RECIPE_V4, [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
+        for old in (COMMITTED_DOCKERFILE_SHA256, PROBE_DOCKERFILE_SHA256):
+            self.assertNotIn(old, [b["dockerfile_sha256"] for b in pol["build_authorizations"]])
         doc = (ROOT / "docs" / "63-phase0-pulls-probe-r1-spec.md").read_text()
         self.assertIn(PROBE_DOCKERFILE.decode(), doc)
         for v in (PROBE_DOCKERFILE_SHA256, PROBE_DOCKERFILE_BLOB):

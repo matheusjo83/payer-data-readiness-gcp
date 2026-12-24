@@ -94,7 +94,7 @@ class ContractAndPolicy(unittest.TestCase):
         p = F.policy()["policy"]
         self.assertIn(F.committed_state(p), ("inert", "run-window"))  # doc 66
         # exactly two build authorizations by Dockerfile SHA-256, R1 DuckDB D and the B2 probe (docs 60, 72)
-        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"), ("pdr-candidate/probe-b2:1", "6af6e1df7c01078850e34a8e02b76dadda6e6f571d029897ac226b4dc52c7506")])
+        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"), ("pdr-candidate/probe-b2:1", "e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7")])
         self.assertEqual(p["host_load_approved"], [])
         self.assertLessEqual(p["vulnerability_db"]["max_age_hours_at_approval"], 24)
         names = " ".join(b["name"] for b in p["blocked_artifacts"])

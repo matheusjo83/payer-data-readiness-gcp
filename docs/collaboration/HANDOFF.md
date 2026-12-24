@@ -1,5 +1,12 @@
 # Handoff
 
+## Policy 1.5.9, anchor sequence 21, offline (2026-12-24)
+
+- PR #78 merged as `cf10720` (tree equal to head `a3fa5eb`); `main` CI 51566251901 green; no active run.
+- Branch `policy-1-5-9`, draft PR, doc 100. One field changed: the probe's recipe hash. Approvals off, no grants, verifier 1.16.0.
+- **Next, already authorized, but only after the owner merges this one and `main` CI is green**: a draft PR that puts the recipe of doc 99 §3 in `candidates/probe-b2/Dockerfile` (`RECIPE` in `tests/probe_v4_fixtures.py`), with hash `e5ad103f…`. Never both open. Tests that name the old committed recipe need updating there.
+- Then the window (anchor 22), one run and the closing (anchor 23): not authorized. Records expire 2026-12-30T14:16Z. R1 blocked. The report of HC.1 and HC.2 must repeat the limit of doc 100 §4.
+
 ## Probe version 4, offline (2026-12-24)
 
 - PR #77 merged as `d21476f` (tree equal to head `a4ea4fe`); `main` CI 51563760013 green; verifier 1.16.0, anchor 20, policy 1.5.8 closed: approvals off, no grants, no active run.

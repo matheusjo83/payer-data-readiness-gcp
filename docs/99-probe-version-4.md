@@ -1,6 +1,6 @@
 # 99. Probe version 4: a health check that does not run, and values the approver does not see
 
-Status: **draft PR, implemented offline**. Authorized by the owner on 2026-12-24 (doc 05, "Probe version 4"), from `main` `d21476f`. Synthetic data only. No window, grant, dispatch, build, container or GCP operation.
+Status: **merged in PR #78 as `cf10720`, implemented offline**; kept as written, except for the limit below §1's table. Policy 1.5.9 authorizes the recipe ([doc 100](100-policy-1-5-9-probe-recipe.md)). Authorized by the owner on 2026-12-24 (doc 05, "Probe version 4"), from `main` `d21476f`. Synthetic data only. No window, grant, dispatch, build, container or GCP operation.
 Policy 1.5.8, anchor sequence 20, verifier 1.16.0, the workflows and the triage are unchanged. **The recipe is ready but not yet in its place (§3). R1 stays blocked.**
 
 Labels: [M] measured or read; [E] estimate; [H] hypothesis.
@@ -17,6 +17,8 @@ IS.1 to IS.11 stay as they were. Four criteria are new:
 | **EV.2**, outside | `PATH`, `SSL_CERT_FILE` and `TZ=UTC` are shown exactly | they were in the container with those values (IS.11) | one hidden, changed or absent |
 
 So no result depends only on a message being absent. A control that fails gives `inconclusive`, never `applied`.
+
+**Limit of HC.1 and HC.2.** This evidence shows that the check is declared, works, was disabled by the option and was not seen running. **It does not show that Docker would have run the check without the option** ([doc 100](100-policy-1-5-9-probe-recipe.md) §4).
 
 HC.1 also notices a check that ran before it: the mark is never deleted by the check itself, and it is looked for before the control.
 

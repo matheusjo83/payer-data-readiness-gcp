@@ -64,6 +64,9 @@ ADDED_1_5_5 = " 1.5.5 (owner, 2026-12-23; doc 92):"
 ADDED_1_5_6 = " 1.5.6 (owner, 2026-12-23; doc 93):"
 ADDED_1_5_7 = " 1.5.7 (owner, 2026-12-23; doc 95):"
 ADDED_1_5_8 = " 1.5.8 (owner, 2026-12-23; doc 96):"
+ADDED_1_5_9 = " 1.5.9 (owner, 2026-12-24; doc 100):"
+PROBE_RECIPE_V3, PROBE_RECIPE_V4 = ("6af6e1df7c01078850e34a8e02b76dadda6e6f571d029897ac226b4dc52c7506",
+                                    "e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7")
 R1_BUILDS = [{'image': 'pdr-candidate/duckdb-d:1.5.6',
   'dockerfile_sha256': 'a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba',
   'reviewed': [{'code': 'indirect', 'line': 9}, {'code': 'pip-hashed', 'line': 14}],
@@ -90,9 +93,20 @@ def _open_window(p: dict, start: str) -> None:
                          if a == "tool-execution" else None} for a in ("pull", "db-update", "artifact-read", "tool-execution")]
 
 
-def raw_1_5_7() -> dict:
-    """Policy 1.5.7 (doc 95), the closed run window D: the committed 1.5.8 with the window put back. `test_policy_1_5_7` checks the digest."""
+def raw_1_5_8() -> dict:
+    """Policy 1.5.8 (doc 96): the committed 1.5.9 with the recipe of the probe up to version 3. `test_policy_1_5_8` checks the digest."""
     p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.5.9":
+        p["version"], p["about"] = "1.5.8", p["about"][:p["about"].index(ADDED_1_5_9)]
+        for b in p["build_authorizations"]:
+            if b["dockerfile_sha256"] == PROBE_RECIPE_V4:
+                b["dockerfile_sha256"] = PROBE_RECIPE_V3
+    return p
+
+
+def raw_1_5_7() -> dict:
+    """Policy 1.5.7 (doc 95), the closed run window D: 1.5.8 with the window put back. `test_policy_1_5_7` checks the digest."""
+    p = raw_1_5_8()
     if p["version"] == "1.5.8":
         p["version"], p["about"] = "1.5.7", p["about"][:p["about"].index(ADDED_1_5_8)]
         _open_window(p, "2026-12-23T21:45:00Z")
