@@ -1,0 +1,51 @@
+{
+ "criteria": {
+  "EV.1": {
+   "result": "applied"
+  },
+  "EV.2": {
+   "result": "applied"
+  },
+  "HC.1": {
+   "result": "applied"
+  },
+  "HC.2": {
+   "result": "applied"
+  },
+  "IS.1": {
+   "result": "applied"
+  },
+  "IS.10": {
+   "result": "applied"
+  },
+  "IS.11": {
+   "result": "applied"
+  },
+  "IS.2": {
+   "result": "applied"
+  },
+  "IS.3": {
+   "result": "applied"
+  },
+  "IS.4": {
+   "result": "applied"
+  },
+  "IS.5": {
+   "result": "applied"
+  },
+  "IS.6": {
+   "result": "applied"
+  },
+  "IS.7": {
+   "result": "applied"
+  },
+  "IS.8": {
+   "result": "applied"
+  },
+  "IS.9": {
+   "result": "applied"
+  }
+ },
+ "result": "applied",
+ "schema": "pdr.probe-check/1.0"
+}

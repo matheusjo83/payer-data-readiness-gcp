@@ -62,6 +62,7 @@ Times are local (UTC-03:00).
 | 2026-12-24 | Claude Code (Opus 5.6) | PR #78 validation; policy 1.5.9, anchor 21 (doc 100) | 10:32Z to 10:37Z (up to the commit), shell timestamps [M] | not recorded | none | review and merge wait for the owner; then the recipe's PR |
 | 2026-12-24 | Claude Code (Opus 5.6) | PR #79 validation; recipe of probe version 4 (doc 101) | 10:42Z to 10:45Z (up to the commit), shell timestamps [M] | not recorded | none | review and merge wait for the owner; then the window, not authorized |
 | 2026-12-24 | Claude Code (Opus 5.6) | PR #80 validation; database, triage and run window E (doc 102) | 10:52Z to 11:08Z (up to the commit, one wait for the owner included), shell timestamps [M] | not recorded | two new High findings needed the owner's decision | review and merge by 12:30Z wait for the owner |
+| 2026-12-24 | Claude Code (Opus 5.6) | PR #81 validation; campaign of probe version 4 and closing (doc 103) | 11:15Z to 11:39Z (up to the commit, waits for the grants and the owner included), shell timestamps [M] | not recorded | none | merge by 14:45Z waits for the owner |
 
 ## Execution times (measured by the tools)
 

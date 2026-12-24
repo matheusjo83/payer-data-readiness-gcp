@@ -93,8 +93,8 @@ class ContractAndPolicy(unittest.TestCase):
     def test_committed_policy_keeps_the_blocks(self):
         p = F.policy()["policy"]
         self.assertIn(F.committed_state(p), ("inert", "run-window"))  # doc 66
-        # exactly one build authorization by Dockerfile SHA-256, the B2 probe; R1's is absent during run window E (docs 60, 72, 102)
-        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/probe-b2:1", "e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7")])
+        # exactly two build authorizations by Dockerfile SHA-256, R1 DuckDB D and the B2 probe (docs 60, 72)
+        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"), ("pdr-candidate/probe-b2:1", "e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7")])
         self.assertEqual(p["host_load_approved"], [])
         self.assertLessEqual(p["vulnerability_db"]["max_age_hours_at_approval"], 24)
         names = " ".join(b["name"] for b in p["blocked_artifacts"])

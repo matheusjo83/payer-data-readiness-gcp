@@ -1643,3 +1643,9 @@ doc 58 §6. Nothing relaxed.
 - PR #80 validated (merge `f5a6142`; `main` CI 51569601736 green).
 - Network: official database list and archives of 23 and 24 December (read as data, deleted), CVE, NVD, KEV and OSV records, source of the pinned scanner, SQLite's commits, the supplier's package index and the 35 public packages of the base (read as data, nothing executed), digest of the base's tag. No image layer was downloaded.
 - Doc 102: policy 1.5.10, anchor 22, locator, two bound triage entries, `tools/evidence/static_reach.py`. 2,057 tests; 36 of 36 deliberate defects caught. No scan, build, container, dispatch or GCP call; verifier, recipe, probe and workflows unchanged.
+
+## 2026-12-24 — Claude Code (Opus 5.6) — campaign of probe version 4, window E closed
+
+- PR #81 validated (merge `71ddf7f`; `main` CI 51573242019 green); public sources read again before the dispatch, no change.
+- One dispatch by the bot, run 51575778068, attempt 1; two approvals by the owner; no re-run. All criteria met, checked from outside with `probe_check.py --version 4 --summary`.
+- Doc 103: policy 1.5.11, anchor 23, two temporary triages removed, evidence published. No GCP call; verifier, recipe, probe and workflows unchanged.

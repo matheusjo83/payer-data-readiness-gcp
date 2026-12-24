@@ -466,14 +466,14 @@ class ContractUnits(Base):
     def test_committed_state(self):
         p = P.load_untrusted(ROOT / P.POLICY_PATH)["policy"]
         self.assertIn(F.committed_state(p), ("inert", "run-window"))  # doc 66
-        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/probe-b2:1", "e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7")])  # docs 60, 72
+        self.assertEqual([(b["image"], b["dockerfile_sha256"]) for b in p["build_authorizations"]], [("pdr-candidate/duckdb-d:1.5.6", "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba"), ("pdr-candidate/probe-b2:1", "e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7")])  # docs 60, 72
         self.assertEqual(p["host_load_approved"], [])
         self.assertEqual({a["purpose"] for a in p["pull_authorizations"]}, {"candidate-base"})  # 1.4.0 (doc 64)
         self.assertTrue(all(t["actions"] == [] for t in p["tool_authorizations"]))
         files = sorted(str(f.relative_to(ROOT)) for f in (ROOT / "security").glob("**/*") if f.is_file()) if (ROOT / "security").exists() else []
         # doc 73: public vulnerability records of the probe's triage, data only
         records = [f for f in files if re.fullmatch(r"security/candidates/evidence/probe-b2/CVE-[0-9-]+\.(cve|nvd)\.json", f)]
-        self.assertEqual(len(records), 10)  # four more in doc 102
+        self.assertEqual(len(records), 6)
         files = [f for f in files if f not in records]
         self.assertEqual(files, ["security/candidates/duckdb-d.json", "security/candidates/probe-b2.json", "security/candidates/probe-b2.triage.json", "security/trust/gcp.json", "security/vulnerability-db.json"])  # anchor (doc 62), candidate specs (doc 63), probe triage (docs 69, 73), database locator (doc 66); no signer or key material
         tracked = __import__("subprocess").run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True).stdout.split()

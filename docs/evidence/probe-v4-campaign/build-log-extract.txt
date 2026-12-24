@@ -1,0 +1,1 @@
+gate: 16 pinned files as the anchor requires

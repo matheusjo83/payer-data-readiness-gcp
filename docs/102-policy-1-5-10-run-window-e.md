@@ -1,6 +1,6 @@
 # 102. Policy 1.5.10 and anchor sequence 22: run window E for probe version 4
 
-Status: **draft PR; it takes effect only with the owner's merge**. Preparation authorized by the owner on 2026-12-24 (doc 05, "Run window E"), from `main` `f5a6142`. The merge, the dispatch and each approval need their own
+Status: **merged in PR #81 as `71ddf7f`; used in one run, all criteria met, and closed by [doc 103](103-policy-1-5-11-window-e-closed.md)**. Kept as written. Preparation authorized by the owner on 2026-12-24 (doc 05, "Run window E"), from `main` `f5a6142`. The merge, the dispatch and each approval need their own
 authorization. Nothing was built, scanned, dispatched or run, and nothing is scheduled. **R1 stays blocked.**
 
 Labels: [M] measured or read; [E] estimate; [H] hypothesis.

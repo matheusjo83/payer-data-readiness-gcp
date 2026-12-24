@@ -66,6 +66,7 @@ ADDED_1_5_7 = " 1.5.7 (owner, 2026-12-23; doc 95):"
 ADDED_1_5_8 = " 1.5.8 (owner, 2026-12-23; doc 96):"
 ADDED_1_5_9 = " 1.5.9 (owner, 2026-12-24; doc 100):"
 ADDED_1_5_10 = " 1.5.10 (owner, 2026-12-24; doc 102):"
+ADDED_1_5_11 = " 1.5.11 (owner, 2026-12-24; doc 103):"
 # the database locator of windows A to D, byte for byte
 LOCATOR_D = '{\n  "schema": "pdr.vulnerability-db-locator/1.0",\n  "path": "vulnerability-db_v6.1.11_2026-12-23T00:18:35Z_1798006821.tar.zst",\n  "sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77",\n  "built": "2026-12-23T06:20:21Z",\n  "schema_version": "v6.1.11"\n}\n'
 PROBE_RECIPE_V3, PROBE_RECIPE_V4 = ("6af6e1df7c01078850e34a8e02b76dadda6e6f571d029897ac226b4dc52c7506",
@@ -83,16 +84,20 @@ R1_PULLS = [{'reference': 'python:3.12-bookworm@sha256:d1f53c761efb83cc3c238a8ee
   'reason': 'R1 runtime base (R1 stays blocked, doc 69); pulled before the build, which then fetches nothing'}]
 
 
-def _open_window(p: dict, start: str) -> None:
-    """Put back approvals and the four grants of windows C and D, and leave out the three entries of R1."""
+DB_D = {"sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77", "built": "2026-12-23T06:20:21Z"}
+DB_E = {"sha256": "201570a2b35b41bea692b4e9aa0a059a1c0dc154f2cc0e4448985db0d04fe11f", "built": "2026-12-24T06:22:58Z"}
+
+
+def _open_window(p: dict, start: str, end: str = "2026-12-24T06:20:00Z", db: dict = DB_D) -> None:
+    """Put back approvals and the four grants of windows C, D and E, and leave out the three entries of R1."""
     p["approval"]["enabled"] = True
     del p["approval"]["disabled_reason"]
     p["build_authorizations"] = [b for b in p["build_authorizations"] if b not in R1_BUILDS]
     p["pull_authorizations"] = [a for a in p["pull_authorizations"] if a not in R1_PULLS]
     scanner = next(t["reference"] for t in p["tool_authorizations"] if t["role"] == "vulnerability-scan")
     p["tool_grants"] = [{"reference": scanner, "action": a, "purpose": "image-scan", "platform": "linux/amd64",
-                         "valid_from": start, "valid_until": "2026-12-24T06:20:00Z", "network": a in ("pull", "db-update"),
-                         "db": {"sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77", "built": "2026-12-23T06:20:21Z"}
+                         "valid_from": start, "valid_until": end, "network": a in ("pull", "db-update"),
+                         "db": dict(db)
                          if a == "tool-execution" else None} for a in ("pull", "db-update", "artifact-read", "tool-execution")]
 
 
@@ -107,9 +112,18 @@ def recipe_then(path: Path) -> str:
     return RECIPE_V3.decode() if path.parent.name == "probe-b2" else path.read_text()
 
 
-def raw_1_5_9() -> dict:
-    """Policy 1.5.9 (doc 100): the committed 1.5.10 without run window E, and with the three entries of R1. `test_policy_1_5_9` checks the digest."""
+def raw_1_5_10() -> dict:
+    """Policy 1.5.10 (doc 102), the closed run window E: the committed 1.5.11 with the window put back. `test_policy_1_5_10` checks the digest."""
     p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.5.11":
+        p["version"], p["about"] = "1.5.10", p["about"][:p["about"].index(ADDED_1_5_11)]
+        _open_window(p, "2026-12-24T11:30:00Z", "2026-12-24T15:00:00Z", DB_E)
+    return p
+
+
+def raw_1_5_9() -> dict:
+    """Policy 1.5.9 (doc 100): 1.5.10 without run window E, and with the three entries of R1. `test_policy_1_5_9` checks the digest."""
+    p = raw_1_5_10()
     if p["version"] == "1.5.10":
         p["version"], p["about"] = "1.5.9", p["about"][:p["about"].index(ADDED_1_5_10)]
         p["approval"].update(enabled=False, disabled_reason='run window D of policy 1.5.7 is closed (doc 96): the campaign of probe version 3 ended, and R1 stays blocked; a new window needs a new policy and anchor approved by the owner')
