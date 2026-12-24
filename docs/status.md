@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-24 (cleaner output, fewer surprises, proposed).** When a long output is shortened before being published, the shortening can no longer uncover part of a password or key. An automatic check that an image may bring with it no longer runs, and the values
+of its settings are shown only when known to be harmless. Offline work only. One short test of all recent changes is planned before R1, and is not authorized yet. Global progress stays at about 45%. R1 stays blocked ([doc 98](98-cuts-health-check-hidden-values.md)).
+
 **Update 2026-12-23 (what the approver sees, proposed).** Before approving, the owner will see exactly what a container is going to run, and anything that cannot be shown completely, or looks like a secret, is refused. A slow step that a hostile error message could
 exploit was corrected: from 154 seconds to about 2. The permissions of the last test are removed. This changes the gate, so a short new test is proposed before R1. Global progress stays at about 45%. R1 stays blocked ([doc 97](97-what-the-approver-sees.md)).
 

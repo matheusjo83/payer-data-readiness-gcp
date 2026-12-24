@@ -1,6 +1,6 @@
 # 97. What the approver sees of the image, and a bounded error sanitizer: verifier 1.15.0, anchor sequence 19
 
-Status: **draft PR, implemented offline**. Authorized by the owner on 2026-12-23 (doc 05, "N3 and N10"), from `main` `e431cd4`. Implements N3 and N10 of [doc 88](88-image-and-isolation-review.md).
+Status: **merged in PR #76 as `33b8dbc`, implemented offline**; kept as written. [Doc 98](98-cuts-health-check-hidden-values.md) corrects N12, disables the health check, hides unclassified variable values and replaces the plan of §5. Authorized by the owner on 2026-12-23 (doc 05, "N3 and N10"), from `main` `e431cd4`. Implements N3 and N10 of [doc 88](88-image-and-isolation-review.md).
 Policy 1.5.8, the workflows, the recipes, the container driver, approvals (disabled) and grants (none) are unchanged. **Rule A stays in force. R1 stays blocked.**
 
 Labels: [M] measured or read in code; [E] estimate; [H] hypothesis.

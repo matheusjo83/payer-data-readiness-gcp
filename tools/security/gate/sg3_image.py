@@ -35,7 +35,9 @@ be a manifest or an index, never both; it must be of the type its descriptor ann
 
 What will run (1.15.0, doc 97): entry point, command, health check, variables, working folder, shell and stop signal are read from the same
 bytes, recorded, and shown to the person who approves (`review_text`). Whatever cannot be shown whole, exactly and without a secret is
-refused, so an approval never covers something its text left out. A health check is shown, not refused.
+refused, so an approval never covers something its text left out. A health check is shown, and the gate disables it (doc 98).
+The value of a variable is shown, and kept in the evidence, only when `SAFE_VALUES` classifies it as safe (1.16.0, doc 98). Otherwise only its
+name is; and if such a variable can change which code runs, the image is refused, because nobody could judge it.
 """
 
 from __future__ import annotations
@@ -410,12 +412,19 @@ def volumes_problem(volumes) -> tuple[str, str] | None:
 
 # ---------------------------------------------------------------------------------------------- what will run (doc 97)
 MAX_ITEMS, MAX_TEXT, MAX_SHOWN = 64, 1000, 16000  # variables or arguments; characters of one; characters of all, escaped
-_VAR = re.compile(r"([!-<>-~]+)=(.*)", re.S)
+_VAR = re.compile(r"([A-Za-z_][A-Za-z0-9_.-]{0,63})=(.*)", re.S)
 _SIGNAL = re.compile(r"[A-Z][A-Z0-9+-]{1,14}|[1-9][0-9]?")
 _SECRET_NAME = re.compile(r"(?i)token|secret|passw|credential|private_?key|api_?key")
 _SECRET_VALUE = re.compile(r"(?i)(?:token|secret|passw(?:or)?d|credentials?|private_?key|api_?key|authorization)[\"']?\s*[=:]\s*[\"']?[^\s\"']")
 _IMAGE_PATH = {"local path", "local user path"}  # a home folder inside the image is not one of a person's machine
-_CHANGES_CODE = re.compile(r"LD_|PYTHON|PERL5|RUBY|OPENSSL_|SSL_CERT|(?:BASH_ENV|ENV|GCONV_PATH|GLIBC_TUNABLES|NODE_OPTIONS|JAVA_TOOL_OPTIONS)=")
+_CHANGES_CODE = re.compile(r"(?:LD_|PYTHON[A-Z]|PERL5|RUBY|OPENSSL_|SSL_CERT).*|PATH|BASH_ENV|ENV|GCONV_PATH|GLIBC_TUNABLES|NODE_OPTIONS|JAVA_TOOL_OPTIONS|_JAVA_OPTIONS")
+_LOCALE = r"C|POSIX|C\.(?:UTF-8|utf8)|[a-z]{2}_[A-Z]{2}\.(?:UTF-8|utf8)"
+_FOLDER = r"(?:/[a-z0-9][a-z0-9._-]{0,31}){1,6}"
+# The only values shown: name and whole value, both. A constant, not policy: changing it is a reviewed code change.
+SAFE_VALUES = {k: re.compile(v) for k, v in {
+    "PATH": rf"{_FOLDER}(?::{_FOLDER}){{0,15}}", "LANG": _LOCALE, "LC_ALL": _LOCALE, "TZ": r"UTC|Etc/UTC", "container": r"oci", "SOURCE_DATE_EPOCH": r"[0-9]{1,10}",
+    "SSL_CERT_FILE": r"/etc/ssl/certs/ca-certificates\.crt|/etc/pki/tls/certs/ca-bundle\.crt", "SSL_CERT_DIR": r"/etc/ssl/certs|/etc/pki/tls/certs",
+    "PYTHON_VERSION": r"3\.[0-9]{1,2}\.[0-9]{1,2}", "PYTHONUNBUFFERED": r"1", "PYTHONDONTWRITEBYTECODE": r"1"}.items()}
 
 
 class _Problem(ValueError):
@@ -452,8 +461,8 @@ def _command(v, what: str) -> list[str]:
     return a
 
 
-def _variables(v) -> list[str]:
-    env, names = _texts(v, "variables"), set()
+def _variables(v) -> list[dict]:
+    env, names, out = _texts(v, "variables"), set(), []
     for i, x in enumerate(env, 1):
         m = _VAR.fullmatch(x)
         if not m or m[1] in names:
@@ -461,7 +470,11 @@ def _variables(v) -> list[str]:
         names.add(m[1])
         if (m[2] and _SECRET_NAME.search(m[1])) or _sensitive(x):
             raise _Problem("config_secret", f"variable {i} of {len(env)}: holds what looks like a secret or an identifier")
-    return env
+        safe = m[1] in SAFE_VALUES and SAFE_VALUES[m[1]].fullmatch(m[2]) is not None
+        if not safe and _CHANGES_CODE.fullmatch(m[1]):
+            raise _Problem("config_not_showable", f"variable {i} of {len(env)}: can change which code runs, and its value is not one classified as safe")
+        out.append({"name": m[1], "value": m[2] if safe else None})
+    return out
 
 
 def _health(h) -> dict | None:
@@ -478,7 +491,7 @@ def _health(h) -> dict | None:
     return {"test": test, **times}
 
 
-def what_runs(c: dict) -> tuple[dict | None, list[tuple[str, str]]]:
+def what_runs(c: dict, secrets: list[str] = ()) -> tuple[dict | None, list[tuple[str, str]]]:
     """(what Docker will run, problems). With a problem nothing is returned to show, and the reason never repeats text of the image."""
     out, problems = {}, []
     def simple(key, ok, what):
@@ -503,6 +516,9 @@ def what_runs(c: dict) -> tuple[dict | None, list[tuple[str, str]]]:
             problems.append(e.args)
     if not problems and not out["entrypoint"] + out["cmd"]:
         problems.append(("command_absent", "neither an entry point nor a command: nothing to approve"))
+    if any(s in x for s in secrets for v in (c.get("Env"), c.get("Entrypoint"), c.get("Cmd"), c.get("Shell"), [c.get("WorkingDir")], (c.get("Healthcheck") or {}).get("Test"))
+           if isinstance(v, list) for x in v if isinstance(x, str)):  # by value: a hidden one is a leak too
+        problems.append(("config_secret", "a secret of this job"))
     if not problems and len(canonical(out)) > MAX_SHOWN:
         problems.append(("config_not_showable", f"more than {MAX_SHOWN} characters in all"))
     return (None if problems else out), problems
@@ -533,16 +549,17 @@ def review_text(raw: bytes, *, image_id: str, config_digest: str, secrets: list[
         f"Command: {_quoted(r['cmd'])}",
         f"Runs: {_quoted(r['entrypoint'] + r['cmd'])}  in {_quoted(r['workdir'])}",
         f"User: 10001:10001, fixed by the gate; the image declares {_quoted(ev.get('user'))}",
-        "Health check: " + ("none" if h is None else f"ATTENTION, a second command runs during the execution: {_quoted(h['test'])}  "
+        "Health check: " + ("none declared" if h is None else f"DISABLED by the gate (--no-healthcheck). The image declares: {_quoted(h['test'])}  "
                             + "  ".join(f"{k}={h[k]}" for k in _HEALTH_TIMES) + "  (times in ns, 0 is Docker's default)"),
         f"Shell: {_quoted(r['shell']) if r['shell'] else 'default'}  Stop signal: {r['stop_signal'] or 'default'}  "
         f"Stop timeout: {'default' if r['stop_timeout'] is None else r['stop_timeout']}",
         f"Variables of the image: {len(r['env'])}",
-        *(f"  {_quoted(x)}" + ("  <- ATTENTION, can change which code or certificates are used" if _CHANGES_CODE.match(x) else "") for x in r["env"]),
+        *(f"  {x['name']} = " + ("hidden: not classified as safe to show" if x["value"] is None else _quoted(x["value"]))
+          + ("  <- ATTENTION, can change which code or certificates are used" if x["name"] != "PATH" and _CHANGES_CODE.fullmatch(x["name"]) else "") for x in r["env"]),
         "Not from the image: Docker adds HOSTNAME and HOME, PATH if absent, and proxy variables if its client on the machine has them (doc 88, N9).",
         "The absence of ATTENTION is not a guarantee."]
     text = "\n".join(lines) + "\n"
-    values = [ev.get("user") or "", r["workdir"], *r["entrypoint"], *r["cmd"], *r["env"], *r["shell"], *(h["test"] if h else [])]
+    values = [ev.get("user") or "", r["workdir"], *r["entrypoint"], *r["cmd"], *(x["value"] or "" for x in r["env"]), *r["shell"], *(h["test"] if h else [])]
     if any(s in x for s in secrets for x in (text, *values)):
         raise ArchiveError("a secret of this job is in the image's configuration")
     return text
@@ -560,8 +577,9 @@ def identity_kind(img: dict, image_id: str) -> str | None:
 
 @fail_closed("SG3")
 def check(subject: str, *, archive: Path, pol: dict, expected_image_id: str, expected_binaries: dict,
-          registry_digests: list[str] | None = None, platform: dict | None = None) -> dict:
-    """`expected_binaries`: {path in image: sha256} from SG0 locks (gated binaries embedded)."""
+          registry_digests: list[str] | None = None, platform: dict | None = None,
+          secrets: list[str] = ()) -> dict:
+    """`expected_binaries`: {path in image: sha256} from SG0 locks (gated binaries embedded). `secrets`: the job's own, looked for by value."""
     p = pol["policy"]
     try:
         img = read_image(Path(archive), p["limits"], watch=set(expected_binaries) or None, platform=platform)
@@ -578,7 +596,7 @@ def check(subject: str, *, archive: Path, pol: dict, expected_image_id: str, exp
     if platform and any(img["platform"].get(k) != v for k, v in platform.items()):
         rs.append(reason("platform_mismatch"))
     rs += [reason(*x) for x in (user_problem(img["user"]), volumes_problem(img["volumes"])) if x]
-    runs, problems = what_runs(img["container"])
+    runs, problems = what_runs(img["container"], secrets)
     rs += [reason(*x) for x in problems]
     blocked = {b["sha256"] for b in p["blocked_artifacts"]}
     found = {}

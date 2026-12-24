@@ -53,7 +53,6 @@ Reuse: no provider name, credential or endpoint; AWS and Azure use the same modu
 
 from __future__ import annotations
 
-import contextlib
 import datetime as dt
 import hashlib
 import io
@@ -61,7 +60,6 @@ import json
 import os
 import re
 import shutil
-import signal
 import stat
 import subprocess
 import sys
@@ -84,6 +82,7 @@ from tools.security.gate import sg2_build as SG2
 from tools.security.gate import sg3_image as SG3
 from tools.security.gate import strictjson as SJ
 from tools.security.gate import supplementary as SUP
+from tools.security.gate import text_guard as TG
 from tools.security.gate import unknown_severity as US
 from tools.security.gate.contract import canonical
 
@@ -251,54 +250,15 @@ def build_argv(*, image: str, dockerfile: Path, context: Path, platform: dict, e
 
 
 # Docker error text (doc 67). The run log is public: sanitized, one line, bounded; withheld if anything is left.
-# The sanitizer's time grows with the square of a line's length, so a longer line is removed whole, with its size stated (doc 97).
-MAX_ERROR_READ, MAX_ERROR_LINE, MAX_ERROR_SECONDS, MAX_ERROR_CHARS = 1 << 16, 1000, 20, 1500
+# The sanitizer's time grows with the square of a line's length, so a longer line is removed whole, with its size stated (docs 97 and 98: `text_guard`).
+MAX_ERROR_READ, MAX_ERROR_SECONDS, MAX_ERROR_CHARS = 1 << 16, 20, 1500
 _ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 _URL_PRIVATE = re.compile(r"(?i)(https?://)(?:[^\s/@\"']+@)?([^\s\"'?#<>]+)(\?(?:<redacted-query>|[^\s\"'<>]*))?")
-_AUTH_VALUE = re.compile(r"(?i)(\"?(?:x-registry-auth|authorization|auth|identitytoken|registrytoken|password|secret|token)\"?\s*[:=]\s*)"
-                         r"(?:(?:basic|bearer)\s+)?\"?[^\s\",}]+\"?")
 _SECRET_NAME = re.compile(r"(?i)token|secret|password|credential|private_key")
 
 
-_PEM = next(rx for kind, rx in ES.CREDENTIALS if kind == "pem private key")
-_PEM_REST = re.compile(r"\A.*-----END [A-Z ]*PRIVATE KEY-----", re.S)  # a key whose beginning was lost in the cut
-
-
-def _sanitizer(env: dict | None) -> ES.EvidenceSanitizer:
-    known = [v for k, v in (os.environ if env is None else env).items() if _SECRET_NAME.search(k)]
-    return ES.EvidenceSanitizer([x for v in known for x in (v, *v.splitlines())])  # a secret of many lines, also in part
-
-
-class _TooSlow(RuntimeError):
-    pass
-
-
-@contextlib.contextmanager
-def _time_limit(seconds: float):
-    """Interrupts the block, a regular expression included. Only the main thread can; elsewhere the limits of size stand alone."""
-    if threading.current_thread() is not threading.main_thread():
-        yield
-        return
-
-    def stop(signum, frame):
-        raise _TooSlow
-    old = signal.signal(signal.SIGALRM, stop)
-    signal.setitimer(signal.ITIMER_REAL, seconds)
-    try:
-        yield
-    finally:
-        signal.setitimer(signal.ITIMER_REAL, 0)
-        signal.signal(signal.SIGALRM, old)
-
-
-def _without_long_lines(s: str) -> str:
-    """Before a line goes, what it gives meaning to must go too: a key that starts in it, a value on the next line, a JSON text."""
-    if all(len(x) <= MAX_ERROR_LINE for x in s.split("\n")):
-        return s
-    if s.lstrip()[:1] in ("{", "["):
-        return f"<text of {len(s)} characters with long lines not shown>"
-    s = _AUTH_VALUE.sub(r"\1<redacted-credential>", _PEM.sub("<redacted-credential>", s))
-    return "\n".join(x if len(x) <= MAX_ERROR_LINE else f"<line of {len(x)} characters not shown>" for x in s.split("\n"))
+def _known_secrets(env: dict | None) -> list[str]:
+    return [v for k, v in (os.environ if env is None else env).items() if _SECRET_NAME.search(k) and len(v) >= 8]
 
 
 def run_tool(argv: list[str], *, timeout: float, env: dict | None = None, capture_output: bool = True) -> subprocess.CompletedProcess:
@@ -310,7 +270,7 @@ def run_tool(argv: list[str], *, timeout: float, env: dict | None = None, captur
             while data := os.read(pipe.fileno(), 1 << 16):
                 tail.extend(data)
                 if len(tail) > 4 * MAX_ERROR_READ:
-                    del tail[:-MAX_ERROR_READ - 1]
+                    del tail[:-MAX_ERROR_READ - TG.CONTEXT]
     with subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env) as p:
         err, p.stderr = p.stderr, None
         reader = threading.Thread(target=drain, args=(err,), daemon=True)
@@ -321,7 +281,7 @@ def run_tool(argv: list[str], *, timeout: float, env: dict | None = None, captur
             p.kill()
             raise
         reader.join(10)  # a process left behind may hold the stream open; the result does not wait for it
-    return subprocess.CompletedProcess(argv, p.returncode, out, bytes(tail[-MAX_ERROR_READ - 1:]))  # one more: the cut is visible
+    return subprocess.CompletedProcess(argv, p.returncode, out, bytes(tail[-MAX_ERROR_READ - TG.CONTEXT:]))  # with what came just before the cut
 
 
 def error_text(stderr, env: dict | None = None) -> str:
@@ -330,17 +290,18 @@ def error_text(stderr, env: dict | None = None) -> str:
     raw = stderr if isinstance(stderr, (bytes, bytearray)) else str(stderr or "").encode()
     cut = len(raw) > MAX_ERROR_READ
     lines = _ANSI.sub("", bytes(raw[-MAX_ERROR_READ:]).decode("utf-8", "replace")).replace("\r", "\n").split("\n")
-    if cut:
-        lines = lines[1:]  # its beginning is lost, so a credential in it might not be recognised
+    if cut:  # the first line's beginning is lost, so a credential in it might not be recognised
+        gone = bytes(raw[:-MAX_ERROR_READ]).decode("utf-8", "replace") + lines.pop(0)
+        before, key_open = TG.pass_over(b"", False, _ANSI.sub("", gone).encode())  # colour codes would hide a label or a key there too
     try:
-        with _time_limit(MAX_ERROR_SECONDS):
-            san = _sanitizer(env)
-            s = _PEM.sub("<redacted-credential>", "\n".join(lines)) if cut else "\n".join(lines)
-            s = san.text(_without_long_lines(_PEM_REST.sub("<redacted-credential>", s) if cut else s))
+        with TG.time_limit(MAX_ERROR_SECONDS):
+            san = TG.sanitizer(_known_secrets(env))
+            s = "\n".join(lines)
+            s = san.text(TG.without_long_lines(TG.after_cut(s, before.decode("utf-8", "replace"), key_open) if cut else s)[0])
             s = _URL_PRIVATE.sub(lambda m: m.group(1) + m.group(2) + ("?<redacted-query>" if m.group(3) else ""), s)
-            s = _AUTH_VALUE.sub(r"\1<redacted-credential>", s)
+            s = TG.AUTH_VALUE.sub(r"\1<redacted-credential>", s)
             left = san.findings_text(s)
-    except (ES.SanitizationError, ValueError, RecursionError, _TooSlow):
+    except (ES.SanitizationError, ValueError, RecursionError, TG.TooSlow):
         left, s = ["not sanitized"], ""
     if left:
         return "error text withheld by the sanitizer"
@@ -564,7 +525,7 @@ def refusal_lines(res: dict, env: dict | None = None) -> list[str]:
     d = (res.get("evidence") or {}).get("refusal_list")
     if not isinstance(d, dict) or d.get("schema") != SG1.LIST_SCHEMA or d.get("authorizes") is not False:
         return ["sg1-refusal: list unavailable; the refusal below stands"]
-    san = _sanitizer(env)
+    san = TG.sanitizer(_known_secrets(env))
     out = [f"sg1-refusal: {d['schema']} authorizes=false findings={int(d['total'])} shown={int(d['shown'])}"]
     for f in d["findings"][:SG1.LIST_MAX]:
         s = san.text(" | ".join([",".join(f["reasons"]), f["id"], f["package"], f["version"], f["severity"],
@@ -736,7 +697,7 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
             if inventory_raw is None:
                 raise PipelineError("the build produced no readable inventory", "inventory_missing")
     sg3 = _stage(SG3.check(b["image"], archive=archives[0], pol=pol, expected_image_id=image_id,
-                           expected_binaries=components, platform={k: v for k, v in spec["platform"].items() if v}))
+                           expected_binaries=components, platform={k: v for k, v in spec["platform"].items() if v}, secrets=_known_secrets(getattr(tools, "env", None))))
     # scans (pinned tool image, already pulled; grants of the trusted policy) and SG1
     try:
         inventory = SJ.loads(inventory_raw if inventory_raw is not None else git_bytes(repo, commit, inv["path"], runner),

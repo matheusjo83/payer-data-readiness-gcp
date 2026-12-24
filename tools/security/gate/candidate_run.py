@@ -10,6 +10,7 @@ decision of its own: every allow/deny comes from `runner_trust`, `run_binding`, 
              -> SG5 (which calls SG4 with the run envelope) -> controlled `docker run` of the exact approved ID:
              --pull=never, --platform, --network=none, --read-only, --cap-drop=ALL, no-new-privileges, --user=10001:10001;
              the only writable place added is /tmp: 64 MB in memory, noexec, nosuid, nodev, private to that user (doc 86).
+             No health check of the image runs (doc 98).
              No swap, output sanitized and bounded, exact command in the evidence: `container_run` (doc 90)
     cleanup  container and work files removed; always runs (success, failure, cancellation)
 
@@ -63,7 +64,8 @@ VALIDITY_HOURS = 3
 _CANDIDATE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 CONTAINER_FLAGS = ["--rm", "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
                    "--pids-limit=512", "--memory=4g", "--memory-swap=4g", "--user=10001:10001",
-                   "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m,mode=0700,uid=10001,gid=10001"]
+                   "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m,mode=0700,uid=10001,gid=10001",
+                   "--no-healthcheck"]  # what the image declares stays in the evidence (`what_runs`)
 
 
 class CandidateError(RuntimeError):
@@ -301,6 +303,7 @@ def run_approved(repo: Path, env: dict, out: Path, *, candidate: str, expected_i
         raise CandidateError(f"SG5 refused: {codes}", "sg5_refused")
     if is_cancelled():
         raise Cancelled()
+    _write(out / "review" / "what-runs.txt", what_runs(made, env).encode("ascii"))
     name = f"pdr-candidate-{ctx['run_id']}-{ctx['run_attempt']}"
     argv = SG5.run_argv(SG5.approved(res), ["docker", "run", "--name", name, *CONTAINER_FLAGS], [])
     return _start(argv, out, env, docker, is_cancelled)
@@ -392,6 +395,7 @@ def execute(repo: Path, env: dict, out: Path, *, fetch, clock, resolver, inspect
         raise CandidateError(f"SG5 refused: {codes}", "sg5_refused")
     if is_cancelled():
         raise Cancelled()
+    _write(out / "review" / "what-runs.txt", what_runs({"record": record, "evidence": evidence}, env).encode("ascii"))
     name = f"pdr-candidate-{ctx['run_id']}-{ctx['run_attempt']}"
     argv = SG5.run_argv(SG5.approved(res), ["docker", "run", "--name", name, *CONTAINER_FLAGS], [])
     return _start(argv, out, env, docker, is_cancelled)

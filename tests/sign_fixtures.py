@@ -115,7 +115,7 @@ def stage_results(pol: dict, art: dict | None = None, files: dict | None = None)
     files = files or scan_files()
     sg3 = {"identity": {"image_id": a["image_id"], "manifest_digest": a["manifest_digest"], "config_digest": a["config_digest"]},
            "platform": {k: v for k, v in a["platform"].items() if v}, "diff_ids": LAYERS, "binaries": dict(a["components"]), "user": "10001",
-           "runs": {"entrypoint": [], "cmd": ["/app"], "healthcheck": None, "env": ["PATH=/usr/bin"], "shell": [], "workdir": "/",
+           "runs": {"entrypoint": [], "cmd": ["/app"], "healthcheck": None, "env": [{"name": "PATH", "value": "/usr/bin"}], "shell": [], "workdir": "/",
                     "stop_signal": None, "stop_timeout": None}}
     return {"SG0": [stage_result("SG0", pol, evidence={"sha256": h}) for h in sorted(set(a["components"].values()))],
             "SG1": [stage_result("SG1", pol, evidence=sg1_evidence(a, files))],
@@ -186,7 +186,7 @@ def trust_dict(keys: Keys, pol: dict, *, signer="owner", principal=OWNER, revoke
             "revoked": {"authorizations": sorted(revoked_auth), "signer_keys": sorted(revoked_keys), "images": sorted(revoked_images)},
             "policy_pin": {"sha256": pol["sha256"], "valid_until": C.fmt_utc(pin_until)},
             "superseded_policies": sorted(superseded_policies),
-            "verifier_pin": {"sha256": verifier or V.bundle_sha256(), "version": "1.15.0"}, "superseded_verifiers": [],
+            "verifier_pin": {"sha256": verifier or V.bundle_sha256(), "version": "1.16.0"}, "superseded_verifiers": [],
             "interpreter": {"path": INTERPRETER, "sha256": interpreter or INTERPRETER_SHA},
             "ssh_keygen": {"path": T.SYSTEM_SSH_KEYGEN, "sha256": ssh_sha or SSH_KEYGEN_SHA, "version": "10.2"},
             "work_root": str(keys.work)}

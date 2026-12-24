@@ -6,7 +6,8 @@ It takes no decision about the image: SG5 has already approved it. In order:
 3. the command is written to the evidence, from the same list that is then executed;
 4. the container runs. Its output is read continuously and discarded beyond a fixed amount, so that a talkative container neither
    fills the memory nor blocks;
-5. the output is sanitized and only then printed and written to the evidence, with what was cut stated.
+5. the output is sanitized and only then printed and written to the evidence, with what was cut stated. What must be recognized over
+   several lines is replaced before a long line is removed, and the state at the cut is remembered (`text_guard`, doc 98).
 
 The exit code is Docker's and nothing in step 5 changes it: output that cannot be shown is withheld, and the result stays.
 """
@@ -28,13 +29,14 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from tools.security import evidence_sanitizer as ES  # noqa: E402
+from tools.security.gate import text_guard as TG  # noqa: E402
 
 COMMAND_SCHEMA = "pdr.container-command/1.0"
 OUTPUT_SCHEMA = "pdr.container-output/1.0"
 KEEP = 64 << 10        # bytes kept from the start of each stream, and again from its end
 MAX_LINES = 400        # lines shown from the start of what was kept, and again from its end
 MAX_LINE = 1000        # characters of a line
-MAX_RAW_LINE = 1000    # bytes; a longer line is removed whole before sanitizing, whose time grows steeply with the length of a line
+SECONDS = 30           # to clean one stream; then it is withheld
 JOIN_SECONDS = 10      # for the readers, once the process has ended
 WITHHELD = "<withheld by the sanitizer>"
 SECRET_NAME = re.compile(r"(?i)token|secret|password|credential|private_key")
@@ -103,6 +105,7 @@ class Kept:
 
     def __init__(self, data: bytes = b""):
         self.head, self.tail, self.total, self._lock = bytearray(), bytearray(), 0, threading.Lock()
+        self._state = None  # (last bytes dropped, private key open), once something was dropped
         self.feed(data)
 
     def feed(self, data: bytes) -> None:
@@ -112,7 +115,18 @@ class Kept:
             self.head += data[:room]
             self.tail += data[room:]
             if len(self.tail) > 2 * KEEP:
+                self._state = self._after(bytes(self.tail[:-KEEP]))
                 del self.tail[:-KEEP]
+
+    def _after(self, dropped: bytes) -> tuple[bytes, bool]:
+        return TG.pass_over(*(self._state or TG.pass_over(b"", False, bytes(self.head))), dropped)
+
+    def state_at_cut(self) -> tuple[str, bool]:
+        """What was known just before the text `parts` gives as the end."""
+        with self._lock:
+            tail = bytes(self.tail[-KEEP:])
+            before, key_open = self._after(bytes(self.tail[:-KEEP]) + tail[:tail.find(b"\n") + 1])
+        return before.decode("utf-8", "replace"), key_open
 
     def raw(self) -> bytes:
         return self.parts()[0]
@@ -174,17 +188,11 @@ def _printable(line: str) -> str:
     return "".join(c if " " <= c <= "~" else f"\\x{ord(c):02x}" for c in line.rstrip("\r")).replace("##[", "## [")
 
 
-def _without_huge_lines(data: bytes) -> tuple[bytes, int]:
-    lines = data.split(b"\n")
-    huge = sum(len(x) > MAX_RAW_LINE for x in lines)
-    return b"\n".join(x if len(x) <= MAX_RAW_LINE else b"<line of %d bytes not shown>" % len(x) for x in lines), huge
-
-
-def _clean(data: bytes, san: ES.EvidenceSanitizer) -> list[str]:
+def _clean(text: str, san: ES.EvidenceSanitizer) -> list[str]:
     """Sanitized as a whole first, for what spans lines; then each line; then the result once more."""
-    if not data:
+    if not text:
         return []
-    text = san.text(data.decode("utf-8", "replace"))
+    text = san.text(text)
     lines = [_printable(x) for x in text.removesuffix("\n").split("\n")]
     if san.findings_text("\n".join(lines)):
         lines = [WITHHELD if san.findings_text(x) else x for x in lines]
@@ -197,10 +205,16 @@ def shown(kept: Kept, secrets: list[str]) -> dict:
     head, tail, dropped = kept.parts()
     rec = {"bytes_total": kept.total, "bytes_dropped": dropped, "lines_omitted": 0, "lines_cut": 0, "withheld": False, "lines": []}
     try:
-        san = ES.EvidenceSanitizer(secrets)
-        (head, a), (tail, b) = _without_huge_lines(head), _without_huge_lines(tail)
-        rec["lines_cut"] = a + b
-        first, last = _clean(head, san), _clean(tail, san)
+        san = TG.sanitizer(secrets)
+        head, tail = head.decode("utf-8", "replace"), tail.decode("utf-8", "replace")
+        with TG.time_limit(SECONDS):
+            if dropped and TG.is_part_of_json(head):
+                head, tail = "<part of a JSON text not shown>\n", ""
+            elif dropped:
+                tail = TG.after_cut(tail, *kept.state_at_cut())
+            (head, a), (tail, b) = TG.without_long_lines(head), TG.without_long_lines(tail)
+            rec["lines_cut"] = a + b
+            first, last = _clean(head, san), _clean(tail, san)
         if len(first) + len(last) > 2 * MAX_LINES:
             every = first + last
             rec["lines_omitted"] = len(every) - 2 * MAX_LINES

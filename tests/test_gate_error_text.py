@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tools.security.gate import build_pipeline as BP  # noqa: E402
+from tools.security.gate import text_guard as TG  # noqa: E402
 
 WITHHELD = "error text withheld by the sanitizer"
 SECRET = "opaque-Value-0123456789"
@@ -37,7 +38,7 @@ def before(stderr: bytes, env: dict) -> str:
     san = BP.ES.EvidenceSanitizer([v for k, v in env.items() if BP._SECRET_NAME.search(k)])
     s = san.text("\n".join(lines))
     s = BP._URL_PRIVATE.sub(lambda m: m.group(1) + m.group(2) + ("?<redacted-query>" if m.group(3) else ""), s)
-    s = BP._AUTH_VALUE.sub(r"\1<redacted-credential>", s)
+    s = TG.AUTH_VALUE.sub(r"\1<redacted-credential>", s)
     if san.findings_text(s):
         return WITHHELD
     s = " | ".join(x for x in (" ".join("".join(c if " " <= c <= "~" else " " for c in ln).split()) for ln in s.split("\n")) if x)
@@ -152,6 +153,22 @@ class NothingNewAppears(unittest.TestCase):
         for label in ("password:", "Authorization: Bearer", "token =", '"secret":'):
             self.clean("x " * 700 + label + "\nhunter2-value\nERROR: end", "hunter2")
 
+    def test_03b_a_value_after_a_label_in_the_line_that_was_cut(self):
+        for label in ("password:", "x Authorization: Bearer", "token ="):
+            for inside in range(1, len(label) + 1):
+                tail = label[-inside:] + "\nhunter2-value\n"
+                out = self.clean("z\n" * 100 + label[:-inside] + tail + "\n" * (BP.MAX_ERROR_READ - len(tail) - 10) + "ERROR: end", "hunter2")
+                self.assertTrue(out.endswith("ERROR: end"))
+
+    def test_03c_colour_codes_before_the_cut_hide_nothing(self):
+        """The codes are removed from the text that is shown, so also from what was known before the cut."""
+        for gone, rest in (("password:\x1b[0m\n", "hunter2-value\n"), ("\x1b[1mtoken =\x1b[0m \n", "hunter2-value\n"),
+                           ("-----BEGIN \x1b[1m" + "RSA PRIVATE KEY-----\n", "hunter2-body\n" * 9)):
+            for inside in range(1, len(gone) + 1):  # so many characters of it are in the part kept
+                tail = gone[-inside:] + rest
+                out = self.clean("z\n" * 100 + gone[:-inside] + tail + "\n" * (BP.MAX_ERROR_READ - len(tail) - 10) + "ERROR: end", "hunter2")
+                self.assertTrue(out.endswith("ERROR: end") or "rest of a private key" in out, out)
+
     def test_04_a_json_text_with_a_long_line(self):
         doc = json.dumps({"cookie": "hunter2 value", "x": "y" * 2000, "headers": {"X-Custom": "hunter2 again"}}, indent=1)
         self.assertRegex(self.clean(doc, "hunter2"), r"\A<text of \d+ characters with long lines not shown>\Z")
@@ -199,7 +216,7 @@ class Capture(unittest.TestCase):
                 "print(r.returncode, len(r.stderr), BP.error_text(r.stderr, {}), (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - r0) // 1024, sep='|')")
         r = subprocess.run([sys.executable, "-I", "-c", code, str(ROOT)], capture_output=True, text=True, timeout=120)
         rc, size, text, mb = r.stdout.strip().split("|")
-        self.assertEqual((rc, int(size), text), ("9", BP.MAX_ERROR_READ + 1, "ERROR: end"), r.stderr)
+        self.assertEqual((rc, int(size), text), ("9", BP.MAX_ERROR_READ + TG.CONTEXT, "ERROR: end"), r.stderr)
         self.assertLess(int(mb), 20)
 
     def test_03_timeout_ends_the_process(self):
