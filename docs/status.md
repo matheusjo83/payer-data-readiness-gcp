@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-24 (a short time window is prepared for the new test).** Today's list of known flaws has two new serious ones in a database library inside the test's base image. The test does not use that library: this was checked in the files of all 35 packages, without running them. The owner accepted this for this test only, and only for today.
+The window lasts until noon in Brasília, for one run with two approvals. It opens only if the owner merges it. Global progress stays at about 45%. R1 stays blocked ([doc 102](102-policy-1-5-10-run-window-e.md)).
+
 **Update 2026-12-24 (the new recipe is in its place, still switched off).** The recipe of the new test is now in the repository, exactly the one that the rules approve, byte for byte. Nothing can run: a real test needs a new time window, which is not authorized yet.
 Global progress stays at about 45%. R1 stays blocked ([doc 101](101-recipe-of-probe-version-4.md)).
 

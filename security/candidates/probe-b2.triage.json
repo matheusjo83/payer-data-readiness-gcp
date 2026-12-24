@@ -60,6 +60,46 @@
     "https://www.cve.org/CVERecord?id=CVE-2026-5435",
     "https://sourceware.org/bugzilla/show_bug.cgi?id=34033"
    ]
+  },
+  "CVE-2026-154739": {
+   "class": "not_reached",
+   "code_in": [
+    "sqlite-libs"
+   ],
+   "assessed_at": "2026-12-24",
+   "severity": "High in the CVE record (8.5 by CVSS 4.0, 7.8 by CVSS 3.1), which NVD repeats while its own analysis is pending; not Critical; not in KEV 2026.12.23; CISA's SSVC says exploitation none",
+   "affected": "SQLite up to and including 3.55.0, built with FTS5; the base has 3.55.0-r0, and its library contains FTS5",
+   "conditions": "An attacker able to execute SQL creates an FTS5 table with pgsz=65536 and issues a NEAR query",
+   "justification": "Heap buffer overflow in fts5ExprNearIsMatch(), when a NEAR query runs over a full-text table whose page size was set to 65536. Someone must run SQL inside the program. The probe has no SQL: no import path leads from it, its child processes or its health command to sqlite3, counting even functions never called, and no library it loads is linked to libsqlite3.",
+   "fix": "none released on 2026-12-24: only the source commit 2f98790dd224 of 2026-12-16; the newest SQLite tag and the vendor's newest package are 3.55.0, and the base's tag still names the same digest",
+   "r1_reuse": "none: another base and other code",
+   "evidence": [
+    "https://www.cve.org/CVERecord?id=CVE-2026-154739",
+    "https://github.com/sqlite/sqlite/commit/2f98790dd224128726c92a5771334d50fbab5f3a",
+    "security/candidates/evidence/probe-b2/CVE-2026-154739.cve.json",
+    "security/candidates/evidence/probe-b2/CVE-2026-154739.nvd.json",
+    "docs/evidence/window-e/static-reach-sqlite.json"
+   ]
+  },
+  "CVE-2026-154740": {
+   "class": "not_reached",
+   "code_in": [
+    "sqlite-libs"
+   ],
+   "assessed_at": "2026-12-24",
+   "severity": "High in the CVE record (8.5 by CVSS 4.0, 7.8 by CVSS 3.1), which NVD repeats while its own analysis is pending; not Critical; not in KEV 2026.12.23; CISA's SSVC says exploitation none",
+   "affected": "SQLite up to and including 3.55.0, built with FTS5; the base has 3.55.0-r0, and its library contains FTS5",
+   "conditions": "A malicious database file, or SQL that builds a malformed FTS5 index, followed by a prefix MATCH query",
+   "justification": "Heap buffer overflow in fts5MergePrefixLists(), when a prefix MATCH query reads a malformed full-text index. It also needs a hostile database file, or SQL that builds one. The probe opens no database file: it reads its own program, the interpreter and kernel files, takes no input, has no network, and never loads the one extension module that is linked to libsqlite3.",
+   "fix": "none released on 2026-12-24: only the source commit 2e21a28e8d6f of 2026-12-16; the newest SQLite tag and the vendor's newest package are 3.55.0, and the base's tag still names the same digest",
+   "r1_reuse": "none: another base and other code",
+   "evidence": [
+    "https://www.cve.org/CVERecord?id=CVE-2026-154740",
+    "https://github.com/sqlite/sqlite/commit/2e21a28e8d6f579abceae3e995797a866e83356e",
+    "security/candidates/evidence/probe-b2/CVE-2026-154740.cve.json",
+    "security/candidates/evidence/probe-b2/CVE-2026-154740.nvd.json",
+    "docs/evidence/window-e/static-reach-sqlite.json"
+   ]
   }
  },
  "CGA-v8pw-cvpg-43wc|libexpat1": {
@@ -208,5 +248,51 @@
   ],
   "divergence": null,
   "justification": "Out-of-bounds read when C++ code gives std::from_chars() a character range that is wrongly bounded. It is a function called by C++ programs on numbers they parse. The probe reads its few numbers with Python's own functions, takes no argument from outside and loads no C++ extension, so nothing calls it. The vendor has no fixed package yet."
+ },
+ "CVE-2026-154739|sqlite-libs": {
+  "cve": "CVE-2026-154739",
+  "version": "3.55.0-r0",
+  "vulnerable_code_in_package": true,
+  "advisory_package": "NVD, by the product name sqlite (the package's origin)",
+  "status": "assessed, not reached by the probe",
+  "candidate": "probe-b2, probe version 4 only",
+  "bound_to": {
+   "base": "sha256:e4f5806c31dcca9ad007ed4a938c2631db164e0e8947a20e086607ca772c668f",
+   "base_manifest_amd64": "sha256:4bdbf00670dc1b4a4f1060149d8e098fd1ce06583686a89d17a58a43686a566a",
+   "recipe": "e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7",
+   "probe": "d06603eb89c51c38939ccb71474d98c99c348e992d7f91190424d7deb4ac3989",
+   "inventory": "eb18443947b957fc331b29e64dc48035718d13e1dbcc7a2f35c90ad067139c40",
+   "snapshot": "201570a2b35b41bea692b4e9aa0a059a1c0dc154f2cc0e4448985db0d04fe11f"
+  },
+  "valid_until": "2026-12-24T15:00:00Z",
+  "void_if": "any value of bound_to changes; valid_until passes; the severity becomes Critical; exploitation is reported; or a fixed package or base is published",
+  "records": {
+   "retrieved_at": "2026-12-24T10:58:33Z",
+   "cve": "c074440717bdaae236fc002c289ec4903f3ae07ff330d0862d2ba82fb9bcc940",
+   "nvd": "4357b7f8894c81b2bfcc065ecd0c39698d1d3178a56bcd069dd1bd608239f4dc"
+  }
+ },
+ "CVE-2026-154740|sqlite-libs": {
+  "cve": "CVE-2026-154740",
+  "version": "3.55.0-r0",
+  "vulnerable_code_in_package": true,
+  "advisory_package": "NVD, by the product name sqlite (the package's origin)",
+  "status": "assessed, not reached by the probe",
+  "candidate": "probe-b2, probe version 4 only",
+  "bound_to": {
+   "base": "sha256:e4f5806c31dcca9ad007ed4a938c2631db164e0e8947a20e086607ca772c668f",
+   "base_manifest_amd64": "sha256:4bdbf00670dc1b4a4f1060149d8e098fd1ce06583686a89d17a58a43686a566a",
+   "recipe": "e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7",
+   "probe": "d06603eb89c51c38939ccb71474d98c99c348e992d7f91190424d7deb4ac3989",
+   "inventory": "eb18443947b957fc331b29e64dc48035718d13e1dbcc7a2f35c90ad067139c40",
+   "snapshot": "201570a2b35b41bea692b4e9aa0a059a1c0dc154f2cc0e4448985db0d04fe11f"
+  },
+  "valid_until": "2026-12-24T15:00:00Z",
+  "void_if": "any value of bound_to changes; valid_until passes; the severity becomes Critical; exploitation is reported; or a fixed package or base is published",
+  "records": {
+   "retrieved_at": "2026-12-24T10:58:39Z",
+   "cve": "35721f900bb24db1150885ed134689bf9dacdd9424ba55f27677a4fbda740a4f",
+   "nvd": "384a1ddb8196ffa2c9ff3d9b5d60bf50670b519e2e2ec810e778895cc1e17aa8"
+  }
  }
 }

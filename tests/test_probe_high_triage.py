@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import base64
 import datetime as dt
+import hashlib
 import json
 import re
 import subprocess
@@ -21,6 +22,7 @@ import gate_fixtures as F  # noqa: E402
 from test_phase0_pulls_probe import ProbePipeline, ProbeTools  # noqa: E402
 from tools.security import verify_image_signature as V  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
+from tools.security.gate import policy as P  # noqa: E402
 from tools.security.gate import unknown_severity as US  # noqa: E402
 
 SPECS = ROOT / "security" / "candidates"
@@ -57,7 +59,8 @@ class Content(unittest.TestCase):
             ("CGA-v8pw-cvpg-43wc|libexpat1", "CVE-2026-137992"), ("CGA-vhgq-gjxj-mxx9|libexpat1", "CVE-2026-137992"),
             ("CGA-q5jg-3m24-m822|libexpat1", "CVE-2026-141595"), ("CGA-rx9x-336j-gvcq|libexpat1", "CVE-2026-141595"),
             ("CGA-9w7c-fxr5-8gfq|libexpat1", "CVE-2026-141596"), ("CGA-wq9c-p8g2-w4q7|libexpat1", "CVE-2026-141596"),
-            ("CVE-2026-5435|glibc-2.44", "CVE-2026-5435"), ("CVE-2026-5435|glibc-2.44-locale-posix", "CVE-2026-5435"), ("CVE-2026-5435|ld-linux-2.44", "CVE-2026-5435")})
+            ("CVE-2026-5435|glibc-2.44", "CVE-2026-5435"), ("CVE-2026-5435|glibc-2.44-locale-posix", "CVE-2026-5435"), ("CVE-2026-5435|ld-linux-2.44", "CVE-2026-5435"),
+            ("CVE-2026-154739|sqlite-libs", "CVE-2026-154739"), ("CVE-2026-154740|sqlite-libs", "CVE-2026-154740")})  # doc 102
         self.assertEqual({(k, *v["cves"], v["classification"]) for k, v in UNKNOWN.items()}, {
             ("CGA-mc7p-cj9w-hx64|libexpat1", "CVE-2026-154165", "High"), ("CGA-4cjg-6276-qv2j|libstdc++", "CVE-2026-125709", "Medium"),
             ("CGA-mxrq-8359-fj56|libstdc++", "CVE-2026-115456", "Low")})
@@ -69,7 +72,7 @@ class Content(unittest.TestCase):
         a = TRIAGE["_assessments"]
         self.assertEqual(set(a), {v["cve"] for v in HIGH.values()})
         texts = [x["justification"] for x in a.values()] + [v["justification"] for v in UNKNOWN.values()]
-        self.assertEqual((len(texts), len(set(texts)), min(map(len, texts)) > US.MIN_TEXT), (7, 7, True))
+        self.assertEqual((len(texts), len(set(texts)), min(map(len, texts)) > US.MIN_TEXT), (9, 9, True))
         for cve, x in a.items():
             holding = {k.split("|")[1] for k, v in HIGH.items() if v["cve"] == cve and v["vulnerable_code_in_package"]}
             self.assertEqual((x["class"], set(x["code_in"])), ("not_reached", holding))
@@ -90,7 +93,8 @@ class Content(unittest.TestCase):
     def test_05_only_the_probe_uses_it(self):
         self.assertEqual(json.loads((SPECS / "probe-b2.json").read_text())["triage"], "security/candidates/probe-b2.triage.json")
         self.assertIsNone(json.loads((SPECS / "duckdb-d.json").read_text())["triage"])  # R1: no reuse without its own review
-        self.assertEqual({str(p.relative_to(ROOT)) for p in (SPECS / "evidence").rglob("*") if p.is_file()}, set(EVIDENCE))
+        self.assertEqual({str(p.relative_to(ROOT)) for p in (SPECS / "evidence").rglob("*") if p.is_file()},
+                         set(EVIDENCE) | {e for a in TRIAGE["_assessments"].values() for e in a["evidence"] if e.startswith("security/")})
 
     def test_06_the_probe_loads_none_of_the_affected_modules(self):
         code = ("import runpy,sys; runpy.run_path(sys.argv[1], run_name='probe'); "
@@ -103,6 +107,71 @@ class Content(unittest.TestCase):
             for e in v["evidence"]:
                 r = US.READERS[e["source"]](EVIDENCE[e["path"]], e["cve"])
                 self.assertTrue(r["severities"] and "Critical" not in r["severities"] and not r["exploited"] and not r["v2_only"])
+
+
+class Bound(unittest.TestCase):
+    """The two SQLite findings of window E (doc 102): bound to exact files and to one snapshot, for the time of the window. SG1 reads the key only; these
+    tests, the hashes in the policy and the grants keep the binding."""
+    KEYS = ("CVE-2026-154739|sqlite-libs", "CVE-2026-154740|sqlite-libs")
+    REACH = json.loads((ROOT / "docs/evidence/window-e/static-reach-sqlite.json").read_text())
+
+    def test_01_bound_to_the_files_and_the_snapshot(self):
+        sha = lambda f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest()  # noqa: E731
+        now = {"base": V.INDEX, "base_manifest_amd64": V.MANIFEST, "recipe": sha("candidates/probe-b2/Dockerfile"), "probe": sha("candidates/probe-b2/probe.py"),
+               "inventory": sha("candidates/probe-b2/inventory.json"), "snapshot": json.loads((ROOT / BP.DB_LOCATOR).read_text())["sha256"]}
+        for k in self.KEYS:
+            self.assertEqual(ENTRIES[k]["bound_to"], now, "a bound value changed: the triage is void and has to be done again")
+            self.assertTrue(all(w in ENTRIES[k]["void_if"] for w in ("bound_to", "valid_until", "Critical", "exploitation", "fixed package")))
+        self.assertEqual({k for k, v in ENTRIES.items() if v["version"] == "3.55.0-r0"}, set(self.KEYS))
+
+    def test_02_valid_only_during_the_window(self):
+        p = json.loads((ROOT / P.POLICY_PATH).read_text())
+        self.assertTrue(p["tool_grants"], "the window is closed: these two entries leave with it")
+        for k in self.KEYS:
+            self.assertEqual({g["valid_until"] for g in p["tool_grants"]}, {ENTRIES[k]["valid_until"]})
+        self.assertEqual({g["db"]["sha256"] for g in p["tool_grants"] if g["db"]}, {ENTRIES[k]["bound_to"]["snapshot"] for k in self.KEYS})
+        self.assertEqual([b["dockerfile_sha256"] for b in p["build_authorizations"]], [ENTRIES[self.KEYS[0]]["bound_to"]["recipe"]])
+
+    def test_03_official_records(self):
+        for k in self.KEYS:
+            cve = k.split("|")[0]
+            for src in ("cve", "nvd"):
+                data = (SPECS / f"evidence/probe-b2/{cve}.{src}.json").read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), ENTRIES[k]["records"][src])
+                r = US.READERS[src](data, cve)
+                self.assertEqual((set(r["severities"]) - {"High"}, bool(r["severities"]), bool(r["exploited"])), (set(), True, False), (cve, src))
+            a = json.loads((SPECS / f"evidence/probe-b2/{cve}.cve.json").read_text())["containers"]["cna"]
+            self.assertEqual([v["lessThanOrEqual"] for x in a["affected"] for v in x["versions"]], ["3.55.0"])
+            self.assertIn("FTS5", a["descriptions"][0]["value"])
+
+    def test_04_static_analysis_of_these_files(self):
+        r = self.REACH
+        self.assertEqual((r["conclusive"], r["reached"], r["control_found"]), (True, False, True))
+        self.assertEqual(r["program_sha256"], ENTRIES[self.KEYS[0]]["bound_to"]["probe"])
+        self.assertEqual([Path(x).name.split(".")[0] for x in r["linked_to_the_library"]], ["_sqlite3"])
+        st = json.loads(base64.b64decode(json.loads(V.load(V.DOCUMENTS)["reg/manifest.att.2"])["payload"]))
+        signed = {f"{p['name']}-{p['versionInfo']}.apk" for p in st["predicate"]["packages"] if any(e["referenceLocator"].startswith("pkg:apk") for e in p.get("externalRefs", []))}
+        self.assertEqual(set(r["packages"]), signed)  # every package of the signed list, in its exact version
+
+    def test_05_every_program_the_probe_starts_is_the_probe_or_one_print(self):
+        text = (ROOT / "candidates/probe-b2/probe.py").read_text()
+        self.assertEqual(sorted(re.findall(r"= execute\((.+)\)\n", text)), ['HEALTH_COMMAND[0], HEALTH_COMMAND[1:], {}', 'PYTHON, ["-I", os.path.abspath(__file__), "--proxies"], planted',
+                                                                              "PYTHON, code, {}", "path, code, {}"])
+        self.assertIn("""code = os.path.join(AREA, "program"), ["-I", "-c", "print('ran')"]""", text)
+        self.assertEqual(len(re.findall(r"os\.(?:exec|spawn|posix_spawn|popen|system)", text)), 1)  # only the one inside `execute`
+
+    def test_06_only_this_package_and_only_while_not_worse(self):
+        for k in self.KEYS:
+            cve = k.split("|")[0]
+            hit = lambda pkg, sev, **kw: Gate.sg1(None, [*KNOWN, finding(cve, cve, pkg, sev, **kw)])  # noqa: E731
+            lib = ("sqlite-libs", "3.55.0-r0")
+            self.assertEqual(hit(lib, "High"), ("pass", set()))
+            self.assertEqual(hit(("sqlite", "3.55.0-r0"), "High"), ("block", {"high_not_evaluated"}))
+            self.assertEqual(hit(lib, "Critical"), ("block", {"critical_present"}))
+            own = finding(cve, cve, lib, "High")
+            own["vulnerability"]["knownExploited"] = [{"cve": cve}]  # where the scanner puts it: the finding is the CVE itself
+            self.assertEqual(Gate.sg1(None, [*KNOWN, own]), ("block", {"kev_present"}))
+            self.assertEqual(hit(lib, "Unknown")[0], "block")  # not an evaluation of an Unknown
 
 
 class Records(unittest.TestCase):

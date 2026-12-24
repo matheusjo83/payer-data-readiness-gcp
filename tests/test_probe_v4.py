@@ -96,8 +96,8 @@ class Recipe(unittest.TestCase):
         self.assertEqual(SG2.check("t", image=IMAGE_NAME, dockerfile=V4.RECIPE, pol=later)["status"], "pass")
         self.assertEqual(codes(SG2.check("t", image=IMAGE_NAME, dockerfile=V4.RECIPE + "\n", pol=later)), {"build_not_authorized"})
 
-    def test_04_nothing_is_open(self):
-        self.assertEqual(F.committed_state(POL.validate(json.loads((ROOT / POL.POLICY_PATH).read_text()))), "inert")
+    def test_04_nothing_was_open_when_it_was_prepared(self):
+        self.assertEqual(F.committed_state(POL.validate(F.raw_1_5_9())), "inert")
 
     def test_05_probe_checker_and_recipe_say_the_same(self):
         c = V4.config()

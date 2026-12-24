@@ -65,6 +65,9 @@ ADDED_1_5_6 = " 1.5.6 (owner, 2026-12-23; doc 93):"
 ADDED_1_5_7 = " 1.5.7 (owner, 2026-12-23; doc 95):"
 ADDED_1_5_8 = " 1.5.8 (owner, 2026-12-23; doc 96):"
 ADDED_1_5_9 = " 1.5.9 (owner, 2026-12-24; doc 100):"
+ADDED_1_5_10 = " 1.5.10 (owner, 2026-12-24; doc 102):"
+# the database locator of windows A to D, byte for byte
+LOCATOR_D = '{\n  "schema": "pdr.vulnerability-db-locator/1.0",\n  "path": "vulnerability-db_v6.1.11_2026-12-23T00:18:35Z_1798006821.tar.zst",\n  "sha256": "f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77",\n  "built": "2026-12-23T06:20:21Z",\n  "schema_version": "v6.1.11"\n}\n'
 PROBE_RECIPE_V3, PROBE_RECIPE_V4 = ("6af6e1df7c01078850e34a8e02b76dadda6e6f571d029897ac226b4dc52c7506",
                                     "e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7")
 R1_BUILDS = [{'image': 'pdr-candidate/duckdb-d:1.5.6',
@@ -104,9 +107,21 @@ def recipe_then(path: Path) -> str:
     return RECIPE_V3.decode() if path.parent.name == "probe-b2" else path.read_text()
 
 
-def raw_1_5_8() -> dict:
-    """Policy 1.5.8 (doc 96): the committed 1.5.9 with the recipe of the probe up to version 3. `test_policy_1_5_8` checks the digest."""
+def raw_1_5_9() -> dict:
+    """Policy 1.5.9 (doc 100): the committed 1.5.10 without run window E, and with the three entries of R1. `test_policy_1_5_9` checks the digest."""
     p = json.loads((ROOT / P.POLICY_PATH).read_text())
+    if p["version"] == "1.5.10":
+        p["version"], p["about"] = "1.5.9", p["about"][:p["about"].index(ADDED_1_5_10)]
+        p["approval"].update(enabled=False, disabled_reason='run window D of policy 1.5.7 is closed (doc 96): the campaign of probe version 3 ended, and R1 stays blocked; a new window needs a new policy and anchor approved by the owner')
+        p["tool_grants"] = []
+        p["build_authorizations"] = copy.deepcopy(R1_BUILDS) + p["build_authorizations"]
+        p["pull_authorizations"] = copy.deepcopy(R1_PULLS) + p["pull_authorizations"]
+    return p
+
+
+def raw_1_5_8() -> dict:
+    """Policy 1.5.8 (doc 96): 1.5.9 with the recipe of the probe up to version 3. `test_policy_1_5_8` checks the digest."""
+    p = raw_1_5_9()
     if p["version"] == "1.5.9":
         p["version"], p["about"] = "1.5.8", p["about"][:p["about"].index(ADDED_1_5_9)]
         for b in p["build_authorizations"]:

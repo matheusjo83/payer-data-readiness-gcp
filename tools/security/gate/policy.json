@@ -1,7 +1,7 @@
 {
  "schema": "pdr.security-gate-policy/1.0",
- "version": "1.5.9",
- "about": "Preventive security gate policy (A-24a-R3, A24A-SIGN.1, A24A-SIGN.2; docs 45, 46 and 48). Trusted only as read from the protected branch (origin/main locally, the pull request base in CI); a pull request cannot change the policy that judges it. Thresholds preserved from tools/images/policy.json (block Critical, no exception) and tools/images/triage.json (every new High evaluated). Changing this file never makes an artifact pass by itself: approvals are disabled. Signed authorizations are verified only by the protected verifier against a trust configuration and rollback state outside the clone (docs 46 and 48); none is configured. Fields added in 1.2.0 (stage_requirements, prebuilt_images, tool_grants) are additive: absent, they grant nothing. 1.3.0 (owner, 2026-12-21; doc 60): approvals name contract pdr.signed-authorization/1.3 (doc 59); the OSV query endpoint is the single advisory source for the supplementary query; source-archive and native-tool types restricted to the exact origins of the R1 lock; one build authorization for the R1 DuckDB D Dockerfile (by SHA-256, its two review findings acknowledged). Approvals stay disabled; no tool grant, prebuilt image or pull authorization: nothing can run from this policy. 1.4.0 (owner, 2026-12-21; doc 64): one build authorization for the B2 validation probe Dockerfile (by SHA-256, no review finding); pull authorizations, by digest and with purpose candidate-base only, for the two external images of the authorized candidate Dockerfiles (the R1 build and runtime bases; the probe shares the runtime base). Declarative: approvals stay disabled and there is no tool grant, so nothing can be pulled, built, scanned or run from this policy. 1.4.1 (owner, 2026-12-22; doc 66): temporary run authorization for the B2 validation campaign: approvals enabled, and four grants for the pinned scanner only (pull, db-update, artifact-read, tool-execution with one database snapshot), all expiring 24 h after that snapshot was built. Every execution still needs both environment approvals and SG4/SG5. To be reverted by the next policy (approvals disabled, grants removed) when the campaign ends. 1.4.2 (owner, 2026-12-23; doc 70): closes the run window of 1.4.1 before its expiry: approvals disabled and every tool grant removed. The build and pull authorizations of 1.4.0 are unchanged and declarative: nothing can be pulled, built, scanned or run from this policy. 1.5.0 (owner, 2026-12-23; doc 72): new base of the B2 validation probe. Its build authorization now names the proposed Dockerfile (by SHA-256) in place of the previous one, whose base is blocked by its findings (doc 69); one more candidate-base pull authorization, by digest. The previous runtime base stays authorized for R1 only, which stays blocked. Approvals stay disabled and there is no tool grant: nothing can be pulled, built, scanned or run from this policy. 1.5.1 (owner, 2026-12-23; doc 74): run window A for the B2 validation probe only: approvals enabled, and four grants for the pinned scanner only (pull, db-update, artifact-read, tool-execution with one database snapshot), all expiring 24 h after that snapshot was built. Every execution still needs both environment approvals and SG4/SG5. R1 stays blocked. To be reverted by the next policy (approvals disabled, grants removed) when the campaign ends. 1.5.2 (owner, 2026-12-23; doc 75): closes run window A of 1.5.1 before its expiry, after the first stop: approvals disabled and every tool grant removed. The build and pull authorizations of 1.5.0 are unchanged and declarative: nothing can be pulled, built, scanned or run from this policy. 1.5.3 (owner, 2026-12-23; doc 77): run window B for the B2 validation probe only: approvals enabled, and four grants for the pinned scanner only (pull, db-update, artifact-read, tool-execution with one database snapshot), all expiring 24 h after that snapshot was built. Every execution still needs both environment approvals and SG4/SG5. R1 stays blocked. To be reverted by the next policy (approvals disabled, grants removed) when the campaign ends or at the first stop. 1.5.4 (owner, 2026-12-23; doc 78): closes run window B of 1.5.3 before its expiry, at the end of the probe campaign: approvals disabled and every tool grant removed. The build and pull authorizations of 1.5.0 are unchanged and declarative: nothing can be pulled, built, scanned or run from this policy. 1.5.5 (owner, 2026-12-23; doc 92): run window C for version 2 of the B2 validation probe only: approvals enabled, and four grants for the pinned scanner only (pull, db-update, artifact-read, tool-execution with one database snapshot), all expiring less than 24 h after that snapshot was built. While the window is open the build authorization of the R1 DuckDB D recipe and the pull authorizations of its two bases are absent, so that no other candidate can be built. Every execution still needs both environment approvals and SG4/SG5. R1 stays blocked. To be reverted by the next policy (approvals disabled, grants removed, the three declarative entries of R1 put back) when the campaign ends or at the first stop; never renewed automatically. 1.5.6 (owner, 2026-12-23; doc 93): closes run window C of 1.5.5 before its expiry, at the first stop of the campaign (IS.7 inconclusive): approvals disabled, every tool grant removed, and the three declarative entries of R1 put back as in 1.5.4. Nothing can be pulled, built, scanned or run from this policy. 1.5.7 (owner, 2026-12-23; doc 95): run window D for version 3 of the B2 validation probe only: approvals enabled, and four grants for the pinned scanner only (pull, db-update, artifact-read, tool-execution with one database snapshot), all expiring less than 24 h after that snapshot was built, whenever it was downloaded. While the window is open the build authorization of the R1 DuckDB D recipe and the pull authorizations of its two bases are absent, so that no other candidate can be built. Every execution still needs both environment approvals and SG4/SG5. R1 stays blocked. To be reverted by the next policy (approvals disabled, grants removed, the three declarative entries of R1 put back) when the campaign ends or at the first stop; never renewed automatically. 1.5.8 (owner, 2026-12-23; doc 96): closes run window D of 1.5.7 before its expiry, at the end of the campaign of probe version 3: approvals disabled, every tool grant removed, and the three declarative entries of R1 put back as in 1.5.6. Nothing can be pulled, built, scanned or run from this policy. 1.5.9 (owner, 2026-12-24; doc 100): only the build authorization of the probe changes, from the recipe of versions 1 to 3 to the one of version 4 (doc 99), by its SHA-256. The recipe itself comes with the next change. Approvals stay disabled and there is no tool grant: nothing can be pulled, built, scanned or run from this policy.",
+ "version": "1.5.10",
+ "about": "Preventive security gate policy (A-24a-R3, A24A-SIGN.1, A24A-SIGN.2; docs 45, 46 and 48). Trusted only as read from the protected branch (origin/main locally, the pull request base in CI); a pull request cannot change the policy that judges it. Thresholds preserved from tools/images/policy.json (block Critical, no exception) and tools/images/triage.json (every new High evaluated). Changing this file never makes an artifact pass by itself: approvals are disabled. Signed authorizations are verified only by the protected verifier against a trust configuration and rollback state outside the clone (docs 46 and 48); none is configured. Fields added in 1.2.0 (stage_requirements, prebuilt_images, tool_grants) are additive: absent, they grant nothing. 1.3.0 (owner, 2026-12-21; doc 60): approvals name contract pdr.signed-authorization/1.3 (doc 59); the OSV query endpoint is the single advisory source for the supplementary query; source-archive and native-tool types restricted to the exact origins of the R1 lock; one build authorization for the R1 DuckDB D Dockerfile (by SHA-256, its two review findings acknowledged). Approvals stay disabled; no tool grant, prebuilt image or pull authorization: nothing can run from this policy. 1.4.0 (owner, 2026-12-21; doc 64): one build authorization for the B2 validation probe Dockerfile (by SHA-256, no review finding); pull authorizations, by digest and with purpose candidate-base only, for the two external images of the authorized candidate Dockerfiles (the R1 build and runtime bases; the probe shares the runtime base). Declarative: approvals stay disabled and there is no tool grant, so nothing can be pulled, built, scanned or run from this policy. 1.4.1 (owner, 2026-12-22; doc 66): temporary run authorization for the B2 validation campaign: approvals enabled, and four grants for the pinned scanner only (pull, db-update, artifact-read, tool-execution with one database snapshot), all expiring 24 h after that snapshot was built. Every execution still needs both environment approvals and SG4/SG5. To be reverted by the next policy (approvals disabled, grants removed) when the campaign ends. 1.4.2 (owner, 2026-12-23; doc 70): closes the run window of 1.4.1 before its expiry: approvals disabled and every tool grant removed. The build and pull authorizations of 1.4.0 are unchanged and declarative: nothing can be pulled, built, scanned or run from this policy. 1.5.0 (owner, 2026-12-23; doc 72): new base of the B2 validation probe. Its build authorization now names the proposed Dockerfile (by SHA-256) in place of the previous one, whose base is blocked by its findings (doc 69); one more candidate-base pull authorization, by digest. The previous runtime base stays authorized for R1 only, which stays blocked. Approvals stay disabled and there is no tool grant: nothing can be pulled, built, scanned or run from this policy. 1.5.1 (owner, 2026-12-23; doc 74): run window A for the B2 validation probe only: approvals enabled, and four grants for the pinned scanner only (pull, db-update, artifact-read, tool-execution with one database snapshot), all expiring 24 h after that snapshot was built. Every execution still needs both environment approvals and SG4/SG5. R1 stays blocked. To be reverted by the next policy (approvals disabled, grants removed) when the campaign ends. 1.5.2 (owner, 2026-12-23; doc 75): closes run window A of 1.5.1 before its expiry, after the first stop: approvals disabled and every tool grant removed. The build and pull authorizations of 1.5.0 are unchanged and declarative: nothing can be pulled, built, scanned or run from this policy. 1.5.3 (owner, 2026-12-23; doc 77): run window B for the B2 validation probe only: approvals enabled, and four grants for the pinned scanner only (pull, db-update, artifact-read, tool-execution with one database snapshot), all expiring 24 h after that snapshot was built. Every execution still needs both environment approvals and SG4/SG5. R1 stays blocked. To be reverted by the next policy (approvals disabled, grants removed) when the campaign ends or at the first stop. 1.5.4 (owner, 2026-12-23; doc 78): closes run window B of 1.5.3 before its expiry, at the end of the probe campaign: approvals disabled and every tool grant removed. The build and pull authorizations of 1.5.0 are unchanged and declarative: nothing can be pulled, built, scanned or run from this policy. 1.5.5 (owner, 2026-12-23; doc 92): run window C for version 2 of the B2 validation probe only: approvals enabled, and four grants for the pinned scanner only (pull, db-update, artifact-read, tool-execution with one database snapshot), all expiring less than 24 h after that snapshot was built. While the window is open the build authorization of the R1 DuckDB D recipe and the pull authorizations of its two bases are absent, so that no other candidate can be built. Every execution still needs both environment approvals and SG4/SG5. R1 stays blocked. To be reverted by the next policy (approvals disabled, grants removed, the three declarative entries of R1 put back) when the campaign ends or at the first stop; never renewed automatically. 1.5.6 (owner, 2026-12-23; doc 93): closes run window C of 1.5.5 before its expiry, at the first stop of the campaign (IS.7 inconclusive): approvals disabled, every tool grant removed, and the three declarative entries of R1 put back as in 1.5.4. Nothing can be pulled, built, scanned or run from this policy. 1.5.7 (owner, 2026-12-23; doc 95): run window D for version 3 of the B2 validation probe only: approvals enabled, and four grants for the pinned scanner only (pull, db-update, artifact-read, tool-execution with one database snapshot), all expiring less than 24 h after that snapshot was built, whenever it was downloaded. While the window is open the build authorization of the R1 DuckDB D recipe and the pull authorizations of its two bases are absent, so that no other candidate can be built. Every execution still needs both environment approvals and SG4/SG5. R1 stays blocked. To be reverted by the next policy (approvals disabled, grants removed, the three declarative entries of R1 put back) when the campaign ends or at the first stop; never renewed automatically. 1.5.8 (owner, 2026-12-23; doc 96): closes run window D of 1.5.7 before its expiry, at the end of the campaign of probe version 3: approvals disabled, every tool grant removed, and the three declarative entries of R1 put back as in 1.5.6. Nothing can be pulled, built, scanned or run from this policy. 1.5.9 (owner, 2026-12-24; doc 100): only the build authorization of the probe changes, from the recipe of versions 1 to 3 to the one of version 4 (doc 99), by its SHA-256. The recipe itself comes with the next change. Approvals stay disabled and there is no tool grant: nothing can be pulled, built, scanned or run from this policy. 1.5.10 (owner, 2026-12-24; doc 102): run window E, only for version 4 of the B2 validation probe: one run, two approvals, no re-run. Approvals enabled and four grants of the pinned scanner, bound to the database snapshot of 2026-12-24 for tool-execution, from 11:30Z to 15:00Z. While the window is open the build authorization of the R1 DuckDB D recipe and the pull authorizations of its two bases are absent, so that no other candidate can be built. Rule A is unchanged. R1 stays blocked. To be reverted by the next policy when the run ends or at the first stop; never renewed.",
  "severity": {
   "block": [
    "Critical"
@@ -30,8 +30,7 @@
   "max_age_hours_at_execution": 24
  },
  "approval": {
-  "enabled": false,
-  "disabled_reason": "run window D of policy 1.5.7 is closed (doc 96): the campaign of probe version 3 ended, and R1 stays blocked; a new window needs a new policy and anchor approved by the owner",
+  "enabled": true,
   "contract": "pdr.signed-authorization/1.3",
   "signature": "ssh-sshsig",
   "namespace": "pdr-security-gate-authorization@v1",
@@ -207,21 +206,6 @@
  ],
  "build_authorizations": [
   {
-   "image": "pdr-candidate/duckdb-d:1.5.6",
-   "dockerfile_sha256": "a5fd73416f02a395cba955ee29cdce78374c81ddfa56f309b1ac1314685c68ba",
-   "reviewed": [
-    {
-     "code": "indirect",
-     "line": 9
-    },
-    {
-     "code": "pip-hashed",
-     "line": 14
-    }
-   ],
-   "reason": "R1 DuckDB D (ADR 0018, docs 58-60): build stage runs build.sh offline from SG0-verified inputs; runtime installs the built wheel with --require-hashes. Authorizes the build only, never an execution"
-  },
-  {
    "image": "pdr-candidate/probe-b2:1",
    "dockerfile_sha256": "e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7",
    "reviewed": [],
@@ -242,16 +226,6 @@
   "images": []
  },
  "pull_authorizations": [
-  {
-   "reference": "python:3.12-bookworm@sha256:d1f53c761efb83cc3c238a8ee02e85384c7482f2b282fcbc817e5a38e3d55cd7",
-   "purpose": "candidate-base",
-   "reason": "R1 build-stage base (candidates/duckdb-d/Dockerfile line 5); pulled before the build, which then fetches nothing"
-  },
-  {
-   "reference": "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
-   "purpose": "candidate-base",
-   "reason": "R1 runtime base (R1 stays blocked, doc 69); pulled before the build, which then fetches nothing"
-  },
   {
    "reference": "cgr.dev/chainguard/python:latest@sha256:e4f5806c31dcca9ad007ed4a938c2631db164e0e8947a20e086607ca772c668f",
    "purpose": "candidate-base",
@@ -312,5 +286,49 @@
   }
  },
  "prebuilt_images": [],
- "tool_grants": []
+ "tool_grants": [
+  {
+   "reference": "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c",
+   "action": "pull",
+   "purpose": "image-scan",
+   "platform": "linux/amd64",
+   "valid_from": "2026-12-24T11:30:00Z",
+   "valid_until": "2026-12-24T15:00:00Z",
+   "network": true,
+   "db": null
+  },
+  {
+   "reference": "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c",
+   "action": "db-update",
+   "purpose": "image-scan",
+   "platform": "linux/amd64",
+   "valid_from": "2026-12-24T11:30:00Z",
+   "valid_until": "2026-12-24T15:00:00Z",
+   "network": true,
+   "db": null
+  },
+  {
+   "reference": "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c",
+   "action": "artifact-read",
+   "purpose": "image-scan",
+   "platform": "linux/amd64",
+   "valid_from": "2026-12-24T11:30:00Z",
+   "valid_until": "2026-12-24T15:00:00Z",
+   "network": false,
+   "db": null
+  },
+  {
+   "reference": "anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c",
+   "action": "tool-execution",
+   "purpose": "image-scan",
+   "platform": "linux/amd64",
+   "valid_from": "2026-12-24T11:30:00Z",
+   "valid_until": "2026-12-24T15:00:00Z",
+   "network": false,
+   "db": {
+    "sha256": "201570a2b35b41bea692b4e9aa0a059a1c0dc154f2cc0e4448985db0d04fe11f",
+    "built": "2026-12-24T06:22:58Z"
+   }
+  }
+ ]
 }
