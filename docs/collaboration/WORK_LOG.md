@@ -1616,3 +1616,9 @@ doc 58 §6. Nothing relaxed.
 
 - PR #75 validated (merge `e431cd4`; `main` CI 51449006240 green; no active run or grant). SG3 records and refuses; the review file shows what will run; the error sanitizer has limits of line, time and memory.
 - Doc 97, 45 new tests, 64 of 64 deliberate defects caught. No GCP call, build or container; policy, workflows, recipes, driver and shared sanitizer unchanged.
+
+## 2026-12-24 — Claude Code (Opus 5.6) — N12, health check, hidden variable values (verifier 1.16.0, anchor sequence 20)
+
+- Started on 2026-12-23 after PR #76 (merge `33b8dbc`; `main` CI 51453430899 green), stopped by the owner, resumed on 2026-12-24 from the local working tree.
+- Final review found one more fault: colour codes before a cut hid a label in the tools' errors. Corrected, with a test.
+- Doc 98, 20 new tests, 1,996 in all, 53 of 53 deliberate defects detected. No GCP call, build, container or dispatch; policy, workflows, recipes, probe and shared sanitizer unchanged.

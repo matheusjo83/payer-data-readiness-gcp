@@ -1,7 +1,7 @@
 """Pinned identity of the code that produces the evidence (GATE-PIN; doc 80). pdr: security-relevant
 
 The anchor pins the verifier bundle (`verifier.BUNDLE_FILES`). This file is in the bundle and pins everything else a candidate run
-loads: 14 modules, and the workflow that starts them. So the anchor covers all of it, with no new field in the anchor.
+loads: 15 modules, and the workflow that starts them. So the anchor covers all of it, with no new field in the anchor.
 
 Order in `.github/workflows/candidate.yml`, in both jobs, before any other repository code:
 1. a few lines written in the workflow itself hash the bundle and compare it with the anchor's `verifier_pin`. No repository code runs;
@@ -23,17 +23,18 @@ WORKFLOW = ".github/workflows/candidate.yml"
 PRODUCERS = {
     WORKFLOW: "dea20038cf750f4e7178cfb4222685940682934c591b3e859e58c9fdf7e4c8cf",
     "tools/security/evidence_sanitizer.py": "448e1da153c56f6a07c598b838c86fe414f9df3de72a89a2bd4b6d03886e8de6",
-    "tools/security/gate/build_pipeline.py": "381aa68dfeae6c41123cb4a961916bbd1428688dfbbbdec2a94933cfdb7ce993",
-    "tools/security/gate/candidate_run.py": "e1eb580067fe6bfddf164ef919129f0de2b2778251fb25b1790c38b61c6b6bfa",
-    "tools/security/gate/container_run.py": "42538e58263a1d90e39ca6c1e8c97888303cd71378fb2129f65340a3069efc10",
+    "tools/security/gate/build_pipeline.py": "ca9b46490d46719f343239bca99f9a9db6553e4216ff24d23c9fe9e5e31eb555",
+    "tools/security/gate/candidate_run.py": "10fb69bf9d07dc627c24b9b15396411da8c7e43b477247e97e66c718b054c551",
+    "tools/security/gate/container_run.py": "129f17a1030c6edb8fa1bcff16f15aba57d2ffdd33d4e623103a080778e4f4a2",
     "tools/security/gate/guard.py": "aa5cb0b906f1bf2343dafcf3551faab305053aa899bb966f2ac7f21631b681e7",
     "tools/security/gate/metrics.py": "3e9e5994a37cf759e87574b39080d07dc3160531e2836ee75c58a1129b03793b",
     "tools/security/gate/runner_trust.py": "693c6b6d754d35d6f33f6966e75b8470407e04c930c1fc094914915c68e934f2",
     "tools/security/gate/sg0_acquire.py": "e1a57b840db20883bc864552d0df64d217b77ca2909dd24925fcb02e428a3691",
     "tools/security/gate/sg1_inspect.py": "0bcc2e3180ccd303a1075b4d87082f21f89b248d0e2dd556e1ebca0bc91b6c85",
     "tools/security/gate/sg2_build.py": "32d40858701ba3071b721ac0d0c534f15ca0f131ee48c8c3afca0f3b00c9a925",
-    "tools/security/gate/sg3_image.py": "82fd93247ad8c80c6a579a67f078564ca9355f4be57db7018c5065359ea68736",
+    "tools/security/gate/sg3_image.py": "ec47ed201c3de53917903a82074d83849fa3ece936706154660966f11e15cb51",
     "tools/security/gate/supplementary.py": "76e5f76d110b69048f2e20a9f729c8af1ef672c9a15b6d24c21b069f68dcaed6",
+    "tools/security/gate/text_guard.py": "de793597ca5a21ff0e5edc49845d02640c95343adfc0291ca274e123fdc6b27e",
     "tools/security/gate/unknown_severity.py": "cc3874ee8a0e6870becaaf37b246622692aa61ae907692f622a622fa4a14aa8f",
     "tools/security/patterns.py": "22a2abb7b20530b06e35134755f9d069d8c4fe74632f39cb151466dd0f1b1b0a",
 }

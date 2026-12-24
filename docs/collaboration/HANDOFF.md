@@ -1,5 +1,12 @@
 # Handoff
 
+## N12, health check, hidden variable values: verifier 1.16.0, anchor sequence 20, offline (2026-12-24)
+
+- PR #76 merged as `33b8dbc`, `main` CI 51453430899 green; `main` closed (policy 1.5.8, approvals off, no grants). Branch `gate-n12-env`, draft PR, doc 98. No workflow, policy, recipe, probe or shared sanitizer change.
+- New pinned module `text_guard.py` (16 pinned files). `--no-healthcheck` is in the container's command, so IS.1 to IS.11 need new evidence.
+- **To decide (doc 98 §6):** probe version 4, recommended, or version 3 as it is.
+- Next (owner-gated): merge; that decision; then one consolidated revalidation, two approvals and no re-run (anchors 21 and 22). No window is authorized. R1 blocked. V2.3 not passed. Global progress about 45%.
+
 ## N3 and N10: verifier 1.15.0, anchor sequence 19, offline (2026-12-23)
 
 - PR #75 merged as `e431cd4`; `main` closed (policy 1.5.8, approvals off, no grants). Branch `gate-n3-n10`, draft PR, doc 97. No workflow, policy, recipe or container driver change.

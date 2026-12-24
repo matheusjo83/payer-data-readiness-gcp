@@ -43,7 +43,7 @@ first run with the new gate. N2 and N3 can follow before R1. The alternative, al
 | N6 | Swap | **Resolved offline** (doc 90) | operational evidence: IS.9 |
 | N7 | Exact command | **Resolved offline** (doc 90) | operational evidence: IS.10 |
 | **N8** | The probe accepts any error as proof | **Resolved offline** ([doc 91](91-probe-version-2.md)) | operational evidence: the run of the probe |
-| **N3** | Health check, variables, entry point and stop signal not shown to who approves | **Resolved offline** ([doc 97](97-what-the-approver-sees.md)) | operational evidence: a run of the probe with verifier 1.15.0, before R1. Until then it still blocks R1 |
+| **N3** | Health check, variables, entry point and stop signal not shown to who approves | **Resolved offline** ([doc 97](97-what-the-approver-sees.md)) | operational evidence: a run of the probe with verifier 1.16.0, before R1. Until then it still blocks R1. Health check disabled and variable values hidden since [doc 98](98-cuts-health-check-hidden-values.md) |
 | N4 | Group zero accepted by SG3 | Future improvement | no effect: `--user` fixes the group |
 | N5 | `/dev/shm` and `/dev/mqueue` are writable | Future improvement | memory only, nothing executes there; IS.7 checks it |
 
@@ -54,4 +54,4 @@ Two more points were found while implementing. Not implemented:
 | **N9** | Docker's client on the machine can have proxy settings, which it adds to the container as variables **without showing them in the command** [H]. The recorded command would be exact, but not the whole environment | Checked in the probe (IS.11); correction only if something appears. **Cause confirmed in Docker's source** (doc 91 §3) |
 | **N11** | IS.7 does not foresee `ENOENT`, the kernel's refusal in `/proc`, and stops at the first unexpected error (doc 93 §3) | **Closed**: corrected in probe version 3 ([doc 94](94-probe-version-3-is7.md)) and shown in operation ([doc 96](96-policy-1-5-8-window-d-closed.md)) |
 | **N10** | The slowness of the sanitizer (doc 90 §2) also exists where the gate shows errors of its own tools. Assessed in doc 91 §4: no effect on decisions | **Resolved offline** ([doc 97](97-what-the-approver-sees.md)): 153.9 s to 2.3 s at worst [M] |
-| **N12** | In the container's output, a private key that starts in a line over 1,000 bytes loses that line, and the rest is printed (doc 97 §3) | Future improvement, with the next change of the driver. The container gets no secret of the job |
+| **N12** | In the container's output, a private key that starts in a line over 1,000 bytes loses that line, and the rest is printed (doc 97 §3) | **Resolved offline** ([doc 98](98-cuts-health-check-hidden-values.md)), also for the errors of the tools. Operational evidence: the consolidated revalidation |

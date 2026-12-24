@@ -117,7 +117,7 @@ class Bounded(Base):
     def test_05_huge_lines_are_removed_whole_and_long_ones_cut(self):
         self.go(Fake(CN.Captured(0, b"a" * 5000 + b"\nok\n" + "\u00e9".encode() * 400 + b"\n")))
         s = self.output()
-        self.assertEqual(s["lines"][:2], ["<line of 5000 bytes not shown>", "ok"])
+        self.assertEqual(s["lines"][:2], ["<line of 5000 characters not shown>", "ok"])
         self.assertTrue(s["lines"][2].endswith(" <line cut>"))
         self.assertEqual((s["lines_cut"], s["truncated"]), (2, True))
 
@@ -210,6 +210,125 @@ class Sanitized(Base):
             {"criterion": "IS.9", "pids.max": 512, "memory.max": 4294967296, "memory.swap.max": 0, "ok": True})]
         self.show("\n".join(lines).encode())
         self.assertEqual(self.output()["lines"], lines)
+
+
+# ------------------------------------------------------------------------------------------------ N12
+def key(n=24) -> list:
+    return ["-----BEGIN " + "RSA PRIVATE KEY-----", *(f"KEYBODY{i:03d}" + "Ab3/" * 14 for i in range(n)), "-----END " + "RSA PRIVATE KEY-----"]
+
+
+class NothingFreedByACut(Base):
+    """Whatever is removed, for its length or for the size of the stream, must not make a secret beside it unrecognizable."""
+
+    def lines(self, data, secrets=()) -> list:
+        k = CN.Kept()
+        data = data if isinstance(data, bytes) else data.encode()
+        for i in range(0, len(data), 65536):
+            k.feed(data[i:i + 65536])
+        with mock.patch.object(CN, "MAX_LINES", 1 << 20):  # otherwise the limit of lines could hide a leak from this test
+            s = CN.shown(k, list(secrets))
+        self.assertFalse(s["withheld"])
+        text = "\n".join(s["lines"])
+        self.assertNotIn("KEYBODY", text)
+        self.assertNotIn("hunter2", text)
+        return s["lines"]
+
+    def test_01_a_key_that_starts_or_ends_in_a_long_line(self):
+        """N12: before, the first line was removed and the rest of the key was printed."""
+        first, *body, last = key()
+        pad = "x " * 800
+        for a, z in ((pad + first, last), (first + pad, last), (first, pad + last), (first, last + pad), (pad + first + pad, pad + last + pad), (pad + first, "cut short")):
+            got = self.lines("\n".join(["start", a, *body, z, "end"]))
+            self.assertEqual(got[0], "start") if len(got) > 1 else None
+        self.assertEqual(self.lines("\n".join([pad + first, *body, last, "end"]))[-1], "end")
+
+    def test_02_a_key_at_every_place_of_the_cut_in_the_stream(self):
+        k = "\n".join(key())
+        for at in range(0, len(k) + 40, 41):
+            for total in (3 * CN.KEEP, 5 * CN.KEEP + 777):
+                after = max(0, CN.KEEP - at)  # the last KEEP bytes start inside the key
+                data = "a\n" * ((total - len(k) - after) // 2) + k + "\n" * after
+                got = self.lines(data + "end")
+                self.assertEqual(got[-1], "end")
+
+    def test_03_a_key_over_the_first_cut(self):
+        k = "\n".join(key())
+        for at in range(0, len(k), 97):
+            self.assertEqual(self.lines("\n" * (CN.KEEP - at) + k + "\n" + "\n" * 3 * CN.KEEP + "end")[-1], "end")
+
+    def test_04_a_key_that_begins_in_the_dropped_part_and_never_ends(self):
+        first, *body, _ = key(3000)
+        for before in (0, CN.KEEP - 5, 2 * CN.KEEP):
+            self.assertEqual(self.lines("z\n" * (before // 2) + "\n".join([first, *body]))[-1], "<the rest of a private key not shown>")
+
+    def test_04b_the_cut_falls_inside_the_line_that_gives_the_meaning(self):
+        first, *body, _ = key(40)
+        for line, rest in ((first, body), ("#1 " + first, body), ("password:", ["hunter2-value"]), ("x Authorization: Bearer", ["hunter2-value"])):
+            for inside in (1, 2, len(line) // 2, len(line) - 1, len(line)):  # so many characters of the line are in the part kept
+                tail = line[-inside:] + "\n" + "\n".join(rest)
+                data = "z\n" * 3 * CN.KEEP + line[:-inside] + tail + "\n" * (CN.KEEP - len(tail))
+                self.assertIn("z", self.lines(data))
+
+    def test_04c_the_end_of_a_key_whose_beginning_was_not_recognized(self):
+        first, *body, last = key(40)
+        data = "z\n" * 3 * CN.KEEP + first.replace("BEGIN ", "BEGIN\t") + "\n"
+        rest = "\n".join([*body, last]) + "\n"
+        self.assertEqual(self.lines(data + rest + "\n" * (CN.KEEP - len(rest) - 4) + "end")[-1], "end")
+
+    def test_05_two_keys(self):
+        k = "\n".join(key(1200))
+        got = self.lines("s\n" + k + "\nmiddle\n" + k + "\nend")
+        self.assertEqual((got[0], got[-1]), ("s", "end"))
+
+    def test_06_a_value_whose_label_was_removed(self):
+        for label in ("password:", "Authorization: Bearer", "token =", '"secret":', "password"):
+            self.lines("x " * 700 + label + ("\n: hunter2" if label == "password" else "\nhunter2-value") + "\nend")
+            for gap in ("", "\n\n"):
+                tail = gap + "hunter2-value\nend\n"
+                self.assertEqual(self.lines("a\n" * 2 * CN.KEEP + label + "\n" + tail + "\n" * (CN.KEEP - len(tail)))[0], "a")
+
+    def test_07_a_json_text_with_a_part_missing(self):
+        doc = json.dumps({"cookie": "hunter2 value", "x": "y" * 2000, "headers": {"X-Custom": "hunter2 again"}}, indent=1)
+        self.assertRegex(self.lines(doc)[0], r"\A<text of \d+ characters with long lines not shown>\Z")
+        doc = json.dumps({"cookie": "hunter2 value", "x": ["y" * 50] * 9000, "password": "hunter2 again"}, indent=1)
+        self.assertEqual(self.lines(doc)[0], "<part of a JSON text not shown>")
+        flood = "".join(json.dumps({"n": i}) + "\n" for i in range(40000))  # lines of JSON are not one text
+        got = self.lines(flood)
+        self.assertEqual((got[0], got[-1]), ('{"n": 0}', '{"n": 39999}'))
+
+    def test_08_a_known_secret_of_many_lines(self):
+        secret = "first-hunter2-part\nsecond-hunter2-part\n" + "z" * 1500
+        self.lines("a " + secret + "\nb", [secret])
+        self.lines("y\n" * 2 * CN.KEEP + secret + "\n" * CN.KEEP, [secret])
+
+    def test_09_the_state_does_not_depend_on_the_size_of_the_pieces(self):
+        data = ("w\n" * CN.KEEP * 2 + "\n".join(key(2000)[:-1])).encode()
+        want = CN.Kept(data).state_at_cut()
+        self.assertTrue(want[1])
+        for n in (997, 65536, 200_001):
+            k = CN.Kept()
+            for i in range(0, len(data), n):
+                k.feed(data[i:i + n])
+            self.assertEqual(k.state_at_cut(), want)
+
+    def test_10_output_without_a_cut_or_long_line_is_as_before(self):
+        import random
+        rnd = random.Random(5)
+        parts = ["ok", '{"a": 1}', "token=abcdefgh1", "x@corp" + "-mail.net", *key(2), "Authorization: Basic Zm9vOmJhcg==", "8.8.8.8", "::error::x", "w" * 990, ""]
+        for _ in range(800):
+            data = "\n".join(rnd.choice(parts) for _ in range(rnd.randrange(1, 12)))
+            san = CN.ES.EvidenceSanitizer([SECRET])
+            self.assertEqual(CN.shown(CN.Kept(data.encode()), [SECRET])["lines"], [x if len(x) <= 1000 else x[:1000] + " <line cut>" for x in CN._clean(data, san)])
+
+    def test_11_a_time_limit(self):
+        def slow(self_, s, *a):
+            re.search(r"(?:a|a)*b", "a" * 60)
+            return s
+        t = time.monotonic()
+        with mock.patch.object(CN, "SECONDS", 0.3), mock.patch.object(CN.ES.EvidenceSanitizer, "text", slow):
+            r = self.go(Fake(CN.Captured(3, b"x\n")))
+        self.assertEqual((r["returncode"], r["output"]), (3, "withheld"))
+        self.assertLess(time.monotonic() - t, 5)
 
 
 # ------------------------------------------------------------------------------------------------ N1: result
