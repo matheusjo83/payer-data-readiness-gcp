@@ -1,0 +1,84 @@
+{
+ "schema": "pdr.static-reach/1.0",
+ "program_sha256": "d06603eb89c51c38939ccb71474d98c99c348e992d7f91190424d7deb4ac3989",
+ "module": "sqlite3",
+ "library": "libsqlite3.so",
+ "python": "3.15",
+ "program_imports": [
+  "errno",
+  "json",
+  "mmap",
+  "os",
+  "select",
+  "socket",
+  "sys",
+  "time"
+ ],
+ "program_dynamic_words": [],
+ "linked_to_the_library": [
+  "usr/lib/python3.15/lib-dynload/_sqlite3.cpython-315-x86_64-linux-gnu.so"
+ ],
+ "startup_hooks": [],
+ "site_packages": [],
+ "elf_files": 142,
+ "program": {
+  "modules_followed": 411,
+  "module_reached": [],
+  "unread_files": [],
+  "library_reached": [],
+  "libraries_missing": []
+ },
+ "control": {
+  "modules_followed": 414,
+  "module_reached": [
+   "_sqlite3",
+   "sqlite3",
+   "sqlite3.dbapi2"
+  ],
+  "unread_files": [],
+  "library_reached": [
+   "usr/lib/libsqlite3.so.3.55.0"
+  ],
+  "libraries_missing": []
+ },
+ "control_found": true,
+ "reached": false,
+ "conclusive": true,
+ "packages": {
+  "PQC-MLDSA-1-r0.apk": "4cc9bb90f35cf75eadcf6d0c46d118503d6ab2c2265b5dbc5e538ef9f99b6b49",
+  "PQC-MLKEM-1-r0.apk": "4af356a2fe847235d3ab565a3c0961b2b7f8707dddf5032f630c5f7de5281427",
+  "PQC-RFC-10024-1-r0.apk": "e0e34222d7d12f3877321f01b8212942a3c7828c6ed7996efe4446daf7a3c1df",
+  "PQC-SLHDSA-1-r0.apk": "3d6d45c7b1b0b03d16744febffb88e754f20940e4f99e9f5bb8cdc6dbf913a25",
+  "ca-certificates-bundle-20261118-r0.apk": "9f80b04ce76b30f83b890ed1d45700eaf1c236e046dddcee7df9d4d17806d7da",
+  "gdbm-1.26-r10.apk": "b645403fdfe82cfa6ba393f787c233ec490a650d1ee203146863ab75e0409a59",
+  "glibc-2.44-2.44-r39.apk": "a868916451f0e69851a35047c68504df33795a4d99db3c6c609132776570cf23",
+  "glibc-2.44-locale-posix-2.44-r39.apk": "fec5a10353912f1a9485f97ce3b213fd8287795db3c38c4017fe024603efcb00",
+  "ld-linux-2.44-2.44-r39.apk": "f22193fa87ed3b555c911f85d237bff5bde4647df3c3db2a9b8b70782b3410f7",
+  "libbrotlicommon1-1.2.1-r4.apk": "62a2f8a4184ddeed18f0c2324dea8f5fa900f11d06bc90c308ad7d8e62b49fd6",
+  "libbrotlidec1-1.2.1-r4.apk": "c5b35b2a4f600ea1f86dc7d2462d87ab1fab93b68972c4a6790ac81372e9f85a",
+  "libbrotlienc1-1.2.1-r4.apk": "2f450864ebf33f1f363b7b288fdfab8782aac3466dc47236f53e2c9035f06e27",
+  "libbz2-1-1.0.8-r31.apk": "200ca1c772ea0e8fb5182a4cd2388576420829a7b10f40bda02f95d716066b3d",
+  "libexpat1-2.11.0-r0.apk": "0a87d75ca3924135a664ab40f7ef20e190c79bb776e8d0cc92dd5a90790f9a94",
+  "libffi-3.8.3-r0.apk": "4ad562ba5b9dbcd7b4305a0a38283004d4ab82d6c6b1d9691c13c835793b7b60",
+  "libgcc-16.2.0-r5.apk": "7f1dccad3f1a722c83851447a0735c1607f2e06da2ce87c6e2e25ecd6af5daaa",
+  "libstdc++-16.2.0-r5.apk": "31defc26ebea3368200bfbdcd782aa9bd1597812331213de6ef6bf55ebbebce7",
+  "libuuid-2.42.4-r4.apk": "56e5fcabcfcfc837a1abd3ab4ed4de6bf95c663244b91720640de2ac9933a06f",
+  "libzstd1-1.6.0-r0.apk": "9ab570f55e0ec6f78a5bfd7200825ead94a225c2a7b19b6131b860e5b6522903",
+  "mpdecimal-4.0.1-r7.apk": "e9a82189202b0501ec32887989b128d379804385e96e200fc792224216138a30",
+  "ncurses-6.6.20261219-r0.apk": "88af5323c8b2656938208f5715c4411865f07b88844fd85b0799b5d219640439",
+  "ncurses-terminfo-base-6.6.20261219-r0.apk": "dd7682ae78ca45cf3dc9bf011097b34862f8515a338ea72803a7f6810ba41e70",
+  "openssl-4.0-libcrypto-4.0.5_git20261222-r0.apk": "84e6aa48bfb4714ac7350e9bdd93736e6505c0a008d5bb719e7db133eef0cfe3",
+  "openssl-4.0-libssl-4.0.5_git20261222-r0.apk": "440cb2e648f040e7d9e9fc4d4050fd23f207b4a13a7b4ac34d09110c2d1ba423",
+  "openssl-provider-legacy-allowed-4.1.1-r1.apk": "5deb943511a062dcc6dcbf44629c72c42e659415b2712a6871001ea4f9d9716b",
+  "py3-pip-wheel-26.3.1-r0.apk": "378e36aea0bc9b87ac4f7ec2d06b4603eb75bc8f974fbc75ffd0dd9d0b1ed6af",
+  "python-3.15-3.15.3_git20261218-r0.apk": "a2cfc0d88a0288596b46ded5444c406e0a0bb58dd149dd28828e3c0d50396365",
+  "python-3.15-base-3.15.3_git20261218-r0.apk": "57a8b14bb9bc30ab695875886bba24156f77839c8c6e411b5f809e41bcf44c0a",
+  "python-3.15-runtime-3.15.3_git20261218-r0.apk": "11623ea4dffa9223d3917709edb99899749951667fe734ade63defed0b6d17d4",
+  "readline-8.3-r4.apk": "f9b0ba9e3be266abd15ea0572d5ac4e7c1680d2611309ec29913b8c09fee8348",
+  "sqlite-libs-3.55.0-r0.apk": "85ca4d50b085b857b3aa7329624c728ce8b4d46d8c97c60486c1175b1d9713d5",
+  "wolfi-baselayout-20230201-r31.apk": "fd26a08c81e3aa25b95540ef12e1418e5d60efaa561ceee378e840eb52d980f6",
+  "wolfi-openssl-cbom-1-r0.apk": "805282ad70818669ca05f67ba12b3cde880025a940e6b3a07c43cfd20092c172",
+  "xz-5.8.5-r0.apk": "7ae9672ae2caa32d598d34dfa637b0bb8ba90f0bb699ccf967c27ba396ba5e07",
+  "zlib-1.4-r1.apk": "92bbadcb9a65f2a959209bb6369ed17a9619db787152a01e15a43add04f351fd"
+ }
+}

@@ -1,5 +1,13 @@
 # Handoff
 
+## Run window E prepared, policy 1.5.10, anchor sequence 22 (2026-12-24)
+
+- PR #80 merged as `f5a6142` (tree equal to head `140e112`); `main` CI 51569601736 green.
+- Branch `window-e`, draft PR, doc 102. Grants from 11:30Z to **15:00Z**; latest merge 12:30Z, dispatch 12:45Z, last approval 13:45Z, closing merged 14:45Z. **Not merged by 12:30Z: close it.** Never extended.
+- Two new High findings of SQLite, triaged for this probe and base only, valid until 15:00Z. **The closing PR must remove both entries and their four records**, put R1's three entries back, and use anchor 23. A test fails if they stay.
+- Before the dispatch, check again that no fixed package or base was published. After approval 1, compare `summary.txt` with doc 99 §4 before asking for approval 2. Then `probe_check.py --version 4 --summary`.
+- Merge, dispatch and approvals are not authorized by this preparation. R1 blocked.
+
 ## Recipe of probe version 4 in its place, offline (2026-12-24)
 
 - PR #79 merged as `eb3c6e1` (tree equal to head `692d243`); `main` CI 51567942661 green; policy 1.5.9, anchor 21, approvals off, no grants, no active run.

@@ -33,8 +33,7 @@ DOCKERFILE = "candidates/probe-b2/Dockerfile"
 OLD_RECIPE = F.RECIPE_V3.decode()
 
 
-def raw() -> dict:
-    return json.loads((ROOT / P.POLICY_PATH).read_text())
+raw = F.raw_1_5_9  # replaced by 1.5.10 (doc 102): rebuilt from the committed policy and checked by its digest
 
 
 def trusted(p: dict | None = None) -> dict:

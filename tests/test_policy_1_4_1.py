@@ -66,7 +66,7 @@ class Policy141(unittest.TestCase):
         self.assertEqual(END, BUILT + dt.timedelta(hours=24))
 
     def test_04_locator_names_the_granted_snapshot(self):
-        data = (ROOT / BP.DB_LOCATOR).read_bytes()
+        data = F.LOCATOR_D.encode()
         with mock.patch.object(BP, "git_bytes", return_value=data):
             loc = BP.load_db_locator(ROOT, "HEAD")
         self.assertEqual({k: loc[k] for k in ("sha256", "built")}, SNAPSHOT)
@@ -114,7 +114,7 @@ class ProbeWithCommittedPolicy(ProbePipeline):
     database, so a run inside the window goes through every authorization and stops at the archive's hash."""
 
     def attempt(self, now: dt.datetime):
-        (self.repo / BP.DB_LOCATOR).write_bytes((ROOT / BP.DB_LOCATOR).read_bytes())  # committed with the anchor by repin
+        (self.repo / BP.DB_LOCATOR).write_bytes(F.LOCATOR_D.encode())  # committed with the anchor by repin
         self.repin(trusted())
         tools = ProbeTools()
         spec = BP.load_spec(self.repo, self.ctx["commit"], "probe-b2")

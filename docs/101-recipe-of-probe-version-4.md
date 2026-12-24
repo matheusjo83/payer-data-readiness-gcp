@@ -1,6 +1,6 @@
 # 101. The recipe of probe version 4, in its place
 
-Status: **draft PR**. Authorized by the owner on 2026-12-24 (doc 05, "Policy 1.5.9 and recipe of version 4", second part), from `main` `eb3c6e1`. Offline: nothing was pulled, built, scanned or run. **R1 stays blocked.**
+Status: **merged in PR #80 as `f5a6142`**; kept as written. The window is prepared in [doc 102](102-policy-1-5-10-run-window-e.md). Authorized by the owner on 2026-12-24 (doc 05, "Policy 1.5.9 and recipe of version 4", second part), from `main` `eb3c6e1`. Offline: nothing was pulled, built, scanned or run. **R1 stays blocked.**
 
 Labels: [M] measured; [H] hypothesis.
 

@@ -1637,3 +1637,9 @@ doc 58 §6. Nothing relaxed.
 
 - PR #79 validated (merge `eb3c6e1`; `main` CI 51567942661 green; no grant or active run).
 - Doc 101: the authorized recipe is committed, checked by hash; 2,035 tests; 9 of 9 altered recipes refused. No GCP call, build, container or dispatch; policy, anchor, verifier and workflows unchanged.
+
+## 2026-12-24 — Claude Code (Opus 5.6) — run window E prepared
+
+- PR #80 validated (merge `f5a6142`; `main` CI 51569601736 green).
+- Network: official database list and archives of 23 and 24 December (read as data, deleted), CVE, NVD, KEV and OSV records, source of the pinned scanner, SQLite's commits, the supplier's package index and the 35 public packages of the base (read as data, nothing executed), digest of the base's tag. No image layer was downloaded.
+- Doc 102: policy 1.5.10, anchor 22, locator, two bound triage entries, `tools/evidence/static_reach.py`. 2,057 tests; 36 of 36 deliberate defects caught. No scan, build, container, dispatch or GCP call; verifier, recipe, probe and workflows unchanged.

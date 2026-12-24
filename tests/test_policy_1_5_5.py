@@ -86,7 +86,7 @@ class Policy155(unittest.TestCase):
     def test_04_window_inside_every_validity(self):
         self.assertLessEqual(END - START, dt.timedelta(hours=24))
         self.assertLessEqual(END, C.parse_utc(SNAPSHOT["built"]) + dt.timedelta(hours=raw()["vulnerability_db"]["max_age_hours_at_execution"]))
-        with mock.patch.object(BP, "git_bytes", return_value=(ROOT / BP.DB_LOCATOR).read_bytes()):
+        with mock.patch.object(BP, "git_bytes", return_value=F.LOCATOR_D.encode()):
             loc = BP.load_db_locator(ROOT, "HEAD")
         self.assertEqual({k: loc[k] for k in ("sha256", "built")}, SNAPSHOT)
         self.assertLess(END, COLLECTED + US.MAX_AGE)
@@ -139,7 +139,7 @@ class ProbeWithCommittedPolicy(ProbePipeline):
     inside the window the run passes every authorization and stops at the archive's hash."""
 
     def attempt(self, now: dt.datetime):
-        (self.repo / BP.DB_LOCATOR).write_bytes((ROOT / BP.DB_LOCATOR).read_bytes())
+        (self.repo / BP.DB_LOCATOR).write_bytes(F.LOCATOR_D.encode())
         (self.repo / "candidates/probe-b2/Dockerfile").write_bytes(F.RECIPE_V3)
         self.repin(trusted())
         tools = ProbeTools()
