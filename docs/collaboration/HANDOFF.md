@@ -1,5 +1,12 @@
 # Handoff
 
+## Probe version 4, offline (2026-12-24)
+
+- PR #77 merged as `d21476f` (tree equal to head `a4ea4fe`); `main` CI 51563760013 green; verifier 1.16.0, anchor 20, policy 1.5.8 closed: approvals off, no grants, no active run.
+- Branch `probe-v4`, draft PR, doc 99. New criteria HC.1, HC.2, EV.1 and EV.2; IS.1 to IS.11 unchanged. No gate, policy, anchor, workflow or triage change.
+- **The new recipe is not in `candidates/`**: the `images` check would refuse it until a merged policy authorizes its hash. It is quoted in doc 99 §3 and in `tests/probe_v4_fixtures.py`.
+- Next (owner-gated): merge; policy 1.5.9 with the recipe's hash (anchor 21); the recipe; window (anchor 22); one run, two approvals; closing (anchor 23). Official records expire 2026-12-30T14:16Z. R1 blocked. V2.3 not passed. Global progress about 45%.
+
 ## N12, health check, hidden variable values: verifier 1.16.0, anchor sequence 20, offline (2026-12-24)
 
 - PR #76 merged as `33b8dbc`, `main` CI 51453430899 green; `main` closed (policy 1.5.8, approvals off, no grants). Branch `gate-n12-env`, draft PR, doc 98. No workflow, policy, recipe, probe or shared sanitizer change.

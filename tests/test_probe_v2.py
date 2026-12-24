@@ -1,4 +1,4 @@
-"""Probe B2 version 3 and its outside checker (docs 89, 91 and 94). pdr: security-relevant
+"""Probe B2, now version 4, and its outside checker (docs 89, 91, 94 and 99). pdr: security-relevant
 
 `World` is a model of the container: files, mounts, permissions, limits and network. Each restriction is removed or made to fail in another
 way, and the probe must never call that `applied`. Real processes test the mechanics; private namespaces of an ordinary user, where the
@@ -28,8 +28,10 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
 FILE = ROOT / "candidates/probe-b2/probe.py"
 
+import probe_v4_fixtures as V4  # noqa: E402
 from tools.evidence import probe_check as PC  # noqa: E402
 from tools.security.gate import candidate_run as CR  # noqa: E402
 from tools.security.gate import container_run as CN  # noqa: E402
@@ -78,6 +80,18 @@ class World:
         self.program, self.exec_tmp, self.planted_seen = b"\x7fELF" + bytes(9000), "EACCES", True
         self.stat_tmp, self.statvfs = (P.ID, P.ID, 0o40700), {}
         self.fds, self.next, self.children = {}, 100, 0
+        # HC.1: time, processes, and a health check started by Docker at these moments (seconds)
+        self.clock, self.slow, self.in_child, self.starts, self.health = 0.0, 0.0, False, [], {"mark": True, "process": True}
+
+    # time
+    def sleep(self, seconds):
+        before, self.clock = self.clock, self.clock + seconds + self.slow
+        if self.health["mark"] and any(before < t <= self.clock for t in self.starts):
+            self.data[P.MARK] = b""
+
+    def processes(self):
+        alive = [str(60 + i) for i, t in enumerate(self.starts) if self.health["process"] and t <= self.clock < t + P.HEALTH_STAYS]
+        return ["7", *(["8"] if self.in_child and not self.errors.get("blind") else []), *alive, "self", "meminfo", "bus"]
 
     # errors
     def fail(self, op):
@@ -230,10 +244,15 @@ class OS:
     def readlink(self, name, dir_fd):
         assert (name, self.w.fds[dir_fd]) == ("self", "/proc")
         self.w.fail("readlink")
-        return self.w.me
+        return str(self.getpid()) if self.w.me == "7" else self.w.me
 
     def getpid(self):
-        return 7
+        return 8 if self.w.in_child else 7
+
+    def listdir(self, path):
+        assert path == "/proc"
+        self.w.fail("list /proc")
+        return self.w.processes() if not (self.w.in_child and self.w.errors.get("blind")) else ["8", "self"]
 
     def write(self, fd, piece):
         w, path = self.w, self.w.fds[fd]
@@ -326,6 +345,11 @@ def run(w, only=None) -> tuple[int, dict, list]:
             return {"started": w.exec_tmp == "OK", "error": "" if w.exec_tmp == "OK" else w.exec_tmp, "out": "", "code": 0}
         if w.errors.get("program"):
             return {"started": False, "error": w.errors["program"], "out": "", "code": 99}
+        if args[-1] == "--health":
+            assert [path, *args] == P.HEALTH_COMMAND
+            if not w.errors.get("no mark"):
+                w.data[P.MARK] = b""
+            return {"started": True, "error": "", "out": "", "code": w.errors.get("health code", 0)}
         out = "ran\n" if "-c" in args else json.dumps(P.proxies(env) if w.planted_seen else []) + "\n"
         return {"started": True, "error": "", "out": out, "code": w.errors.get("program code", 0)}
 
@@ -346,9 +370,17 @@ def run(w, only=None) -> tuple[int, dict, list]:
         modules["mmap"] = None
     if w.errors.get("no socket module"):
         modules["socket"] = None
+    def attempt(action, seconds=10):
+        w.in_child = True
+        try:
+            got = P.answer(action)
+        finally:
+            w.in_child = False
+        return P.conclude(*json.loads(json.dumps(got)))
     log = io.StringIO()
+    clock = types.SimpleNamespace(monotonic=lambda: w.clock, sleep=w.sleep)
     criteria = {k: v for k, v in P.CRITERIA.items() if only in (None, k)}
-    with mock.patch.multiple(P, os=OS(w), execute=execute, attempt=lambda a, s=10: P.conclude(*json.loads(json.dumps(P.answer(a)))), CRITERIA=criteria), \
+    with mock.patch.multiple(P, os=OS(w), execute=execute, attempt=attempt, time=clock, CRITERIA=criteria), \
             mock.patch.object(P, "open", w.open_file, create=True), mock.patch.object(P, "__file__", "/opt/probe/probe.py"), \
             mock.patch.dict(sys.modules, modules), contextlib.redirect_stdout(log):
         code = P.main([])
@@ -386,8 +418,8 @@ class Positive(unittest.TestCase):
     def test_01_every_criterion_applied(self):
         code, got, lines = run(World())
         self.assertEqual({k: v["result"] for k, v in got.items()}, dict.fromkeys(P.CRITERIA, A), got)
-        self.assertEqual((code, len(lines)), (0, 11))
-        self.assertEqual(json.loads(lines[-1]), {"probe": "pdr-probe-b2", "version": 3, "result": A, "criteria": dict.fromkeys(P.CRITERIA, A)})
+        self.assertEqual((code, len(lines)), (0, 12))
+        self.assertEqual(json.loads(lines[-1]), {"probe": "pdr-probe-b2", "version": 4, "result": A, "criteria": dict.fromkeys(P.CRITERIA, A)})
         self.assertEqual(got["IS.6"]["detail"]["create"], dict.fromkeys(P.READ_ONLY_FOLDERS, "EROFS"))
         self.assertEqual(got["IS.7"]["detail"], {
             "mounts": 22, "files": 7, "writable": ["/dev/mqueue", "/dev/shm", "/tmp"], "refused": {"EACCES": 2, "EROFS": 5},
@@ -459,6 +491,8 @@ REMOVED = [
                 "Https_Proxy", "npm_config_proxy", "SOCKS_PROXY")],
     ("IS.11", put("env", "LD_PRELOAD", "x"), N, "unexpected_variables"),
     ("IS.11", put("env", "PATH", "/tmp"), N, "declared_otherwise"),
+    ("IS.11", put("env", "PDR_PROBE_NOTE", "other"), N, "declared_otherwise"),
+    ("HC.1", attr("starts", [1, 2, 3]), N, "health_check_ran"),
 ]
 UNCLEAR = [
     ("IS.1", put("errors", "setuid 10001", "ENOSYS"), I, "control_failed"),
@@ -494,6 +528,8 @@ UNCLEAR = [
     ("IS.11", attr("planted_seen", False), I, "control_failed"),
     ("IS.11", put("errors", "program", "ENOENT"), I, "control_failed"),
     ("IS.11", lambda w: w.env.pop("SSL_CERT_FILE"), I, "variables_absent"),
+    ("IS.11", lambda w: w.env.pop("PDR_PROBE_NOTE"), I, "variables_absent"),
+    ("HC.1", put("errors", "no mark", True), I, "control_failed"),
 ]
 # operation: criterion, and the only errors that prove it
 FORBIDDEN = {"setuid 0": ("IS.1", {"EPERM"}), "setgid 0": ("IS.1", {"EPERM"}), "chown 0": ("IS.2", {"EPERM"}), "mmap": ("IS.4", {"EPERM"}),
@@ -630,7 +666,7 @@ class RealProcesses(unittest.TestCase):
     def test_04_outside_any_isolation_it_never_passes(self):
         r = subprocess.run([sys.executable, "-I", str(FILE)], capture_output=True, text=True, timeout=120, env={"PATH": "/usr/bin", "HTTPS_PROXY": "p4ss"})
         self.assertIn(r.returncode, (10, 11), r.stderr)
-        self.assertEqual((len(r.stdout.splitlines()), r.stderr), (11, ""))
+        self.assertEqual((len(r.stdout.splitlines()), r.stderr), (12, ""))
         self.assertNotIn("p4ss", r.stdout)
 
 
@@ -897,7 +933,8 @@ class Bound(unittest.TestCase):
 
     def test_02_the_checker_expects_the_command_the_driver_accepts(self):
         CN.check_command(PC.expected_argv("sha256:" + "a" * 64, "1", "1"), CR.CONTAINER_FLAGS, [])
-        self.assertEqual(PC.INSIDE, list(P.CRITERIA))
+        self.assertEqual((PC.INSIDE_4, PC.VERSION), (list(P.CRITERIA), P.VERSION))
+        self.assertEqual([x for x in PC.INSIDE_4 if x.startswith("IS.")], PC.INSIDE)
         self.assertEqual(PC.EXIT, P.EXIT)
         text = Path(PC.__file__).read_text()
         self.assertFalse([x for x in ("import subprocess", "import os", "socket", "urllib", "eval(", "exec(") if x in text])
@@ -916,7 +953,7 @@ class Bound(unittest.TestCase):
         self.assertEqual((r.returncode, r.stdout.strip()), (0, "[]"), r.stderr)
 
 
-IMAGE = "sha256:" + "b" * 64
+IMAGE = V4.GOOD["image"]
 
 
 class Outside(unittest.TestCase):
@@ -938,10 +975,15 @@ class Outside(unittest.TestCase):
         with contextlib.redirect_stdout(log), contextlib.suppress(CN.ContainerError):
             res = CN.run(PC.expected_argv(IMAGE, "77", attempt), flags=CR.CONTAINER_FLAGS, write=lambda n, b: (self.dir / n).write_bytes(b), env={}, docker=docker)
             print(f"run: {res['status']} (exit code {res['returncode']}, output {res['output']})")
+        for name in ("record.json", "what-runs.txt"):
+            (self.dir / name).write_text(V4.GOOD[name])
+        self.summary = self.dir.parent / f"{self.dir.name}-summary.txt"
+        self.summary.write_text(V4.GOOD["summary.txt"])
+        self.addCleanup(self.summary.unlink, missing_ok=True)
         self.log = "".join(f"execute\tRun\t2026-12-23T19:43:22.7759088Z {x}\n" for x in log.getvalue().splitlines())
 
     def check(self, **kw):
-        return PC.check(self.dir, **{"image": IMAGE, "run_id": "77", "attempt": "1", "log": self.log, **kw})
+        return PC.check(self.dir, **{"image": IMAGE, "run_id": "77", "attempt": "1", "log": self.log, "summary": self.summary, **kw})
 
     def is10(self, **kw):
         r = self.check(**kw)
@@ -956,11 +998,13 @@ class Outside(unittest.TestCase):
 
     def test_01_a_good_run(self):
         r = self.check(compare=self.dir)
-        self.assertEqual((r["result"], len(r["criteria"])), (A, 11), r)
+        self.assertEqual((r["result"], len(r["criteria"])), (A, 15), r)
+        for k in ("HC.1", "HC.2", "EV.1", "EV.2"):
+            self.assertEqual(r["criteria"][k], {"result": A})
         (self.dir / "log").write_text(self.log)
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(PC.main(["--evidence", str(self.dir), "--image", IMAGE, "--run-id", "77", "--attempt", "1", "--log", str(self.dir / "log")]), 0)
-            self.assertEqual(PC.main(["--evidence", str(self.dir), "--image", IMAGE, "--run-id", "77", "--attempt", "1", "--log", str(self.dir / "no")]), 11)
+            self.assertEqual(PC.main(["--evidence", str(self.dir), "--image", IMAGE, "--run-id", "77", "--attempt", "1", "--summary", str(self.summary), "--log", str(self.dir / "log")]), 0)
+            self.assertEqual(PC.main(["--evidence", str(self.dir), "--image", IMAGE, "--run-id", "77", "--attempt", "1", "--summary", str(self.summary), "--log", str(self.dir / "no")]), 11)
 
     def test_02_the_probes_own_failures_come_through(self):
         for w, result in ((world(set=attr("exec_tmp", "OK")), N), (world(errors={"tcp": "EIO"}), I)):
@@ -1030,10 +1074,14 @@ class Outside(unittest.TestCase):
         self.assertEqual(self.check(log="".join(x.split("Z ", 1)[1] + "\n" for x in good.splitlines()))["result"], A)  # without GitHub's prefix
 
     def test_09_only_the_present_version(self):
-        old = ("\n".join(run(World())[2]) + "\n").replace('"version": 3', '"version": 2').encode()
-        self.make(raw=old)
-        self.assertEqual(self.is10(), (I, "lines_malformed"))
-        self.assertEqual(self.check(version=2)["result"], A)
+        lines = [json.loads(x) for x in run(World())[2]]
+        for v in (2, 3):
+            self.make(raw="".join(json.dumps(x, sort_keys=True).replace(', "HC.1": "applied"', "").replace('"HC.1": "applied", ', "").replace('"version": 4', f'"version": {v}') + "\n"
+                                  for x in lines if x.get("criterion") != "HC.1").encode())
+            self.assertEqual(self.is10(), (I, "lines_malformed"))
+            self.assertEqual({k for k, x in self.check()["criteria"].items() if x["result"] == A}, set())  # not one criterion is taken over
+            r = self.check(version=v)
+            self.assertEqual((r["result"], len(r["criteria"])), (A, 11))
 
     def test_08_two_executions_must_agree(self):
         other = tempfile.TemporaryDirectory()

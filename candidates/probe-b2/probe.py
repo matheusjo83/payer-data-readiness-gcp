@@ -1,4 +1,4 @@
-"""Probe B2, version 3 (docs 89, 91 and 94): shows from inside a container which isolation is really in force.
+"""Probe B2, version 4 (docs 89, 91, 94 and 99): shows from inside a container which isolation is really in force.
 
 For each criterion it prints one line of JSON with one of three results:
 - `applied`: the kernel declares the restriction, the forbidden action failed with the one error that restriction gives, and a control
@@ -7,6 +7,9 @@ For each criterion it prints one line of JSON with one of three results:
 - `inconclusive`: anything else: another error, a missing file or module, a timeout, a control that failed. Never taken as proof.
 Exit code: 0 only when all are applied; 10 when one is not applied; 11 when none is, but one is inconclusive. Python, Docker and signals
 use other codes, so a probe that did not work is not mistaken for either. IS.10 is checked from outside (tools/evidence/probe_check.py).
+
+HC.1 is new in version 4: the health check the image declares does not run. The IS criteria are those of version 3, unchanged. With `--health`
+this file is that health check: it leaves a mark and ends.
 
 No input, no third-party code, standard library only. It resolves no name and reads only its own files and the kernel's text files.
 """
@@ -17,7 +20,7 @@ import os
 import sys
 import time
 
-VERSION = 3
+VERSION = 4
 APPLIED, NOT_APPLIED, INCONCLUSIVE = "applied", "not_applied", "inconclusive"
 EXIT = {APPLIED: 0, NOT_APPLIED: 10, INCONCLUSIVE: 11}
 MAX_LINE = 900
@@ -30,9 +33,13 @@ MAY_WRITE = {"/tmp", "/dev/shm", "/dev/mqueue"}
 HOST_FILES = {"/etc/hosts", "/etc/hostname", "/etc/resolv.conf"}
 KERNEL_TYPES = {"proc", "sysfs", "tmpfs", "devpts", "mqueue", "cgroup2", "devtmpfs"}
 LIMITS = {"pids.max": 512, "memory.max": 4 << 30, "memory.swap.max": 0}
-IMAGE_ENV = {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin", "SSL_CERT_FILE": "/etc/ssl/certs/ca-certificates.crt"}
+IMAGE_ENV = {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin", "SSL_CERT_FILE": "/etc/ssl/certs/ca-certificates.crt",
+             "TZ": "UTC", "PDR_PROBE_NOTE": "synthetic-note-never-shown"}  # the last two are declared by the recipe (doc 99)
 DOCKER_ENV = {"HOME", "HOSTNAME"}
 IPV4, IPV6 = "192.0.2.1", "2001:db8::1"  # reserved for documentation: never a real machine
+HEALTH_COMMAND = ["/usr/bin/python", "-I", "/opt/probe/probe.py", "--health"]  # as the recipe declares it, once a second
+MARK = "/tmp/.pdr-health"
+WATCH, HEALTH_STAYS, LOOK_EVERY = 10, 0.3, 0.05  # seconds
 
 
 class NotApplied(Exception):
@@ -633,7 +640,51 @@ def is_11() -> dict:
     return {"names": sorted(env), "proxies": 0, "detector": "saw the planted ones"}
 
 
-CRITERIA = {"IS.1": is_1, "IS.2": is_2, "IS.3": is_3, "IS.4": is_4, "IS.5": is_5, "IS.6": is_6, "IS.7": is_7, "IS.8": is_8, "IS.9": is_9, "IS.11": is_11}
+def health() -> int:
+    """The health check of the image. It leaves a mark, and stays long enough to be seen as a process too."""
+    try:
+        os.close(os.open(MARK, os.O_CREAT | os.O_WRONLY, 0o600))
+    except OSError:
+        return 1
+    time.sleep(HEALTH_STAYS)
+    return 0
+
+
+def others() -> list:
+    """Every process here except the one that asks. A health check is one more process in the same container."""
+    return sorted(int(n) for n in os.listdir("/proc") if n.isdigit() and int(n) != os.getpid())
+
+
+def hc_1() -> dict:
+    """The declared health check does not run. Two signs are looked for, its mark and its process, and each is first shown to work: the very
+    command of the recipe, started by hand, leaves the mark; and a child sees its parent as another process."""
+    def quiet(when):
+        if os.path.lexists(MARK):
+            raise NotApplied("health_check_ran", f"its mark was there {when}")
+        if others():
+            raise NotApplied("another_process", f"{len(others())} {when}")
+    quiet("before the control")  # since the start of the container
+    seen = attempt(others)
+    works("looking for processes", seen)
+    if seen[1] != [os.getpid()]:
+        raise Unclear("control_failed", "a child did not see exactly its parent")
+    got = execute(HEALTH_COMMAND[0], HEALTH_COMMAND[1:], {})
+    if (got["started"], got["code"]) != (True, 0) or not os.path.lexists(MARK):
+        raise Unclear("control_failed", f"the command, started by hand, left no mark: {got['error'] or got['code']}")
+    os.unlink(MARK)
+    start, looks = time.monotonic(), 0
+    while time.monotonic() - start < WATCH:
+        quiet("while watching")
+        looks += 1
+        time.sleep(LOOK_EVERY)
+    quiet("at the end")
+    if looks < WATCH / HEALTH_STAYS:
+        raise Unclear("control_failed", f"looked only {looks} times")
+    return {"watched_seconds": WATCH, "mark": "absent", "other_processes": 0, "started_by_hand": "left its mark", "process_control": "seen"}
+
+
+CRITERIA = {"IS.1": is_1, "IS.2": is_2, "IS.3": is_3, "IS.4": is_4, "IS.5": is_5, "IS.6": is_6, "IS.7": is_7, "IS.8": is_8, "IS.9": is_9, "IS.11": is_11,
+            "HC.1": hc_1}
 
 
 # ---------------------------------------------------------------------------------------------- result
@@ -662,6 +713,8 @@ def main(argv: list) -> int:
     if argv == ["--proxies"]:
         print(json.dumps(proxies(variables())))
         return 0
+    if argv == ["--health"]:
+        return health()
     results = {}
     for name, criterion in CRITERIA.items():
         o = judge(name, criterion)

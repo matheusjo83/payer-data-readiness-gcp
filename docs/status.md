@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-24 (a new version of the small test, prepared).** The isolation test now also shows two recent protections at work: an automatic check that an image brings with it does not run, and a setting not known to be harmless stays hidden from the approval text.
+Each has a control that proves the test could see the opposite. Offline work only. The next real test is planned as one run with two approvals, and is not authorized yet. Global progress stays at about 45%. R1 stays blocked ([doc 99](99-probe-version-4.md)).
+
 **Update 2026-12-24 (cleaner output, fewer surprises, proposed).** When a long output is shortened before being published, the shortening can no longer uncover part of a password or key. An automatic check that an image may bring with it no longer runs, and the values
 of its settings are shown only when known to be harmless. Offline work only. One short test of all recent changes is planned before R1, and is not authorized yet. Global progress stays at about 45%. R1 stays blocked ([doc 98](98-cuts-health-check-hidden-values.md)).
 
