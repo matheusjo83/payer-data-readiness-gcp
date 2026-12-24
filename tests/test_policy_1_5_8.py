@@ -144,7 +144,7 @@ class CampaignEvidence(unittest.TestCase):
 class ClosedWindow(ProbePipeline):
     def test_run_refused_before_any_pull_or_build(self):
         (self.repo / BP.DB_LOCATOR).write_bytes((ROOT / BP.DB_LOCATOR).read_bytes())
-        (self.repo / "candidates/probe-b2/Dockerfile").write_bytes((ROOT / "candidates/probe-b2/Dockerfile").read_bytes())
+        (self.repo / "candidates/probe-b2/Dockerfile").write_bytes(F.RECIPE_V3)
         self.repin(trusted())
         for now in (INSIDE, INSIDE + dt.timedelta(days=30)):
             tools = ProbeTools()

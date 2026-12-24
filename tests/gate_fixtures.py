@@ -93,6 +93,17 @@ def _open_window(p: dict, start: str) -> None:
                          if a == "tool-execution" else None} for a in ("pull", "db-update", "artifact-read", "tool-execution")]
 
 
+# the recipe of versions 1 to 3 of the probe (docs 72 and 73), byte for byte: what the tests of the policies up to 1.5.8 build
+RECIPE_V3 = (b"FROM cgr.dev/chainguard/python:latest@sha256:e4f5806c31dcca9ad007ed4a938c2631db164e0e8947a20e086607ca772c668f\n"
+             b"COPY probe.py inventory.json /opt/probe/\nUSER 10001\n"
+             b'ENTRYPOINT ["/usr/bin/python", "-I", "/opt/probe/probe.py"]\n')
+
+
+def recipe_then(path: Path) -> str:
+    """A committed recipe as it was under those policies."""
+    return RECIPE_V3.decode() if path.parent.name == "probe-b2" else path.read_text()
+
+
 def raw_1_5_8() -> dict:
     """Policy 1.5.8 (doc 96): the committed 1.5.9 with the recipe of the probe up to version 3. `test_policy_1_5_8` checks the digest."""
     p = json.loads((ROOT / P.POLICY_PATH).read_text())

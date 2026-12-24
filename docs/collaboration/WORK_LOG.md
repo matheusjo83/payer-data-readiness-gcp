@@ -1632,3 +1632,8 @@ doc 58 §6. Nothing relaxed.
 
 - PR #78 validated (merge `cf10720`; `main` CI 51566251901 green).
 - Doc 100: the build authorization of the probe goes to the recipe of version 4; 8 new tests, 2,034 in all; 11 of 11 deliberate defects caught. The recipe is not committed. No GCP call, build, container or dispatch; approvals off, no grant; verifier and workflows unchanged.
+
+## 2026-12-24 — Claude Code (Opus 5.6) — recipe of probe version 4
+
+- PR #79 validated (merge `eb3c6e1`; `main` CI 51567942661 green; no grant or active run).
+- Doc 101: the authorized recipe is committed, checked by hash; 2,035 tests; 9 of 9 altered recipes refused. No GCP call, build, container or dispatch; policy, anchor, verifier and workflows unchanged.

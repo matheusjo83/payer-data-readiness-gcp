@@ -30,7 +30,7 @@ POLICY_1_5_9 = "6ff8007cb59f4e456650661fe785069f0538f4c1053a68c7711a31b20d800af2
 IMAGE = "pdr-candidate/probe-b2:1"
 DOC = ROOT / "docs/100-policy-1-5-9-probe-recipe.md"
 DOCKERFILE = "candidates/probe-b2/Dockerfile"
-OLD_RECIPE = "\n".join(x for x in V4.RECIPE.splitlines() if x.split()[0] not in ("ENV", "HEALTHCHECK")) + "\n"
+OLD_RECIPE = F.RECIPE_V3.decode()
 
 
 def raw() -> dict:
@@ -80,9 +80,15 @@ class Policy159(unittest.TestCase):
         self.assertEqual(SG2.external_images(V4.RECIPE), [V4.BASE])
         self.assertIn((V4.BASE, "candidate-base"), {(a["reference"], a["purpose"]) for a in raw()["pull_authorizations"]})  # as before
 
+    def test_04b_the_committed_recipes_are_exactly_the_authorized_ones(self):
+        got = {f.parent.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in (ROOT / "candidates").glob("*/Dockerfile")}
+        self.assertEqual(sorted(got.values()), sorted(b["dockerfile_sha256"] for b in raw()["build_authorizations"]))
+        self.assertEqual(got["probe-b2"], F.PROBE_RECIPE_V4)
+        self.assertIn(F.PROBE_RECIPE_V4, (ROOT / "docs/101-recipe-of-probe-version-4.md").read_text())
+
     def test_05_the_limit_of_the_health_check_evidence_is_written_down(self):
         text = "It does not show that Docker would have run the check without the option"
-        for doc in (DOC, ROOT / "docs/99-probe-version-4.md"):
+        for doc in (DOC, ROOT / "docs/99-probe-version-4.md", ROOT / "docs/101-recipe-of-probe-version-4.md"):
             self.assertIn(text, doc.read_text(), doc.name)
 
 
@@ -105,6 +111,7 @@ class NextRecipe(ProbePipeline):
             return e.code, tools.calls
 
     def test_refused_before_any_pull_or_build(self):
+        self.assertEqual((ROOT / DOCKERFILE).read_bytes(), V4.RECIPE.encode())  # the committed one is the one tried here
         for text, code in ((V4.RECIPE, "tool_not_authorized"), (OLD_RECIPE, "stage_refused")):  # the old one is no longer authorized at all
             self.recipe(text)
             for days in (0, 1, 30):

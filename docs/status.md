@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-24 (the new recipe is in its place, still switched off).** The recipe of the new test is now in the repository, exactly the one that the rules approve, byte for byte. Nothing can run: a real test needs a new time window, which is not authorized yet.
+Global progress stays at about 45%. R1 stays blocked ([doc 101](101-recipe-of-probe-version-4.md)).
+
 **Update 2026-12-24 (the new recipe is approved in the rules, still switched off).** The security rules now name the exact recipe of the new test, and no longer the old one. The recipe itself comes in the next step, after the owner's review. Nothing can run yet. One limit is written down: the test will show that the image's automatic check was declared, switched off and not seen running, but not that Docker would have run it otherwise.
 Global progress stays at about 45%. R1 stays blocked ([doc 100](100-policy-1-5-9-probe-recipe.md)).
 

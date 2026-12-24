@@ -112,7 +112,7 @@ class ProbeWithCommittedPolicy(ProbePipeline):
 
     def attempt(self, now: dt.datetime):
         (self.repo / BP.DB_LOCATOR).write_bytes((ROOT / BP.DB_LOCATOR).read_bytes())
-        (self.repo / "candidates/probe-b2/Dockerfile").write_bytes((ROOT / "candidates/probe-b2/Dockerfile").read_bytes())
+        (self.repo / "candidates/probe-b2/Dockerfile").write_bytes(F.RECIPE_V3)
         self.repin(trusted())
         tools = ProbeTools()
         with self.assertRaises(BP.PipelineError) as cm:
