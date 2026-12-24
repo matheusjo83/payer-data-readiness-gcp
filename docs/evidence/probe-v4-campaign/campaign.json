@@ -1,0 +1,170 @@
+{
+ "note": "Selected fields of the GitHub API answers. Both artifacts were downloaded, and their SHA-256 equals the digest GitHub shows. The whole logs and answers are kept in two local copies.",
+ "commit": "71ddf7fcae0b7540cab66d11c210d4d4ac3411a4",
+ "image_id": "sha256:fb2ee68bfcc182570111fa27dca7a86cf7bebd634adfa81708d8d27e0d249313",
+ "run_id": 51575778068,
+ "run_attempt": 1,
+ "dispatched_at": "2026-12-24T11:30:27Z",
+ "actor": "payer-readiness-bot",
+ "conclusion": "success",
+ "jobs": {
+  "build": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T11:31:49Z",
+   "completed_at": "2026-12-24T11:33:05Z",
+   "steps": [
+    [
+     1,
+     "Set up job",
+     "success"
+    ],
+    [
+     2,
+     "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "success"
+    ],
+    [
+     3,
+     "Verify the gate against the trust anchor (GATE-PIN, doc 80; before any gate code, download or build)",
+     "success"
+    ],
+    [
+     4,
+     "Build and evaluate (SG0-SG3, record; nothing executes)",
+     "success"
+    ],
+    [
+     5,
+     "Publish review files (record, summary with the approval comment)",
+     "success"
+    ],
+    [
+     6,
+     "Cleanup (work files)",
+     "success"
+    ],
+    [
+     12,
+     "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "success"
+    ],
+    [
+     13,
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  "execute": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T11:34:00Z",
+   "completed_at": "2026-12-24T11:35:47Z",
+   "steps": [
+    [
+     1,
+     "Set up job",
+     "success"
+    ],
+    [
+     2,
+     "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "success"
+    ],
+    [
+     3,
+     "Verify the gate against the trust anchor (GATE-PIN, doc 80; before any gate code, download or build)",
+     "success"
+    ],
+    [
+     4,
+     "Rebuild, verify the approval and the artifact, run (SG4/SG5; network none, pull never)",
+     "success"
+    ],
+    [
+     5,
+     "Publish run evidence",
+     "success"
+    ],
+    [
+     6,
+     "Cleanup (container and work files)",
+     "success"
+    ],
+    [
+     12,
+     "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "success"
+    ],
+    [
+     13,
+     "Complete job",
+     "success"
+    ]
+   ]
+  }
+ },
+ "artifacts": [
+  {
+   "id": 17764316795,
+   "name": "candidate-build-review",
+   "bytes": 3527,
+   "digest": "sha256:575a82ab9f862aeb670c60e6df2e5404c2b4ae1a0bb984811875d1a864d68aff",
+   "created_at": "2026-12-24T11:33:03Z",
+   "expires_at": "2026-12-31T11:33:02Z"
+  },
+  {
+   "id": 17764072156,
+   "name": "candidate-run-evidence",
+   "bytes": 4480,
+   "digest": "sha256:3a4f7b60beacc1ed22fcd190406061503e1eabaee6f37e29fd200310939c27d8",
+   "created_at": "2026-12-24T11:35:44Z",
+   "expires_at": "2026-12-31T11:35:43Z"
+  }
+ ],
+ "listings": {
+  "before approval 1": [],
+  "after the build": [
+   {
+    "environments": [
+     {
+      "name": "gcp-candidate-build"
+     }
+    ],
+    "state": "approved",
+    "comment": "build probe-b2 run 51575778068 attempt 1",
+    "user": {
+     "login": "matheusjo83",
+     "id": 139911423
+    }
+   }
+  ],
+  "after the execution": [
+   {
+    "environments": [
+     {
+      "name": "gcp-candidate"
+     }
+    ],
+    "state": "approved",
+    "comment": "approve sha256:fb2ee68bfcc182570111fa27dca7a86cf7bebd634adfa81708d8d27e0d249313 run 51575778068 attempt 1",
+    "user": {
+     "login": "matheusjo83",
+     "id": 139911423
+    }
+   },
+   {
+    "environments": [
+     {
+      "name": "gcp-candidate-build"
+     }
+    ],
+    "state": "approved",
+    "comment": "build probe-b2 run 51575778068 attempt 1",
+    "user": {
+     "login": "matheusjo83",
+     "id": 139911423
+    }
+   }
+  ]
+ }
+}

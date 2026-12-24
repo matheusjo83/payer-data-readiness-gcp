@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-24 (the new test passed).** The new test ran once inside a real container, and every check passed: the isolation was in force, the automatic health check of the image stayed off, and the approver saw everything except one value that is hidden on purpose.
+The permissions and the two temporary exceptions are being removed. Global progress stays at about 45%. R1 stays blocked ([doc 103](103-policy-1-5-11-window-e-closed.md)).
+
 **Update 2026-12-24 (a short time window is prepared for the new test).** Today's list of known flaws has two new serious ones in a database library inside the test's base image. The test does not use that library: this was checked in the files of all 35 packages, without running them. The owner accepted this for this test only, and only for today.
 The window lasts until noon in Brasília, for one run with two approvals. It opens only if the owner merges it. Global progress stays at about 45%. R1 stays blocked ([doc 102](102-policy-1-5-10-run-window-e.md)).
 

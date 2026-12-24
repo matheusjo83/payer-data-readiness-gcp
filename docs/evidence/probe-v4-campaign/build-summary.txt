@@ -1,0 +1,38 @@
+Signed-bytes SHA-256: e1e138458e6a931b08e5a68b62009fff4b142ad44d3b467157800607e028a209
+Authorization: auth-e56a5d3dcd09d520c26305a89b777b75  kind: EXECUTION  (does not authorize: budget, campaign, cloud, iam)
+Purpose: B2 validation probe for V1 and V2: synthetic, no third-party payload
+Entry points: candidates/probe-b2/probe.py  reusable: True  max uses: None
+Image ID: sha256:fb2ee68bfcc182570111fa27dca7a86cf7bebd634adfa81708d8d27e0d249313
+Index: None  Manifest: sha256:fb2ee68bfcc182570111fa27dca7a86cf7bebd634adfa81708d8d27e0d249313  Config: sha256:c521df74362552c57b8e527526830c455772c9692709aa2ec0542e56fd6b9670
+Platform: linux/amd64  Components: 1 (1 built)  Build inputs: 0
+Build: pdr-candidate/probe-b2:1 Dockerfile e5ad103f18a95d29eadf2a07730007315ce16f4e9b910e9b2b0561c4fb812ff7
+SBOM: 80a6e6d5263161b7fc68f16a7ae2246e70ff913c76c5ca234d5fd53ea38fc578
+Scans: conventional 0769609ceaaaf1740bdb4fda5ffe4820ed3ce232d98ab4071327bbce3f91fe23 (grype 0.122.1); compiled 7b7b7af2f640c694e0a8f698a63f3f59c7c4fd820dae7ec59340e3658b35eb4f (grype 0.122.1)
+Vulnerability DB: v6.1.11 built 2026-12-24T06:22:58Z from manual import
+Supplementary advisory scans: 0
+Provenance: 3731880c9adfbd519fea69b5d767e2c1f4d63a3076f80956e5ef247d2ed0ae2e
+Stage records: SG0 not_applicable (no_gated_components); SG1 pass 20b012938f0b; SG2 pass 95892a1d580e; SG3 pass 3c3c476ea8d0
+Policy: 1.5.10 972bb6fe3b20f78420a43ce6178e6f071bac3686d98c668a9f611597d09b36c9  Verifier: 081fc9f5b11bf95a48955ecb92438b7acaeeeea9869f67e61fd7b473950503a8
+Signer: environment-approval@github-environment  Namespace: pdr-security-gate-authorization@v1
+Valid: 2026-12-24T11:31:56Z .. 2026-12-24T14:31:56Z (UTC; also bounded by DB age, policy pin and signer validity)
+Limits: one kind, the entry points above, this exact image ID, manifest and platform; reusable only inside the window; never cloud, budget, IAM or campaign; never a tool or another image; void if revoked
+--- What the container will run (from the image's configuration, exact, in JSON text) ---
+Image ID: sha256:fb2ee68bfcc182570111fa27dca7a86cf7bebd634adfa81708d8d27e0d249313  Config: sha256:c521df74362552c57b8e527526830c455772c9692709aa2ec0542e56fd6b9670  SG3 result: 3c3c476ea8d0c033c065f4eda8bcac4d89587e2d703273f599c2f73d8189a427
+Entry point: ["/usr/bin/python", "-I", "/opt/probe/probe.py"]
+Command: []
+Runs: ["/usr/bin/python", "-I", "/opt/probe/probe.py"]  in "/"
+User: 10001:10001, fixed by the gate; the image declares "10001"
+Health check: DISABLED by the gate (--no-healthcheck). The image declares: ["CMD", "/usr/bin/python", "-I", "/opt/probe/probe.py", "--health"]  Interval=1000000000  Timeout=5000000000  StartPeriod=0  StartInterval=0  Retries=1  (times in ns, 0 is Docker's default)
+Shell: default  Stop signal: default  Stop timeout: default
+Variables of the image: 4
+  PATH = "/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin"
+  SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt"  <- ATTENTION, can change which code or certificates are used
+  TZ = "UTC"
+  PDR_PROBE_NOTE = hidden: not classified as safe to show
+Not from the image: Docker adds HOSTNAME and HOME, PATH if absent, and proxy variables if its client on the machine has them (doc 88, N9).
+The absence of ATTENTION is not a guarantee.
+--- Environment approval (ADR 0019; not equivalent to a hardware-key signature) ---
+Artifact SHA-256: c37aa44f767048c9db416fd633b09f5a38dd7f06964bbf632fdf51476153bb76
+Approve the environment gcp-candidate only after reviewing this evidence, with the comment:
+  approve sha256:fb2ee68bfcc182570111fa27dca7a86cf7bebd634adfa81708d8d27e0d249313 run 51575778068 attempt 1
+If the run is re-attempted, the attempt number changes and a new approval with the new number is required.

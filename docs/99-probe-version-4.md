@@ -1,6 +1,6 @@
 # 99. Probe version 4: a health check that does not run, and values the approver does not see
 
-Status: **merged in PR #78 as `cf10720`, implemented offline**; kept as written, except for the limit below §1's table. Policy 1.5.9 authorizes the recipe ([doc 100](100-policy-1-5-9-probe-recipe.md)). Authorized by the owner on 2026-12-24 (doc 05, "Probe version 4"), from `main` `d21476f`. Synthetic data only. No window, grant, dispatch, build, container or GCP operation.
+Status: **merged in PR #78 as `cf10720`; all its criteria met in operation on 2026-12-24 ([doc 103](103-policy-1-5-11-window-e-closed.md))**; kept as written, except for the limit below §1's table. Policy 1.5.9 authorizes the recipe ([doc 100](100-policy-1-5-9-probe-recipe.md)). Authorized by the owner on 2026-12-24 (doc 05, "Probe version 4"), from `main` `d21476f`. Synthetic data only. No window, grant, dispatch, build, container or GCP operation.
 Policy 1.5.8, anchor sequence 20, verifier 1.16.0, the workflows and the triage are unchanged. **The recipe is ready but not yet in its place (§3). R1 stays blocked.**
 
 Labels: [M] measured or read; [E] estimate; [H] hypothesis.

@@ -2,7 +2,7 @@
 
 Status: **criteria, fixed before the run**. The probe's code is in doc 91. Prepared on 2026-12-23 at the owner's request, for step 3 of doc 85.
 **Consolidated on 2026-12-23** after [doc 90](90-container-output-swap-and-layers.md): IS.9 now judges the swap; IS.10 and IS.11 are new; rules 1 and 5 changed; §5 is the whole list for the window.
-**Met on 2026-12-23 by probe version 3, in two executions with the same lines** ([doc 96](96-policy-1-5-8-window-d-closed.md)).
+**Met on 2026-12-23 by probe version 3, in two executions with the same lines** ([doc 96](96-policy-1-5-8-window-d-closed.md)), and on 2026-12-24 by version 4 ([doc 103](103-policy-1-5-11-window-e-closed.md)).
 **First run on 2026-12-23** ([doc 93](93-policy-1-5-6-window-c-closed.md)): ten criteria met in one execution, **IS.7 inconclusive**, campaign stopped. The criteria are not changed. [Doc 94](94-probe-version-3-is7.md) says what an `ENOENT` in `proc` needs before it counts as a refusal in IS.7, and makes the probe examine every place.
 **Updated on 2026-12-23** with [doc 91](91-probe-version-2.md): the probe's version 2 exists; IS.8 tries UDP port 53 instead of resolving a name; the file `tools/evidence/probe_check.py` checks IS.10.
 **Version 4 of the probe** ([doc 99](99-probe-version-4.md)) keeps IS.1 to IS.11 and adds HC.1, HC.2, EV.1 and EV.2. Its image declares two more variables, `TZ` and `PDR_PROBE_NOTE`, so IS.11 expects them too, by the same rule.

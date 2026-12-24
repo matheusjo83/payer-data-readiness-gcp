@@ -1,0 +1,15 @@
+--- What the container will run (from the image's configuration, exact, in JSON text) ---
+Image ID: sha256:fb2ee68bfcc182570111fa27dca7a86cf7bebd634adfa81708d8d27e0d249313  Config: sha256:c521df74362552c57b8e527526830c455772c9692709aa2ec0542e56fd6b9670  SG3 result: 3c3c476ea8d0c033c065f4eda8bcac4d89587e2d703273f599c2f73d8189a427
+Entry point: ["/usr/bin/python", "-I", "/opt/probe/probe.py"]
+Command: []
+Runs: ["/usr/bin/python", "-I", "/opt/probe/probe.py"]  in "/"
+User: 10001:10001, fixed by the gate; the image declares "10001"
+Health check: DISABLED by the gate (--no-healthcheck). The image declares: ["CMD", "/usr/bin/python", "-I", "/opt/probe/probe.py", "--health"]  Interval=1000000000  Timeout=5000000000  StartPeriod=0  StartInterval=0  Retries=1  (times in ns, 0 is Docker's default)
+Shell: default  Stop signal: default  Stop timeout: default
+Variables of the image: 4
+  PATH = "/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin"
+  SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt"  <- ATTENTION, can change which code or certificates are used
+  TZ = "UTC"
+  PDR_PROBE_NOTE = hidden: not classified as safe to show
+Not from the image: Docker adds HOSTNAME and HOME, PATH if absent, and proxy variables if its client on the machine has them (doc 88, N9).
+The absence of ATTENTION is not a guarantee.

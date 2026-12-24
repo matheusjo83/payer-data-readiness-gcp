@@ -1,5 +1,12 @@
 # Handoff
 
+## Campaign of probe version 4 passed, window E closing, policy 1.5.11, anchor sequence 23 (2026-12-24)
+
+- PR #81 merged as `71ddf7f` (tree equal to head `6f7c2c4`); `main` CI 51573242019 green. Run 51575778068, attempt 1: GP.1 to GP.4, IS.1 to IS.11, HC.1, HC.2, EV.1, EV.2 all met. **Never re-run it.**
+- Branch `window-e-closed`, draft PR, doc 103: approvals off, no grants, R1's entries back, both SQLite triages and their records removed. Merge by 14:45Z; the grants end at 15:00Z anyway.
+- Evidence in `docs/evidence/probe-v4-campaign`; whole logs in two local copies. The scanner's list of findings is not published, so whether it reported the two SQLite findings was not seen.
+- Next, owner-gated: merge; then the direction for R1 (DuckDB, ADR 0020), which stays blocked. The SQLite findings block again and need their own assessment for any other candidate or window.
+
 ## Run window E prepared, policy 1.5.10, anchor sequence 22 (2026-12-24)
 
 - PR #80 merged as `f5a6142` (tree equal to head `140e112`); `main` CI 51569601736 green.
