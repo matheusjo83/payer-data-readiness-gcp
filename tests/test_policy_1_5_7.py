@@ -140,13 +140,12 @@ class ProbeVersion3(unittest.TestCase):
     """What the change of the probe affects, and that nothing of version 2 counts for version 3 (doc 95)."""
     CAMPAIGN = ROOT / "docs/evidence/probe-v2-campaign"
 
-    def test_01_the_component_and_the_inventory_name_version_3(self):
-        probe = (ROOT / "candidates/probe-b2/probe.py").read_bytes()
-        inventory = json.loads((ROOT / "candidates/probe-b2/inventory.json").read_text())
-        self.assertIn(b"\nVERSION = 3\n", probe)
-        self.assertEqual([(a["name"], a["sha256"]) for a in inventory["artifacts"]], [("opt/probe/probe.py", hashlib.sha256(probe).hexdigest())])
+    def test_01_the_component_of_version_3_is_the_one_that_ran(self):
+        """The probe is version 4 now (doc 99); what ran in this window stays recorded."""
+        ran = json.loads((ROOT / "docs/evidence/probe-v3-campaign/build-record.json").read_text())["artifact"]["components"]["opt/probe/probe.py"]
         old = json.loads((self.CAMPAIGN / "build-record.json").read_text())["artifact"]["components"]
-        self.assertNotEqual(old["opt/probe/probe.py"], inventory["artifacts"][0]["sha256"])
+        self.assertNotEqual(old["opt/probe/probe.py"], ran)
+        self.assertIn(f"| `candidates/probe-b2/probe.py` | `{ran}` |", DOC.read_text())
 
     def test_02_the_recipe_and_its_authorization_did_not_change(self):
         got = hashlib.sha256((ROOT / "candidates/probe-b2/Dockerfile").read_bytes()).hexdigest()
@@ -157,7 +156,7 @@ class ProbeVersion3(unittest.TestCase):
         c = json.loads((self.CAMPAIGN / "campaign.json").read_text())
         flags = json.loads((self.CAMPAIGN / "container-command.json").read_text())["argv"][7:-1]
         with mock.patch.object(PC.CR, "CONTAINER_FLAGS", flags):
-            r = PC.check(self.CAMPAIGN, image=c["image_id"], run_id=str(c["run_id"]), attempt="1", log=(self.CAMPAIGN / "execute-log-extract.txt").read_text())
+            r = PC.check(self.CAMPAIGN, image=c["image_id"], run_id=str(c["run_id"]), attempt="1", version=3, log=(self.CAMPAIGN / "execute-log-extract.txt").read_text())
         self.assertEqual((r["result"], r["criteria"]["IS.10"]["cause"]), ("inconclusive", "lines_malformed"))
         self.assertEqual({v.get("cause") for k, v in r["criteria"].items() if k != "IS.10"}, {"not_checked"})  # not one criterion is taken over
 

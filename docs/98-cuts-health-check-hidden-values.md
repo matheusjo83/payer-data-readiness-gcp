@@ -1,6 +1,6 @@
 # 98. Cuts that free no secret, health check disabled, hidden variable values: verifier 1.16.0, anchor sequence 20
 
-Status: **draft PR, implemented offline**. Authorized by the owner on 2026-12-23 (doc 05, "N12, health check and variable values"), from `main` `33b8dbc`. Closes N12 of [doc 88](88-image-and-isolation-review.md) offline, and adds two controls to [doc 97](97-what-the-approver-sees.md).
+Status: **merged in PR #77 as `d21476f`, implemented offline**; kept as written. The decision of §6 was option A, and [doc 99](99-probe-version-4.md) §5 replaces the plan. Authorized by the owner on 2026-12-23 (doc 05, "N12, health check and variable values"), from `main` `33b8dbc`. Closes N12 of [doc 88](88-image-and-isolation-review.md) offline, and adds two controls to [doc 97](97-what-the-approver-sees.md).
 Policy 1.5.8, the workflows, the recipes, the probe, the shared sanitizer, approvals (disabled) and grants (none) are unchanged. **Rule A stays in force. No window is authorized. R1 stays blocked.**
 
 Labels: [M] measured or read in code; [E] estimate; [H] hypothesis.

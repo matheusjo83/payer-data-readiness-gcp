@@ -1622,3 +1622,8 @@ doc 58 §6. Nothing relaxed.
 - Started on 2026-12-23 after PR #76 (merge `33b8dbc`; `main` CI 51453430899 green), stopped by the owner, resumed on 2026-12-24 from the local working tree.
 - Final review found one more fault: colour codes before a cut hid a label in the tools' errors. Corrected, with a test.
 - Doc 98, 20 new tests, 1,996 in all, 53 of 53 deliberate defects detected. No GCP call, build, container or dispatch; policy, workflows, recipes, probe and shared sanitizer unchanged.
+
+## 2026-12-24 — Claude Code (Opus 5.6) — probe version 4
+
+- PR #77 validated (merge `d21476f`; `main` CI 51563760013 green; no grant or active run).
+- Doc 99: probe, inventory, outside checker, recipe held out; 30 new tests, 2,026 in all; 52 of 52 deliberate defects caught. No GCP call, build, container or dispatch; policy, anchor, verifier, workflows, committed recipe and triage unchanged.

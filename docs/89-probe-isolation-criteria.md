@@ -5,6 +5,7 @@ Status: **criteria, fixed before the run**. The probe's code is in doc 91. Prepa
 **Met on 2026-12-23 by probe version 3, in two executions with the same lines** ([doc 96](96-policy-1-5-8-window-d-closed.md)).
 **First run on 2026-12-23** ([doc 93](93-policy-1-5-6-window-c-closed.md)): ten criteria met in one execution, **IS.7 inconclusive**, campaign stopped. The criteria are not changed. [Doc 94](94-probe-version-3-is7.md) says what an `ENOENT` in `proc` needs before it counts as a refusal in IS.7, and makes the probe examine every place.
 **Updated on 2026-12-23** with [doc 91](91-probe-version-2.md): the probe's version 2 exists; IS.8 tries UDP port 53 instead of resolving a name; the file `tools/evidence/probe_check.py` checks IS.10.
+**Version 4 of the probe** ([doc 99](99-probe-version-4.md)) keeps IS.1 to IS.11 and adds HC.1, HC.2, EV.1 and EV.2. Its image declares two more variables, `TZ` and `PDR_PROBE_NOTE`, so IS.11 expects them too, by the same rule.
 They add to GP.1 to GP.4 (doc 81 §9) and V2.5 (doc 79). Labels: [M] measured or read in code; [H] hypothesis.
 
 **Why the present probe is not enough:** it does not look at `/tmp`, the group or the limits, and it accepts any error as proof (doc 88, N8).
