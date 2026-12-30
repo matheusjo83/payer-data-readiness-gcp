@@ -1,6 +1,6 @@
 # 106. CI: where the time goes, and the same tests in less time
 
-Status: **draft PR** (CI-PAR), authorized by the owner on 2026-12-30 (doc 05). Every test and every required check is kept. **One line of `ci.yml` waits for the owner** (§3).
+Status: **PR #85, waiting for the owner's final review** (CI-PAR), authorized by the owner on 2026-12-30 (doc 05). Every test and every required check is kept. The owner applied the one line of `ci.yml` (§3), and the result is measured (§4).
 The gate, its policy, anchor, verifier, recipes and grants (none) do not change. R1 stays blocked.
 
 Labels: [M] measured or read; [E] estimate; [P] pending.
@@ -33,9 +33,9 @@ The 21 successful `ci` runs since 23 December, 22:00Z, the two of PR #84 include
 
 The baseline and the parallel runs follow what the AWS project validated (`iam_mutations.py` at `8d51047`, read only).
 
-## 3. The line for the owner
+## 3. The line applied by the owner
 
-The bot cannot change workflows. In `.github/workflows/ci.yml`, on this branch, in the browser:
+The bot cannot change workflows. The owner changed `.github/workflows/ci.yml` in the browser (`0610e3b`). The whole difference from `main` in `.github/` is [M]:
 
 ```diff
        - name: Unit tests (lease, cleanup, watchdog, IAM, WIF, cost, checks)
@@ -44,7 +44,7 @@ The bot cannot change workflows. In `.github/workflows/ci.yml`, on this branch, 
 ```
 
 No permission, trigger, action or job changes. SHA-256 of the file before: `807be16e1cf0547c074147e194b8ae62a4cf67638f1ff5725523aad3b3400dc4`; after: `17d49be6a8e26bde45929f2fe603d0642e46e6a52743594701ad0517cef9f665`.
-The full suite and the repository checks pass with either line, tried on a clone [M]. Until it is applied, `python` runs as before.
+The full suite and the repository checks pass with either line, tried on a clone before it was applied [M]. The file in the branch has the second hash.
 
 ## 4. Results
 
@@ -56,16 +56,25 @@ Local, four processors for each run, three runs of each at the same time [M]:
 
 Same number of skipped tests (8) and expected failures (1) in both.
 
-On GitHub:
+On GitHub [M]. Before: the 21 runs of §1. After: 5 complete runs of `ci` on the same commit, one after the other, all green ([after.csv](evidence/ci-par/after.csv)):
 
-| | Before (21 runs) | After |
-|---|---|---|
-| Checks of `terraform` | median 62 s, 53 to 78 s | median 53 s, 44 to 56 s: 5 runs of the same commit ([after-terraform.csv](evidence/ci-par/after-terraform.csv)) [M] |
-| Unit tests | median 171 s, 88 to 208 s | not measured: the line of §3 is not applied [P]. The first run here, still one after the other, took 151 s [M] |
+| | Before: median (min to max) | After: median (min to max) | Change of the median |
+|---|---:|---:|---:|
+| **Critical path** (slowest job) | 184 s (110 to 225) | **68 s (63 to 97)** | **-63%** |
+| Unit tests | 171 s (88 to 208) | 53 s (49 to 80) | -69% |
+| `python` job | 184 s (110 to 225) | 68 s (63 to 97) | -63% |
+| `terraform` job | 71 s (62 to 87) | 51 s (47 to 60) | -28% |
+| `checkov` job, not changed | 32 s (25 to 40) | 34 s (31 to 37) | +6% |
+| Queue | 3 s (2 to 4) | 3 s (3 to 3) | 0% |
 
-- **Terraform: a small gain, about 9 s.** The ranges overlap, but chance alone rarely gives such a difference (permutation test, p below 0.001). The 5 runs are from the same ten minutes, so they do not show the variation between days.
-- **The whole CI is not faster yet**, because the unit tests are the critical path.
-- **Expected after the line** [E]: if GitHub has four processors and gains as much as the local runs, about 65 s for the unit tests, close to `terraform`. At least five runs are needed before calling it a result.
+- **The gain is larger than the variation of the runners:** the slowest run after (97 s) is faster than the fastest run before (110 s), although the suite has more tests now.
+- **Critical path:** still `python`, in the 5 runs, 12 to 47 s ahead of `terraform`.
+- **Variation remains:** two of the five runs took 80 s in the unit tests, the others 49 to 53 s. The same classes took about twice as long in those two, which points to a slower machine [E].
+- **Limit:** the 5 runs are from the same ten minutes; the 21 are from several days. Other days can give other values.
+- Before the line, five more runs of `terraform` alone gave 44 to 56 s in its checks, against 53 to 78 s ([after-terraform.csv](evidence/ci-par/after-terraform.csv)).
+
+**Coverage** [M]. Each of the 5 runs reported 2,117 of 2,117 discovered tests: 2,100 passed, 16 skipped, 1 expected failure, with the same names and results. Compared by name with the last run of the old command (52859523624), no test is missing and none is newly skipped.
+The old command printed 2,114 tests and 14 skipped for the same suite, because it counts a class skipped as a whole (`RealKernel`, 3 tests) as one skip and no test. The reasons to skip are the known ones: shallow checkout, no user namespaces, DuckDB not installed and opt-in local runs.
 
 ## 5. Considered and not done
 
@@ -82,4 +91,4 @@ On GitHub:
 - 15 new tests, 2,117 in all. Of 22 deliberate defects, 19 were caught; the other 3 change nothing, because a second barrier refuses the same case. Two harmless changes, as controls, passed.
 - A test with a time limit could fail on an overloaded machine. None did in the runs above.
 - Tests that share a file outside their own temporary folder would collide. None was seen; a new one must not.
-- A longer class than all others sets the minimum: today about 18 s locally.
+- A longer class than all others sets the minimum: `NothingFreedByACut`, about 18 s locally and 25 to 57 s on GitHub.

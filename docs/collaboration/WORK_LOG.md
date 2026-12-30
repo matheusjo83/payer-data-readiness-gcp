@@ -1667,3 +1667,4 @@ doc 58 §6. Nothing relaxed.
 - PR #84 validated (merge `03df66c`; `main` CI 52856462193 green; no grant or active candidate run). Four limits of doc 105 recorded as open P0, not started.
 - Doc 106: parallel runner with exact accounting, Terraform mutations after a passing baseline, `before.csv` with 21 runs. 15 new tests, 2,117 in all; 19 of 22 deliberate defects caught, the other 3 equivalent.
 - AWS repository read only. No GCP call, build, container, scan or dispatch; gate, policy, anchor and workflows unchanged by the bot.
+- The owner applied the line of `ci.yml` (`0610e3b`; only that line differs). Run 52860306707, attempts 1 to 5, all green: critical path 68 s (63 to 97), before 184 s (110 to 225); same tests by name.
