@@ -1661,3 +1661,10 @@ doc 58 §6. Nothing relaxed.
 - PR #83 validated (merge `2684cdd`; `main` CI 52852164070 green; no grant or active run).
 - Doc 105: `observe.py`, `coverage.py`, third scan, findings shown on a pass; verifier 1.17.0, anchor 24. 35 new tests, 2,099 in all; 38 of 38 deliberate defects caught, with controls. The first control showed that part of the check was not valid; it was corrected and repeated.
 - Read as data, locally: stored scans, six image archives and the DuckDB 1.5.6 module. No GCP call, build, container, scan or dispatch; policy, workflows and recipes unchanged.
+
+## 2026-12-30 — Claude Code (Opus 5.6) — CI duration
+
+- PR #84 validated (merge `03df66c`; `main` CI 52856462193 green; no grant or active candidate run). Four limits of doc 105 recorded as open P0, not started.
+- Doc 106: parallel runner with exact accounting, Terraform mutations after a passing baseline, `before.csv` with 21 runs. 15 new tests, 2,117 in all; 19 of 22 deliberate defects caught, the other 3 equivalent.
+- AWS repository read only. No GCP call, build, container, scan or dispatch; gate, policy, anchor and workflows unchanged by the bot.
+- The owner applied the line of `ci.yml` (`0610e3b`; only that line differs). Run 52860306707, attempts 1 to 5, all green: critical path 68 s (63 to 97), before 184 s (110 to 225); same tests by name.

@@ -34,7 +34,7 @@ jobs:
       - name: Cryptographic tests must run and pass (a skip is a failure)
         run: python tools/checks/check_crypto_tests.py
       - name: Unit tests (lease, cleanup, watchdog, IAM, WIF, cost, checks)
-        run: python -m unittest discover -s tests -v
+        run: python tools/ci/run_tests.py
       - name: Repository, provenance, IAM, Terraform policy and workflow checks
         run: |
           python tools/checks/check_repo.py
