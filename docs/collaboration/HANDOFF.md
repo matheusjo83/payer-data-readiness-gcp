@@ -1,9 +1,17 @@
 # Handoff
 
+## Lost reply to a COMMIT, local bench (2026-12-30)
+
+- PR #85 merged as `1b23f71` (tree equal to head `e37bf8c`); `main` CI 52862096973 green. CI/CD step closed by the owner. Policy 1.5.11, verifier 1.17.0, anchor 24, approvals off, no grants.
+- Branch `commit-recovery`, draft PR, [doc 107](../107-lost-commit-reply.md): `lifecycle/pdr_lifecycle/commit_recovery.py`, `tools/bench/commit_faults.py`, `tests/test_commit_recovery.py`. The bench is a **model**: no DuckDB, DuckLake or PostgreSQL ran.
+- **L06 stays open.** Next, each with its own authorization: adapter for DuckLake and its local run; the decision on protecting the files (doc 107 §7), then S-01B.
+- Known defect, not corrected because the file is in the pipeline image: `run_statement` calls a second lost reply a failure (doc 107 §4). For PR 8.
+- Open P0 of the gate, not started: GATE-P0-LIB, -VER, -COV, -PY. R1 blocked; rule B suspended.
+
 ## CI duration, and four open P0 of the gate (2026-12-30)
 
 - PR #84 merged as `03df66c` (tree equal to head `f7e0421`); `main` CI 52856462193 green. Policy 1.5.11, verifier 1.17.0, anchor 24, approvals off, no grants, no candidate run.
-- PR #85 (branch `ci-parallel`), [doc 106](../106-ci-duration.md): `tools/ci/run_tests.py`, `tools/terraform/check.sh` and one line of `ci.yml`, applied by the owner (`0610e3b`). Five runs measured: critical path from 184 s to 68 s (medians), 2,117 of 2,117 tests in each. **Waits for the owner's final review and merge.** A push now would dismiss an approval.
+- PR #85 (branch `ci-parallel`), [doc 106](../106-ci-duration.md): `tools/ci/run_tests.py`, `tools/terraform/check.sh` and one line of `ci.yml`, applied by the owner (`0610e3b`). Five runs measured: critical path from 184 s to 68 s (medians), 2,117 of 2,117 tests in each. Merged as `1b23f71`.
 - **Open P0, not authorized:** GATE-P0-LIB, GATE-P0-VER, GATE-P0-COV and GATE-P0-PY in the release plan.
 - The owner's `gh` login is again on the workstation, inactive, with the `workflow` scope (as in doc 79 §5). It was not used. The owner decides whether to remove it.
 - R1 blocked; rule B suspended.

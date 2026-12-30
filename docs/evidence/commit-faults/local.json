@@ -1,0 +1,135 @@
+{
+ "schema": "pdr.commit-faults/1",
+ "level": "local model: SQLite, TCP and files; no DuckDB, DuckLake, PostgreSQL or Google Cloud",
+ "cases": [
+  {
+   "cuts": [
+    "before"
+   ],
+   "store": "delete",
+   "status": "committed",
+   "damaged": false,
+   "writes": 2,
+   "exact_rows": true
+  },
+  {
+   "cuts": [
+    "after"
+   ],
+   "store": "delete",
+   "status": "needs_reconciliation",
+   "damaged": true,
+   "writes": 1,
+   "exact_rows": false,
+   "way_back": "snapshot before, and the write again",
+   "status_after": "committed",
+   "exact_rows_after": true
+  },
+  {
+   "cuts": [
+    "before",
+    "before"
+   ],
+   "store": "delete",
+   "status": "committed",
+   "damaged": false,
+   "writes": 3,
+   "exact_rows": true
+  },
+  {
+   "cuts": [
+    "before",
+    "after"
+   ],
+   "store": "delete",
+   "status": "needs_reconciliation",
+   "damaged": true,
+   "writes": 2,
+   "exact_rows": false,
+   "way_back": "snapshot before, and the write again",
+   "status_after": "committed",
+   "exact_rows_after": true
+  },
+  {
+   "cuts": [
+    "before",
+    "before",
+    "before"
+   ],
+   "store": "delete",
+   "status": "not_committed",
+   "damaged": false,
+   "writes": 3,
+   "exact_rows": true
+  },
+  {
+   "cuts": [
+    "after"
+   ],
+   "store": "refuse",
+   "status": "committed",
+   "damaged": false,
+   "writes": 1,
+   "exact_rows": true
+  },
+  {
+   "cuts": [
+    "after"
+   ],
+   "store": "keep",
+   "status": "needs_reconciliation",
+   "damaged": true,
+   "writes": 1,
+   "exact_rows": false,
+   "way_back": "files brought back",
+   "status_after": "committed",
+   "exact_rows_after": true
+  }
+ ],
+ "control_blind_retry": [
+  {
+   "cuts": [
+    "before"
+   ],
+   "store": "delete",
+   "table": "1 time(s)"
+  },
+  {
+   "cuts": [
+    "after"
+   ],
+   "store": "delete",
+   "table": "unreadable"
+  },
+  {
+   "cuts": [
+    "after"
+   ],
+   "store": "refuse",
+   "table": "2 time(s)"
+  }
+ ],
+ "random": {
+  "seed 1": {
+   "writes": 12,
+   "cuts": 17,
+   "recoveries": 5,
+   "not_exact": 0,
+   "confirmed_files_deleted_by_clean": 0
+  },
+  "seed 2": {
+   "writes": 12,
+   "cuts": 10,
+   "recoveries": 4,
+   "not_exact": 0,
+   "confirmed_files_deleted_by_clean": 0
+  },
+  "seed 3": {
+   "writes": 12,
+   "cuts": 35,
+   "recoveries": 11,
+   "not_exact": 0,
+   "confirmed_files_deleted_by_clean": 0
+  }
+ }
+}

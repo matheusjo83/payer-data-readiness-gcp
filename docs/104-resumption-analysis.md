@@ -55,8 +55,8 @@ PR 1 -> PR 5 -> reconcile costs + watcher decision + G-14 -> S-02B      (outside
 |---|---|---|---|
 | **1** | this consolidation | – | this PR |
 | **2** | gate: L01, L02, exploited flaws by CVE, sanitized list of findings also when SG1 passes | review and merge of PR 1 | **authorized**, not started |
-| 3 | CI: split the tests | impact measured in PR 2 | proposed |
-| 4 | local failure bench, COMMIT reconciliation, `gs://` adapter | local Docker | proposed |
+| 3 | CI: split the tests | impact measured in PR 2 | done (doc 106) |
+| 4 | local failure bench, COMMIT reconciliation, `gs://` adapter | local Docker | in part (doc 107): rules and bench on a model; the real engine and `gs://` are not done |
 | 5 | S-02B package updated | – | proposed |
 | 6 | EEF extension | – | proposed |
 | 7 | pin of v3.11.0, ADR replacing 0018 | the release | waits |

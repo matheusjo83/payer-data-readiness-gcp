@@ -1,6 +1,6 @@
 # 106. CI: where the time goes, and the same tests in less time
 
-Status: **PR #85, waiting for the owner's final review** (CI-PAR), authorized by the owner on 2026-12-30 (doc 05). Every test and every required check is kept. The owner applied the one line of `ci.yml` (§3), and the result is measured (§4).
+Status: **done**, PR #85 merged as `1b23f71` (CI-PAR), authorized by the owner on 2026-12-30 (doc 05). Every test and every required check is kept. The owner applied the one line of `ci.yml` (§3), and the result is measured (§4).
 The gate, its policy, anchor, verifier, recipes and grants (none) do not change. R1 stays blocked.
 
 Labels: [M] measured or read; [E] estimate; [P] pending.

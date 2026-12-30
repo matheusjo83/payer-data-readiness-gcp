@@ -67,6 +67,7 @@ Times are local (UTC-03:00).
 | 2026-12-30 | Claude Code (Opus 5.6) | PR 1 of the resumption: consolidation (doc 104) | 22:11Z to 22:16Z (up to the commit), shell timestamps [M] | not recorded | none | review and merge wait for the owner; then PR 2 |
 | 2026-12-30 | Claude Code (Opus 5.6) | PR 2 of the resumption: gate, inventory and coverage (doc 105) | 22:22:39Z to 22:48Z (up to the last commit, CI wait included), shell timestamps [M] | not recorded | none | review and merge wait for the owner |
 | 2026-12-30 | Claude Code (Opus 5.6) | PR 3 of the resumption: CI duration (doc 106) | 22:50:59Z to 23:10:17Z, and 23:16:14Z to 23:24:37Z for the five runs, shell timestamps, waits for CI included [M] | not recorded | none | review and merge wait for the owner |
+| 2026-12-30 | Claude Code (Opus 5.6) | PR 4 of the resumption: lost reply to a COMMIT (doc 107) | 23:29:18Z to 23:38:53Z, shell timestamps, before the CI of the pull request [M] | not recorded | none | review and merge wait for the owner |
 
 ## Execution times (measured by the tools)
 
