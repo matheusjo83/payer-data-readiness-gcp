@@ -1,5 +1,24 @@
 # Handoff
 
+## Resumption analysis consolidated, documentation only (2026-12-30)
+
+- Branch `resumption-analysis-docs`, draft PR, from `fac7079`: [doc 104](../104-resumption-analysis.md), gaps and backlog. No code, policy, anchor, verifier, workflow or grant changed.
+- **Main finding:** SG1 passes R1's own short inventory although Brotli is embedded in DuckDB (synthetic offline test). R1 is held by the owner's decision, not by the gate.
+- **Next, only after the owner reviews and merges this PR:** PR 2 (GATE-INV), authorized in doc 05. No candidate before it. PRs 3 to 11 of doc 104 §3 are not authorized.
+- **Owner's decision:** the implementation of ADR 0020 (rule B) is suspended; rule A unchanged. Contract 3.4.0 and `f930b4f` of the original are provisional; the baseline stays v3.10.0.
+- The section below, of 2026-12-24, had stayed uncommitted and is kept as written. Its sequence is **replaced by doc 104 §3**. Still open from it: the offline diagnosis of the libraries inside DuckDB 2.0.x (doc 104 §7), and the findings not published when SG1 passes (now in PR 2). The probe's records have expired.
+- One active session in this repository. R1 blocked.
+
+## End of 2026-12-24: direction for R1 approved, nothing started
+
+- PR #82 merged as `fac7079` (tree equal to head `152bb08`); `main` CI 51578171646 green. Policy 1.5.11, anchor 23, approvals off, no grants, no active run, temporary triages removed. The revalidation campaign of verifier 1.16.0 is closed, with all documented limits kept.
+- **Owner's decisions:** DuckDB 2.0.x is the strategic direction, conditional on the security inventory and on compatibility. Baseline v3.10.0 is kept; its evolution is planned in the original project and shared by the clouds. **No rule B before the diagnosis of the embedded libraries.**
+- **First activity on resumption: PR 1, offline diagnosis** of the libraries inside DuckDB 2.0.x, with the direction (doc 104) and the design of the build record. Confirm with the owner the download of the public source, to be read as data.
+- Found by reading: the corrections applied to 1.5.6 would not pass even with rule B, because ADR 0020 puts the Critical flaw of httplib in case 4. The same may hold for 2.0.x. pyarrow 25.0.1 blocks the pipeline image, not R1.
+- **Proposed sequence, each step with its own authorization:** (1) diagnosis, go or no-go; (external) new release of the original project; (2) gate: inventory rule, visibility of findings, rule B only if needed and not in force; (3) new baseline, ADR replacing 0018, recipe authorized; (4) recipe; (5, 6) window for a diagnostic build and closing with triage; (7, 8) window of R1 and closing.
+- **Pending before R1:** when SG1 passes, the scanner's findings are not published (doc 103 §2 and §8). To be assessed in step 2, not alone.
+- Dates: 2026-12-30T14:16Z, the probe's official records expire; 2027-01-13, planned DuckDB 2.0.2; 2027-02-01, second review (doc 85). R1 blocked.
+
 ## Campaign of probe version 4 passed, window E closing, policy 1.5.11, anchor sequence 23 (2026-12-24)
 
 - PR #81 merged as `71ddf7f` (tree equal to head `6f7c2c4`); `main` CI 51573242019 green. Run 51575778068, attempt 1: GP.1 to GP.4, IS.1 to IS.11, HC.1, HC.2, EV.1, EV.2 all met. **Never re-run it.**

@@ -85,7 +85,7 @@ Thrift (doc 82 §3) remain for options 1 and 2; for option 3 the copies must be 
 
 | Change in 2.0 | In the baseline |
 |---|---|
-| The syntax `x -> …` is disabled | **found**: `dbt/macros/npi_check_digit_valid.sql`, lines 10 and 12. It fails, unless the session sets `lambda_syntax = 'enable_single_arrow'`, which 2.1 removes. The other lambdas found already use the new form |
+| The syntax `x -> …` is disabled | **found**: `dbt/macros/npi_check_digit_valid.sql`, lines 10 and 12. It fails, unless the session sets `lambda_syntax = 'enable_single_arrow'`, which 2.1 removes. **Correction 2026-12-30:** `dbt/models/marts/provider_access/fhir_explanation_of_benefit_basis.sql` (lines 31, 35, 38 and 42) uses it too ([doc 104](104-resumption-analysis.md) §7) |
 | An error inside a transaction cancels it whole | to be tested: `fhir/publish.py` and `ingestion/cdc_legacy.py` have explicit transactions |
 | New database files cannot be read by 1.5 | the lakehouse catalog is in PostgreSQL, so not affected; local DuckDB files must not be shared between versions |
 | Integer division by zero gives an error; a column created only with `NULL` has another type; `~` and `MERGE` behave differently | **not checked**: needs the test campaign. These may change results or stop a model |

@@ -1649,3 +1649,9 @@ doc 58 §6. Nothing relaxed.
 - PR #81 validated (merge `71ddf7f`; `main` CI 51573242019 green); public sources read again before the dispatch, no change.
 - One dispatch by the bot, run 51575778068, attempt 1; two approvals by the owner; no re-run. All criteria met, checked from outside with `probe_check.py --version 4 --summary`.
 - Doc 103: policy 1.5.11, anchor 23, two temporary triages removed, evidence published. No GCP call; verifier, recipe, probe and workflows unchanged.
+
+## 2026-12-30 — Claude Code (Opus 5.6) — resumption analysis and its consolidation
+
+- Read-only analysis, 18:26Z to 18:36Z: this repository, local evidence, the original's draft at `f930b4f`, public sources read anonymously. No repository changed; reports kept private.
+- PR 1: doc 104, `gaps.csv`, `backlog.csv`, corrections in docs 82 and 83 and in the ADR index, suspension of the implementation of ADR 0020, handoff of 24 December committed as written. The synthetic SG1 test was repeated with the same result, outside the repository.
+- No GCP call, build, container, scan or dispatch; code, policy, anchor, verifier, recipes and workflows unchanged. Next: the owner's review and merge, then PR 2.

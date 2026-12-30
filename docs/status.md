@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-30 (work resumes, with a gap found in our own security check).** A read-only review found that the automatic check would have approved the DuckDB candidate although a library hidden inside it has a flaw known to be exploited. The check trusts the list of parts it receives and does not compare it with the files.
+Nothing was exposed: the candidate was never built, and approvals are off. Correcting the check is the next step, before any candidate advances. Global progress stays at about 45%. R1 stays blocked ([doc 104](104-resumption-analysis.md)).
+
 **Update 2026-12-24 (the new test passed).** The new test ran once inside a real container, and every check passed: the isolation was in force, the automatic health check of the image stayed off, and the approver saw everything except one value that is hidden on purpose.
 The permissions and the two temporary exceptions are being removed. Global progress stays at about 45%. R1 stays blocked ([doc 103](103-policy-1-5-11-window-e-closed.md)).
 

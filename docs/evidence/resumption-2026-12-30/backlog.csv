@@ -1,0 +1,26 @@
+id,group,pr,activity,depends_on,acceptance,agent_minutes_estimate,priority,cloud_cost_usd,state
+A1,A,PR 1,"Consolidate the analysis, the decisions and the documentary corrections",-,documents consistent; check_repo and check_provenance green,5-10,P0,0,this PR
+A2,A,PR 2,Inventory observed in the bytes and reconciled in SG1,A1,case A of doc 104 section 1 is refused; omitted Brotli detected,25-40,P0,0,authorized after the merge of PR 1
+A3,A,PR 2,"Coverage evidence per product, exploited flaws by CVE, sanitized list also when SG1 passes",A2,no data is a refusal; the list is published on pass and on refusal,15-20,P0,0,authorized after the merge of PR 1
+A4,A,PR 3,Split the CI tests in three with an aggregator,A3,same total of tests; python job below 100 s,10-15,P2,0,proposed
+A5,A,PR 4,Local failure bench for DuckLake and PostgreSQL,A1,"T01-T07, T09, T11, T12, T14, T15 recorded",25-40,P1,0,proposed; needs local Docker
+A6,A,PR 4,Reconciliation after an unknown COMMIT and gs:// adapter,A5,no blind retry; ATTACH receives the URI intact,15-20,P1,0,proposed
+A7,A,PR 5,Update the S-02B package,A1,"proxy, prices and watcher reviewed; offline rehearsal green",15-20,P1,0,proposed
+A8,A,PR 6,EEF extension with the conditions of the new baseline,A1,old documents stay valid; conformance green,15-20,P2,0,proposed
+B1,B,PR 7,Pin v3.11.0 by tag and SHA; ADR replacing 0018,v3.11.0 released and approved,check_provenance green; diff reviewed,15-20,P0,0,waits for the release
+B2,B,PR 8,"Image recipes with hashed lock, own wheels, no install at run time","B1,C1,C2",two equal builds; no download at run time,30-50,P0,0,waits
+B3,B,PR 9,Repeat local equivalence and benchmark,"B1,B2",two rounds; differences explained,20-30,P1,0,waits
+B4,B,PR 10,Adapter of the final contract,"B1,A2",GCP documents evaluated in their own context,30-50,P1,0,waits
+C1,C,PR 8,"DuckDB 2.0.x with corrected httpfs, curl and OpenSSL, or gcsfuse","B1,A2, owner decision","no exploited flaw and no Critical, rule A",40-60,P0,0,waits
+C2,C,PR 8,PyArrow for a networked environment: own reduced build,shared decision,own or proven origin; equal results,40-80,P0,0,waits
+C3,C,PR 10,GCP context and individual decisions,"B4,C1,C2","each decision with digest, context and term",15-25,P1,0,waits
+C4,C,PR 11,"Isolated generator in UTC, and HAPI",B1,24 digests equal to the canonical set; HAPI regression,30-50,P2,0,waits
+D1,D,window,Build window of the candidate on GitHub,"PR 8, approval",SG0-SG5,10-15,P1,0,not authorized
+D2,D,-,Authorize G-14 and decide the watcher,"A7,E1",named authorization recorded,owner,P1,0,not authorized
+D3,D,-,"Bootstrap, WIF and publication of images (G-04, G-07, G-12)","PR 8,PR 10",negative identity tests,pending,P2,up to 1.62 per month [E],not authorized
+E1,E,-,"Reconcile the costs of G-08, S-01 and S-02",owner,"values, or an explicit waiver",owner,P1,0,"pending, owner"
+E2,E,-,Check prices and envelopes again,E1,estimate.py green,10-15,P1,0,proposed
+F1,F,campaign,"S-02B: C03, C12, C13 and WAL","D2,E1,E2",cases with a result; full audit,15-20,P1,0.245 worst case [E]; envelope 0.50,not authorized
+F2,F,campaign,"S-01B: GCS, Cloud SQL and DuckDB 2.0","PR 4,PR 8,D1",no difference; no referenced file lost,20-30,P1,0.25-0.35 [H]; envelope 0.50,not authorized
+F3,F,campaign,C1: complete run at 1x,"F1,F2,D3",doc 14,pending,P2,2.44 [E]; limit 5.00,not authorized
+F4,F,campaign,10x and 30x,"F3, same baseline in the clouds",doc 14,pending,P3,pending; line 15.00,not authorized
