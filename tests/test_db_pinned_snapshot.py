@@ -68,7 +68,7 @@ class Snapshot(Pipeline):
     def test_01_fetches_exactly_the_pinned_archive_once(self):
         _, tools = self.run_bp()
         self.assertEqual([c for c in tools.calls if c[0] == "db-fetch"], [("db-fetch", DB_PATH)])
-        self.assertEqual(self.kinds(tools)[-4:], ["db-fetch", "db-import", "scan", "scan"])
+        self.assertEqual(self.kinds(tools)[-5:], ["db-fetch", "db-import", "scan", "scan", "scan"])
 
     def test_02_locator_absent_refuses_before_any_pull_or_build(self):
         self.locator(None)

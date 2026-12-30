@@ -139,7 +139,11 @@ class SG1Subject(Bound):
         self.assertEqual(sub["scans"]["compiled"]["target"], {"type": "compiled_sbom", "sha256": r["evidence"]["compiled_sbom_sha256"]})
         self.assertEqual(sub["scans"]["compiled"]["result_sha256"], inp["scans"]["compiled"]["result_sha256"])
         self.assertEqual(sub["scans"]["conventional"]["result_sha256"], inp["scans"]["conventional"]["result_sha256"])
-        self.assertEqual(sub["scans"]["conventional"]["target"], {"type": None, "sha256": F.CONV_TARGET})  # SG4 refuses a missing type
+        self.assertEqual(sub["scans"]["conventional"]["target"], {"type": "image_config", "sha256": F.CONV_TARGET})
+        untyped = sg1_inspect.check("s", pol=F.policy(), triage={}, image_policy={}, conventional_target=F.CONV_TARGET, now=F.NOW,
+                                    **{k: v for k, v in inp.items() if k != "conventional_target_type"})
+        self.assertEqual(untyped["evidence"]["subject"]["scans"]["conventional"]["target"]["type"], None)  # SG4 refuses a missing type
+        self.assertEqual({x["code"] for x in untyped["reasons"]}, {"observation_of_another_image"})
         arts = [a.get("sha256") for a in inp["inventory"]["artifacts"]]
         self.assertEqual(sub["artifacts_sha256"], sorted(set(arts)) if all(arts) else None)
         inv = json.loads(json.dumps(inp["inventory"]))

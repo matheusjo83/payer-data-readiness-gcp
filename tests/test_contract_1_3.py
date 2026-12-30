@@ -26,8 +26,10 @@ from test_security_gate_sign3gh import Base, context, git  # noqa: E402
 from test_security_gate_r0 import EPOCH, IMAGE, FakeTools, Pipeline, db_locator, r0_policy  # noqa: E402
 from tools.security.gate import authorization as A  # noqa: E402
 from tools.security.gate import build_pipeline as BP  # noqa: E402
+from tools.security.gate import coverage as COV  # noqa: E402
 from tools.security.gate import clock as C  # noqa: E402
 from tools.security.gate import env_approval as EA  # noqa: E402
+from tools.security.gate import observe as OBS  # noqa: E402
 from tools.security.gate import sg1_inspect as SG1  # noqa: E402
 from tools.security.gate import sg4_approval as SG4  # noqa: E402
 from tools.security.gate import supplementary as SUP  # noqa: E402
@@ -144,12 +146,12 @@ class Supplementary(unittest.TestCase):
 # ---------------------------------------------------------------------------------------------- SG1
 class SG1Inferred(unittest.TestCase):
     def inventory(self, relevant=True):
-        inv = F.inventory(F.art("opt/pdr/_mod.so", ("zlib", "1.3.2", True)))
+        inv = F.inventory(F.art("opt/pdr/_mod.so"))
         c = {"name": "roaring", "version": "5.2.3", "cpe": "cpe:2.3:a:roaringbitmap:croaring:5.2.3:*:*:*:*:*:*:*",
              "evidence": "synthetic", "cpe_status": "inferred", "source": SOURCE}
         if not relevant:
             c["relevant"] = False
-        inv["artifacts"][0]["components"].append(c)
+        inv["artifacts"][0]["components"] += [F.zlib(), c]
         return inv
 
     def check(self, inv, supplementary=None):
@@ -157,7 +159,10 @@ class SG1Inferred(unittest.TestCase):
         res = F.scan()
         scans = {"compiled": SG1.scan_record("compiled", res, target_sha256=cdx, scanned_at=A.fmt_utc(F.NOW)),
                  "conventional": SG1.scan_record("conventional", res, target_sha256="c" * 64, scanned_at=A.fmt_utc(F.NOW))}
-        return SG1.check("t", inventory=inv, scans=scans, results={"compiled": res, "conventional": res}, pol=F.policy(),
+        cover = F.covered(COV.sbom(inv))
+        scans["coverage"] = SG1.scan_record("coverage", cover, target_sha256=SG1.coverage_sha256(inv), scanned_at=A.fmt_utc(F.NOW))
+        seen = F.observation(inv, "c" * 64, OBS.libraries_in(F.ZLIB_BYTES + b"roaring_bitmap_add"))
+        return SG1.check("t", inventory=inv, scans=scans, results={"compiled": res, "conventional": res, "coverage": cover}, pol=F.policy(), observation=seen,
                          triage={}, image_policy={}, conventional_target="c" * 64, conventional_target_type="image_config",
                          now=F.NOW, supplementary=supplementary)
 
@@ -215,6 +220,7 @@ SRC = source_archive()
 SRC_SHA = hashlib.sha256(SRC).hexdigest()
 SRC_URL = REPO + "/archive/v5.2.3.tar.gz"
 MODULE = "opt/pdr/_mod.so"
+MODULE_TEXTS = F.ZLIB_BYTES + b"roaring_bitmap_add\0"
 INV_PATH = "opt/pdr/inventory.json"
 DOCKERFILE13 = b"FROM scratch@sha256:" + b"0" * 64 + b"\nCOPY inputs/ /opt/build/\nUSER 10001\n"
 
@@ -249,9 +255,10 @@ class BuildTools(FakeTools):
         self.calls.append(("build", tuple(argv)))
         self.builds += 1
         ctx = Path(argv[-1])
-        module = b"module built from " + hashlib.sha256((ctx / "inputs" / "src.tar.gz").read_bytes()).hexdigest().encode()
-        inv = F.inventory(F.art(MODULE, ("zlib", "1.3.2", True)))
+        module = MODULE_TEXTS + b"module built from " + hashlib.sha256((ctx / "inputs" / "src.tar.gz").read_bytes()).hexdigest().encode()
+        inv = F.inventory(F.art(MODULE))
         inv["artifacts"][0]["sha256"] = self.inv_hash or hashlib.sha256(module).hexdigest()
+        inv["artifacts"][0]["components"].append(F.zlib())
         inv["artifacts"][0]["components"].append({"name": "roaring", "version": "5.2.3", "evidence": "synthetic",
                                                   "cpe": "cpe:2.3:a:roaringbitmap:croaring:5.2.3:*:*:*:*:*:*:*",
                                                   "cpe_status": "inferred", "source": self.source})

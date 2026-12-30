@@ -1,0 +1,106 @@
+{
+  "schema": "pdr.gate-canaries/1.0",
+  "about": "Answers of the scanner in stored scans of 2026-12. The scans stay out of this repository; their hashes are here. The scanner the policy pins is Grype 0.122.1.",
+  "canaries": [
+    {
+      "identity": "arm:mbed_tls",
+      "version": "3.6.4",
+      "returned": "CVE-2025-54764",
+      "severity": "Medium",
+      "exploited": false,
+      "scanner": "grype 0.122.1",
+      "database_built": "2026-12-24T06:22:58Z",
+      "scan_sha256": "e7f7f8f86ea34e694e5d6959f4fdcf9bee1da2f15baceccb3d177b2c969dcbf3"
+    },
+    {
+      "identity": "google:brotli",
+      "version": "1.1.0",
+      "returned": "CVE-2026-111497",
+      "severity": "Critical",
+      "exploited": true,
+      "scanner": "grype 0.122.1",
+      "database_built": "2026-12-24T06:22:58Z",
+      "scan_sha256": "e7f7f8f86ea34e694e5d6959f4fdcf9bee1da2f15baceccb3d177b2c969dcbf3"
+    },
+    {
+      "identity": "haxx:curl",
+      "version": "8.17.0",
+      "returned": "CVE-2025-14017",
+      "severity": "Medium",
+      "exploited": false,
+      "scanner": "grype 0.122.1",
+      "database_built": "2026-12-14T06:33:18Z",
+      "scan_sha256": "dd38206ab5b00df754e3768285f36e958df9a79c114bc6bc80f6ceefd22ae9ef"
+    },
+    {
+      "identity": "libexpat_project:libexpat",
+      "version": "2.11.0",
+      "returned": "CVE-2026-137992",
+      "severity": "High",
+      "exploited": false,
+      "scanner": "grype 0.124.0",
+      "database_built": "2026-12-30T06:20:26Z",
+      "scan_sha256": "6eaa8a213f037706aaf668add1651d912068d63d27f4bdcf05b0c8399bc3f37f"
+    },
+    {
+      "identity": "openssl:openssl",
+      "version": "3.6.0",
+      "returned": "CVE-2025-15467",
+      "severity": "Critical",
+      "exploited": false,
+      "scanner": "grype 0.122.1",
+      "database_built": "2026-12-14T06:33:18Z",
+      "scan_sha256": "dd38206ab5b00df754e3768285f36e958df9a79c114bc6bc80f6ceefd22ae9ef"
+    },
+    {
+      "identity": "postgresql:postgresql",
+      "version": "18.3",
+      "returned": "CVE-2026-116304",
+      "severity": "High",
+      "exploited": false,
+      "scanner": "grype 0.122.1",
+      "database_built": "2026-12-14T06:33:18Z",
+      "scan_sha256": "dd38206ab5b00df754e3768285f36e958df9a79c114bc6bc80f6ceefd22ae9ef"
+    },
+    {
+      "identity": "sqlite:sqlite",
+      "version": "3.54.1",
+      "returned": "CVE-2026-119586",
+      "severity": "High",
+      "exploited": false,
+      "scanner": "grype 0.124.0",
+      "database_built": "2026-12-30T06:20:26Z",
+      "scan_sha256": "6eaa8a213f037706aaf668add1651d912068d63d27f4bdcf05b0c8399bc3f37f"
+    },
+    {
+      "identity": "trustedfirmware:mbed_tls",
+      "version": "3.6.4",
+      "returned": "CVE-2026-25833",
+      "severity": "High",
+      "exploited": false,
+      "scanner": "grype 0.122.1",
+      "database_built": "2026-12-24T06:22:58Z",
+      "scan_sha256": "e7f7f8f86ea34e694e5d6959f4fdcf9bee1da2f15baceccb3d177b2c969dcbf3"
+    },
+    {
+      "identity": "xmlsoft:libxml2",
+      "version": "2.15.4",
+      "returned": "CVE-2026-137074",
+      "severity": "Medium",
+      "exploited": false,
+      "scanner": "grype 0.124.0",
+      "database_built": "2026-12-30T06:20:26Z",
+      "scan_sha256": "1166b3a452db9a30474043bd4c5310bbe1b3914b3860bd85a18fd93bef65a9a3"
+    },
+    {
+      "identity": "zlib:zlib",
+      "version": "1.3.1",
+      "returned": "CVE-2026-27171",
+      "severity": "Medium",
+      "exploited": false,
+      "scanner": "grype 0.122.1",
+      "database_built": "2026-12-14T06:33:18Z",
+      "scan_sha256": "dd38206ab5b00df754e3768285f36e958df9a79c114bc6bc80f6ceefd22ae9ef"
+    }
+  ]
+}

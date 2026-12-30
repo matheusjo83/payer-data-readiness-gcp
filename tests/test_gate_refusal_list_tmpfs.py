@@ -62,9 +62,8 @@ def without_list(res) -> dict:
 
 # ------------------------------------------------------------------------------------------------ content
 class Content(unittest.TestCase):
-    def test_01_a_pass_has_no_list_and_its_bytes_do_not_depend_on_the_list_code(self):
-        with mock.patch.object(SG1, "refusal_list", side_effect=AssertionError("called")), \
-                mock.patch.object(SG1, "_refused_rows", side_effect=AssertionError("called")):
+    def test_01_a_pass_has_no_refusal_list_and_does_not_run_its_code(self):
+        with mock.patch.object(SG1, "_refused_rows", side_effect=AssertionError("called")):
             a, _ = F.run_sg1()
         b, _ = F.run_sg1()
         self.assertEqual(a["status"], "pass")
@@ -110,7 +109,7 @@ class Content(unittest.TestCase):
         self.assertEqual((ls["total"], ls["shown"], len(ls["findings"])), (502, 200, 200))
         self.assertEqual([f["id"] for f in ls["findings"][:2]], ["CVE-2026-9999", "CVE-2026-9998"])
         lines = BP.refusal_lines(r, {})
-        self.assertEqual(len(lines), 201)
+        self.assertEqual(len(lines), 201 + len(r["reasons"]))
         self.assertIn("findings=502 shown=200", lines[0])
 
 
@@ -188,7 +187,7 @@ class HostileText(unittest.TestCase):
         secret = "s3cretvalue0123456789"
         lines = BP.refusal_lines(conv(M("CVE-2026-0001", secret, "1", "Critical")), {"GH_TOKEN": secret})
         self.assertNotIn(secret, "\n".join(lines))
-        self.assertEqual(len(lines), 2)
+        self.assertEqual(len(lines), 2 + 1)  # the header, the finding and the reason
         self.assertIn("CVE-2026-0001", lines[1])  # replaced in place: the rest of the line stays useful
 
     def test_06_a_line_the_sanitizer_still_doubts_is_withheld(self):
@@ -230,12 +229,12 @@ class InThePipeline(unittest.TestCase):
         self.assertIn("critical_present: 1 unique", str(e))
         self.assertIn("sg1-refusal: critical_present | CVE-2026-0001 | libsynth | 1.0 | Critical | not listed as exploited\n", err.getvalue())
 
-    def test_02_a_pass_prints_nothing(self):
+    def test_02_a_pass_prints_its_findings_and_never_a_refusal(self):
         err = io.StringIO()
         with mock.patch.object(sys, "stderr", err):
             made, _ = self.fx.run_bp()
         self.assertTrue(made["record"])
-        self.assertEqual(err.getvalue(), "")
+        self.assertEqual(err.getvalue(), "sg1-findings: pdr.sg1-findings-list/1.0 authorizes=false findings=0 shown=0\n")
         self.assertNotIn(b"refusal_list", b"".join(x for v in made["evidence"]["stages"].values() for x in v))
 
     def test_03_no_failure_of_the_list_changes_the_refusal(self):
@@ -265,7 +264,8 @@ class InThePipeline(unittest.TestCase):
             with self.subTest(change), mock.patch.object(SG1, "check", check):
                 e, err = self.refuse(self.CRIT)
                 self.assertEqual(e.code, "stage_refused")
-                self.assertEqual(err.getvalue(), "sg1-refusal: list unavailable; the refusal below stands\n")
+                self.assertEqual(err.getvalue(), "sg1-refusal: list unavailable; the refusal below stands\n"
+                                                 "sg1-refusal: reason | critical_present | 1 unique\n")
 
     def test_05_a_refused_build_publishes_no_record_and_no_output(self):
         fx = fixture(self, B2.DriverB2)

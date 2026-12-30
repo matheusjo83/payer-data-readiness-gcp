@@ -74,8 +74,10 @@ from tools.security import evidence_sanitizer as ES
 from tools.security import scan_compare as SC
 from tools.security.gate import authorization as A
 from tools.security.gate import clock as C
+from tools.security.gate import coverage as COV
 from tools.security.gate import env_approval as EA
 from tools.security.gate import guard as G
+from tools.security.gate import observe as OBS
 from tools.security.gate import sg0_acquire as SG0
 from tools.security.gate import sg1_inspect as SG1
 from tools.security.gate import sg2_build as SG2
@@ -521,16 +523,25 @@ _LOG_LINE = re.compile(r"(?!.*(?:::|##\[))[ -~]{1,600}")
 
 
 def refusal_lines(res: dict, env: dict | None = None) -> list[str]:
-    """The refusal list of a blocked SG1 result as log lines: fixed prefix, one line per finding, sanitized once more."""
+    """The refusal list of a blocked SG1 result as log lines: fixed prefix, one line per finding, sanitized once more; then one per reason."""
     d = (res.get("evidence") or {}).get("refusal_list")
-    if not isinstance(d, dict) or d.get("schema") != SG1.LIST_SCHEMA or d.get("authorizes") is not False:
-        return ["sg1-refusal: list unavailable; the refusal below stands"]
     san = TG.sanitizer(_known_secrets(env))
-    out = [f"sg1-refusal: {d['schema']} authorizes=false findings={int(d['total'])} shown={int(d['shown'])}"]
+    why = []
+    for r in res.get("reasons", [])[:SG1.LIST_MAX]:
+        s = san.text(f"{r.get('code')} | {r.get('detail') or ''}".replace("::", " > "))
+        why.append("sg1-refusal: reason | " + (s if _LOG_LINE.fullmatch(s) and not san.findings_text(s) else f"{r.get('code')} | withheld by the sanitizer"
+                                              if SG1._LIST_CODE.fullmatch(str(r.get("code"))) else "withheld by the sanitizer"))
+    if not isinstance(d, dict) or d.get("schema") != SG1.LIST_SCHEMA or d.get("authorizes") is not False:
+        return ["sg1-refusal: list unavailable; the refusal below stands", *why]
+    return _finding_lines(d, "sg1-refusal: ", san) + why
+
+
+def _finding_lines(d: dict, prefix: str, san) -> list[str]:
+    out = [f"{prefix}{d['schema']} authorizes=false findings={int(d['total'])} shown={int(d['shown'])}"]
     for f in d["findings"][:SG1.LIST_MAX]:
         s = san.text(" | ".join([",".join(f["reasons"]), f["id"], f["package"], f["version"], f["severity"],
                                  "exploited" if f["exploited"] else "not listed as exploited"]))
-        out.append("sg1-refusal: " + (s if _LOG_LINE.fullmatch(s) and not san.findings_text(s) else "withheld by the sanitizer"))
+        out.append(prefix + (s if _LOG_LINE.fullmatch(s) and not san.findings_text(s) else "withheld by the sanitizer"))
     return out
 
 
@@ -546,6 +557,19 @@ def print_refusal(res: dict, env: dict | None = None, out=None) -> None:
         stream.flush()
     except Exception:  # noqa: BLE001
         pass
+
+
+def print_findings(res: dict, env: dict | None = None, out=None) -> None:
+    """What a passing SG1 was based on (doc 105). It is published or the run stops: here an error is not dropped."""
+    d = (res.get("evidence") or {}).get("findings_list")
+    try:
+        if d["schema"] != SG1.FINDINGS_SCHEMA or d["authorizes"] is not False:
+            raise ValueError("another list")
+        stream = sys.stderr if out is None else out
+        stream.write("\n".join(_finding_lines(d, "sg1-findings: ", TG.sanitizer(_known_secrets(env)))) + "\n")
+        stream.flush()
+    except Exception as e:  # noqa: BLE001
+        raise PipelineError(f"the findings of SG1 were not published: {type(e).__name__}", "findings_not_published") from None
 
 
 # ---------------------------------------------------------------------------------------------- pipeline
@@ -727,6 +751,11 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
             if src["input"] not in fetched or not SUP.identity_verified(src, str(fetched[src["input"]][0]), fetched[src["input"]][1]):
                 raise PipelineError(f"{key}: the declared commit is not the one the verified input records", "supplementary_identity_unverified")
             supplementary[key] = tools.supplementary(key, src, now)
+    # what the bytes of the image have inside, read as data, for SG1 to compare with that inventory (doc 105)
+    try:
+        observation = OBS.observe(archives[0], p["limits"], [a["name"] for a in inventory["artifacts"]])
+    except (SG3.ArchiveError, tarfile.TarError, OSError, ValueError, KeyError, TypeError) as e:
+        raise PipelineError(f"image not read for the inventory: {error_text(str(e))}", "observation_failed") from None
     triage = SJ.loads(git_bytes(repo, commit, spec["triage"], runner), max_bytes=4 << 20) if spec["triage"] else {}
     triage_evidence = {path: git_bytes(repo, commit, path, runner) for path in US.evidence_paths(triage)}
     cdx = canonical(SC.cyclonedx(inventory))
@@ -734,6 +763,7 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
         (work / d).mkdir()
         (work / d).chmod(0o700)  # exact, whatever the umask
     (work / "scan" / "compiled.cdx.json").write_bytes(cdx)
+    (work / "scan" / "coverage.cdx.json").write_bytes(canonical(COV.sbom(inventory)))
     shutil.copyfile(archives[0], work / "scan" / "image.tar")
     fresh("download")
     db_archive = tools.db_fetch(work / "dbarchive", locator["path"])
@@ -747,24 +777,29 @@ def run(spec: dict, ctx: dict, trust, pol: dict, work: Path, *, repo: Path, now:
     conv_raw = tools.scan(tool, "docker-archive:/in/image.tar", work / "scan", work / "db")
     fresh("compiled scan")
     comp_raw = tools.scan(tool, "sbom:/in/compiled.cdx.json", work / "scan", work / "db")
+    fresh("coverage scan")
+    cover_raw = tools.scan(tool, "sbom:/in/coverage.cdx.json", work / "scan", work / "db")
     try:
-        conv, comp = json.loads(conv_raw), json.loads(comp_raw)
+        conv, comp, cover = json.loads(conv_raw), json.loads(comp_raw), json.loads(cover_raw)
     except ValueError:
         raise PipelineError("scanner output is not JSON", "scan_failed") from None
-    for x in (conv, comp):
+    for x in (conv, comp, cover):
         built = (((x.get("descriptor") or {}).get("db") or {}).get("status") or {}).get("built")
         if built != pinned[0]["built"]:
             raise PipelineError("the scan did not use the pinned database snapshot", "db_mismatch")
     stamp = A.fmt_utc(now)
     config_hex = img["identities"]["config"].split(":", 1)[1]
     scans = {"conventional": SG1.scan_record("conventional", conv, target_sha256=config_hex, scanned_at=stamp),
-             "compiled": SG1.scan_record("compiled", comp, target_sha256=SG1.sbom_sha256(inventory), scanned_at=stamp)}
-    decided = SG1.check(b["image"], inventory=inventory, scans=scans, results={"conventional": conv, "compiled": comp},
+             "compiled": SG1.scan_record("compiled", comp, target_sha256=SG1.sbom_sha256(inventory), scanned_at=stamp),
+             "coverage": SG1.scan_record("coverage", cover, target_sha256=SG1.coverage_sha256(inventory), scanned_at=stamp)}
+    decided = SG1.check(b["image"], inventory=inventory, scans=scans, results={"conventional": conv, "compiled": comp, "coverage": cover},
                         pol=pol, triage=triage, image_policy={}, conventional_target=config_hex,
                         conventional_target_type="image_config", now=now, supplementary=supplementary,
-                        triage_evidence=triage_evidence)
+                        triage_evidence=triage_evidence, observation=observation)
     if decided.get("status") != "pass":
         print_refusal(decided, getattr(tools, "env", None))
+    else:
+        print_findings(decided, getattr(tools, "env", None))
     sg1 = _stage(decided)
     provenance = canonical({"schema": "pdr.candidate-provenance/1.0", "candidate": spec["id"], "commit": commit,
                             "repository": ctx["repository"], "spec_sha256": hashlib.sha256(canonical(spec)).hexdigest(),

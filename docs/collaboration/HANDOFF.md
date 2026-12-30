@@ -1,5 +1,13 @@
 # Handoff
 
+## Gate: inventory against the bytes, and coverage (2026-12-30)
+
+- PR #83 merged as `2684cdd` (tree equal to head `a9ebf77`); `main` CI 52852164070 green. Policy 1.5.11, approvals off, no grants.
+- Branch `gate-inventory-coverage`, draft PR, [doc 105](../105-inventory-and-coverage.md): new `observe.py` and `coverage.py`, a third scan, findings shown on a pass. Verifier 1.17.0, anchor 24. Policy, workflows and recipes unchanged.
+- **R1's present recipe would be refused** (doc 105 §4). Completing its inventory is not enough: the version of copies that show none, products without a recorded answer, and the machine code of the official Python image need decisions.
+- After a change in a producer: new hash in `producers.py`, then the bundle hash in the anchor.
+- Next, owner-gated: review and merge. Rule B stays suspended. PRs 3 to 11 of doc 104 §3 are not authorized. R1 blocked.
+
 ## Resumption analysis consolidated, documentation only (2026-12-30)
 
 - Branch `resumption-analysis-docs`, draft PR, from `fac7079`: [doc 104](../104-resumption-analysis.md), gaps and backlog. No code, policy, anchor, verifier, workflow or grant changed.

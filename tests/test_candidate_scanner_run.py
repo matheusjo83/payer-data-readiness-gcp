@@ -78,6 +78,8 @@ class SimScanner:
         name = args[0].partition(":")[2].rsplit("/", 1)[1]
         if not allowed(owner(src / name), uid, gid, 4):
             return fail(f"open /in/{name}")
+        if F.is_coverage(args[0]):
+            return SimpleNamespace(returncode=0, stdout=F.coverage_answer(src, self.doc["descriptor"]["db"]), stderr=b"")
         return SimpleNamespace(returncode=0, stdout=json.dumps(self.doc).encode(), stderr=b"")
 
 
