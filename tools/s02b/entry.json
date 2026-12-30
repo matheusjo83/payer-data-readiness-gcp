@@ -1,0 +1,17 @@
+{
+  "schema": "pdr.s02b.entry/1",
+  "note": "State of the entry criteria (doc 108 \u00a77). 'met' only with evidence in the repository. The owner's decisions are recorded by the owner's briefs, never by the automation.",
+  "authorized": false,
+  "cost_waived_by_owner": [],
+  "items": [
+    {"id": "E01", "what": "G-14: scope, project, region, window, identities and APIs", "who": "owner", "state": "open"},
+    {"id": "E02", "what": "envelope of USD 0.50 authorized (proposal only today)", "who": "owner", "state": "open"},
+    {"id": "E03", "what": "stopper in the cloud: accept its API, identity and permission, or accept the dependence on the workstation", "who": "owner", "state": "open"},
+    {"id": "E04", "what": "C12: accept two rounds as the minimum, or change the window", "who": "owner", "state": "open"},
+    {"id": "E05", "what": "Auth Proxy 2.28.4: download authorized, digest checked, new pin", "who": "owner, then automation", "state": "open"},
+    {"id": "E06", "what": "driver that provisions and runs the cases, without DuckDB, DuckLake or containers, with its live transport (refused by the code today)", "who": "automation, under G-14", "state": "open"},
+    {"id": "E07", "what": "names of the permissions checked in the temporary project before any instance", "who": "campaign, first step", "state": "open"},
+    {"id": "E08", "what": "prices read again less than 7 days before", "who": "automation", "state": "open"},
+    {"id": "E09", "what": "watcher, cleanup, limits and stop rules tested offline", "who": "automation", "state": "met", "evidence": "tests/test_s02b_control.py"}
+  ]
+}

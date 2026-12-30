@@ -4,6 +4,8 @@ Status: offline preparation. **G-14 is not authorized.** Nothing in this documen
 executed against GCP; no API was enabled, no identity created, no permission granted, no billing
 queried. Labels: [M] measured, [D] documented, [E] estimate, [H] hypothesis, [P] pending.
 
+**Update 2026-12-30:** [doc 108](108-s02b-offline-review.md) corrects the time of C12, the watcher, the cleanup, the estimate and the entry conditions. Where they differ, doc 108 applies.
+
 Builds on doc 36 (A-17 design), doc 38 (EEF-19/20, A-20 and the A-20.1 review in §10). The G-14
 authorization proposal is a separate document: doc 40.
 

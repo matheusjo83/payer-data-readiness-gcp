@@ -4,6 +4,8 @@ Status: **offline preparation only.** Nothing here authorizes S-02B. The authent
 any new API, identity, role, budget or resource needs its own owner decision (G-14, and G-11 for
 any watchdog action). No GCP, AWS or Azure call was made in A-17.
 
+**Update 2026-12-30:** [doc 108](108-s02b-offline-review.md) corrects the time of C12, the watcher, the cleanup, the estimate and the entry conditions. Where they differ, doc 108 applies.
+
 Labels: [M] measured on Cloud SQL (S-02, 2026-12-12); [L] local PostgreSQL drill (A-17, not
 Cloud SQL); [D] vendor documentation or price snapshot; [E] estimate at gross list prices;
 [H] hypothesis; [P] pending.

@@ -1675,3 +1675,10 @@ doc 58 §6. Nothing relaxed.
 - Doc 107: rules in `commit_recovery.py`, bench on a model, 30 tests, 28 of 28 deliberate defects caught. A connection left open by the first version was found by its warnings and corrected.
 - Found, not changed: `run_statement` calls a second lost reply a failure; the lakehouse bucket keeps no deleted object and the jobs can delete.
 - Original project read only. No GCP call, build, container, DuckDB load, scan or dispatch; gate, policy, anchor, IAM, images and workflows unchanged.
+
+## 2026-12-30 — Claude Code (Opus 5.6) — S-02B prepared offline
+
+- PR #86 validated (merge `8bcaacb`, tree equal to `8a04d3d`; `main` CI 52864425034 green; safe state unchanged).
+- Doc 108 and ADR 0021. New watcher, cleanup, stop rules, schedule and stopper specification, tested with a fake `gcloud`: 33 tests; 40 of 43 deliberate defects caught, the other three do not change the result. Three price pages read without a login; no price changed.
+- Found: the time of C12 did not fit; no watcher or cleanup accepted the S-02B project; the S-02 cleanup counts an unanswered read as done (kept as the record, corrected in the new one); the pinned Auth Proxy is behind.
+- No GCP call, credential, build, container, DuckDB load, download of a program or dispatch; gate, policy, anchor, IAM, images and workflows unchanged.

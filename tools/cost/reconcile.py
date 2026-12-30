@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-EARLIEST = {"G-08": "2026-12-12T20:40:00Z", "S-01": "2026-12-12T22:42:00Z"}
+EARLIEST = {"G-08": "2026-12-12T20:40:00Z", "S-01": "2026-12-12T22:42:00Z", "S-02": "2026-12-15T23:13:00Z"}
 CAMPAIGN = {"G-08": "A-08", "S-01": "A-09", "S-02": "A-11"}
 # kept verbatim in the observation when present (A-11 provisional reconciliation, 2026-12-12)
 OPTIONAL = ("zero_evidence", "filters", "grouping", "observed", "provisional_decision", "next_reconciliation",

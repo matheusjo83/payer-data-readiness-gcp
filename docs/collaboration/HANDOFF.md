@@ -1,5 +1,13 @@
 # Handoff
 
+## S-02B prepared offline (2026-12-30)
+
+- PR #86 merged as `8bcaacb` (tree equal to head `8a04d3d`); `main` CI 52864425034 green. Policy 1.5.11, verifier 1.17.0, anchor 24, approvals off, no grants.
+- Branch `s02b-offline`, draft PR, [doc 108](../108-s02b-offline-review.md): `tools/s02b/control.py`, `deadline.sh`, `cleanup.sh`, `entry.json`, `tests/test_s02b_control.py`, prices read again. `tools/s02/` is a protected set and was not changed.
+- **G-14 and the envelope of USD 0.50 are not authorized.** `control.missing()` lists what is open. The owner decides: stopper in the cloud (E03), rounds of C12 (E04), download of Auth Proxy 2.28.4 (E05), costs of G-08, S-01 and S-02 (readable after December closes).
+- Direction accepted for the lakehouse objects, conditional: [ADR 0021](../adr/0021-protection-of-lakehouse-objects.md). Open from doc 107: `run_statement` (PR 8), `gs://` adapter, real DuckLake. **L06 open.**
+- Four P0 of the gate open and not started. R1 blocked; rule B suspended.
+
 ## Lost reply to a COMMIT, local bench (2026-12-30)
 
 - PR #85 merged as `1b23f71` (tree equal to head `e37bf8c`); `main` CI 52862096973 green. CI/CD step closed by the owner. Policy 1.5.11, verifier 1.17.0, anchor 24, approvals off, no grants.

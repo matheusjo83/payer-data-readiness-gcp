@@ -76,6 +76,28 @@ def estimate() -> dict:
     return out
 
 
+EGRESS_GIB = 0.05                                  # upper bound for probes, samples and exports [E]
+STOPPER_JOB_DAYS = 2 * 2                           # two jobs, billed by day; the window can cross midnight UTC
+CONTINGENCY = 1.30
+
+
+def revalidated() -> dict:
+    """The worst case with the prices read on 2026-12-30 and the items left out before (doc 108 §5). [E]; authorizes nothing."""
+    c = json.loads((REPO / "cost" / "s02b-price-check-2026-12-30.json").read_text())
+    base, p = estimate(), prices()
+    changed = {k: [p[k], c["same_as_2026_12_11"][k]] for k in p if p[k] != c["same_as_2026_12_11"][k]}
+    h = hourly({k: c["same_as_2026_12_11"][k] for k in p}) + c["added"]["cloudsql_ipv4_idle_hour"]["value"]
+    hours = (SCENARIOS_MIN["emergency"] + REPROVISION_MIN) / 60
+    series = (MONITORING_SERIES + OPTIONAL_SERIES) * c["monitoring_read_per_million_series"] / 1_000_000
+    fixed = series + EGRESS_GIB * c["added"]["cloudsql_internet_egress_gib"]["value"] + STOPPER_JOB_DAYS * c["same_as_2026_12_11"]["scheduler_job_day"]
+    worst = h * hours + fixed
+    return {"prices_changed": changed, "usd_per_hour": round(h, 4), "before_usd": base["worst_case_usd"], "worst_case_usd": round(worst, 4),
+            "with_contingency_usd": round(worst * CONTINGENCY, 4), "envelope_proposal_usd": ENVELOPE_PROPOSAL, "envelope_authorized": False,
+            "envelope_sufficient": worst * CONTINGENCY <= ENVELOPE_PROPOSAL,
+            "hours_to_envelope": round((ENVELOPE_PROPOSAL - fixed) / h, 1), "forgotten_for_24h_usd": round(h * 24 + fixed, 2),
+            "pending": base["pending"][:1] + ["reads without a list price, never zero"]}
+
+
 if __name__ == "__main__":
-    json.dump(estimate(), sys.stdout, indent=1)
+    json.dump(estimate() | {"revalidated_2026_12_30": revalidated()}, sys.stdout, indent=1)
     print()
