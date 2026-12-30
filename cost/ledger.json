@@ -287,6 +287,11 @@
         "value": 0.245,
         "label": "estimate, subject to review (tools/s02b/estimate.py)"
       },
+      "s02b_worst_case_revalidated_usd": {
+        "value": 0.302,
+        "with_contingency": 0.393,
+        "label": "estimate of 2026-12-30 (doc 108 section 5); envelope proposed, not authorized"
+      },
       "observed_gross_usd": null,
       "observed_net_usd": null,
       "reconciled_usd": null,

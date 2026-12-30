@@ -2,6 +2,8 @@
 
 Status: proposal, not authorized.
 
+**Update 2026-12-30:** [doc 108](108-s02b-offline-review.md) corrects the time of C12, the watcher, the cleanup, the estimate and the entry conditions. Where they differ, doc 108 applies. Changes to the proposal: label `pdr-spike=s02b`; Auth Proxy 2.28.4; no container; stopper in the cloud as an option (one more API, identity and role); two rounds as the minimum of C12; worst case USD 0.302, or 0.393 with 30 %.
+
 **Proposal only. G-14 is not authorized and nothing here has been executed.** The owner approves,
 changes or rejects each item. Operational detail: doc 39 (runbook §8). Labels: [M] measured,
 [D] documented, [E] estimate, [H] hypothesis, [P] pending.

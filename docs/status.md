@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-30 (the next database test is better prepared, not authorized).** We reviewed the plan of a short test in the cloud. One part did not fit in its time, and the automatic shutdown did not exist for this test. Both are corrected and tried on this computer with a stand-in for the cloud.
+We also propose a second shutdown that works with the owner's computer off. Prices did not change; the worst case is about USD 0.30 to 0.39. Nothing was spent and nothing ran in the cloud. Global progress stays at about 45%. R1 stays blocked ([doc 108](108-s02b-offline-review.md)).
+
 **Update 2026-12-30 (what to do when we do not know if data was saved).** If the connection drops at the very moment of saving, the program is told "failed" even when the data was saved, and may then delete its own files. We wrote the rules for that case: ask first, never guess, and never delete a file that is in use.
 They were tested on this computer with a simplified stand-in, not with the real engine and not in the cloud, so this risk stays open. The automatic tests now take about one minute instead of three. Global progress stays at about 45%. R1 stays blocked ([doc 107](107-lost-commit-reply.md)).
 

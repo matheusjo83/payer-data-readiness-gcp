@@ -1,6 +1,6 @@
 # 107. A lost reply to a COMMIT: rules, local bench and what is still a hypothesis
 
-Status: **draft PR** (BENCH-1), authorized by the owner on 2026-12-30 (doc 05): PR 4 of [doc 104](104-resumption-analysis.md) §3, gap L06.
+Status: **done** as rules and model, PR #86 merged as `8bcaacb` (BENCH-1), authorized by the owner on 2026-12-30 (doc 05): PR 4 of [doc 104](104-resumption-analysis.md) §3, gap L06.
 Nothing here changes the gate, an image, a permission or a workflow. R1 stays blocked. **L06 stays open:** what is shown is the rules, on a local model.
 
 Labels: [M] measured or read by us; [O] measured by the original project, read only; [D] public documentation; [H] hypothesis; [P] pending.
@@ -97,6 +97,6 @@ Results [M, local model], reproduced by a test on every run ([local.json](eviden
 
 - **Adapter for DuckLake** and its local run: needs an authorization for the engine (host load in the gate's policy, or a container).
 - `gs://` paths, also listed for PR 4 in doc 104: not in this brief.
-- **Decision for the owner, before S-01B:** protection of the files by removing the right to delete from the writer, by versions or soft delete, or both. To be measured in S-01B; no permission changes here.
+- **Protection of the files.** The owner chose the direction on 2026-12-30: both the least right to delete and recoverable objects, conditional on compatibility and costs before S-01B ([ADR 0021](adr/0021-protection-of-lakehouse-objects.md)). No permission changes here.
 - Upstream loads replace whole tables, except the changes of the CDC, whose position is committed with them [O]. For those, a new snapshot of the source is the original's advice.
 - The four P0 of the gate (GATE-P0-LIB, -VER, -COV, -PY) stay open and were not started.

@@ -1,0 +1,21 @@
+{
+  "schema": "pdr.price-check/1",
+  "retrieved_on": "2026-12-30",
+  "retrieved_how": "Unauthenticated HTTPS GET of the public pricing pages; HTML converted to text; the figures below are the lines read. Gross list prices, no free tier, credits or discounts. The pages change on every load, so the digest only identifies the copy that was read.",
+  "pages": {
+    "https://cloud.google.com/sql/pricing": "8f390264294fc041520b32eccbad5b489e74a2a7dfd5c6fac0464a7a44993838",
+    "https://cloud.google.com/products/observability/pricing": "66472a650e7e5e57ff7bf4bdf863acc6e4de176070d5240d4f5367e789447581",
+    "https://cloud.google.com/scheduler/pricing": "019d12b8119db3fee45e00ec126cac98aba836f6718740ea638d4c59ebadf67d"
+  },
+  "same_as_2026_12_11": {
+    "cloudsql_ent_vcpu_hour": 0.0413,
+    "cloudsql_ent_mem_gib_hour": 0.007,
+    "cloudsql_ssd_gib_hour": 0.000232877,
+    "scheduler_job_day": 0.003225806
+  },
+  "monitoring_read_per_million_series": 0.50,
+  "added": {
+    "cloudsql_ipv4_idle_hour": {"value": 0.01, "line": "IPv4 addresses while idle $0.01 / 1 hour", "note": "counted for the whole life of the instance, although listed for idle addresses only"},
+    "cloudsql_internet_egress_gib": {"value": 0.19, "line": "Internet egress (not using Cloud Interconnect) $0.19/GiB", "note": "probes, samples and small reads through the Auth Proxy"}
+  }
+}
