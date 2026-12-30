@@ -3,6 +3,8 @@
 Status: **Accepted in concept by the owner, not in force** (D9, 2026-12-23, doc 05). It has **no operational effect** and nothing implements it. **Rule A applies: every match
 of a Critical or exploited vulnerability blocks**, until implementation, adversarial tests, independent review and a specific authorization. Policy 1.5.4 is unchanged.
 
+**Update 2026-12-30: implementation suspended by the owner** (doc 05; [doc 104](../104-resumption-analysis.md) §6). Rule A is unchanged. The text below is kept as the record of the concept, is not withdrawn, and must not be implemented without a new decision.
+
 ## Context
 
 A scanner compares names and versions. That fails in two ways for libraries copied inside another program:

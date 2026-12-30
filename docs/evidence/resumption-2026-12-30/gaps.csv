@@ -1,0 +1,26 @@
+id,area,gap,severity,label,evidence,depends_on_v3.11.0,action,backlog
+L01,gate,Declared inventory is not compared with the bytes; an embedded exploited component would pass,P0,M,offline test of SG1.check; gen_inventory.py,no,observe and reconcile,A2
+L02,gate,"Scanner coverage measures submission, not data per product",P0,M,stored scan of 2026-12-24; scanner_coverage,no,coverage evidence per product,A3
+L03,image,Pipeline package set has duckdb 1.5.6 and pyarrow 25.0.1 with affected Brotli; the scan showed 0 Critical,P0,M+I,"bytes of the locked packages, not the image; doc 82; NVD",yes,new baseline,"B2,C1,C2"
+L04,contract,Acceptance of the official PyArrow wheel does not hold with network and credentials (provisional),P0,I,contract 3.4.0 at f930b4f; Cloud Run,yes,"own build, shared decision",C2
+L05,engine,The original's rebuilt DuckDB has no httpfs (provisional),P0,M,recipe at f930b4f,yes,variant or gcsfuse,C1
+L06,data,A lost COMMIT reply leaves the table unreadable,P0,"M (original, local disk); GCS pending",original's local runs; DuckLake issue 1985,no,detect and recover,"A5,A6"
+L07,data,Path() turns gs:// into gs:/ and mkdir is called,P1,M,upstream lakehouse.py v3.10.0,partly,adapter,A6
+L08,image,pip without hashes and free transitive versions,P1,M,runtime/images/pipeline/Dockerfile,yes,hashed lock,B2
+L09,image,"Extensions installed at run time, without network",P1,M,doc 42 section 10,yes,embed them,B2
+L10,inventory,JavaScript and JAR files in dbt-core and Splink outside the inventory,P1,I,bytes of the locked packages; original's findings,yes,open the packages,"A2,B2"
+L11,cloud sql,C03 failed: more than least privilege,P1,M,"S-02, doc 33",no,role created by SQL,F1
+L12,cloud sql,C12: revocation time not measured,P1,M,"S-02, doc 33",no,S-02B,F1
+L13,cloud sql,C13 not verified,P1,M,"S-02, doc 33",no,S-02B,F1
+L14,operation,The watcher depends on a workstation,P1,M,doc 40,no,decision,D2
+L15,finance,Costs of three campaigns not reconciled,P1,M,cost/ledger.json,no,reading by the owner,E1
+L16,contract,Context and provenance levels not modelled (provisional),P1,M,comparison with 3.4.0,yes,adapter,"B4,C3"
+L17,gcs,GCS with the PostgreSQL catalog never tested,P1,M,S-01 used a local catalog,yes,S-01B,F2
+L18,gcs,Exclusive write ignored by httpfs,P1,D,httpfs issue 532,no,mandatory lease,"A6,F2"
+L19,image,Generator and HAPI with Critical findings,P1,M,scan of 2026-12-11,yes,isolate and update,C4
+L20,eef,"UTC, NDC, rounding and four phases missing",P2,M,comparison of fields,partly,extension,A8
+L21,ci,python job in series: 171-216 s,P2,M,metadata of 5 runs,no,split,A4
+L22,governance,6 h cut exceeds the C1 limit with combined failures,P2,E,doc 06; RG-29,no,5 h for C1,D3
+L23,terraform,Database passwords in the state,P2,M,RG-25,no,treat before C1,D3
+L24,docs,ADR index (0015) and docs 82 and 83 out of date,P3,M,reading,no,corrected in PR 1,A1
+L25,tools,Checkov with vulnerable dependencies,P3,M,SD-02,no,follow,-

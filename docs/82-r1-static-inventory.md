@@ -10,6 +10,9 @@ Labels: [M] read or measured; [E] estimate; [H] hypothesis, to be shown by a rea
 **Update 2026-12-23:** merged as `419c9d7` (PR #64). D5, D6 and D7 approved with conditions (doc 05). For D5, only the draft of [ADR 0020](adr/0020-evidence-for-version-matches.md)
 was authorized, and rule A stays in force. The options of §1 are compared in [doc 83](83-duckdb-options.md). The metric of §8 was adopted by the owner.
 
+**Correction 2026-12-30:** §1 expected SG1 to refuse R1 with its short inventory [H]. An offline test with synthetic scans shows the opposite: with that inventory and a scanner that does not associate the CVE with `duckdb`,
+SG1 **passes** ([doc 104](104-resumption-analysis.md) §1). The gate is to be corrected before any candidate advances.
+
 ## 1. Main result: DuckDB 1.5.6 contains a known exploited flaw
 
 - DuckDB 1.5.6 has its own copy of **Brotli 1.1.0** [M]. CVE-2026-111497 (CVSS 9.8) affects it and is in CISA's list of exploited flaws since
