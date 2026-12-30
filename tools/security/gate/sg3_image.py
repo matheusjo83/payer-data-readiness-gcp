@@ -129,9 +129,10 @@ MAX_CAPTURE = 4 << 20
 
 
 def apply_layer(fs: dict, layer: bytes, index: int, limits: dict, watch: set | None, counters: dict,
-                capture: set | None = None) -> str:
+                capture: set | None = None, inspect=None) -> str:
     """Replay one uncompressed layer onto `fs`; returns the layer's diff_id (sha256 of the tar bytes). Paths in
-    `capture` (data files such as a build-produced inventory, at most 4 MiB) also keep their bytes under `data`."""
+    `capture` (data files such as a build-produced inventory, at most 4 MiB) also keep their bytes under `data`.
+    `inspect(path, bytes)`: what it returns is kept under `seen`; a file too large to be read has no `seen`."""
     diff_id = "sha256:" + hashlib.sha256(layer).hexdigest()
     with tarfile.open(fileobj=io.BytesIO(layer), mode="r:") as t:
         members = []
@@ -174,6 +175,8 @@ def apply_layer(fs: dict, layer: bytes, index: int, limits: dict, watch: set | N
                 if fs[tgt]["type"] == "device":
                     raise ArchiveError(f"hard link to a device: {ascii(path[:200])}")
                 entry.update(type="hardlink", target=tgt, sha256=fs[tgt].get("sha256"))
+                if "seen" in fs[tgt]:
+                    entry["seen"] = fs[tgt]["seen"]
                 if "data" in fs[tgt] and capture and path in capture:
                     entry["data"] = fs[tgt]["data"]
             elif m.isdir():
@@ -187,6 +190,8 @@ def apply_layer(fs: dict, layer: bytes, index: int, limits: dict, watch: set | N
                     f = t.extractfile(m)
                     data = f.read() if f else b""
                     entry["sha256"] = hashlib.sha256(data).hexdigest()
+                    if inspect is not None:
+                        entry["seen"] = inspect(path, data)
                     if capture and path in capture and m.size <= MAX_CAPTURE:
                         entry["data"] = data
             else:
@@ -306,7 +311,7 @@ def _walk_index(outer: tarfile.TarFile, names: set, top: dict, limits: dict, pla
 
 
 def read_image(archive: Path, limits: dict, watch: set | None = None, platform: dict | None = None,
-               capture: set | None = None) -> dict:
+               capture: set | None = None, inspect=None) -> dict:
     """Identity chain: index.json entry -> (image index ->) manifest -> config -> layers, every blob checked
     against its digest. `identities` lists each content address; Docker reports as image ID the top digest
     with the containerd image store, the config digest with the classic store; both bind the layers."""
@@ -334,7 +339,7 @@ def read_image(archive: Path, limits: dict, watch: set | None = None, platform: 
         identities["config"] = "sha256:" + hashlib.sha256(cfg_bytes).hexdigest()
         fs: dict = {}
         counters = {"members": 0, "bytes": 0}
-        diff_ids = [apply_layer(fs, _layer_stream(_blob(outer, ln, limits)).getvalue(), i, limits, watch, counters, capture)
+        diff_ids = [apply_layer(fs, _layer_stream(_blob(outer, ln, limits)).getvalue(), i, limits, watch, counters, capture, inspect)
                     for i, ln in enumerate(layers)]
     expected = (cfg.get("rootfs") or {}).get("diff_ids") or []
     return {"image_id": identities["config"], "identities": identities, "manifest_digest": identities.get("manifest"),

@@ -25,7 +25,12 @@ change this stage's verdict.
 
 Refusal list (1.12.0, doc 86): a blocked result also names the findings that blocked it, in `evidence.refusal_list`. It is
 built from the finished result, holds only public fields that match strict patterns, is bounded, says `authorizes: false`,
-and is never read by a decision. A passing result does not have it.
+and is never read by a decision. A passing result has `evidence.findings_list` instead (1.17.0, doc 105): what the scans reported and why
+it did not block, in the same sanitized and bounded form. If that list cannot be made, the result is a refusal.
+
+Inventory against the bytes, and coverage (1.17.0, doc 105): the inventory is compared with what the image's own bytes show (`observe`),
+and the scanner must return a known flaw for each product it was asked about (`coverage`). Without the observation, without the coverage
+scan, or with any difference, the result is a refusal. `relevant: false` exempts nothing from either.
 """
 
 from __future__ import annotations
@@ -37,13 +42,16 @@ import re
 
 from tools.security import scan_compare as SC
 from tools.security.gate import supplementary as SUP
+from tools.security.gate import coverage as COV
 from tools.security.gate import metrics as M
+from tools.security.gate import observe as OBS
 from tools.security.gate import unknown_severity as US
 from tools.security.gate.contract import canonical, fail_closed, reason, result
 
 SCAN_SCHEMA = "pdr.scan-record/1.0"
 CONVENTIONAL_TARGET_TYPES = ("sbom", "image_config")
 LIST_SCHEMA = "pdr.sg1-refusal-list/1.0"
+FINDINGS_SCHEMA = "pdr.sg1-findings-list/1.0"
 LIST_MAX = 200
 INVALID = "<invalid>"
 _LIST_CODE = re.compile(r"[a-z][a-z_]{2,48}")
@@ -77,6 +85,10 @@ def sbom_sha256(inv: dict) -> str:
     return hashlib.sha256(canonical(SC.cyclonedx(inv))).hexdigest()
 
 
+def coverage_sha256(inv: dict) -> str:
+    return hashlib.sha256(canonical(COV.sbom(inv))).hexdigest()
+
+
 def check_scan(kind: str, rec: dict | None, data: dict | None, *, expected_target: str, p: dict, now: dt.datetime) -> list[dict]:
     if not rec:
         return [reason("scan_missing", kind)]
@@ -106,7 +118,7 @@ def _field(value, pattern: re.Pattern) -> str:
     return value if isinstance(value, str) and pattern.fullmatch(value) and "::" not in value else INVALID
 
 
-def refusal_list(rows: list[tuple]) -> dict:
+def refusal_list(rows: list[tuple], schema: str = LIST_SCHEMA) -> dict:
     """Bounded list of `(code, exploited, severity, id, package, version)`; one entry per id, package and version, with every
     code that names it. Exploited first, then by severity. `total` counts every entry, shown or not, valid or not."""
     rank = {s: i for i, s in enumerate(("Critical", "High", "Unknown", "Medium", "Low", "Negligible"))}
@@ -118,7 +130,7 @@ def refusal_list(rows: list[tuple]) -> dict:
         x["kev"] = x["kev"] or bool(exploited)
         x["sev"] = min(x["sev"], sev, key=rank.__getitem__)
     order = sorted(merged.items(), key=lambda kv: (not kv[1]["kev"], rank[kv[1]["sev"]], kv[0]))
-    return {"schema": LIST_SCHEMA, "authorizes": False, "total": len(order), "shown": min(len(order), LIST_MAX),
+    return {"schema": schema, "authorizes": False, "total": len(order), "shown": min(len(order), LIST_MAX),
             "findings": [{"reasons": sorted(x["codes"]), "id": _field(x["key"][0], _LIST_ID), "package": _field(x["key"][1], _LIST_NAME),
                           "version": _field(x["key"][2], _LIST_VERSION), "severity": x["sev"], "exploited": x["kev"]}
                          for _, x in order[:LIST_MAX]]}
@@ -143,14 +155,27 @@ def _refused_rows(findings: list[dict], *, block: set, untriaged: list[dict], un
     return rows
 
 
+def _reported_rows(findings: list[dict], *, block: set, triage: dict) -> list[tuple]:
+    """Every finding of a passing result, with why it did not block."""
+    def why(f):
+        if f["severity"] == "High":
+            return "high_triaged" if any(k in triage for k in (f"{f['id']}|{f['package']}", f["id"])) else "high_in_baseline"
+        return "unknown_evaluated" if f["severity"] == "Unknown" else "not_blocking"
+    if any(f["kev"] or f["severity"] in block for f in findings):
+        raise ValueError("a blocking finding in a passing result")
+    return [(why(f), f["kev"], f["severity"], f["id"], f["package"], f["version"]) for f in findings]
+
+
 @fail_closed("SG1")
 def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dict, triage: dict, image_policy: dict,
           conventional_target: str, conventional_target_type: str | None = None, baseline: dict | None = None,
           vendor: dict | None = None, now: dt.datetime | None = None, supplementary: dict | None = None,
-          triage_evidence: dict | None = None) -> dict:
+          triage_evidence: dict | None = None, observation: dict | None = None) -> dict:
     """`triage_evidence`: path -> bytes of the official records the Unknown entries of `triage` name.
     `supplementary` (contract 1.3): {"<artifact>::<component>": record bytes} from `supplementary.scan` for the
-    components whose CPE is only inferred; every record must belong to such a component."""
+    components whose CPE is only inferred; every record must belong to such a component.
+    `observation`: `observe.observe` of the image whose config digest is `conventional_target`. `scans` and `results` need a third entry,
+    `coverage`: the scan of `coverage.sbom(inventory)`."""
     p = pol["policy"]
     now = now or dt.datetime.now(dt.UTC)
     SC.check_inventory(inventory)
@@ -160,6 +185,7 @@ def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dic
     inferred = {f"{a['name']}::{c['name']}": c for a in inventory.get("artifacts", []) for c in a.get("components", [])
                 if c.get("cpe_status") is not None}
     sup_found: list[tuple] = []
+    by_source: set[str] = set()
     for key in sorted(set(supplementary) - set(inferred)):
         rs.append(reason("supplementary_unexpected", key))
     for key, comp in sorted(inferred.items()):
@@ -172,6 +198,7 @@ def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dic
         moved = [x for x in inv["partial"] if x["component"] == key]
         inv["partial"] = [x for x in inv["partial"] if x["component"] != key]
         if ok:
+            by_source.add(key)
             inv["identified"] += moved
         else:  # never waived by `relevant: false`: an inventory cannot exempt its own inferred identity
             inv["partial"] += [dict(x, relevant=True) for x in moved]
@@ -181,6 +208,15 @@ def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dic
     cdx_sha = sbom_sha256(inventory)
     rs += check_scan("compiled", scans.get("compiled"), results.get("compiled"), expected_target=cdx_sha, p=p, now=now)
     rs += check_scan("conventional", scans.get("conventional"), results.get("conventional"), expected_target=conventional_target, p=p, now=now)
+    rs += check_scan("coverage", scans.get("coverage"), results.get("coverage"), expected_target=coverage_sha256(inventory), p=p, now=now)
+    same = [((scans.get(k) or {}).get("scanner"), (scans.get(k) or {}).get("db")) for k in ("coverage", "compiled", "conventional")]
+    if any(x != same[0] for x in same[1:]):
+        rs.append(reason("coverage_scan_divergent", "not the same scanner and database as the scans of the candidate"))
+    found, observed_ev = OBS.reconcile(inventory, observation, proven_by_source=by_source,
+                                       image_config=conventional_target if conventional_target_type == "image_config" else None)
+    rs += found
+    found, coverage_ev = COV.evaluate(inventory, results, proven_by_source=by_source, obs=observation)
+    rs += found
     if image_policy.get("exceptions"):
         rs.append(reason("exception_present", "no exception is allowed by this gate"))
     findings: list[dict] = []
@@ -213,14 +249,22 @@ def check(subject: str, *, inventory: dict, scans: dict, results: dict, pol: dic
     rs += [reason(code, detail) for code, detail in unknown]
     ev = {"inventory": {k: len(v) for k, v in inv.items()}, "unidentified": [c["component"] for c in inv["unknown"] + inv["partial"]],
           "compiled_sbom_sha256": cdx_sha, "metrics": M.summarize(inventory, findings, new=new, removed=removed),
-          "unknown_severity": unknown_ev,
+          "unknown_severity": unknown_ev, "observed": observed_ev, "coverage": coverage_ev,
           "scans": {k: {"scanner": (v or {}).get("scanner"), "db": (v or {}).get("db"), "scanned_at": (v or {}).get("scanned_at")}
                     for k, v in scans.items()},
           "subject": subject_binding(inventory, scans, compiled_target=cdx_sha, conventional_target=conventional_target,
                                      conventional_target_type=conventional_target_type, supplementary=supplementary)}
+    listed = None
+    if not rs:
+        try:
+            listed = refusal_list(_reported_rows(findings, block=block_sev, triage=triage), FINDINGS_SCHEMA)
+        except Exception:  # noqa: BLE001 - what a pass was based on must be visible
+            rs.append(reason("findings_list_unavailable", "the findings behind this result cannot be shown"))
     limits = ["CPE and package matching on declared versions; applicability not assessed; a missing finding is not proof of absence"]
     res = result("SG1", subject, reasons=rs, evidence=ev, policy=p, limits=limits)
-    if res["status"] != "pass":  # the decision is taken; from here on nothing can change it
+    if res["status"] == "pass":
+        res["evidence"]["findings_list"] = listed
+    else:  # the decision is taken; from here on nothing can change it
         try:
             res["evidence"]["refusal_list"] = refusal_list(_refused_rows(
                 findings, block=block_sev, untriaged=untriaged_findings if p["high"]["new_high_requires_triage"] else [],

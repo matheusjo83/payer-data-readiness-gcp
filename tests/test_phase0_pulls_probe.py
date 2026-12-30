@@ -208,6 +208,8 @@ class ProbeTools(BP.Tools):
 
     def scan(self, tool, target, mount, db):
         self.calls.append(("scan", target))
+        if F.is_coverage(target):
+            return F.coverage_answer(mount)
         return json.dumps(F.scan()).encode()
 
 
@@ -266,7 +268,7 @@ class ProbePipeline(Base):
     def test_02_order_pulls_before_the_build_and_nothing_else_fetched(self):
         made, tools = self.run_bp()
         kinds = [c[0] for c in tools.calls]
-        self.assertEqual(kinds, ["pull", "pull", "build", "load", "db-fetch", "db-import", "scan", "scan"])
+        self.assertEqual(kinds, ["pull", "pull", "build", "load", "db-fetch", "db-import", "scan", "scan", "scan"])
         tool = next(t for t in self.pol["policy"]["tool_authorizations"] if t["role"] == "vulnerability-scan")
         self.assertEqual(tools.calls[0][1:], (RUNTIME_BASE, "linux/amd64"))
         self.assertEqual(tools.calls[1][1:], (tool["reference"], tool["platform"]))

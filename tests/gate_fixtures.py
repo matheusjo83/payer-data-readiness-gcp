@@ -15,6 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 from tools.security import scan_compare as SC  # noqa: E402
+from tools.security.gate import coverage as COV  # noqa: E402
+from tools.security.gate import observe as OBS  # noqa: E402
 from tools.security.gate import policy as P  # noqa: E402
 from tools.security.gate import sg1_inspect  # noqa: E402
 from tools.security.gate.contract import digest  # noqa: E402
@@ -264,8 +266,39 @@ def art(name, *comps) -> dict:
         for n, v, c in comps]}
 
 
-CLEAN_INV = inventory(art("ext-a", ("libsynth", "1.0", True)))
+ZLIB_BYTES = b"\x7fELF synthetic native library (data, never executed)\0 inflate 1.3.2 Copyright 1995-2026 Mark Adler \0"  # what the gate sees as zlib
+
+
+def zlib(version="1.3.2") -> dict:
+    return {"name": "zlib", "version": version, "cpe": f"cpe:2.3:a:zlib:zlib:{version}:*:*:*:*:*:*:*", "evidence": "synthetic"}
+
+
+CLEAN_INV = inventory(dict(art("ext-a"), sha256=hashlib.sha256(ZLIB_BYTES).hexdigest(), components=[zlib()]))
+
+
 CONV_TARGET = "f" * 64
+
+
+def covered(sbom: dict, db=DB, without=()) -> dict:
+    """The answer of a scanner that has data for every canary of `coverage.sbom`, except the names in `without`."""
+    cve = {COV._name(i): v[1] for i, v in COV.CANARIES.items()}
+    return scan(*(match(cve[c["name"]], c["name"], c["version"], "High") for c in sbom["components"] if c["name"] not in without), db=db)
+
+
+def is_coverage(target: str) -> bool:
+    return target == "sbom:/in/coverage.cdx.json"
+
+
+def coverage_answer(mount, db=DB, without=()) -> bytes:
+    return json.dumps(covered(json.loads((Path(mount) / "coverage.cdx.json").read_text()), db, without)).encode()
+
+
+def observation(inv: dict, config=CONV_TARGET, libraries=None) -> dict:
+    """What `observe.observe` returns for an image with one file of machine code per artifact, `ZLIB_BYTES` unless told otherwise."""
+    seen = OBS.libraries_in(ZLIB_BYTES) if libraries is None else libraries
+    return {"schema": OBS.SCHEMA, "image_config": config, "files_read": len(inv["artifacts"]), "system_files": 0, "system_id": None,
+            "files": [{"path": a["name"], "inside": "", "kind": "native", "sha256": a["sha256"], "libraries": copy.deepcopy(seen)} for a in inv["artifacts"]],
+            "artifacts": {a["name"]: a["sha256"] for a in inv["artifacts"]}}
 
 
 def sg1_inputs(inv=CLEAN_INV, compiled=None, conventional=None, scanned=NOW - dt.timedelta(hours=1), compiled_exit=0):
@@ -274,7 +307,10 @@ def sg1_inputs(inv=CLEAN_INV, compiled=None, conventional=None, scanned=NOW - dt
     scans = {"compiled": sg1_inspect.scan_record("compiled", compiled, target_sha256=sg1_inspect.sbom_sha256(inv), scanned_at=iso(scanned),
                                                  exit_code=compiled_exit),
              "conventional": sg1_inspect.scan_record("conventional", conventional, target_sha256=CONV_TARGET, scanned_at=iso(scanned))}
-    return {"inventory": inv, "scans": scans, "results": {"compiled": compiled, "conventional": conventional}}
+    coverage = covered(COV.sbom(inv))
+    scans["coverage"] = sg1_inspect.scan_record("coverage", coverage, target_sha256=sg1_inspect.coverage_sha256(inv), scanned_at=iso(scanned))
+    return {"inventory": inv, "scans": scans, "results": {"compiled": compiled, "conventional": conventional, "coverage": coverage},
+            "observation": observation(inv), "conventional_target_type": "image_config"}
 
 
 def run_sg1(pol=None, triage=None, **kw):

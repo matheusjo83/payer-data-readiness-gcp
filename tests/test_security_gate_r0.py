@@ -29,7 +29,7 @@ from tools.security.gate import policy as P  # noqa: E402
 from tools.security.gate import sg5_preexec as SG5  # noqa: E402
 from tools.security.gate.contract import digest  # noqa: E402
 
-PAYLOAD = b"synthetic native library (data, never executed)"
+PAYLOAD = F.ZLIB_BYTES
 PAYLOAD_SHA = hashlib.sha256(PAYLOAD).hexdigest()
 IMAGE = "pdr-candidate/synthetic:1"
 DOCKERFILE = b"FROM scratch@sha256:" + b"0" * 64 + b"\nCOPY lib/libsynth.so /opt/lib/libsynth.so\nUSER 10001\n"
@@ -66,7 +66,8 @@ def spec(**changes) -> dict:
 
 
 def inventory() -> dict:
-    inv = F.inventory(F.art("libsynth", ("libsynth", "1.0", True)))
+    inv = F.inventory(F.art("opt/lib/libsynth.so"))
+    inv["artifacts"][0]["components"] = [F.zlib()]
     inv["artifacts"][0]["sha256"] = PAYLOAD_SHA
     return inv
 
@@ -130,6 +131,8 @@ class FakeTools(BP.Tools):
 
     def scan(self, tool, target, mount, db):
         self.calls.append(("scan", target))
+        if F.is_coverage(target):
+            return F.coverage_answer(mount, self.scan_doc["descriptor"]["db"])
         return json.dumps(self.scan_doc).encode()
 
 
@@ -174,7 +177,7 @@ class Pipeline(Base):
     def test_02_order_fetch_then_builds_then_load_then_scans(self):
         _, tools = self.run_bp()
         kinds = [c[0] for c in tools.calls]
-        self.assertEqual(kinds, ["fetch", "pull", "pull", "build", "build", "load", "db-fetch", "db-import", "scan", "scan"])
+        self.assertEqual(kinds, ["fetch", "pull", "pull", "build", "build", "load", "db-fetch", "db-import", "scan", "scan", "scan"])
         self.assertEqual([c[1] for c in tools.calls if c[0] == "pull"],
                          [BASE, next(t["reference"] for t in self.pol["policy"]["tool_authorizations"] if t["role"] == "vulnerability-scan")])
 

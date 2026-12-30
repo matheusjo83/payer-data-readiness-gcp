@@ -313,6 +313,8 @@ class ThroughThePipeline(ProbePipeline):
 
     class Tools(ProbeTools):
         def scan(self, tool, target, mount, db):
+            if F.is_coverage(target):
+                return F.coverage_answer(mount)
             return json.dumps(F.scan(*([match()] if target.startswith("docker-archive:") else []))).encode()
 
     def commit(self, made):

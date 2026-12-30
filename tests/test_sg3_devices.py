@@ -3,6 +3,7 @@ none is created, no image is downloaded, built or scanned."""
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import io
 import json
@@ -205,13 +206,16 @@ class Inspection(Case):
 def apko_layers(probe_context: Path, extra_top: list[tuple] = ()) -> list[bytes]:
     """The shape of the base (doc 76 section 6): packages per layer, each with a partial package database, the
     top layer with the files of no package (full database, the devices); then the layer of the Dockerfile's COPY."""
+    python, lib = b"\x7fELF synthetic", b"\x7fELF lib"
+    owned = lambda folder, name, data: f"F:{folder}\nR:{name}\na:0:0:755\nZ:Q1{base64.b64encode(hashlib.sha1(data).digest()).decode()}\n".encode()  # noqa: E731
+    pa, pb = b"P:a\n" + owned("usr/bin", "python3.15", python) + owned("usr/bin", "python3", python), b"P:b\n" + owned("usr/lib", "libx.so.1.0", lib)
     db = "usr/lib/apk/db/installed"
     dirs = [("usr", "dir", None), ("usr/lib", "dir", None), ("usr/lib/apk", "dir", None), ("usr/lib/apk/db", "dir", None)]
-    package = [("usr", "dir", None), ("usr/bin", "dir", None), ("usr/bin/python3.15", "file", b"\x7fELF synthetic"),
-               ("usr/bin/python", "symlink", "python3.15"), ("usr/bin/python3", "hardlink", "usr/bin/python3.15"), *dirs[1:], (db, "file", b"P:a\n")]
-    libs = [("lib", "symlink", "usr/lib"), *dirs, (db, "file", b"P:b\n"), ("usr/lib/libx.so.1", "symlink", "libx.so.1.0"),
-            ("usr/lib/libx.so.1.0", "file", b"\x7fELF lib")]
-    top = [*ALL, ("etc", "dir", None), ("etc/passwd", "file", b"root:x:0:0::/:\n"), *extra_top, *dirs, (db, "file", b"P:a\n\nP:b\n")]
+    package = [("usr", "dir", None), ("usr/bin", "dir", None), ("usr/bin/python3.15", "file", python),
+               ("usr/bin/python", "symlink", "python3.15"), ("usr/bin/python3", "hardlink", "usr/bin/python3.15"), *dirs[1:], (db, "file", pa)]
+    libs = [("lib", "symlink", "usr/lib"), *dirs, (db, "file", pb), ("usr/lib/libx.so.1", "symlink", "libx.so.1.0"),
+            ("usr/lib/libx.so.1.0", "file", lib)]
+    top = [*ALL, ("etc", "dir", None), ("etc/passwd", "file", b"root:x:0:0::/:\n"), *extra_top, *dirs, ("etc/os-release", "file", b"ID=wolfi\n"), (db, "file", pa + b"\n" + pb)]
     probe = [("opt", "dir", None), ("opt/probe", "dir", None),
              *((f"opt/probe/{n}", "file", (probe_context / n).read_bytes()) for n in ("inventory.json", "probe.py"))]
     return [F.layer(x) for x in (package, libs, top, probe)]
@@ -225,6 +229,10 @@ class ApkoTools(TP.ProbeTools):
         self.calls.append(("build", tuple(argv)))
         dest = next(a.split("dest=", 1)[1].split(",", 1)[0] for a in argv if a.startswith("--output="))
         self.ids = F.docker_exporter_archive(Path(dest), apko_layers(Path(argv[-1]), self.extra_top))
+
+    def scan(self, tool, target, mount, db):
+        out = json.loads(super().scan(tool, target, mount, db))
+        return json.dumps(dict(out, distro={"name": "wolfi"}) if target.startswith("docker-archive:") else out).encode()
 
 
 class Pipeline(TP.ProbePipeline):

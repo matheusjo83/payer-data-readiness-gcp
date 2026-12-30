@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-30 (the gap in our security check is corrected, waiting for review).** The check now reads the files themselves and compares them with the list of parts. It also asks the scanner a question with a known answer, because silence may only mean that the scanner has no data.
+The case that used to be approved by mistake is now refused. The present DuckDB candidate would be refused too, and needs more than a longer list. No real run was made. Global progress stays at about 45%. R1 stays blocked ([doc 105](105-inventory-and-coverage.md)).
+
 **Update 2026-12-30 (work resumes, with a gap found in our own security check).** A read-only review found that the automatic check would have approved the DuckDB candidate although a library hidden inside it has a flaw known to be exploited. The check trusts the list of parts it receives and does not compare it with the files.
 Nothing was exposed: the candidate was never built, and approvals are off. Correcting the check is the next step, before any candidate advances. Global progress stays at about 45%. R1 stays blocked ([doc 104](104-resumption-analysis.md)).
 

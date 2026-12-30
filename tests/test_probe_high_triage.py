@@ -137,7 +137,8 @@ class Gate(ProbePipeline):
         scans = {k: F.sg1_inspect.scan_record(k, inp["results"][k], target_sha256=s["target"]["sha256"], **when)
                  for k, s in inp["scans"].items()}
         r = F.sg1_inspect.check("probe", inventory=inp["inventory"], scans=scans, results=inp["results"], pol=pol, triage=TRIAGE,
-                                image_policy={}, conventional_target=F.CONV_TARGET, now=SOON, triage_evidence=EVIDENCE)
+                                image_policy={}, conventional_target=F.CONV_TARGET, now=SOON, triage_evidence=EVIDENCE,
+                                observation=inp["observation"], conventional_target_type="image_config")
         return r["status"], {x["code"] for x in r["reasons"]}
 
     def test_01_the_known_findings_pass(self):
@@ -163,6 +164,8 @@ class Gate(ProbePipeline):
     def test_04_the_pipeline_reads_the_committed_evidence(self):
         class Tools(ProbeTools):
             def scan(self, tool, target, mount, db):
+                if F.is_coverage(target):
+                    return F.coverage_answer(mount)
                 return json.dumps(F.scan(*(KNOWN if target.startswith("docker-archive:") else []))).encode()
         with self.assertRaises(BP.PipelineError) as cm:  # the test clock is far from the collection: the age rule fires
             self.run_bp(tools=Tools())
