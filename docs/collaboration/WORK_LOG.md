@@ -1659,5 +1659,5 @@ doc 58 §6. Nothing relaxed.
 ## 2026-12-30 — Claude Code (Opus 5.6) — gate: inventory against the bytes, and coverage
 
 - PR #83 validated (merge `2684cdd`; `main` CI 52852164070 green; no grant or active run).
-- Doc 105: `observe.py`, `coverage.py`, third scan, findings shown on a pass; verifier 1.17.0, anchor 24. 35 new tests, 2,102 in all; 38 of 38 deliberate defects caught, with controls. The first control showed that part of the check was not valid; it was corrected and repeated.
+- Doc 105: `observe.py`, `coverage.py`, third scan, findings shown on a pass; verifier 1.17.0, anchor 24. 35 new tests, 2,099 in all; 38 of 38 deliberate defects caught, with controls. The first control showed that part of the check was not valid; it was corrected and repeated.
 - Read as data, locally: stored scans, six image archives and the DuckDB 1.5.6 module. No GCP call, build, container, scan or dispatch; policy, workflows and recipes unchanged.

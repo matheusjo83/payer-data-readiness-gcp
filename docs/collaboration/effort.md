@@ -65,7 +65,7 @@ Times are local (UTC-03:00).
 | 2026-12-24 | Claude Code (Opus 5.6) | PR #81 validation; campaign of probe version 4 and closing (doc 103) | 11:15Z to 11:39Z (up to the commit, waits for the grants and the owner included), shell timestamps [M] | not recorded | none | merge by 14:45Z waits for the owner |
 | 2026-12-30 | Claude Code (Opus 5.6) | read-only resumption analysis (doc 104) | 18:26:12Z to 18:36:30Z, final check outside it, shell timestamps [M] | not recorded | none | authorization of the first pull requests waited for the owner |
 | 2026-12-30 | Claude Code (Opus 5.6) | PR 1 of the resumption: consolidation (doc 104) | 22:11Z to 22:16Z (up to the commit), shell timestamps [M] | not recorded | none | review and merge wait for the owner; then PR 2 |
-| 2026-12-30 | Claude Code (Opus 5.6) | PR 2 of the resumption: gate, inventory and coverage (doc 105) | 22:22:39Z to 22:42Z (up to the commit), shell timestamps [M] | not recorded | none | review and merge wait for the owner |
+| 2026-12-30 | Claude Code (Opus 5.6) | PR 2 of the resumption: gate, inventory and coverage (doc 105) | 22:22:39Z to 22:48Z (up to the last commit, CI wait included), shell timestamps [M] | not recorded | none | review and merge wait for the owner |
 
 ## Execution times (measured by the tools)
 

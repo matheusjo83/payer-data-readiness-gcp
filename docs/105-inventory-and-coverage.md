@@ -39,7 +39,7 @@ If the list of a pass cannot be made or published, there is no pass.
 
 ## 3. Verification
 
-- 35 new tests; 2,102 in all. 38 of 38 deliberate defects caught; four harmless changes, used as controls, were not reported.
+- 35 new tests; 2,099 in all. 38 of 38 deliberate defects caught; four harmless changes, used as controls, were not reported.
 - Six local image archives, from 221 to 1,022 MiB, read in 12 to 19 s each with four at a time: 665 to 755 packaged files recognised, none unreadable [M]. This time is added to a candidate run, plus one short scan [P].
 - One existing test changed its meaning: a passing SG1 used to print nothing, and now prints its findings. The others changed only in fixtures, counts and versions.
 
@@ -64,4 +64,13 @@ The probe has no component to list. Its synthetic image passes; the real base wa
 
 ## 6. Effect on CI
 
-To be measured on the first run of this pull request [P].
+One run each, on GitHub's runners [M]:
+
+| | `main` after PR #83 | This PR, first run | Difference |
+|---|---:|---:|---:|
+| `python` job | 202 s | 225 s | +23 s |
+| Unit tests | 185.0 s (2,064) | 207.2 s (2,099) | +22 s |
+
+- The new test file takes under 1 s. In a local comparison by file, the increase is in the tests that repeat the pin check for each pinned file (two more files now) and in those that run the pipeline.
+- Part of it is variation between runs: a test file that this change does not touch also differed by 4 s locally. The same step took 178 s in PR #83.
+- The `python` job still sets the duration. Splitting it (doc 104 §9) is not in this PR.
