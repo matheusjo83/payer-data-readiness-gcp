@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-30 (the correction of our security check is in; faster automatic checks are proposed).** The corrected check is now part of the project. Four things are still missing before any DuckDB candidate: recognising every hidden library, proving versions, proving that the scanner has data for each part, and identifying the program files of the official Python image.
+Separately, the automatic tests that run on every change can finish in much less time by using all processors of the same machine. No test is left out. Global progress stays at about 45%. R1 stays blocked ([doc 106](106-ci-duration.md)).
+
 **Update 2026-12-30 (the gap in our security check is corrected, waiting for review).** The check now reads the files themselves and compares them with the list of parts. It also asks the scanner a question with a known answer, because silence may only mean that the scanner has no data.
 The case that used to be approved by mistake is now refused. The present DuckDB candidate would be refused too, and needs more than a longer list. No real run was made. Global progress stays at about 45%. R1 stays blocked ([doc 105](105-inventory-and-coverage.md)).
 

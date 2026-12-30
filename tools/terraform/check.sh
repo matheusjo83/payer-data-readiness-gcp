@@ -5,6 +5,12 @@
 #   tools/terraform/check.sh              # fmt, validate, test (every campaign profile), TFLint, Checkov
 #   tools/terraform/check.sh --mutations  # also: break a guardrail in a copy and require a failing test
 #
+# Modules and mutations run PDR_TF_JOBS at a time (default: one per processor). Before the mutations, the same test must pass on an
+# unchanged copy, and a mutation counts as detected only if `terraform init` worked and the test ran and failed: without that, a copy
+# that cannot run at all would look like a detection (CI-PAR, doc 106).
+# One init per copy, baseline and parallel runs: approach of payer-data-readiness-aws `tools/checks/iam_mutations.py` @ 8d51047
+# (MIT License, Copyright (c) 2026 Matheus Julio de Oliveira); written again for this file.
+#
 # Needs the pinned toolchain from tools/terraform/install.sh. Provider downloads come from
 # registry.terraform.io and are checked against the committed .terraform.lock.hcl files.
 set -euo pipefail
@@ -27,11 +33,22 @@ for root in bootstrap guardrails campaign; do
     terraform validate -no-color)
 done
 
-for mod in "$TF"/modules/*/; do
-  (cd "$mod" && terraform init -backend=false -input=false -no-color >/dev/null && terraform validate -no-color >/dev/null) ||
-    { echo "validate failed: $mod" >&2; exit 1; }
-  rm -rf "$mod/.terraform" "$mod/.terraform.lock.hcl"
+# The modules have no lock file of their own. They use the providers that the three roots above just installed and checked against
+# their locks, so nothing is downloaded here and the runs do not share a writable directory.
+PROVIDERS="$(mktemp -d)"
+trap 'rm -rf "$PROVIDERS"' EXIT
+for root in bootstrap guardrails campaign; do
+  cp -rL "$TF/roots/$root/.terraform/providers/." "$PROVIDERS/"
 done
+JOBS="${PDR_TF_JOBS:-$(nproc)}"
+validate_module() {
+  (cd "$1" && terraform init -backend=false -input=false -no-color -plugin-dir="$PROVIDERS" >/dev/null && terraform validate -no-color >/dev/null) ||
+    { echo "validate failed: $1" >&2; return 1; }
+  rm -rf "$1/.terraform" "$1/.terraform.lock.hcl"
+}
+export -f validate_module
+export PROVIDERS
+printf '%s\0' "$TF"/modules/*/ | xargs -0 -P "$JOBS" -I{} bash -euo pipefail -c 'validate_module "$1"' _ {}
 echo "modules: valid"
 
 step "terraform test (mock providers)"
@@ -59,27 +76,47 @@ fi
 if [[ "${1:-}" == "--mutations" ]]; then
   step "mutations: each must make the campaign test fail"
   work="$(mktemp -d)"
-  trap 'rm -rf "$work"' EXIT
-  mutate() { # file sed-expression description
-    rm -rf "$work/infra" && cp -r "$ROOT/infra" "$work/infra"
-    sed -i "$2" "$work/infra/terraform/$1"
-    if cmp -s "$ROOT/infra/terraform/$1" "$work/infra/terraform/$1"; then
-      echo "mutation did not apply: $3" >&2; exit 1
-    fi
-    if (cd "$work/infra/terraform/roots/campaign" && terraform init -backend=false -input=false -no-color >/dev/null &&
-      terraform test -no-color -var-file="$TF/profiles/c1-smoke.tfvars" >/dev/null 2>&1); then
-      echo "NOT DETECTED: $3" >&2; exit 1
-    fi
-    echo "detected: $3"
+  trap 'rm -rf "$work" "$PROVIDERS"' EXIT
+  export ROOT TF work
+  campaign_test() { # copy; the result of `terraform test`, or 90 when it could not start
+    cd "$1/infra/terraform/roots/campaign" || return 90
+    terraform init -backend=false -input=false -no-color -plugin-dir="$PROVIDERS" >/dev/null || return 90
+    terraform test -no-color -var-file="$TF/profiles/c1-smoke.tfvars" >"$1/test.log" 2>&1
   }
-  mutate modules/cloudsql/main.tf 's/ipv4_enabled    = false/ipv4_enabled    = true/' "public IPv4 on Cloud SQL"
-  mutate modules/cloudsql/main.tf 's/enabled                        = false/enabled                        = true/' "backups on"
-  mutate modules/run-job/main.tf 's/egress = "PRIVATE_RANGES_ONLY"/egress = "ALL_TRAFFIC"/' "job egress to all traffic"
-  mutate modules/run-service/main.tf 's/INGRESS_TRAFFIC_INTERNAL_ONLY/INGRESS_TRAFFIC_ALL/' "public API ingress"
-  mutate modules/run-service/main.tf 's/max_instance_count = 1/max_instance_count = 10/' "API scaling above one instance"
-  mutate modules/gcs-bucket/main.tf 's/public_access_prevention    = "enforced"/public_access_prevention    = "inherited"/' "bucket public access prevention off"
-  mutate modules/compute-vm/main.tf 's/for_each = var.external_ip ? \[1\] : \[\]/for_each = [1]/' "VM external IP always on"
-  mutate roots/campaign/main.tf 's/pdr_deployment_id = var.deployment_id/pdr_deployment_id = "x"/' "deployment label wrong"
+  copy() { # number
+    mkdir "$work/$1" && cp -r "$ROOT/infra" "$work/$1/infra" && rm -rf "$work/$1"/infra/terraform/roots/*/.terraform
+  }
+  mutate() { # number file sed-expression description
+    copy "$1"
+    sed -i "$3" "$work/$1/infra/terraform/$2"
+    if cmp -s "$ROOT/infra/terraform/$2" "$work/$1/infra/terraform/$2"; then
+      echo "mutation did not apply: $4" >&2; return 1
+    fi
+    local rc=0
+    (campaign_test "$work/$1") || rc=$?
+    if [[ $rc -eq 0 ]]; then echo "NOT DETECTED: $4" >&2; return 1; fi
+    if [[ $rc -eq 90 ]] || ! grep -q '^Failure! ' "$work/$1/test.log"; then
+      echo "the test did not run, so nothing was shown: $4" >&2; return 1
+    fi
+    echo "detected: $4"
+  }
+  export -f campaign_test copy mutate
+  copy baseline
+  (campaign_test "$work/baseline") || { echo "baseline: the unchanged copy does not pass; the mutations would prove nothing" >&2; exit 1; }
+  echo "baseline: the unchanged copy passes"
+  mutations=(
+    modules/cloudsql/main.tf 's/ipv4_enabled    = false/ipv4_enabled    = true/' "public IPv4 on Cloud SQL"
+    modules/cloudsql/main.tf 's/enabled                        = false/enabled                        = true/' "backups on"
+    modules/run-job/main.tf 's/egress = "PRIVATE_RANGES_ONLY"/egress = "ALL_TRAFFIC"/' "job egress to all traffic"
+    modules/run-service/main.tf 's/INGRESS_TRAFFIC_INTERNAL_ONLY/INGRESS_TRAFFIC_ALL/' "public API ingress"
+    modules/run-service/main.tf 's/max_instance_count = 1/max_instance_count = 10/' "API scaling above one instance"
+    modules/gcs-bucket/main.tf 's/public_access_prevention    = "enforced"/public_access_prevention    = "inherited"/' "bucket public access prevention off"
+    modules/compute-vm/main.tf 's/for_each = var.external_ip ? \[1\] : \[\]/for_each = [1]/' "VM external IP always on"
+    roots/campaign/main.tf 's/pdr_deployment_id = var.deployment_id/pdr_deployment_id = "x"/' "deployment label wrong"
+  )
+  for ((n = 0; n < ${#mutations[@]}; n += 3)); do
+    printf '%s\0' "$n" "${mutations[@]:n:3}"
+  done | xargs -0 -n 4 -P "$JOBS" bash -euo pipefail -c 'mutate "$@"' _
 fi
 
 echo

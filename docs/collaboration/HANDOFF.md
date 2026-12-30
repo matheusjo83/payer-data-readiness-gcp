@@ -1,5 +1,13 @@
 # Handoff
 
+## CI duration, and four open P0 of the gate (2026-12-30)
+
+- PR #84 merged as `03df66c` (tree equal to head `f7e0421`); `main` CI 52856462193 green. Policy 1.5.11, verifier 1.17.0, anchor 24, approvals off, no grants, no candidate run.
+- Branch `ci-parallel`, draft PR, [doc 106](../106-ci-duration.md): `tools/ci/run_tests.py` and `tools/terraform/check.sh`. **The owner applies one line of `ci.yml` in the browser** (§3); then the bot adds the measurements, so that the last push is not the owner's.
+- **Open P0, not authorized:** GATE-P0-LIB, GATE-P0-VER, GATE-P0-COV and GATE-P0-PY in the release plan.
+- The owner's `gh` login is again on the workstation, inactive, with the `workflow` scope (as in doc 79 §5). It was not used. The owner decides whether to remove it.
+- R1 blocked; rule B suspended.
+
 ## Gate: inventory against the bytes, and coverage (2026-12-30)
 
 - PR #83 merged as `2684cdd` (tree equal to head `a9ebf77`); `main` CI 52852164070 green. Policy 1.5.11, approvals off, no grants.
