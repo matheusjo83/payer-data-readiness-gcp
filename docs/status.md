@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-30 (what to do when we do not know if data was saved).** If the connection drops at the very moment of saving, the program is told "failed" even when the data was saved, and may then delete its own files. We wrote the rules for that case: ask first, never guess, and never delete a file that is in use.
+They were tested on this computer with a simplified stand-in, not with the real engine and not in the cloud, so this risk stays open. The automatic tests now take about one minute instead of three. Global progress stays at about 45%. R1 stays blocked ([doc 107](107-lost-commit-reply.md)).
+
 **Update 2026-12-30 (the correction of our security check is in; faster automatic checks wait for review).** The corrected check is now part of the project. Four things are still missing before any DuckDB candidate: recognising every hidden library, proving versions, proving that the scanner has data for each part, and identifying the program files of the official Python image.
 Separately, the automatic tests that run on every change now finish in about one minute instead of three, by using all processors of the same machine. No test is left out. Global progress stays at about 45%. R1 stays blocked ([doc 106](106-ci-duration.md)).
 

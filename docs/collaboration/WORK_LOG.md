@@ -1668,3 +1668,10 @@ doc 58 §6. Nothing relaxed.
 - Doc 106: parallel runner with exact accounting, Terraform mutations after a passing baseline, `before.csv` with 21 runs. 15 new tests, 2,117 in all; 19 of 22 deliberate defects caught, the other 3 equivalent.
 - AWS repository read only. No GCP call, build, container, scan or dispatch; gate, policy, anchor and workflows unchanged by the bot.
 - The owner applied the line of `ci.yml` (`0610e3b`; only that line differs). Run 52860306707, attempts 1 to 5, all green: critical path 68 s (63 to 97), before 184 s (110 to 225); same tests by name.
+
+## 2026-12-30 — Claude Code (Opus 5.6) — lost reply to a COMMIT
+
+- PR #85 validated (merge `1b23f71`, tree equal to `e37bf8c`; `main` CI 52862096973 green; safe state unchanged).
+- Doc 107: rules in `commit_recovery.py`, bench on a model, 30 tests, 28 of 28 deliberate defects caught. A connection left open by the first version was found by its warnings and corrected.
+- Found, not changed: `run_statement` calls a second lost reply a failure; the lakehouse bucket keeps no deleted object and the jobs can delete.
+- Original project read only. No GCP call, build, container, DuckDB load, scan or dispatch; gate, policy, anchor, IAM, images and workflows unchanged.
