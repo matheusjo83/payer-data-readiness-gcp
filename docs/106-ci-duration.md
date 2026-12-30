@@ -44,7 +44,7 @@ The bot cannot change workflows. In `.github/workflows/ci.yml`, on this branch, 
 ```
 
 No permission, trigger, action or job changes. SHA-256 of the file before: `807be16e1cf0547c074147e194b8ae62a4cf67638f1ff5725523aad3b3400dc4`; after: `17d49be6a8e26bde45929f2fe603d0642e46e6a52743594701ad0517cef9f665`.
-The checks pass with either line. Until it is applied, `python` runs as before.
+The full suite and the repository checks pass with either line, tried on a clone [M]. Until it is applied, `python` runs as before.
 
 ## 4. Results
 
@@ -58,7 +58,14 @@ Same number of skipped tests (8) and expected failures (1) in both.
 
 On GitHub:
 
-To be measured on this pull request [P].
+| | Before (21 runs) | After |
+|---|---|---|
+| Checks of `terraform` | median 62 s, 53 to 78 s | median 53 s, 44 to 56 s: 5 runs of the same commit ([after-terraform.csv](evidence/ci-par/after-terraform.csv)) [M] |
+| Unit tests | median 171 s, 88 to 208 s | not measured: the line of §3 is not applied [P]. The first run here, still one after the other, took 151 s [M] |
+
+- **Terraform: a small gain, about 9 s.** The ranges overlap, but chance alone rarely gives such a difference (permutation test, p below 0.001). The 5 runs are from the same ten minutes, so they do not show the variation between days.
+- **The whole CI is not faster yet**, because the unit tests are the critical path.
+- **Expected after the line** [E]: if GitHub has four processors and gains as much as the local runs, about 65 s for the unit tests, close to `terraform`. At least five runs are needed before calling it a result.
 
 ## 5. Considered and not done
 
