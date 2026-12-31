@@ -7,7 +7,7 @@ of what must run is `required_tests.json`, written by hand on purpose: derived f
     accounted.py FILE.json --mutation NAME     one mutation: all tests ran, and exactly the expected ones failed
     accounted.py --all DIR                     one result for each required execution, no more and no less
 
-check.sh writes the output of `terraform test -json` as `<execution>.json`: `campaign@c1-smoke.tfvars`, `bootstrap`, `mutation@<name>`.
+check.sh writes the output of `terraform test -json` as `<execution>.json`: `campaign+c1-smoke.tfvars`, `bootstrap`, `mutation+<name>`.
 """
 
 from __future__ import annotations
@@ -59,8 +59,8 @@ def problems(path: Path, root: str, fails: list[str], required: dict) -> list[st
 
 
 def executions(required: dict) -> dict[str, tuple[str, list[str]]]:
-    out = {f"{root}@{p}" if p else root: (root, []) for root, profiles in required["executions"].items() for p in profiles}
-    return out | {f"mutation@{n}": ("campaign", fails) for n, fails in required["mutations"].items()}
+    out = {f"{root}+{p}" if p else root: (root, []) for root, profiles in required["executions"].items() for p in profiles}
+    return out | {f"mutation+{n}": ("campaign", fails) for n, fails in required["mutations"].items()}
 
 
 def check_all(folder: Path, required: dict) -> tuple[list[str], int]:

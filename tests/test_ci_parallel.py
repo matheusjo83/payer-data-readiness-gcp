@@ -351,7 +351,7 @@ class TerraformCheck(unittest.TestCase):
         profile.unlink()
         rc, out = self.check()
         self.assertNotEqual(rc, 0)
-        self.assertIn("NOT ACCOUNTED FOR: no result: campaign@c2-benchmark.tfvars", out)
+        self.assertIn("NOT ACCOUNTED FOR: no result: campaign+c2-benchmark.tfvars", out)
         profile.write_text(text)
         sh = self.root / "tools/terraform/check.sh"
         sh.write_text("".join(line for line in sh.read_text().splitlines(True) if '"backups on"' not in line))
@@ -359,7 +359,7 @@ class TerraformCheck(unittest.TestCase):
         (self.state / "changed.json").write_text(json.dumps({str(3 * k): v for k, v in enumerate(v for n, v in self.in_order() if n != "backups on")}))
         rc, out = self.check()
         self.assertNotEqual(rc, 0)
-        self.assertIn("NOT ACCOUNTED FOR: no result: mutation@backups on", out)
+        self.assertIn("NOT ACCOUNTED FOR: no result: mutation+backups on", out)
 
     def in_order(self):
         return [(n, self.required["mutations"][n]) for _, n in json.loads((self.state / "mutations.json").read_text())]

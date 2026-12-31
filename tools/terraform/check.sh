@@ -64,10 +64,10 @@ root_test() { # root, name of the execution, arguments
 root_test bootstrap bootstrap
 root_test guardrails guardrails
 for gp in "$TF"/profiles/guardrails/*.tfvars; do
-  root_test guardrails "guardrails@$(basename "$gp")" -var-file="$gp"
+  root_test guardrails "guardrails+$(basename "$gp")" -var-file="$gp"
 done
 for profile in "$TF"/profiles/*.tfvars; do
-  root_test campaign "campaign@$(basename "$profile")" -var-file="$profile"
+  root_test campaign "campaign+$(basename "$profile")" -var-file="$profile"
 done
 
 step "tflint"
@@ -107,7 +107,7 @@ if [[ "${1:-}" == "--mutations" ]]; then
       { echo "the tests did not run as expected (exit $rc), so nothing was shown: $4"; echo "-- end of its log:"; tail -n 40 "$work/$1/test.log" "$work/$1/test.err" 2>/dev/null || true; } >&2
       return 1
     fi
-    cp "$work/$1/test.log" "$RESULTS/mutation@$4.json"
+    cp "$work/$1/test.log" "$RESULTS/mutation+$4.json"
     echo "detected: $4"
   }
   export -f campaign_test copy mutate
