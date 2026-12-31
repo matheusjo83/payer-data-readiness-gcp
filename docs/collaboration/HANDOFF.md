@@ -1,5 +1,13 @@
 # Handoff
 
+## Decisions on S-02B, and the EEF extension in its own PR (2026-12-30)
+
+- PR #87 merged as `a0abf2f` (tree equal to head `ec88c4c`). **Its `main` CI 52866043203 is red**: one test of the bench of PR #86 failed by chance, not by the change. The model took the moment in which SQLite closes a connection for an open session. Cause reproduced and corrected in this branch.
+- Branch `s02b-decisions`, draft PR, [doc 108](../108-s02b-offline-review.md) §2, §3, §5 to §7: rounds of C12, stopper in detail (`stopper_binding`, `check_stopper`), Auth Proxy 2.28.4 pinned in `tools/s02b/proxy_pin.json`. The file is in `~/.local/opt/pdr-s02b/`, without permission to run.
+- Branch `eef-extension`, its own draft PR, doc 109. The two do not depend on each other.
+- **Open, mandatory before the campaign:** the driver (E06, S02B-DRIVER). Also E01, E02, E03, E07, E08, E10 and the three earlier costs.
+- G-14 and the envelope are not authorized. Four P0 of the gate open. R1 blocked.
+
 ## S-02B prepared offline (2026-12-30)
 
 - PR #86 merged as `8bcaacb` (tree equal to head `8a04d3d`); `main` CI 52864425034 green. Policy 1.5.11, verifier 1.17.0, anchor 24, approvals off, no grants.

@@ -69,6 +69,7 @@ Times are local (UTC-03:00).
 | 2026-12-30 | Claude Code (Opus 5.6) | PR 3 of the resumption: CI duration (doc 106) | 22:50:59Z to 23:10:17Z, and 23:16:14Z to 23:24:37Z for the five runs, shell timestamps, waits for CI included [M] | not recorded | none | review and merge wait for the owner |
 | 2026-12-30 | Claude Code (Opus 5.6) | PR 4 of the resumption: lost reply to a COMMIT (doc 107) | 23:29:18Z to 23:38:53Z, shell timestamps, before the CI of the pull request [M] | not recorded | none | review and merge wait for the owner |
 | 2026-12-30 | Claude Code (Opus 5.6) | PR 5 of the resumption: S-02B prepared offline (doc 108) | 23:43:53Z to 23:52:35Z, shell timestamps, before the CI of the pull request; includes a short wait for the merge of PR #86 [M] | not recorded | none | review, merge and the decisions of doc 108 section 7 wait for the owner |
+| 2026-12-30 | Claude Code (Opus 5.6) | PR 6 of the resumption: decisions on S-02B (doc 108) and EEF extension (doc 109), two PRs | 23:56:21Z to 00:06Z on 2026-12-31, shell timestamps, before the CI of the pull requests [M] | not recorded | a measurement repeated; two tests made stronger | red CI of `main` by a test that fails by chance; review and merge wait for the owner |
 
 ## Execution times (measured by the tools)
 
