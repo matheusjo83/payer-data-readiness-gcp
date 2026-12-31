@@ -3,6 +3,7 @@
 cloud API.
 
     python3 tools/eef/eef.py validate DOC.json...
+    python3 tools/eef/eef.py compare {provider,version} LEFT.json RIGHT.json
     python3 tools/eef/eef.py report DOC.json OUTDIR [--provider gcp] [--style STYLE.json]
     python3 tools/eef/eef.py retro {g08,s01,s02,all} [--out docs/evidence/eef/retro]
     python3 tools/eef/eef.py scan PATH...
@@ -31,6 +32,7 @@ from eef import KIT_VERSION  # noqa: E402
 from eef.core import contract, dictionary, report  # noqa: E402
 from eef.core.manifest import Manifest  # noqa: E402
 from eef.core.sanitize import Sanitizer, scan_path  # noqa: E402
+from tools.eef import baseline  # noqa: E402
 
 
 def _generated_at() -> str:
@@ -47,7 +49,7 @@ def provider_parts(name: str | None):
 
 
 def write_report(doc: dict, out: Path, provider: str | None, origin: list[str], style_file: str | None = None) -> list[str]:
-    errs = contract.validate(doc)
+    errs = contract.validate(doc) or baseline.errors(doc)
     if errs:
         return errs
     out.mkdir(parents=True, exist_ok=True)
@@ -70,12 +72,20 @@ def write_report(doc: dict, out: Path, provider: str | None, origin: list[str], 
 def cmd_validate(a) -> int:
     rc = 0
     for p in a.docs:
-        errs = contract.load_and_validate(p)
+        doc = json.loads(Path(p).read_text())
+        errs = contract.validate(doc) or baseline.errors(doc)
         print(f"{p}: {'valid' if not errs else str(len(errs)) + ' error(s)'}")
         for e in errs:
             print("  " + e)
         rc |= bool(errs)
     return rc
+
+
+def cmd_compare(a) -> int:
+    docs = [json.loads(Path(p).read_text()) for p in (a.left, a.right)]
+    why = [f"invalid: {e}" for d in docs for e in contract.validate(d)] or baseline.compare(*docs, a.question)
+    print("\n".join(why) if why else "the conditions allow the comparison; it is not a ranking")
+    return 1 if why else 0
 
 
 def cmd_report(a) -> int:
@@ -146,6 +156,11 @@ def main(argv=None) -> int:
     p = sub.add_parser("validate")
     p.add_argument("docs", nargs="+")
     p.set_defaults(fn=cmd_validate)
+    p = sub.add_parser("compare")
+    p.add_argument("question", choices=sorted(baseline.SAME))
+    p.add_argument("left")
+    p.add_argument("right")
+    p.set_defaults(fn=cmd_compare)
     p = sub.add_parser("report")
     p.add_argument("doc")
     p.add_argument("outdir")

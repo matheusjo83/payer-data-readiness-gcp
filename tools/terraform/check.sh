@@ -96,7 +96,8 @@ if [[ "${1:-}" == "--mutations" ]]; then
     (campaign_test "$work/$1") || rc=$?
     if [[ $rc -eq 0 ]]; then echo "NOT DETECTED: $4" >&2; return 1; fi
     if [[ $rc -eq 90 ]] || ! grep -q '^Failure! ' "$work/$1/test.log"; then
-      echo "the test did not run, so nothing was shown: $4" >&2; return 1
+      { echo "the test did not run (exit $rc), so nothing was shown: $4"; echo "-- end of its log:"; tail -n 40 "$work/$1/test.log" 2>/dev/null || true; } >&2
+      return 1
     fi
     echo "detected: $4"
   }
