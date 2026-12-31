@@ -257,7 +257,7 @@ class Direct:
 
     def quiet(self):
         try:
-            self.ask("PRAGMA busy_timeout = 0")
+            self.ask("PRAGMA busy_timeout = 1000")  # SQLite also holds the lock for a moment while a finished connection closes
             self.ask("BEGIN IMMEDIATE")  # refused while another session holds the right to write
             self.ask("ROLLBACK")
             return True

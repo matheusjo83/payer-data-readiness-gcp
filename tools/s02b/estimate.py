@@ -12,6 +12,9 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO))
+
+from tools.s02b import control  # noqa: E402
 
 VCPU, MEM_GIB, DISK_GIB = 1, 3.75, 10            # db-custom-1-3840, 10 GiB SSD (same as S-02)
 SCENARIOS_MIN = {                                  # instance-alive minutes per scenario
@@ -91,9 +94,13 @@ def revalidated() -> dict:
     series = (MONITORING_SERIES + OPTIONAL_SERIES) * c["monitoring_read_per_million_series"] / 1_000_000
     fixed = series + EGRESS_GIB * c["added"]["cloudsql_internet_egress_gib"]["value"] + STOPPER_JOB_DAYS * c["same_as_2026_12_11"]["scheduler_job_day"]
     worst = h * hours + fixed
+    # the workstation is lost at once: the last attempt of the second job, and 15 min to delete [E]
+    alone_h = (control.LIMITS["stopper"][1] + 1 + control.stopper_last_attempt_s() / 60 + 15) / 60
     return {"prices_changed": changed, "usd_per_hour": round(h, 4), "before_usd": base["worst_case_usd"], "worst_case_usd": round(worst, 4),
             "with_contingency_usd": round(worst * CONTINGENCY, 4), "envelope_proposal_usd": ENVELOPE_PROPOSAL, "envelope_authorized": False,
             "envelope_sufficient": worst * CONTINGENCY <= ENVELOPE_PROPOSAL,
+            "stopper_usd": round(STOPPER_JOB_DAYS * c["same_as_2026_12_11"]["scheduler_job_day"], 4),
+            "workstation_lost_with_stopper_usd": round(h * alone_h + fixed, 4),
             "hours_to_envelope": round((ENVELOPE_PROPOSAL - fixed) / h, 1), "forgotten_for_24h_usd": round(h * 24 + fixed, 2),
             "pending": base["pending"][:1] + ["reads without a list price, never zero"]}
 

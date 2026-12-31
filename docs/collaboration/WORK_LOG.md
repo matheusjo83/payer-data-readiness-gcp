@@ -1682,3 +1682,11 @@ doc 58 §6. Nothing relaxed.
 - Doc 108 and ADR 0021. New watcher, cleanup, stop rules, schedule and stopper specification, tested with a fake `gcloud`: 33 tests; 40 of 43 deliberate defects caught, the other three do not change the result. Three price pages read without a login; no price changed.
 - Found: the time of C12 did not fit; no watcher or cleanup accepted the S-02B project; the S-02 cleanup counts an unanswered read as done (kept as the record, corrected in the new one); the pinned Auth Proxy is behind.
 - No GCP call, credential, build, container, DuckDB load, download of a program or dispatch; gate, policy, anchor, IAM, images and workflows unchanged.
+
+## 2026-12-30 — Claude Code (Opus 5.6) — decisions on S-02B, and the EEF extension
+
+- PR #87 validated (merge `a0abf2f`, tree equal to `ec88c4c`). `main` CI 52866043203 **failed** in one test of the bench of PR #86, by chance. Cause reproduced (SQLite's lock while a connection closes) and corrected, with a test. The run was not repeated.
+- Doc 108: C12 with two complete rounds, stopper specified with expiry and read-back check, cost again. 21 of 24 deliberate defects caught; the other three do not change the result. The first measurement was thrown away: its harmless control failed, because the copy lacked a file.
+- Auth Proxy 2.28.4 downloaded from the official address, SHA-256 equal to the release notes, stored without permission to run and **not run**. Its list of libraries was read from the file and asked to the public OSV database (names and versions of public libraries only).
+- Doc 109, in its own PR (branch `eef-extension`): extension with the conditions of a baseline, and rules for comparing.
+- Original project read only. No GCP call, credential, build, container, program run, provisioning, grant or dispatch; gate, policy, anchor, IAM, images and workflows unchanged.

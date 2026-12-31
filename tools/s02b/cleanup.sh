@@ -62,6 +62,8 @@ left="$("$GCLOUD" sql instances list --project="$P" --format='value(name)' 2>>"$
 echo "instances left: ${left:-none}" | tee -a "$LOG"
 if [[ -z "$left" ]]; then   # the stopper is removed only when there is nothing left for it to stop
   for j in pdr-s02b-stop-1 pdr-s02b-stop-2; do g scheduler jobs delete "$j" --location=us-central1 --project="$P" --quiet || true; done
+  g projects remove-iam-policy-binding "$P" --member="serviceAccount:pdr-s02b-stopper@$P.iam.gserviceaccount.com" \
+    --role="projects/$P/roles/pdrS02bStopper" --all --quiet || true   # --all: whatever its condition
   g iam service-accounts delete "pdr-s02b-stopper@$P.iam.gserviceaccount.com" --project="$P" --quiet || true
   g iam roles delete pdrS02bStopper --project="$P" --quiet || true
 fi

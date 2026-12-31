@@ -93,6 +93,8 @@ Results [M, local model], reproduced by a test on every run ([local.json](eviden
 
 **L06 closes only when** an adapter for DuckLake passes the same cases with the real engine and PostgreSQL, locally, and then with Cloud Storage and Cloud SQL in S-01B, each with its own authorization.
 
+**Correction, 2026-12-30.** `Files.test_01` failed once by chance in the CI of `main`. SQLite locks the file for a moment while it closes a finished connection, and the model read that as an open session: 1,102 of 23,043 tries in a loop made for this. It now waits up to 1 s: none of 21,393. The rules did not change, and the mistake was on the safe side: a file was kept.
+
 ## 7. Not done, and next
 
 - **Adapter for DuckLake** and its local run: needs an authorization for the engine (host load in the gate's policy, or a container).
