@@ -430,6 +430,7 @@ def rehearse(fault: dict, journal: Path | None = None) -> dict:
     world = World(**copy.deepcopy(fault))
     with tempfile.TemporaryDirectory() as d:
         driver = D.Driver(world, journal or Path(d) / "journal.jsonl")
+        driver.j.sync = False
         try:
             report = driver.run()
         except Gone:

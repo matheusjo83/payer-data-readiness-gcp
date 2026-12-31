@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -288,7 +289,9 @@ class Driver(unittest.TestCase):
             def call(self, op):
                 seen.append(json.loads(j.read_text().splitlines()[-1]))
                 return super().call(op)
-        D.Driver(W(), j).run()
+        with mock.patch.object(D.os, "fsync", wraps=os.fsync) as sync:
+            D.Driver(W(), j).run()
+        self.assertEqual(sync.call_count, len(j.read_text().splitlines()))
         self.assertTrue(seen and all(e["event"] == "intent" for e in seen))
         self.assertNotRegex(j.read_text(), r"@|password|token|gserviceaccount")
 

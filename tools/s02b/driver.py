@@ -93,7 +93,7 @@ class Journal:
     """One line per intention and result, on disk before the next action. Classes and names of the campaign only: no secret goes in."""
 
     def __init__(self, path: Path):
-        self.path = path
+        self.path, self.sync = path, True         # only the many rehearsals of `driver_sim` turn it off: a disk is slow
 
     def lines(self) -> list[dict]:
         out = []
@@ -114,7 +114,8 @@ class Journal:
         with open(self.path, "a") as fh:
             fh.write(json.dumps(k, sort_keys=True) + "\n")
             fh.flush()
-            os.fsync(fh.fileno())
+            if self.sync:
+                os.fsync(fh.fileno())
 
 
 # --- the driver --------------------------------------------------------------------------------------------------------------------------------------
@@ -127,6 +128,7 @@ class Driver:
             raise LiveNotAuthorized("only simulated dependencies: G-14 is not authorized and no live adapter exists. Open: " + "; ".join(L.missing()))
         self.p, self.j, self.params = port, Journal(journal), params
         self.t0 = None
+        self.prices = estimate.revalidated()
         self.setup = True                         # until the stopper was read back; no instance exists before that
         self.flags = {"credential_exposed": False, "resource_outside_project": False, "unexpected_iam_change": False, "permission_refused": False}
         self.seen_at = None                       # last good reading of the security state
@@ -158,7 +160,7 @@ class Driver:
 
     # -- when to stop -----------------------------------------------------------------------------------------------------------------------------
     def cost(self) -> float:
-        e = estimate.revalidated()
+        e = self.prices
         hours = max(0.0, self.now() - self.created_at) / 60 if self.created_at is not None else 0.0
         fixed = e["worst_case_usd"] - e["usd_per_hour"] * (estimate.SCENARIOS_MIN["emergency"] + estimate.REPROVISION_MIN) / 60
         return fixed + e["usd_per_hour"] * hours
