@@ -1,0 +1,305 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "pdr.eef.baseline/1.0",
+ "title": "Extension of the Common Evidence Contract: conditions of a baseline",
+ "description": "Goes in extensions['pdr.eef.baseline/1.0'] of a pdr.cec/1.0 document. Provider-neutral. Kept in this repository, outside the published kit. Every quantity is a value object: what is not known is null, with a status that says why, never zero.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "contract",
+  "provisional",
+  "environment",
+  "arm",
+  "scale",
+  "cloud_package",
+  "engine",
+  "generator",
+  "ndc",
+  "rounding",
+  "phases",
+  "unit_cost"
+ ],
+ "properties": {
+  "schema": {
+   "const": "pdr.eef.baseline/1.0"
+  },
+  "contract": {
+   "$ref": "#/$defs/v"
+  },
+  "provisional": {
+   "type": "boolean",
+   "description": "true while the upstream baseline or its contract is not approved and released"
+  },
+  "environment": {
+   "enum": [
+    "cloud",
+    "local"
+   ],
+   "description": "where it was measured; a local measure never stands for a cloud one"
+  },
+  "arm": {
+   "enum": [
+    "control",
+    "candidate",
+    "single"
+   ]
+  },
+  "scale": {
+   "$ref": "#/$defs/v"
+  },
+  "cloud_package": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "digest",
+    "description"
+   ],
+   "properties": {
+    "digest": {
+     "$ref": "#/$defs/v"
+    },
+    "description": {
+     "type": "string"
+    }
+   },
+   "description": "the package of this provider, by digest"
+  },
+  "engine": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "duckdb",
+    "ducklake",
+    "pyarrow",
+    "postgresql"
+   ],
+   "properties": {
+    "duckdb": {
+     "$ref": "#/$defs/v"
+    },
+    "ducklake": {
+     "$ref": "#/$defs/v"
+    },
+    "pyarrow": {
+     "$ref": "#/$defs/v"
+    },
+    "postgresql": {
+     "$ref": "#/$defs/v"
+    }
+   }
+  },
+  "generator": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "timezone",
+    "version",
+    "program_sha256",
+    "seed",
+    "clinician_seed",
+    "population",
+    "reference_date",
+    "dataset_sha256"
+   ],
+   "properties": {
+    "timezone": {
+     "$ref": "#/$defs/v"
+    },
+    "version": {
+     "$ref": "#/$defs/v"
+    },
+    "program_sha256": {
+     "$ref": "#/$defs/v"
+    },
+    "seed": {
+     "$ref": "#/$defs/v"
+    },
+    "clinician_seed": {
+     "$ref": "#/$defs/v"
+    },
+    "population": {
+     "$ref": "#/$defs/v"
+    },
+    "reference_date": {
+     "$ref": "#/$defs/v"
+    },
+    "dataset_sha256": {
+     "$ref": "#/$defs/v"
+    }
+   }
+  },
+  "ndc": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "published",
+    "sha256"
+   ],
+   "properties": {
+    "published": {
+     "$ref": "#/$defs/v"
+    },
+    "sha256": {
+     "$ref": "#/$defs/v"
+    }
+   },
+   "description": "the drug directory: its publisher replaces it on working days and keeps no old copy"
+  },
+  "rounding": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "score_tolerance",
+    "rows",
+    "cases"
+   ],
+   "properties": {
+    "score_tolerance": {
+     "$ref": "#/$defs/v"
+    },
+    "rows": {
+     "$ref": "#/$defs/v"
+    },
+    "cases": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "experiment",
+       "field",
+       "rows",
+       "cause",
+       "decision",
+       "approval"
+      ],
+      "properties": {
+       "experiment": {
+        "type": "string"
+       },
+       "field": {
+        "type": "string"
+       },
+       "rows": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "cause": {
+        "type": "string"
+       },
+       "decision": {
+        "enum": [
+         "accepted",
+         "refused",
+         "open"
+        ]
+       },
+       "approval": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "phases": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "provision",
+    "process",
+    "publish",
+    "shutdown",
+    "process_cpu"
+   ],
+   "properties": {
+    "provision": {
+     "$ref": "#/$defs/v"
+    },
+    "process": {
+     "$ref": "#/$defs/v"
+    },
+    "publish": {
+     "$ref": "#/$defs/v"
+    },
+    "shutdown": {
+     "$ref": "#/$defs/v"
+    },
+    "process_cpu": {
+     "$ref": "#/$defs/v"
+    }
+   },
+   "description": "separate times, in seconds; nothing is added up here"
+  },
+  "unit_cost": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "per_run",
+    "per_million_records"
+   ],
+   "properties": {
+    "per_run": {
+     "$ref": "#/$defs/v"
+    },
+    "per_million_records": {
+     "$ref": "#/$defs/v"
+    }
+   }
+  }
+ },
+ "$defs": {
+  "v": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "status"
+   ],
+   "properties": {
+    "value": {
+     "type": [
+      "number",
+      "string",
+      "null"
+     ]
+    },
+    "status": {
+     "enum": [
+      "observed",
+      "estimated",
+      "hypothesis",
+      "simulated",
+      "validated_offline",
+      "validated_authenticated",
+      "pending",
+      "not_collected",
+      "not_applicable",
+      "failed",
+      "partial"
+     ]
+    },
+    "unit": {
+     "enum": [
+      "s",
+      "USD",
+      "count"
+     ]
+    },
+    "source": {
+     "type": "string"
+    },
+    "note": {
+     "type": "string"
+    },
+    "evidence": {
+     "type": "string"
+    }
+   }
+  }
+ }
+}
