@@ -326,6 +326,19 @@ class Files(Case):
         done = R.clean(b.view, b.files(), b.store.delete, unsettled=[], min_age_s=60)
         self.assertEqual((done["deleted"], set(done["kept"].values()), b.exact()), (["orphan.json"], {"a snapshot names it"}, True))
 
+    def test_01b_a_lock_of_a_moment_is_not_an_open_session(self):
+        """Seen in the CI of 2026-12-30: SQLite locks the file while it closes a finished connection."""
+        b = self.bench()
+        other = F.Session(b.port)
+        with b.view() as view:
+            other("BEGIN IMMEDIATE")
+            self.assertFalse(view.quiet())
+            end = threading.Timer(0.2, other, ["ROLLBACK"])
+            end.start()
+            self.assertTrue(view.quiet())
+            end.join()
+        other.close()
+
     def test_02_what_keeps_an_orphan(self):
         deleted = []
         free = Fake([(1, None)])

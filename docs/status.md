@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-30 (two decisions on the next database test).** The owner accepted the idea of a second automatic shutdown that works with the computer off. It is described in detail, can delete only the test's own database, and loses its right after two and a half hours. It was not created. The connection program was updated and its file matches the publisher's; it was not run.
+One program is still missing before the test: the one that runs its steps. Nothing was spent and nothing ran in the cloud. Global progress stays at about 45%. R1 stays blocked ([doc 108](108-s02b-offline-review.md)).
+
 **Update 2026-12-30 (the next database test is better prepared, not authorized).** We reviewed the plan of a short test in the cloud. One part did not fit in its time, and the automatic shutdown did not exist for this test. Both are corrected and tried on this computer with a stand-in for the cloud.
 We also propose a second shutdown that works with the owner's computer off. Prices did not change; the worst case is about USD 0.30 to 0.39. Nothing was spent and nothing ran in the cloud. Global progress stays at about 45%. R1 stays blocked ([doc 108](108-s02b-offline-review.md)).
 

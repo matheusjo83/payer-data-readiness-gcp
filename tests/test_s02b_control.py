@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import os
 import subprocess
@@ -28,7 +29,11 @@ CALM = {"now_min": 30, "credential_exposed": False, "resource_outside_project": 
 
 class Schedule(unittest.TestCase):
     def test_rounds_that_fit(self):
-        self.assertEqual([C.schedule(m)["c12_rounds"] for m in (12, 14, 15, 20, 25)], [3, 3, 2, 2, 2])
+        self.assertEqual([C.schedule(m)["c12_rounds"] for m in (10, 12, 13, 20, 25)], [3, 3, 2, 2, 2])
+
+    def test_two_complete_rounds_are_the_minimum(self):
+        self.assertEqual([C.c12_valid(n) for n in (0, 1, 2, 3)], [False, False, True, True])
+        self.assertEqual([C.third_round(m) for m in (61, 61.1, 74)], [True, False, False])
 
     def test_steps_are_contiguous_and_end_in_time(self):
         for start in range(12, 26):
@@ -121,6 +126,57 @@ class Stopper(unittest.TestCase):
                              ("DELETE", f"https://sqladmin.googleapis.com/v1/projects/{P}/instances/{C.INSTANCE}"))
         self.assertEqual(C.STOPPER_ROLE["permissions"], ["cloudsql.instances.delete"])
 
+    def seen(self):
+        return {"jobs": [j | {"state": "ENABLED"} for j in C.stopper_jobs(P, self.T0)], "account_bindings": [], "keys": [],
+                "bindings": [{"role": "roles/owner", "members": ["user:x"]}, C.stopper_binding(P, self.T0)],
+                "permissions": ["cloudsql.instances.delete"]}
+
+    def check(self, seen, minutes=5):
+        return C.check_stopper(seen, P, self.T0, self.T0 + dt.timedelta(minutes=minutes))
+
+    def test_binding_one_instance_and_an_end(self):
+        x = C.stopper_binding(P, self.T0)["condition"]["expression"]
+        self.assertIn(f"resource.name == 'projects/{P}/instances/{C.INSTANCE}'", x)
+        self.assertIn("request.time < timestamp('2027-01-01T01:00:01Z')", x)
+        self.assertNotIn("||", x)
+
+    def test_every_attempt_ends_before_the_next_job_and_before_the_right_ends(self):
+        tail = 1 + C.stopper_last_attempt_s() / 60
+        first, second = C.LIMITS["stopper"]
+        self.assertLess(first + tail, second)
+        self.assertLess(second + tail, C.LIMITS["retries_end"])
+
+    def test_read_back(self):
+        self.assertEqual(self.check(self.seen()), [])
+        self.assertTrue(self.check(self.seen(), 25))
+        for k in self.seen():
+            with self.subTest(missing=k):
+                self.assertTrue(self.check({a: b for a, b in self.seen().items() if a != k}))
+                self.assertTrue(self.check(self.seen() | {k: None}))
+
+    def test_read_back_differences(self):
+        def job(**kw):
+            s = self.seen()
+            s["jobs"][1] |= kw
+            return s
+
+        def bind(**kw):
+            s = self.seen()
+            s["bindings"][1] |= kw
+            return s
+        good = self.seen()
+        other = {"httpMethod": "DELETE", "uri": "https://sqladmin.googleapis.com/v1/projects/x/instances/y"}
+        for name, s in {"paused": job(state="PAUSED"), "no state": job(state=None), "other time": job(schedule="0 0 1 1 *"), "other target": job(httpTarget=other),
+                        "zone": job(timeZone="America/Sao_Paulo"), "one job": good | {"jobs": good["jobs"][:1]},
+                        "extra job": good | {"jobs": good["jobs"] + [{"name": "z", "state": "ENABLED"}]},
+                        "no condition": bind(condition=None), "wider": bind(condition={"title": "pdr-s02b-stopper", "expression": "true"}),
+                        "other role": bind(role="roles/cloudsql.admin"), "other member": bind(members=C.stopper_binding(P, self.T0)["members"] + ["user:x"]),
+                        "no binding": good | {"bindings": []}, "second binding": good | {"bindings": good["bindings"] + [C.stopper_binding(P, self.T0)]},
+                        "more rights": good | {"permissions": ["cloudsql.instances.delete", "cloudsql.instances.get"]},
+                        "a key": good | {"keys": ["k"]}, "impersonated": good | {"account_bindings": [{"role": "x"}]}}.items():
+            with self.subTest(name):
+                self.assertTrue(self.check(s))
+
     def test_refusals(self):
         for bad in ("my-first-project", "pdr-s02-0f0f0f", P + "/x", P + "\n"):
             with self.assertRaises(ValueError):
@@ -135,7 +191,7 @@ class Entry(unittest.TestCase):
     def test_not_ready_today(self):
         self.assertIs(self.ENTRY["authorized"], False)
         out = C.missing()
-        for i in ("E01", "E02", "E03", "E04"):
+        for i in ("E01", "E02", "E03", "E06", "E10"):
             self.assertTrue(any(x.startswith(i) for x in out))
         self.assertEqual(sum(x.startswith("cost not read") for x in out), 3)
 
@@ -151,6 +207,27 @@ class Entry(unittest.TestCase):
         self.assertEqual(C.missing({"items": []}, {"entries": []}), ["no entry criteria"])
 
 
+class Proxy(unittest.TestCase):
+    PIN = json.loads((ROOT / "tools/s02b/proxy_pin.json").read_text())
+
+    def test_the_right_bytes_are_not_an_approval(self):
+        f = Path(tempfile.mkdtemp()) / "p"
+        f.write_bytes(b"x")
+        pin = {"sha256": hashlib.sha256(b"x").hexdigest(), "approved_for_execution": False}
+        self.assertEqual(C.proxy_problems(f, pin), ["use not approved"])
+        self.assertEqual(C.proxy_problems(f, pin | {"approved_for_execution": True}), [])
+        self.assertEqual(C.proxy_problems(f, pin | {"approved_for_execution": "yes"}), ["use not approved"])
+        self.assertEqual(len(C.proxy_problems(f, {})), 2)
+        f.write_bytes(b"y")
+        self.assertEqual(C.proxy_problems(f, pin | {"approved_for_execution": True}), ["other bytes than the pin"])
+        self.assertIn("no file", C.proxy_problems(f.with_name("q")))
+
+    def test_the_pin(self):
+        self.assertIs(self.PIN["approved_for_execution"], False)
+        self.assertIn("/v" + self.PIN["version"] + "/", self.PIN["url"])
+        self.assertTrue(self.PIN["url"].startswith("https://storage.googleapis.com/cloud-sql-connectors/"))
+
+
 class Cost(unittest.TestCase):
     def test_revalidated(self):
         r = estimate.revalidated()
@@ -158,6 +235,8 @@ class Cost(unittest.TestCase):
         self.assertGreater(r["worst_case_usd"], r["before_usd"])
         self.assertLess(r["with_contingency_usd"], C.COST_STOP_USD)
         self.assertTrue(r["envelope_sufficient"])
+        self.assertLess(r["workstation_lost_with_stopper_usd"], r["worst_case_usd"])
+        self.assertLess(r["stopper_usd"], 0.02)
         self.assertIs(r["envelope_authorized"], False)
         self.assertTrue(r["pending"])
 
@@ -195,7 +274,7 @@ class Shell(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         want = [f"sql instances delete {C.INSTANCE}", "iam service-accounts delete pdr-s02b-admin", "iam service-accounts delete pdr-s02b-evidence",
                 f"iam roles delete {identity.CUSTOM_ROLE['id']}", "billing budgets delete", "scheduler jobs delete pdr-s02b-stop-1",
-                "scheduler jobs delete pdr-s02b-stop-2", "iam service-accounts delete pdr-s02b-stopper",
+                "scheduler jobs delete pdr-s02b-stop-2", "projects remove-iam-policy-binding", "iam service-accounts delete pdr-s02b-stopper",
                 f"iam roles delete {C.STOPPER_ROLE['id']}", "projects delete"]
         at = [next(i for i, c in enumerate(self.calls()) if c.startswith(w)) for w in want]
         self.assertEqual(at, sorted(at))
