@@ -9,7 +9,7 @@
     {"id": "E03", "what": "stopper in the cloud: accepted in concept by the owner on 2026-12-30; its API, identity, role and jobs are authorized only with G-14", "who": "owner", "state": "open"},
     {"id": "E04", "what": "C12: two complete rounds as the minimum, a third only with a safe margin", "who": "owner", "state": "met", "evidence": "docs/05-approvals.md (S02B-DEC)"},
     {"id": "E05", "what": "Auth Proxy 2.28.4: download authorized, digest checked, new pin", "who": "owner, then automation", "state": "met", "evidence": "tools/s02b/proxy_pin.json"},
-    {"id": "E06", "what": "MANDATORY before the campaign: the driver that provisions and runs the cases, without DuckDB, DuckLake or containers, with its live transport (refused by the code today), reviewed and rehearsed offline", "who": "automation, in its own pull request", "state": "open"},
+    {"id": "E06", "what": "MANDATORY before the campaign: the driver that provisions and runs the cases, without DuckDB, DuckLake or containers, with its live transport (refused by the code today), reviewed and rehearsed offline", "who": "automation, in its own pull request", "state": "open", "progress": "decisions and rehearsals done with simulated dependencies (docs/110-s02b-driver.md); the live adapter does not exist"},
     {"id": "E07", "what": "names of the permissions checked in the temporary project before any instance", "who": "campaign, first step", "state": "open"},
     {"id": "E08", "what": "prices read again less than 7 days before", "who": "automation", "state": "open"},
     {"id": "E09", "what": "watcher, cleanup, limits and stop rules tested offline", "who": "automation", "state": "met", "evidence": "tests/test_s02b_control.py"},

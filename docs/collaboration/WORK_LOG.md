@@ -1690,3 +1690,10 @@ doc 58 §6. Nothing relaxed.
 - Auth Proxy 2.28.4 downloaded from the official address, SHA-256 equal to the release notes, stored without permission to run and **not run**. Its list of libraries was read from the file and asked to the public OSV database (names and versions of public libraries only).
 - Doc 109, in its own PR (branch `eef-extension`): extension with the conditions of a baseline, and rules for comparing.
 - Original project read only. No GCP call, credential, build, container, program run, provisioning, grant or dispatch; gate, policy, anchor, IAM, images and workflows unchanged.
+
+## 2026-12-31 — Claude Code (Opus 5.6) — Terraform tests accounted for, and the driver of S-02B
+
+- PRs #88 and #89 validated (merges `c17ac73` and `3cd1e9b`; `main` CI 52869076011 and 52870147688 green; safe state unchanged).
+- PR #90, doc 106 §8. Found: `terraform test` exits 0 without its test file. Shown in the real CI with one test taken out (52871173472, red) and reverted; the real Terraform killed in the middle of a mutation also fails the check. One push went out before the result of the local check was read, and that check had two findings (a file name that looked like an e-mail address); corrected in the next commit.
+- Doc 110: driver and simulated dependencies, 51 scenarios, 18 tests, 52 of 54 deliberate defects caught. Found and corrected: a clean round of C12 could be called inconclusive by chance; the limit per probe did not fit the plan; an unreadable journal prevented the cleanup. Found and now checked: the difference between the clocks of the workstation and of the cloud.
+- No GCP call, credential, build, container, program run, provisioning, grant or dispatch; gate, policy, anchor, IAM, images and workflows unchanged.

@@ -51,6 +51,7 @@ class Params:
     confirm: int = 2
     gate_successes: int = 3
     max_unusable_fraction: float = 0.5
+    probe_timeout_s: float = 0.0  # longest probe; the sets are `interval_s` plus the time of the probes apart (doc 110 §4)
 
 
 @dataclass
@@ -107,9 +108,11 @@ def evaluate(trace: Trace, params: Params = Params()) -> dict:
         return {**out, **summary, "result": "inconclusive_infrastructure", "outcome": "not_measured", "status": "partial",
                 "reason": "most decisive probes failed for infrastructure reasons or while the control failed"}
     last = fresh[-1]
-    if all(f == E.OK for _, f, _ in usable) and last[0] + params.interval_s >= params.timeout_s:
+    spacing = params.interval_s + len(PROBES) * params.probe_timeout_s
+    holes = [b - a for a, b in zip([0.0, *times], times) if b - a > spacing + params.interval_s]  # a pause of the workstation is not a clean run
+    if all(f == E.OK for _, f, _ in usable) and last[0] + spacing >= params.timeout_s and not (params.probe_timeout_s and holes):
         return {**out, **summary, "result": "not_observed_within_timeout", "outcome": "observed", "status": "observed",
-                "denial_after_s": None, "note": f"new connections still accepted at {params.timeout_s:.0f} s: revocation time ≥ timeout"}
+                "denial_after_s": None, "note": f"new connections still accepted at {last[0]:.0f} s, the last probe before the limit: revocation time longer than that"}
     return {**out, **summary, "result": "inconclusive_infrastructure" if unusable else "inconclusive",
             "outcome": "not_measured", "status": "partial",
             "reason": "no confirmed authorization denial and no clean run to the timeout (for example stopped by a campaign deadline)"}
