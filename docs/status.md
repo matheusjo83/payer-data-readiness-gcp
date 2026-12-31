@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-31 (the program for the next database test is written, and tried without the cloud).** It runs the steps in order, stops by itself, and always asks for the cleanup. We tried it with invented failures: network lost, computer off, unclear answers, missing permissions, time over. In each one the test's database was deleted, except when the computer and both automatic shutdowns fail together.
+This says how the program decides, not how the cloud behaves. The part that talks to the real cloud does not exist yet. Nothing was spent. Global progress stays at about 45%. R1 stays blocked ([doc 110](110-s02b-driver.md)).
+
 **Update 2026-12-30 (two decisions on the next database test).** The owner accepted the idea of a second automatic shutdown that works with the computer off. It is described in detail, can delete only the test's own database, and loses its right after two and a half hours. It was not created. The connection program was updated and its file matches the publisher's; it was not run.
 One program is still missing before the test: the one that runs its steps. Nothing was spent and nothing ran in the cloud. Global progress stays at about 45%. R1 stays blocked ([doc 108](108-s02b-offline-review.md)).
 

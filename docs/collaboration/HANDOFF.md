@@ -1,5 +1,13 @@
 # Handoff
 
+## Driver of S-02B, offline (2026-12-31)
+
+- PR #88 merged as `c17ac73` (`main` CI 52869076011 green, the test that failed by chance passed) and PR #89 as `3cd1e9b` (`main` CI 52870147688 green). Policy 1.5.11, verifier 1.17.0, anchor 24, approvals off, no grants.
+- Branch `terraform-tests-accounted`, PR #90, doc 106 §8: a missing Terraform test fails the CI. Shown in the real CI: run 52871173472 red without one test, then reverted.
+- Branch `s02b-driver`, draft PR, [doc 110](../110-s02b-driver.md): `tools/s02b/driver.py`, `driver_sim.py`, `tests/test_s02b_driver.py`; time rules of C12 corrected in `revocation.py`. The two PRs do not depend on each other. The brief of the owner is recorded in doc 05 by PR #90.
+- **Open, mandatory before the campaign:** the live adapter (E06, S02B-LIVE). Also E01, E02, E03, E07, E08, E10 and the three earlier costs.
+- G-14 and the envelope are not authorized. Four P0 of the gate open. R1 blocked.
+
 ## Decisions on S-02B, and the EEF extension in its own PR (2026-12-30)
 
 - PR #87 merged as `a0abf2f` (tree equal to head `ec88c4c`). **Its `main` CI 52866043203 is red**: one test of the bench of PR #86 failed by chance, not by the change. The model took the moment in which SQLite closes a connection for an open session. Cause reproduced and corrected in this branch.

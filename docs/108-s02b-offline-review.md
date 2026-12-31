@@ -116,7 +116,7 @@ The file was read without running it: it was built with Go 1.26.12 and names 82 
 |---|---|---|
 | E01, E02 | the campaign and the envelope | owner |
 | E03 | the stopper: accepted in concept; its creation goes with G-14 | owner |
-| **E06** | **the driver: mandatory.** Without DuckDB or containers, reviewed and rehearsed offline | automation, with authorization |
+| **E06** | **the driver: mandatory.** Without DuckDB or containers, reviewed and rehearsed offline | automation, with authorization: decisions and rehearsals in [doc 110](110-s02b-driver.md); the live adapter is still missing |
 | E07 | names of the permissions, checked before any instance exists | first step of the campaign |
 | E08 | prices read again, less than 7 days before | automation |
 | E10 | approval to run the Auth Proxy 2.28.4 | owner |
