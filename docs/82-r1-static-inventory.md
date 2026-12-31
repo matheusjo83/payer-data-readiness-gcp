@@ -186,7 +186,7 @@ Today a refusal says "N unique". The findings are known at that moment but disca
 
 ## 8. Global progress metric
 
-**Recalculated on 2026-12-23** with the same rules: stage E is at 13 of 20 and the total at about **45%** ([doc 96](96-policy-1-5-8-window-d-closed.md) §6). The table below is the first calibration.
+**Recalculated on 2026-12-23** with the same rules: stage E is at 13 of 20 and the total at about **45%** ([doc 96](96-policy-1-5-8-window-d-closed.md) §6). The table below is the first calibration. Counted again on 2026-12-31: 44.8, unchanged, with offline work apart from operation ([doc 111](111-pause-and-resumption.md) §3).
 
 **No earlier global metric was found** in the documents or in the records of previous sessions, so this is a first calibration, not a comparison.
 

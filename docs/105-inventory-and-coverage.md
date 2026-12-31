@@ -1,6 +1,6 @@
 # 105. The gate reads the bytes, and asks the scanner to prove it has data
 
-Status: **draft PR** (GATE-INV), authorized by the owner on 2026-12-30 (doc 05). It closes gaps L01 and L02 of [doc 104](104-resumption-analysis.md) in code, offline.
+Status: **done**, PR #84 merged as `03df66c` (GATE-INV), authorized by the owner on 2026-12-30 (doc 05). It closes gaps L01 and L02 of [doc 104](104-resumption-analysis.md) in code, offline.
 Verifier 1.17.0, anchor sequence 24. The policy (1.5.11), rule A, the workflows, the recipes and the grants (none) do not change. **R1 stays blocked.**
 
 Labels: [M] measured or read; [E] estimate; [H] hypothesis; [P] pending.

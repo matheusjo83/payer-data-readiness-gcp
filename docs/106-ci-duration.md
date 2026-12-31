@@ -100,7 +100,7 @@ The same mutation was repeated 72 times on the workstation, some with two proces
 
 ## 8. Every required Terraform test is accounted for (2026-12-31)
 
-Status of this section: **draft PR** (TF-ACCOUNTED). Showing the log was not enough: the owner asked for proof that a missing test fails the CI.
+Status of this section: **done**, PR #90 merged as `789dbdc` (TF-ACCOUNTED). Showing the log was not enough: the owner asked for proof that a missing test fails the CI.
 
 **The hole** [M], with the real Terraform 1.17.3: without its test file, `terraform test` answers `Success! 0 passed, 0 failed.` and exits 0. With one test block less, it is also a success. The case of §7, an execution that does not finish, did fail the check. These two did not.
 

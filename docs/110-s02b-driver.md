@@ -1,6 +1,6 @@
 # 110. S-02B: the driver, rehearsed offline
 
-Status: **draft PR** (S02B-DRIVER), authorized by the owner on 2026-12-31. It follows [doc 108](108-s02b-offline-review.md) and the order of [doc 39](39-pre-g14-operational-review.md) §8.
+Status: **done**, PR #91 merged as `b500ad3` (S02B-DRIVER), authorized by the owner on 2026-12-31. It follows [doc 108](108-s02b-offline-review.md) and the order of [doc 39](39-pre-g14-operational-review.md) §8.
 **G-14 and the envelope of USD 0.50 are not authorized. Four P0 of the gate are open. R1 is blocked.** Nothing here ran against GCP.
 
 Labels: [M] measured in the rehearsal, on simulated dependencies; [D] documented or designed; [H] hypothesis; [P] pending.
