@@ -92,3 +92,8 @@ The old command printed 2,114 tests and 14 skipped for the same suite, because i
 - A test with a time limit could fail on an overloaded machine. None did in the runs above.
 - Tests that share a file outside their own temporary folder would collide. None was seen; a new one must not.
 - A longer class than all others sets the minimum: `NothingFreedByACut`, about 18 s locally and 25 to 57 s on GitHub.
+
+## 7. A failure without a known cause (2026-12-31)
+
+In the CI run 52867635158 (PR #89, which changes no Terraform) one mutation, "job egress to all traffic", ended with *the test did not run*, and the check failed, as designed. The script threw away the log that would say why.
+The same mutation was repeated 72 times on the workstation, some with two processors for eight copies: it always ran. **The cause is not known** [P]. The script now shows the exit code and the end of the log. It does not try again by itself: that would hide the failure.

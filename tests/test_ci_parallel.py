@@ -261,6 +261,9 @@ class TerraformCheck(unittest.TestCase):
                 (self.state / state).unlink()
                 self.assertNotEqual(rc, 0, out)
                 self.assertIn(says, out)
+                if state == "crash":
+                    self.assertRegex(out, r"did not run \(exit [1-9]\d*\)")
+                    self.assertIn("-- end of its log:\nError: something else", out)
                 self.assertNotIn("terraform checks: OK", out)
 
     def test_03_a_mutation_that_no_longer_applies(self):
