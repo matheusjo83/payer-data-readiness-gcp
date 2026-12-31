@@ -178,3 +178,10 @@ run "rejects_the_default_compute_service_account" {
   expect_failures = [var.runtime_service_accounts]
 }
 
+run "rejects_a_bad_deployment_id" {
+  command = plan
+  variables {
+    deployment_id = "C1_Bad"
+  }
+  expect_failures = [var.deployment_id]
+}
