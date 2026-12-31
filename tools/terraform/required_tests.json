@@ -1,0 +1,80 @@
+{
+ "schema": "pdr.terraform.required-tests/1",
+ "note": "Written by hand. A test, profile or mutation leaves this list only by a reviewed change.",
+ "roots": {
+  "bootstrap": [
+   "control_buckets_keep_history_and_are_never_force_destroyed",
+   "default_compute_editor_is_removed_in_both_projects",
+   "no_budget_without_a_billing_account",
+   "budgets_alert_at_the_approved_amounts",
+   "apis_are_never_disabled_on_destroy",
+   "rejects_another_region",
+   "lease_database_and_genesis_bucket",
+   "lease_database_is_never_default",
+   "budgets_in_the_billing_account_currency"
+  ],
+  "guardrails": [
+   "wif_condition_matches_the_python_generator",
+   "identities_and_roles_follow_the_policy_model",
+   "watchdog_defaults_to_dry_run",
+   "c1_profile_sets_the_c1_cap",
+   "campaign_cap_above_the_global_cap_is_refused",
+   "act_mode_needs_an_authorization_record",
+   "names_are_refused_as_github_ids",
+   "control_and_campaign_must_differ"
+  ],
+  "campaign": [
+   "databases_are_private_pg16_without_backups",
+   "jobs_use_explicit_runtime_sa_and_private_egress",
+   "api_service_is_internal_single_instance",
+   "lakehouse_bucket_is_private",
+   "no_control_vm_when_disabled",
+   "control_vm_has_no_external_ip_and_a_max_run_duration",
+   "rejects_another_region",
+   "rejects_images_by_tag",
+   "rejects_the_default_compute_service_account",
+   "rejects_a_bad_deployment_id"
+  ]
+ },
+ "executions": {
+  "bootstrap": [
+   ""
+  ],
+  "guardrails": [
+   "",
+   "c1-candidate-4h30.tfvars",
+   "c1.tfvars"
+  ],
+  "campaign": [
+   "c1-smoke.tfvars",
+   "c2-benchmark.tfvars",
+   "control-g-a.tfvars"
+  ]
+ },
+ "mutations": {
+  "public IPv4 on Cloud SQL": [
+   "databases_are_private_pg16_without_backups"
+  ],
+  "backups on": [
+   "databases_are_private_pg16_without_backups"
+  ],
+  "job egress to all traffic": [
+   "jobs_use_explicit_runtime_sa_and_private_egress"
+  ],
+  "public API ingress": [
+   "api_service_is_internal_single_instance"
+  ],
+  "API scaling above one instance": [
+   "api_service_is_internal_single_instance"
+  ],
+  "bucket public access prevention off": [
+   "lakehouse_bucket_is_private"
+  ],
+  "VM external IP always on": [
+   "control_vm_has_no_external_ip_and_a_max_run_duration"
+  ],
+  "deployment label wrong": [
+   "jobs_use_explicit_runtime_sa_and_private_egress"
+  ]
+ }
+}
