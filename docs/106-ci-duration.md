@@ -97,3 +97,20 @@ The old command printed 2,114 tests and 14 skipped for the same suite, because i
 
 In the CI run 52867635158 (PR #89, which changes no Terraform) one mutation, "job egress to all traffic", ended with *the test did not run*, and the check failed, as designed. The script threw away the log that would say why.
 The same mutation was repeated 72 times on the workstation, some with two processors for eight copies: it always ran. **The cause is not known** [P]. The script now shows the exit code and the end of the log. It does not try again by itself: that would hide the failure.
+
+## 8. Every required Terraform test is accounted for (2026-12-31)
+
+Status of this section: **draft PR** (TF-ACCOUNTED). Showing the log was not enough: the owner asked for proof that a missing test fails the CI.
+
+**The hole** [M], with the real Terraform 1.17.3: without its test file, `terraform test` answers `Success! 0 passed, 0 failed.` and exits 0. With one test block less, it is also a success. The case of §7, an execution that does not finish, did fail the check. These two did not.
+
+| Now | How |
+|---|---|
+| The list of what must run | `tools/terraform/required_tests.json`, written by hand: 27 tests, 15 executions, 143 results. Made from the test files, it would shrink with them |
+| Each execution | leaves its results; `accounted.py` compares test by test: absent, skipped, in error, cut in the middle or without a summary are all refused |
+| Each mutation | **every** test runs and **only the expected one** fails. Before, any failure counted as a detection |
+| The whole | at the end, no execution, profile or mutation is missing or extra. Only then does the script say OK |
+| The job | a test refuses `if:`, `needs:` or `continue-on-error`, because GitHub counts a skipped job as a success |
+
+Tests: each of the 143 results is taken away and put in four wrong states, and each case is refused; the output is cut at every line; the case of §7 is repeated through the whole script with a stand-in for Terraform. 12 of 14 deliberate defects are caught; the other two are covered by a second barrier.
+A reviewed change can still take a test out of the list and the files together: the list makes it visible, it does not forbid it. The cause of §7 is still not known [P].

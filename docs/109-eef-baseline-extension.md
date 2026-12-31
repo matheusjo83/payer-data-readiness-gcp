@@ -1,6 +1,6 @@
 # 109. EEF: the conditions of a baseline, as an extension
 
-Status: **draft PR** (EEF-EXT), authorized by the owner on 2026-12-30 (doc 05): PR 6 of [doc 104](104-resumption-analysis.md) §3, gap L20.
+Status: **done**, PR #89 merged as `3cd1e9b` (EEF-EXT), authorized by the owner on 2026-12-30 (doc 05): PR 6 of [doc 104](104-resumption-analysis.md) §3, gap L20.
 The contract `pdr.cec/1.0`, the published kit 1.0.0 and the AWS and Azure projects do not change. Offline, with synthetic values. R1 stays blocked.
 
 Labels: [M] measured or read by us; [O] recorded by the original project, read only; [P] pending.

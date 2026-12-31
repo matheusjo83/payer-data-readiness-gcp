@@ -3,10 +3,10 @@
 # GCP call: `init -backend=false`, mocked providers in `terraform test`.
 #
 #   tools/terraform/check.sh              # fmt, validate, test (every campaign profile), TFLint, Checkov
-#   tools/terraform/check.sh --mutations  # also: break a guardrail in a copy and require a failing test
+#   tools/terraform/check.sh --mutations  # also: break a guardrail in a copy and require a failing test; every required test accounted for
 #
 # Modules and mutations run PDR_TF_JOBS at a time (default: one per processor). Before the mutations, the same test must pass on an
-# unchanged copy, and a mutation counts as detected only if `terraform init` worked and the test ran and failed: without that, a copy
+# unchanged copy, and a mutation counts as detected only if `terraform init` worked, every test ran, and exactly the expected ones failed: without that, a copy
 # that cannot run at all would look like a detection (CI-PAR, doc 106).
 # One init per copy, baseline and parallel runs: approach of payer-data-readiness-aws `tools/checks/iam_mutations.py` @ 8d51047
 # (MIT License, Copyright (c) 2026 Matheus Julio de Oliveira); written again for this file.
@@ -52,14 +52,22 @@ printf '%s\0' "$TF"/modules/*/ | xargs -0 -P "$JOBS" -I{} bash -euo pipefail -c 
 echo "modules: valid"
 
 step "terraform test (mock providers)"
-(cd "$TF/roots/bootstrap" && terraform test -no-color)
-(cd "$TF/roots/guardrails" && terraform test -no-color)
+# The exit code is not enough: without the test file, `terraform test` says "Success! 0 passed" and exits 0. Each execution leaves its
+# results in RESULTS, and accounted.py compares them with required_tests.json at the end.
+RESULTS="$(mktemp -d)"
+trap 'rm -rf "$PROVIDERS" "$RESULTS"' EXIT
+root_test() { # root, name of the execution, arguments
+  local root="$1" out="$RESULTS/$2.json"; shift 2
+  (cd "$TF/roots/$root" && terraform test -no-color -json "$@") >"$out" || { echo "terraform test failed: $(basename "$out" .json)" >&2; cat "$out" >&2; return 1; }
+  echo "$(basename "$out" .json): $(tail -n 1 "$out" | sed -E 's/.*"@message": ?"([^"]*)".*/\1/')"
+}
+root_test bootstrap bootstrap
+root_test guardrails guardrails
 for gp in "$TF"/profiles/guardrails/*.tfvars; do
-  (cd "$TF/roots/guardrails" && terraform test -no-color -var-file="$gp")
+  root_test guardrails "guardrails@$(basename "$gp")" -var-file="$gp"
 done
 for profile in "$TF"/profiles/*.tfvars; do
-  echo "-- campaign with $(basename "$profile")"
-  (cd "$TF/roots/campaign" && terraform test -no-color -var-file="$profile")
+  root_test campaign "campaign@$(basename "$profile")" -var-file="$profile"
 done
 
 step "tflint"
@@ -76,12 +84,12 @@ fi
 if [[ "${1:-}" == "--mutations" ]]; then
   step "mutations: each must make the campaign test fail"
   work="$(mktemp -d)"
-  trap 'rm -rf "$work" "$PROVIDERS"' EXIT
-  export ROOT TF work
+  trap 'rm -rf "$work" "$PROVIDERS" "$RESULTS"' EXIT
+  export ROOT TF work RESULTS
   campaign_test() { # copy; the result of `terraform test`, or 90 when it could not start
     cd "$1/infra/terraform/roots/campaign" || return 90
     terraform init -backend=false -input=false -no-color -plugin-dir="$PROVIDERS" >/dev/null || return 90
-    terraform test -no-color -var-file="$TF/profiles/c1-smoke.tfvars" >"$1/test.log" 2>&1
+    terraform test -no-color -json -var-file="$TF/profiles/c1-smoke.tfvars" >"$1/test.log" 2>"$1/test.err"
   }
   copy() { # number
     mkdir "$work/$1" && cp -r "$ROOT/infra" "$work/$1/infra" && rm -rf "$work/$1"/infra/terraform/roots/*/.terraform
@@ -95,10 +103,11 @@ if [[ "${1:-}" == "--mutations" ]]; then
     local rc=0
     (campaign_test "$work/$1") || rc=$?
     if [[ $rc -eq 0 ]]; then echo "NOT DETECTED: $4" >&2; return 1; fi
-    if [[ $rc -eq 90 ]] || ! grep -q '^Failure! ' "$work/$1/test.log"; then
-      { echo "the test did not run (exit $rc), so nothing was shown: $4"; echo "-- end of its log:"; tail -n 40 "$work/$1/test.log" 2>/dev/null || true; } >&2
+    if [[ $rc -eq 90 ]] || ! python3 "$ROOT/tools/terraform/accounted.py" "$work/$1/test.log" --mutation "$4"; then
+      { echo "the tests did not run as expected (exit $rc), so nothing was shown: $4"; echo "-- end of its log:"; tail -n 40 "$work/$1/test.log" "$work/$1/test.err" 2>/dev/null || true; } >&2
       return 1
     fi
+    cp "$work/$1/test.log" "$RESULTS/mutation@$4.json"
     echo "detected: $4"
   }
   export -f campaign_test copy mutate
@@ -118,6 +127,9 @@ if [[ "${1:-}" == "--mutations" ]]; then
   for ((n = 0; n < ${#mutations[@]}; n += 3)); do
     printf '%s\0' "$n" "${mutations[@]:n:3}"
   done | xargs -0 -n 4 -P "$JOBS" bash -euo pipefail -c 'mutate "$@"' _
+
+  step "every required test accounted for"
+  python3 "$ROOT/tools/terraform/accounted.py" --all "$RESULTS"
 fi
 
 echo
