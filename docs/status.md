@@ -1,5 +1,8 @@
 # Project status
 
+**Update 2026-12-31 (the GCP work pauses).** Nine reviewed changes entered the project in this round, all prepared and tested without the cloud. Global progress stays at about 45%: work that needs no cloud is at 96%, checks of images and of the security gate at 33%, and real operation in the cloud at 5%. These changes remove obstacles, but none of them is a cloud test.
+Nothing runs and nothing was spent in this round. The next steps, what is missing and what it may cost are written down. R1 stays blocked ([doc 111](111-pause-and-resumption.md)).
+
 **Update 2026-12-31 (the program for the next database test is written, and tried without the cloud).** It runs the steps in order, stops by itself, and always asks for the cleanup. We tried it with invented failures: network lost, computer off, unclear answers, missing permissions, time over. In each one the test's database was deleted, except when the computer and both automatic shutdowns fail together.
 This says how the program decides, not how the cloud behaves. The part that talks to the real cloud does not exist yet. Nothing was spent. Global progress stays at about 45%. R1 stays blocked ([doc 110](110-s02b-driver.md)).
 

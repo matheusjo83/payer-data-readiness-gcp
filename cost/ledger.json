@@ -275,6 +275,7 @@
       "scope": "project, campaign and service when identifiable; otherwise 'unattributed'"
     },
     "current": {
+      "reviewed": "2026-12-31 (pause, doc 111): no cloud operation since S-02 on 2026-12-12, so no new entry; the three earlier costs are still pending, not zero",
       "global_budget_usd": 50.0,
       "authorized_envelopes_usd": 2.67,
       "s02b_proposed_envelope_usd": 0.5,

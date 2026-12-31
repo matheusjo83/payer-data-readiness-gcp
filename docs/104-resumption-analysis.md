@@ -1,6 +1,6 @@
 # 104. Resumption analysis: state, six P0 gaps, critical path and completion criteria
 
-Status: **draft PR, documentation only**. Authorized by the owner on 2026-12-30 (doc 05, "Resumption, PR 1 and PR 2"), from `main` `fac7079`.
+Status: **done**, PR #83 merged as `2684cdd`, documentation only. Authorized by the owner on 2026-12-30 (doc 05, "Resumption, PR 1 and PR 2"), from `main` `fac7079`.
 It consolidates the 13 reports and the two matrices of a private, read-only analysis of 2026-12-30. No code, policy, anchor, verifier, workflow, recipe or grant changes here. **R1 stays blocked.**
 
 Labels: [M] measured or read; [E] estimate; [H] hypothesis; [I] inference. Also: **[D]** public documentation, read but not tested by us; **[P]** pending.

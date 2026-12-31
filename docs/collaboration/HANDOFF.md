@@ -1,5 +1,13 @@
 # Handoff
 
+## PAUSE of the GCP work: resume here (2026-12-31)
+
+- **Read [doc 111](../111-pause-and-resumption.md) first.** `main` is `b500ad3` (PRs #90 and #91 merged), CI 52874480998 green. Policy 1.5.11, verifier 1.17.0, anchor 24 (**expires 2027-01-31**), approvals off, no grants, no campaign.
+- **Do not start anything without a new brief.** G-14 and the envelope are not authorized. R1 blocked.
+- Open: E06 (live adapter of S-02B), L06, GATE-P0-LIB, -VER, -COV, -PY, the residual risk of the stopper jobs, and the costs of G-08, S-01 and S-02.
+- Order: costs (owner); four P0 of the gate; live adapter and S-02B; then v3.11.0 of the original, when released.
+- Four local branches have commits that exist only on the workstation (doc 111 §1): do not delete them.
+
 ## Driver of S-02B, offline (2026-12-31)
 
 - PR #88 merged as `c17ac73` (`main` CI 52869076011 green, the test that failed by chance passed) and PR #89 as `3cd1e9b` (`main` CI 52870147688 green). Policy 1.5.11, verifier 1.17.0, anchor 24, approvals off, no grants.

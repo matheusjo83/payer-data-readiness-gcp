@@ -1697,3 +1697,10 @@ doc 58 §6. Nothing relaxed.
 - PR #90, doc 106 §8. Found: `terraform test` exits 0 without its test file. Shown in the real CI with one test taken out (52871173472, red) and reverted; the real Terraform killed in the middle of a mutation also fails the check. One push went out before the result of the local check was read, and that check had two findings (a file name that looked like an e-mail address); corrected in the next commit.
 - Doc 110: driver and simulated dependencies, 51 scenarios, 18 tests, 52 of 54 deliberate defects caught. Found and corrected: a clean round of C12 could be called inconclusive by chance; the limit per probe did not fit the plan; an unreadable journal prevented the cleanup. Found and now checked: the difference between the clocks of the workstation and of the cloud.
 - No GCP call, credential, build, container, program run, provisioning, grant or dispatch; gate, policy, anchor, IAM, images and workflows unchanged.
+
+## 2026-12-31 — Claude Code (Opus 5.6) — closing before the pause
+
+- PRs #90 and #91 validated (merges `789dbdc` and `b500ad3`; tree of `main` equal to the reviewed one; `main` CI 52874149158 and 52874480998 green). The owner had already updated and merged #91.
+- Doc 111: state, progress counted again (44.8 of 100, unchanged), open items, risks, estimates, order of the resumption. Statuses of docs 104, 105, 106 and 110 corrected.
+- Original project read only: v3.11.0 not published, candidate still `f930b4f`. The cloud was not read.
+- No development, release, tag, GCP call, credential, build, container or dispatch; gate, policy, anchor, IAM, images and workflows unchanged.
